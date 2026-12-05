@@ -237,6 +237,9 @@ pub struct Checked {
     pub size: u64,
     /// Its SHA-1, when it was read through: shown when it isn't a dump the app takes.
     pub sha1: Option<String>,
+    /// The file to use in place of the folder that was chosen, when that folder only holds the game's file.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
 }
 fn problem(text: impl Into<String>) -> Checked {
     Checked { problem: Some(text.into()), ..Default::default() }
@@ -274,6 +277,28 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
     }
     if (file.flag.is_some() || file.positional || file.env.is_some()) && file.destination.is_none() && portal_path(path) {
         return problem("The game can't see files picked from there. Pick it from your home folder, a game drive or an SD card.");
+    }
+    // A folder where a file would do as well, holding the game's .nup, .nsp or .xci: that file is the copy. Taken as
+    // the folder, the port looks for a game unpacked in it and finds none.
+    if file.or_folder && !file.as_given && path.is_dir() {
+        let wanted = file.wanted();
+        let mut inside: Vec<PathBuf> = fs::read_dir(path)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.is_file() && p.extension().is_some_and(|e| wanted.iter().any(|w| *w == e.to_string_lossy().to_ascii_lowercase())))
+            .collect();
+        if inside.len() > 1 {
+            return problem("That folder has more than one game file in it. Choose a file… and pick the one for this game.");
+        }
+        if let Some(only) = inside.pop() {
+            let mut checked = check(file, &only, progress);
+            if checked.ok {
+                checked.path = Some(only.to_string_lossy().into_owned());
+            }
+            return checked;
+        }
     }
     if file.folder() || (file.or_folder && path.is_dir()) {
         if !path.is_dir() {
@@ -323,14 +348,14 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
             Err(e) => return problem(e),
         };
         let dump = file.crc32.iter().find(|d| hashes.matches_crc(d));
-        return Checked { ok: true, verified: dump.is_some(), dump: dump.and_then(|d| d.label.clone()), size: hashes.size, sha1: None, problem: None };
+        return Checked { ok: true, verified: dump.is_some(), dump: dump.and_then(|d| d.label.clone()), size: hashes.size, sha1: None, problem: None, path: None };
     }
     let hashes = match hash(path, file.n64(), progress) {
         Ok(h) => h,
         Err(e) => return problem(e),
     };
     match file.accepted.iter().find(|d| hashes.matches(d)) {
-        Some(dump) => Checked { ok: true, verified: true, dump: dump.label.clone(), size: hashes.size, sha1: Some(hashes.sha1), problem: None },
+        Some(dump) => Checked { ok: true, verified: true, dump: dump.label.clone(), size: hashes.size, sha1: Some(hashes.sha1), problem: None, path: None },
         None => Checked {
             problem: Some("This isn't a copy this game takes. It may be another region or version, or a changed or damaged copy.".into()),
             size: hashes.size,
@@ -998,6 +1023,16 @@ mod tests {
         std::fs::write(folder.join("main"), "x").unwrap();
         assert!(ok(&either, &folder));
         assert!(!ok(&SetupFile { or_folder: false, ..either.clone() }, &folder));
+        // A folder that only holds the game's file stands for that file; one with two of them can't say which.
+        let holder = dir.path().join("Some Game [0100F43008C44000]");
+        std::fs::create_dir(&holder).unwrap();
+        std::fs::write(holder.join("Some Game.NSP"), "x").unwrap();
+        let checked = check(&either, &holder, &|_, _| {});
+        assert!(checked.ok);
+        assert_eq!(checked.path.as_deref().map(Path::new), Some(holder.join("Some Game.NSP").as_path()));
+        assert_eq!(check(&either, &nsp, &|_, _| {}).path, None);
+        std::fs::write(holder.join("Other.nsp"), "x").unwrap();
+        assert!(!ok(&either, &holder));
         // As given: an empty file, a .zip and an empty folder are the port's to judge; another kind isn't.
         let given = SetupFile { extensions: vec!["zip".into()], as_given: true, ..Default::default() };
         assert!(ok(&given, &zip));

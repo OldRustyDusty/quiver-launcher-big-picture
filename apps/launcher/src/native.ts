@@ -228,6 +228,8 @@ export type CheckedCopy = {
   problem?: string | null;
   size: number;
   sha1?: string | null;
+  /** The game's file, when the folder chosen only holds it: used in place of the folder. */
+  path?: string;
 };
 /** A file or folder of the player's as a setup they share names it (own_copy.rs): never what's in it. */
 export type SharedCopy = {

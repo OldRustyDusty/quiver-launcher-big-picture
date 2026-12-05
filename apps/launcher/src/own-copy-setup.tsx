@@ -257,6 +257,8 @@ export function OwnCopyPrompt() {
       const why = checked.problem ?? t`That isn't a copy this game takes.`;
       return setPhase({ kind: "problem", path, checked, text: inPlace ? `${t`There's already a file where ${name} reads it.`} ${why}` : why, inPlace });
     }
+    // A folder that only holds the game's file: that file is the copy.
+    if (checked.path) path = checked.path;
     setProgress(null);
     setPhase({ kind: "placing", path });
     try {
