@@ -268,8 +268,13 @@ export type Preparing = {
   name: string;
   /** What it makes, as the port says. */
   label: string | null;
-  progress: PrepareProgress | null;
   failed: PrepareFailed | null;
+  /** Put aside while it runs, so the player can go on using the launcher: a small strip in the corner shows it. */
+  hidden: boolean;
+  /** Puts it aside while it runs. */
+  hide: () => void;
+  /** Brings it back from the corner. */
+  show: () => void;
   /** Runs it again, after it failed. */
   retry: () => void;
   /** Stops it while it runs. */
@@ -999,6 +1004,21 @@ const withProgress = (job: Job | undefined): Job | undefined => {
   const now = job && !("error" in job) ? progressNow.get(job.id) : undefined;
   return now && job && sameStage(job, now) ? { ...job, received: now.received } : job;
 };
+/**
+ * How far each port's setup step has got, kept apart from `preparing` for the same reason: the player goes on using the
+ * launcher while it runs, and each line it prints would otherwise draw the whole launcher again.
+ */
+const prepareProgressNow = new Map<string, PrepareProgress>();
+const prepareHeard = new Set<() => void>();
+const hearPrepare = (heard: () => void) => (prepareHeard.add(heard), () => void prepareHeard.delete(heard));
+function notePrepare(p: PrepareProgress | null, id: string) {
+  if (p) prepareProgressNow.set(id, p);
+  else prepareProgressNow.delete(id);
+  prepareHeard.forEach((heard) => heard());
+}
+/** How far an app's setup step has got, or null before it says. */
+export const usePrepareProgress = (id: string): PrepareProgress | null => useSyncExternalStore(hearPrepare, () => prepareProgressNow.get(id) ?? null);
+
 /** An app's job, with its download's bytes so far: draws again as they come, for that app only. */
 export function useJob(id: string): Job | undefined {
   const { jobs } = useLauncher();
@@ -1912,6 +1932,9 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
   const [choosingProgram, chooseProgram] = useState<string | null>(null);
   const [savesConflict, setSavesConflict] = useState<Launcher["savesConflict"]>(null);
   const [preparing, setPreparing] = useState<Preparing | null>(null);
+  // Play reads it: the setup step running now, which another Play of the same app brings back rather than runs twice.
+  const preparingNow = useRef<Preparing | null>(null);
+  preparingNow.current = preparing;
   const [savesPlaces, setSavesPlaces] = useState<Launcher["savesPlaces"]>(null);
   const [savesFull, setSavesFull] = useState<string | null>(null);
   const [settingUpCopy, setUpCopy] = useState<Launcher["settingUpCopy"]>(null);
@@ -2141,7 +2164,7 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       if (via) void sent.finally(() => native.shortcutDone().catch(() => {}));
     });
     // How far a port's own setup step has got.
-    const prepareOff = native.onPortPrepareProgress((progress) => setPreparing((p) => (p && p.id === progress.id && !p.failed ? { ...p, progress } : p)));
+    const prepareOff = native.onPortPrepareProgress((progress) => notePrepare(progress, progress.id));
     // One that closed with an error right after starting, or crashed: its dialog offers to report it (game-report-prompt.tsx).
     const failedOff = native.onAppFailed((failure) => {
       const { catalog, installs } = forUsage.current;
@@ -3364,6 +3387,9 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       };
       const saved = installs[id];
       if (!saved) return refuse(shortcut ? t`That shortcut's app isn't installed any more.` : undefined);
+      // Its setup step is already running, put aside or not: brought back rather than run a second time.
+      const running = preparingNow.current;
+      if (running?.id === id) return running.failed ? undefined : running.show();
       const name = catalog[id]?.projectName ?? saved.folder;
       if (appMoves[id]) return refuse(t`Wait for it to finish moving, then play it.`);
       // What the port's own setup file starts its program with, for a catalog app whose folder holds none (port-setup.ts).
@@ -3457,15 +3483,25 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       // window a shortcut's Quiver shows for it. It failing, or the player stopping it, starts nothing.
       const prepare = config.os !== "android" && config.os !== "ios" ? await native.portPrepareNeeded(install.folder, install.dir, starting).catch(() => null) : null;
       if (prepare) {
+        // One setup step at a time: another's runs on in the corner, and this one waits to be asked for again.
+        const other = preparingNow.current;
+        if (other && other.id !== id) {
+          const busy = other.name;
+          return refuse(t`${busy} is still being set up. Play this once it's done.`);
+        }
         if (shortcut?.hidden) await native.shortcutWindow(true).catch(() => {});
         const done = await new Promise<boolean | "asked" | "anyway">((resolve) => {
           const attempt = () => {
+            notePrepare(null, id);
+            const aside = (hidden: boolean) => setPreparing((p) => (p && p.id === id ? { ...p, hidden } : p));
             setPreparing({
               id,
               name,
               label: prepare.label,
-              progress: null,
               failed: null,
+              hidden: false,
+              hide: () => aside(true),
+              show: () => aside(false),
               retry: attempt,
               stop: () => void native.portPrepareStop(id).catch(() => {}),
               close: () => (setPreparing(null), resolve(false)),
@@ -3487,7 +3523,8 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
                   setUpCopy({ id, play: true, ...(shortcut ? { shortcut } : {}) });
                   return resolve("asked");
                 }
-                setPreparing((p) => (p && p.id === id ? { ...p, failed } : p));
+                // Shown again if it was put aside: the player says what happens next.
+                setPreparing((p) => (p && p.id === id ? { ...p, failed, hidden: false } : p));
               },
             );
           };

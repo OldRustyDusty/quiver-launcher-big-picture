@@ -309,6 +309,10 @@ msgstr "{broken, plural, one {# ne fonctionne pas} other {# ne fonctionnent pas}
 msgid "{broken, plural, one {# doesn't run} other {# don't run}}"
 msgstr "{broken, plural, one {# ne fonctionne pas} other {# ne fonctionnent pas}}"
 
+#: ../../apps/launcher/src/store.tsx
+msgid "{busy} is still being set up. Play this once it's done."
+msgstr ""
+
 #: ../../apps/launcher/src/downloads.ts
 msgid "{bySetup, plural, one {Update all leaves out # app that updates with its setup program, which waits for you. Update it on its own.} other {Update all leaves out # apps that update with their setup programs, which wait for you. Update them one at a time.}}"
 msgstr "{bySetup, plural, one {Tout mettre à jour laisse de côté # app qui se met à jour avec son programme d'installation, qui vous attend. Mettez-la à jour seule.} other {Tout mettre à jour laisse de côté # apps qui se mettent à jour avec leurs programmes d'installation, qui vous attendent. Mettez-les à jour une par une.}}"
@@ -4843,6 +4847,10 @@ msgstr "Garder les données de cette app dans son dossier (<0>portable.txt</0>)"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Keep this app's saves with my Quiver account"
 msgstr "Conserver les parties de cette app avec mon compte Quiver"
+
+#: ../../apps/launcher/src/port-prepare.tsx
+msgid "Keep using Quiver"
+msgstr ""
 
 #. Settings: description under the Sync folder heading, while it's open
 #: ../../apps/launcher/src/sync-folder-page.tsx

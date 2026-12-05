@@ -309,6 +309,10 @@ msgstr "{broken, plural, other {#명 실행 안 됨}}"
 msgid "{broken, plural, one {# doesn't run} other {# don't run}}"
 msgstr "{broken, plural, other {#명 실행 안 됨}}"
 
+#: ../../apps/launcher/src/store.tsx
+msgid "{busy} is still being set up. Play this once it's done."
+msgstr ""
+
 #: ../../apps/launcher/src/downloads.ts
 msgid "{bySetup, plural, one {Update all leaves out # app that updates with its setup program, which waits for you. Update it on its own.} other {Update all leaves out # apps that update with their setup programs, which wait for you. Update them one at a time.}}"
 msgstr "{bySetup, plural, other {모두 업데이트에서 설치 프로그램으로 업데이트되는 앱 #개는 제외됩니다. 설치 프로그램이 입력을 기다리므로 하나씩 업데이트하세요.}}"
@@ -4843,6 +4847,10 @@ msgstr "이 앱의 데이터를 앱 폴더에 보관(<0>portable.txt</0>)"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Keep this app's saves with my Quiver account"
 msgstr "이 앱의 세이브를 내 Quiver 계정에 보관"
+
+#: ../../apps/launcher/src/port-prepare.tsx
+msgid "Keep using Quiver"
+msgstr ""
 
 #. Settings: description under the Sync folder heading, while it's open
 #: ../../apps/launcher/src/sync-folder-page.tsx
