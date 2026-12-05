@@ -517,12 +517,14 @@ function useFolding(page: { current: HTMLElement | null }) {
       }
       for (const h of root.querySelectorAll<HTMLElement>(HEADINGS)) {
         const part = h.parentElement!;
-        const open = side ? keyOf(h) === shown : !folded.current.has(keyOf(h));
+        // Only the pane's own parts go in the list: a part inside one (Saves' Cloud saves and Sync folder) folds by its heading as above.
+        const inList = side && part.parentElement === pane;
+        const open = inList ? keyOf(h) === shown : !folded.current.has(keyOf(h));
         // Beside the list every part stays folded as it looks (the open one only shown by data-side-open), so nothing in the list moves.
-        const shut = String(side || !open);
+        const shut = String(inList || !open);
         if (part.getAttribute("data-folded") !== shut) part.setAttribute("data-folded", shut);
         if (h.getAttribute("aria-expanded") !== String(open)) h.setAttribute("aria-expanded", String(open));
-        const beside = side && open;
+        const beside = inList && open;
         if (beside !== part.hasAttribute("data-side-open")) part.toggleAttribute("data-side-open", beside);
         if (!beside) {
           part.style.removeProperty("--side-shift");

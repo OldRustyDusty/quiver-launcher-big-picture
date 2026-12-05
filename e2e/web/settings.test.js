@@ -152,6 +152,31 @@ test("beside Settings' parts list, a long line in its column wraps, and the open
   }
 });
 
+test("beside Settings' parts list, the parts inside a part open and fold by their headings", async () => {
+  // Quiver #564: in 4.1 and 4.2, Apps' Saves opened beside the list with its Cloud saves and Sync folder folded shut,
+  // and clicking their headings changed nothing.
+  const s2 = await openApp({ state: installed, width: 1460, height: 900 });
+  try {
+    await s2.page.locator(".topbar button[aria-label='Settings']").click();
+    await s2.page.locator('.settings-nav [data-section="apps"]').click();
+    await s2.page.locator(".settings-pane[data-side-mode] .settings-side-item", { hasText: "Saves" }).hover();
+    const open = s2.page.locator(".settings-section[data-side-open]");
+    await open.waitFor();
+    const sync = open.locator('.settings-section[aria-label="Sync folder"]');
+    const choose = sync.getByRole("button", { name: "Choose folder" });
+    assert.equal(await open.locator('.settings-section[aria-label="Cloud saves"]').getAttribute("data-folded"), "false");
+    assert.ok(await choose.isVisible(), "Sync folder's Choose folder shows");
+    await sync.locator(":scope > h3").click();
+    assert.equal(await sync.getAttribute("data-folded"), "true");
+    assert.ok(await choose.isHidden(), "folded, Choose folder hides");
+    await sync.locator(":scope > h3").click();
+    assert.ok(await choose.isVisible(), "open again, Choose folder shows");
+    assert.ok(await open.isVisible(), "Saves stays open beside the list");
+  } finally {
+    await s2.close();
+  }
+});
+
 test("Downloads, and every section of Settings", async () => {
   assert.equal(await open('button[aria-label="Downloads"]'), "page: Downloads");
   await everything("Downloads");
