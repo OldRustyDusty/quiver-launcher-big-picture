@@ -386,6 +386,12 @@ export function LibraryPage({
   // Each tab's width, measured while it shows, for whether it would fit once it's in More. The tabs' keys, this render's.
   const tabWidths = useRef(new Map<string, number>());
   const tabKeys = useRef<string[]>([]);
+  // More's width for each thing it has named (the open playlist; "" while it says More…), measured while it shows:
+  // with the tabs folded it isn't there to measure. The open tab, this render's.
+  const moreWidths = useRef(new Map<string, number>());
+  const openTab = useRef<string>("all");
+  // How many tabs fitted the last time, and for what room and tabs (fitTabs).
+  const fitted = useRef({ at: "", fit: Infinity });
   const fitTabs = () => {
     const row = tabRow.current;
     const tools = bar.current?.querySelector<HTMLElement>(".library-tools");
@@ -417,13 +423,32 @@ export function LibraryPage({
         : (room - searchWidth) / 2 - 20 - add;
     // A tab and the gap after it (.playlists'); one not yet seen, about a playlist's.
     const widths = tabKeys.current.map((key) => (tabWidths.current.get(look + key) ?? (big ? 180 : 140)) + gap);
+    // More is as wide as what it names: the open playlist, with its menu beside it, when that's among its tabs; else
+    // "More…". Each is measured while it shows and kept, as the tabs' are. Going by the More on the screen alone had a
+    // More that named a long playlist fold the tabs away (not even All fitted beside it), then, with no More left to
+    // measure, a guess at its width bring them back, over and over until React stopped the launcher (issue 701).
+    const more = row?.querySelector<HTMLElement>(".more-tabs");
+    const named = more?.querySelector("select")?.value;
+    if (more && named !== undefined) moreWidths.current.set(look + named, more.offsetWidth);
+    const moreWidth = (name: string) => moreWidths.current.get(look + name) ?? (big ? 140 : 110);
+    // As many as fit with a More that wide beside them.
+    const fitBeside = (moreWide: number) => {
+      let [used, count] = [moreWide + gap, 0];
+      while (count < widths.length && used + widths[count] <= left) used += widths[count++];
+      return count;
+    };
     let fit = widths.length;
     if (widths.reduce((sum, w) => sum + w, 0) > left) {
-      // As many as fit with More beside them.
-      let used = (row?.querySelector<HTMLElement>(".more-tabs")?.offsetWidth ?? (big ? 140 : 110)) + gap;
-      fit = 0;
-      while (fit < widths.length && used + widths[fit] <= left) used += widths[fit++];
+      const open = tabKeys.current.indexOf(openTab.current);
+      fit = fitBeside(moreWidth(""));
+      // The open playlist doesn't fit as a tab, so More names it.
+      if (open >= fit) fit = fitBeside(moreWidth(openTab.current));
     }
+    // For the same room and the same tabs, only ever fewer: whatever a width measured meanwhile says, this settles
+    // rather than going back and forth between two answers, each drawn before the screen is.
+    const at = [room, Math.round(left), look, openTab.current, tabKeys.current.join("\n"), widths.join(" ")].join("|");
+    if (fitted.current.at === at) fit = Math.min(fit, fitted.current.fit);
+    fitted.current = { at, fit };
     setShownTabs(fit);
     // All of them fold into a menu at the tools' start when not even one fits, rather than take a row of their own
     // from a short screen (a Steam Deck's). At 1040 or less the tools have a row of their own anyway.
@@ -654,6 +679,7 @@ export function LibraryPage({
   ];
   // None in the row while they're in the panel: the tools have it to themselves.
   tabKeys.current = panel ? [] : tabs.map(([key]) => key);
+  openTab.current = tab;
   const [inRow, inMore] = [tabs.slice(0, shownTabs), tabs.slice(shownTabs)];
   const playlistName = collection?.name ?? "";
   const playlistMenu = collection && (
