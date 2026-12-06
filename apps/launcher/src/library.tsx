@@ -1113,7 +1113,7 @@ export function LibraryPage({
             <Popover label={t`View options`} icon={<><Palette size={17} /><span className="tool-label">{t({ message: "Customise library", comment: "Shown beside the View options button in the library as the pointer is over it" })}</span></>} role="group" className="tool icon-only view-options-button" panel="view-panel" sheet={t`View options`} opener={viewOpener} reopen={viewReopen} align="end" alignWith=".library-tools">
               {() => <ViewOptions groups={narrow} />}
             </Popover>
-            // Named for a screen reader too: its name is put away until the pointer or the focus is on it (app.css).
+            {/* Named for a screen reader too: its name is put away until the pointer or the focus is on it (app.css). */}
             <button className="primary add-app" aria-label={t`Add an app`} onClick={onAdd}>
               <Plus size={15} />{" "}
               <span className="tool-label">

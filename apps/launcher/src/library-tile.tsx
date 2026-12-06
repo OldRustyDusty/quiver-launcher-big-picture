@@ -400,7 +400,7 @@ const Tile = memo(function Tile({
             </>
           )}
         </div>
-        // Hover shows three icons in a row: App page, Open folder and the menu.
+        {/* Hover shows three icons in a row: App page, Open folder and the menu. */}
         <div className="tile-icons">
           <button type="button" className="tile-icon tile-info" title={t`App page`} onClick={open}>
             <Info size={19} />
