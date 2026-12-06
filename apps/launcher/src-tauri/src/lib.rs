@@ -44,6 +44,8 @@ mod sync_folder;
 mod tray;
 mod update;
 mod v3;
+#[cfg(windows)]
+mod webview2_check;
 mod window_state;
 #[cfg(all(feature = "cef", target_os = "linux"))]
 mod x11_wheel;
@@ -2168,13 +2170,15 @@ mod shortcut_message_tests {
 /// closes. Linux only.
 #[cfg(target_os = "linux")]
 fn add_proton(data: &Data, name: &str, folder: &str, target: &shortcut::Target, icon: Option<&Path>, art: Vec<(String, PathBuf)>, batch: Option<&mut SteamBatch>) -> Result<SteamDone, String> {
-    let existing = steam::existing_desktop(&steam::Launcher::desktop_at(&data.0, folder));
-    // It's already in Steam the way it would be made: leave Steam's files as they are.
-    if matches!(existing, Some((_, false))) {
+    let desktop = steam::Launcher::desktop_at(&data.0, folder);
+    let existing = steam::existing_desktop(&desktop);
+    let mut shortcut = steam::Shortcut::new(name, target, icon);
+    // It's already in Steam the way it would be made: leave Steam's files as they are. One with other launch options
+    // (made before it was given Quiver's prefix, or with other options since) is changed.
+    if matches!(existing, Some((_, false))) && steam::existing_options(&desktop).as_deref() == Some(shortcut.launch_options.as_str()) {
         return Ok(SteamDone::already_there());
     }
     let launcher = steam::Launcher::write_proton(&data.0, folder, name, target, icon)?;
-    let mut shortcut = steam::Shortcut::new(name, target, icon);
     shortcut.shortcut_path = launcher.desktop().to_string_lossy().into_owned();
     shortcut.art = art;
     // Steam reads the grid folder as it loads, so artwork added now shows after a restart; the shortcut itself is already there.
@@ -2189,14 +2193,13 @@ fn add_proton(data: &Data, name: &str, folder: &str, target: &shortcut::Target, 
     }
     // Steam is running: it adds the shortcut itself, at once, and its own write is what lasts.
     let ids = match existing {
-        // One of this app that starts through Quiver: Steam's add can't change it, so a waiting copy writes this one
-        // with its id once Steam closes.
-        Some((id, true)) => {
+        // One of this app that starts through Quiver, or with other launch options: Steam's add can't change it, so
+        // a waiting copy writes this one with its id once Steam closes.
+        Some((id, _)) => {
             shortcut.appid = Some(id);
             queue_or_hold(data, folder, &shortcut, batch)?;
             return Ok(SteamDone::changed_after_restart());
         }
-        Some((id, false)) => vec![id],
         None => match steam::add_now(launcher.desktop()) {
             Ok(()) => steam_ids(&launcher, name),
             // Steam wouldn't take it now: a waiting copy adds it once Steam closes.
@@ -3765,6 +3768,12 @@ pub fn run() {
     #[cfg(desktop)]
     if link.as_deref().is_some_and(links::forward) {
         return;
+    }
+    // No window can open without WebView2: say so rather than close without a word (webview2_check.rs).
+    #[cfg(windows)]
+    if !webview2_check::present() {
+        webview2_check::explain();
+        std::process::exit(1);
     }
     let builder = tauri::Builder::default().manage(links::Links::new(link.as_deref().and_then(links::parse)));
     // Chromium without its sandbox, as WebKitGTK ran here: with it, CEF aborts at start where unprivileged user

@@ -155,7 +155,11 @@ impl Shortcut {
         if target.extract_appimage {
             env.push(("APPIMAGE_EXTRACT_AND_RUN".into(), "1".into()));
         }
-        if !proton {
+        if proton {
+            // Steam's own Proton gives a shortcut a prefix of its own; the one Quiver plays it in keeps the same saves
+            // and settings whichever way it starts.
+            env.extend(target.env.iter().filter(|(k, _)| k == "STEAM_COMPAT_DATA_PATH").cloned());
+        } else {
             env.extend(target.env.iter().cloned());
         }
         env.extend(target.options.env.iter().cloned());
@@ -808,6 +812,21 @@ pub fn existing_desktop(desktop: &Path) -> Option<(u32, bool)> {
     Some((id_in(&m)?, through_quiver(&m)))
 }
 
+/// The launch options Steam keeps for the shortcut of the launcher file at `desktop`: a shortcut made before Quiver
+/// gave Steam's Proton its prefix (issue 694) has other ones, and is changed when it's added again.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+pub fn existing_options(desktop: &Path) -> Option<String> {
+    let (user, _) = account().ok()?;
+    let path = desktop.to_string_lossy().into_owned();
+    let m = shortcut_where(&user, |m| {
+        m.iter().any(|(k, v)| k.eq_ignore_ascii_case("ShortcutPath") && matches!(v, Vdf::Str(p) if *p == path))
+    })?;
+    m.into_iter().find(|(k, _)| k.eq_ignore_ascii_case("LaunchOptions")).and_then(|(_, v)| match v {
+        Vdf::Str(options) => Some(options),
+        _ => None,
+    })
+}
+
 /// The app id Steam already gave this launcher's shortcut, and whether it starts the game through Quiver.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub fn existing(launcher: &Launcher) -> Option<(u32, bool)> {
@@ -1103,9 +1122,9 @@ mod tests {
         assert_eq!(s.exe, "\"/protons/GE/proton\"");
         assert_eq!(s.launch_options, "STEAM_COMPAT_DATA_PATH=/data/proton/G DXVK_HUD=\"fps,gpu load\" gamemoderun %command% \"run\" \"/games/G/game.exe\" -w");
         if cfg!(target_os = "linux") {
-            // Steam's own Proton runs it: the game itself, with only the player's options.
+            // Steam's own Proton runs it: the game itself, in Quiver's prefix (issue 694), with the player's options.
             let s = Shortcut::new("G", &target(true, "-w"), None);
-            assert_eq!((s.exe.as_str(), s.launch_options.as_str(), s.proton), ("\"/games/G/game.exe\"", "-w", true));
+            assert_eq!((s.exe.as_str(), s.launch_options.as_str(), s.proton), ("\"/games/G/game.exe\"", "STEAM_COMPAT_DATA_PATH=/data/proton/G %command% -w", true));
         }
     }
 
