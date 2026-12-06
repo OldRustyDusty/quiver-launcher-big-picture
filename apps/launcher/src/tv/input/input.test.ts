@@ -34,16 +34,31 @@ describe("maps", () => {
     expect(pad("RightThumb")).toBeNull();
   });
 
-  it("follows rebinding: swapped A and B, and a button taken for something TV mode doesn't do", () => {
+  it("follows rebinding: swapped A and B", () => {
     const swapped = swapConfirmBack(DEFAULT_PAD);
     expect([pad("South", swapped), pad("East", swapped)]).toEqual(["back", "accept"]);
     expect(controlFor("accept", swapped, "pad")).toBe("East");
+  });
+
+  it("leaves no action without a control: a button bound to something TV mode doesn't do is TV mode's own again", () => {
+    // View bound to Forward, which TV mode doesn't do: it's still Search here.
     const viewForward = assign(DEFAULT_PAD, "forward", "Select");
-    expect(pad("Select", viewForward)).toBeNull();
-    expect(controlFor("search", viewForward, "pad")).toBeUndefined();
+    expect(pad("Select", viewForward)).toBe("search");
+    expect(controlFor("search", viewForward, "pad")).toBe("Select");
+    // LB given to Forward: still the previous tab here.
+    const bumperForward = assign(DEFAULT_PAD, "forward", "LeftTrigger");
+    expect(pad("LeftTrigger", bumperForward)).toBe("tabPrev");
+    expect(controlFor("tabPrev", bumperForward, "pad")).toBe("LeftTrigger");
+  });
+
+  it("gives an action whose control went to another a usual one left free: Quick action on Start, Menu on X", () => {
     const startQuick = assign(DEFAULT_PAD, "quick", "Start");
     expect(pad("Start", startQuick)).toBe("secondary");
-    expect(pad("West", startQuick)).toBeNull();
+    expect(pad("West", startQuick)).toBe("menu");
+    expect(controlFor("menu", startQuick, "pad")).toBe("West");
+    // Every action has a control, so no hint is ever a "?".
+    const all: InputAction[] = ["accept", "back", "up", "down", "left", "right", "menu", "tabPrev", "tabNext", "details", "secondary", "search", "pagePrev", "pageNext"];
+    expect(all.filter((a) => controlFor(a, startQuick, "pad") === undefined)).toEqual([]);
   });
 
   it("shows a keyboard's shortest key for each action", () => {

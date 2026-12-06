@@ -2,9 +2,10 @@
  * What a press means in TV mode, from the keyboard or a controller. Presses go through the player's bindings
  * (Settings → Controls, spatial.ts) as in the rest of the launcher: Confirm, Back, Quick action, Options, the tabs and
  * the letters keep their buttons here, and the letters' (LT and RT by default) step between the library, Discover and
- * Downloads. TV mode's own controls (Search, Menu, Tab) come on top, where the player hasn't bound them to anything.
+ * Downloads. TV mode's own controls (Search, Menu, Tab) come on top, where the player hasn't bound them to anything TV
+ * mode does; and an action the bindings leave with no control gets a free one (`controls`).
  */
-import { combo, type Action, type Bindings } from "../../spatial";
+import { DEFAULT_KEYS, DEFAULT_PAD, combo, type Action, type Bindings } from "../../spatial";
 
 export type InputAction =
   | "up"
@@ -71,29 +72,63 @@ const KEY_EXTRAS: Record<string, InputAction> = {
   Y: "details",
 };
 
-/** A binding's TV action; one TV mode doesn't do has its own control's, where only scrolling or nothing binds it. */
-function bound(bindings: Bindings, binding: string, extras: Record<string, InputAction>): InputAction | null {
-  const actions = (Object.keys(bindings) as Action[]).filter((a) => bindings[a].includes(binding));
-  for (const a of actions) if (FROM_BINDINGS[a]) return FROM_BINDINGS[a];
-  // Page Up scrolls on the desktop: here it steps along, as it always has.
-  const scrolls = actions.every((a) => a === "scrollUp" || a === "scrollDown");
-  return scrolls ? (extras[binding] ?? null) : null;
+/** Every TV action, in the order an action left without a control is given one: what every screen needs first. */
+const ALL: readonly InputAction[] = ["accept", "back", "up", "down", "left", "right", "menu", "tabPrev", "tabNext", "details", "secondary", "search", "pagePrev", "pageNext"];
+
+/** Each control's TV action: the player's bindings, then TV mode's own controls where those bind nothing TV mode does. */
+function mapped(bindings: Bindings, extras: Record<string, InputAction>): Map<string, InputAction> {
+  const map = new Map<string, InputAction>();
+  for (const a of Object.keys(bindings) as Action[]) {
+    const tv = FROM_BINDINGS[a];
+    if (tv) for (const b of bindings[a]) if (!map.has(b)) map.set(b, tv);
+  }
+  // Forward, Back to top and scrolling aren't TV mode's: a control bound only to those is free here.
+  for (const [b, tv] of Object.entries(extras)) if (!map.has(b)) map.set(b, tv);
+  return map;
 }
 
-export const keyAction = (e: KeyboardEvent, keys: Bindings): InputAction | null => bound(keys, combo(e), KEY_EXTRAS);
+const KINDS = { keys: { defaults: DEFAULT_KEYS, extras: KEY_EXTRAS }, pad: { defaults: DEFAULT_PAD, extras: PAD_EXTRAS } };
+const usual = { keys: mapped(DEFAULT_KEYS, KEY_EXTRAS), pad: mapped(DEFAULT_PAD, PAD_EXTRAS) };
+const seen = { keys: new WeakMap<Bindings, Map<string, InputAction>>(), pad: new WeakMap<Bindings, Map<string, InputAction>>() };
+
+/**
+ * Each control's TV action for these bindings. An action they leave with no control at all (Menu's Start bound to
+ * Forward, the bumpers given to something else) gets one, so every screen can still be reached and its hints never
+ * show "?": its own usual control where that's free, else a usual control the player's bindings left with nothing
+ * (Quick action moved to Start: Menu on X).
+ */
+function controls(bindings: Bindings, kind: "keys" | "pad"): Map<string, InputAction> {
+  const known = seen[kind].get(bindings);
+  if (known) return known;
+  const map = mapped(bindings, KINDS[kind].extras);
+  const has = new Set(map.values());
+  const free = [...usual[kind].keys()].filter((b) => !map.has(b));
+  for (const tv of ALL) {
+    if (has.has(tv)) continue;
+    const own = [...usual[kind]].filter(([b, a]) => a === tv && !map.has(b)).map(([b]) => b);
+    const b = own[0] ?? free.find((f) => !map.has(f));
+    if (b === undefined) continue;
+    map.set(b, tv);
+    has.add(tv);
+  }
+  seen[kind].set(bindings, map);
+  return map;
+}
+
+export const keyAction = (e: KeyboardEvent, keys: Bindings): InputAction | null => controls(keys, "keys").get(combo(e)) ?? null;
 
 /** Controller controls as the Rust side names them (gamepad.rs, gilrs's names): bumpers LeftTrigger, triggers LeftTrigger2. */
-export const padAction = (key: string, pad: Bindings): InputAction | null => bound(pad, key, PAD_EXTRAS);
+export const padAction = (key: string, pad: Bindings): InputAction | null => controls(pad, "pad").get(key) ?? null;
 
 /**
  * The control a hint shows for an action: what the player bound it to, else TV mode's own. On a keyboard, a key
  * without Ctrl or Alt first, TV mode's own before a combination, being shorter to read.
  */
 export function controlFor(action: InputAction, bindings: Bindings, kind: "keys" | "pad"): string | undefined {
-  const extras = kind === "keys" ? KEY_EXTRAS : PAD_EXTRAS;
-  const own = Object.keys(extras).filter((b) => extras[b] === action && bound(bindings, b, extras) === action);
+  const map = controls(bindings, kind);
   const a = ACTION_OF[action];
-  const mine = a ? bindings[a] : [];
+  const mine = (a ? bindings[a] : []).filter((b) => map.get(b) === action);
+  const own = [...map].filter(([b, tv]) => tv === action && !mine.includes(b)).map(([b]) => b);
   if (kind === "pad") return mine[0] ?? own[0];
   const plain = mine.filter((b) => !/^(Ctrl|Alt|Meta)\+/.test(b));
   return plain[0] ?? own.find((b) => !b.includes("+")) ?? mine[0] ?? own[0];
