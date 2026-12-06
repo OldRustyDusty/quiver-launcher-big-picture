@@ -6,6 +6,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { t } from "@lingui/core/macro";
+import { cardSources, warmImage } from "@quiverlauncher/ui";
 import { useTv, useInputHandler } from "../context";
 import { glideTarget, glideTo } from "./glide";
 import type { TvApp } from "../bridge";
@@ -72,6 +73,10 @@ const tileIndex = (target: EventTarget) => {
   return index == null ? null : Number(index);
 };
 
+/** How many rows past those drawn have their art made ready. */
+const WARM_ROWS = 4;
+const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+
 export function GridTab({ tabId, apps, memory, onFocus, onGlobal, back, onDetails, onDownloads, active = true, onEdge, onNearEnd, onGet, onPointerFocus, empty, moreHints = [] }: Props) {
   const { scale, settings, pointer } = useTv();
   const actions = useTileActions(onDownloads, onGet);
@@ -122,6 +127,22 @@ export function GridTab({ tabId, apps, memory, onFocus, onGlobal, back, onDetail
   // scrollTop is to the row below where it is: a row's more drawn at the bottom for it.
   const firstRow = Math.max(0, Math.floor(scrollTop / m.rowH) - 2);
   const lastRow = Math.min(rows - 1, Math.ceil((scrollTop + m.rowH + height) / m.rowH) + 2);
+
+  // The art of the rows next to be drawn, either way, fetched and decoded ahead, away from the page (warmImage): a
+  // row that comes then shows its pictures at once, rather than decoding them as the list glides, which dropped
+  // frames on Discover. The copy each tile asks for (GameTile's cardSources), once per grid.
+  const warmed = useRef(new Set<string>());
+  useEffect(() => {
+    const ahead = [...range(lastRow + 1, Math.min(rows - 1, lastRow + WARM_ROWS)), ...range(Math.max(0, firstRow - WARM_ROWS), firstRow - 1)];
+    for (const r of ahead) {
+      for (const a of apps.slice(r * m.columns, (r + 1) * m.columns)) {
+        const art = a.art.capsule;
+        if (!art || warmed.current.has(art)) continue;
+        warmed.current.add(art);
+        warmImage(cardSources(art, `${Math.round(m.tileW)}px`)[0]);
+      }
+    }
+  }, [firstRow, lastRow, rows, apps, m.columns, m.tileW]);
 
   useInputHandler({
     onAction(action) {
