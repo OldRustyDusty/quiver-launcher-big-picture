@@ -80,6 +80,10 @@ export const runsHere = (asset: Asset, os: Os, arch: string) =>
 export const hasBuildFor = (assets: Asset[], os: Os, arch: string, platform: Os, filter?: string, kind?: "msi" | "files") =>
   bestAssets(assets, os, arch, filter, kind, platform).some((a) => a.os === platform || a.os === "unknown");
 
+/** Whether a release has a build marked for Linux that this computer can install: not only Windows' or unplaced files. */
+export const hasLinuxBuild = (assets: Asset[], arch: string, filter?: string) =>
+  bestAssets(assets, "linux", arch, filter, "files", "linux").some((a) => a.os === "linux");
+
 /**
  * The systems a release's files are marked for, when they're all others: none for one that runs here, or one built for
  * this system on another architecture, whose name wouldn't explain anything.

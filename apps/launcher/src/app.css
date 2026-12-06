@@ -1422,6 +1422,11 @@ button.download { width: 100%; text-align: left; }
 .share-setup-prompt .row { align-items: center; gap: 14px; }
 .share-setup-prompt .button { display: inline-flex; flex: none; align-items: center; gap: 6px; white-space: nowrap; }
 .share-setup-prompt .link-button { flex: none; width: auto; padding: 0; background: none; }
+/* The apps with a Linux version now (linux-build-ui.tsx): each with its two answers beside its name, under it when narrow. */
+.linux-build-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.linux-build-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.linux-build-list strong { flex: 1 1 100%; overflow-wrap: anywhere; }
+.linux-build-list button { flex: 1 1 auto; }
 .correction-form .field { display: grid; gap: 6px; }
 .correction-form textarea { resize: vertical; }
 .correction-form .character-count { margin: -6px 0 0; }

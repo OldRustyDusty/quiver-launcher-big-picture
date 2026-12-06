@@ -68,6 +68,7 @@ import { browseShown, hiddenMatches, toggleHidden, type HiddenView } from "./bro
 import { BrowseTickArea, TickableCard } from "./browse-ticking";
 import { closesOutside } from "./overlay";
 import { OwnCopyChips, OwnCopyPrompt } from "./own-copy-setup";
+import { LinuxBuildNotice, LinuxBuildStrip } from "./linux-build-ui";
 import { ShareSetupPrompt, useShareSetup } from "./share-setup-ui";
 import { copiesNeeded } from "./own-copy";
 import { GameCopiesNotice } from "./own-copy-settings";
@@ -576,6 +577,8 @@ export function App() {
             <UpdateBanner />
             {/* The updates waiting: the library's to offer, not Browse's; in TV mode, the Downloads button's count says so. */}
             {strip && tab === "library" && !tv && <DownloadsStrip onOpen={openDownloads} active={false} />}
+            {/* On Linux: apps on Windows' build that have a Linux one now, whichever way they were updated. */}
+            {tab === "library" && !tv && <LinuxBuildStrip />}
             {/* Bringing over Quiver Launcher 3: Settings has what comes and the choices it takes. */}
             <OldLibrary onOpen={() => open({ kind: "settings", section: "updates", anchor: "v3" })} />
             {/* Once, for a player set up before Game copies: where their ROMs and disc images are. */}
@@ -1813,6 +1816,8 @@ function AppPage({
     <>
       {tab === "overview" && (
         <>
+          {/* A Linux build came out since the player installed Windows' through Wine: first, as it changes how it plays. */}
+          {site && <LinuxBuildNotice entry={entry} />}
           {/* Short, general facts first, over the README, which can run long: beside it, with the column. */}
           {site && !rail && <ProjectDetails entry={entry} detail={detail} source={source} />}
           {/* Under its facts, as on the website: something there wrong or missing, for maintainers to fix. */}

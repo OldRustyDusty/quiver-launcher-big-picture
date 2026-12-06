@@ -326,6 +326,10 @@ msgstr "Версия для {console}"
 msgid "{count, plural, one {# app hidden} other {# apps hidden}}"
 msgstr "{count, plural, one {скрыто # приложение} few {скрыто # приложения} many {скрыто # приложений} other {скрыто # приложения}}"
 
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "{count, plural, one {# app in your library has a Linux version now.} other {# apps in your library have a Linux version now.}}"
+msgstr ""
+
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{count, plural, one {# app, already installed} other {# apps, all already installed}}"
 msgstr "{count, plural, one {# приложение, уже установлено} few {# приложения, все уже установлены} many {# приложений, все уже установлены} other {# приложения, все уже установлены}}"
@@ -710,6 +714,10 @@ msgstr "{name} изменился после того, как у {release} за�
 
 #: ../../apps/launcher/src/port-prepare.tsx
 msgid "{name} couldn't be set up"
+msgstr ""
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "{name} has a Linux version now. Yours is the Windows version."
 msgstr ""
 
 #: ../../apps/launcher/src/library-view.tsx
@@ -2712,6 +2720,7 @@ msgstr ""
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/game-report-prompt.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/own-copy-setup.tsx
 #: ../../apps/launcher/src/port-prepare.tsx
@@ -4865,6 +4874,11 @@ msgstr "Сохраняйте файлы, которые скачивает Quive
 msgid "Keep the token private. When it expires, make a new one and save it here."
 msgstr "Никому не показывайте токен. Когда его срок истечёт, создайте новый и сохраните здесь."
 
+#. Button: stop telling the player this app has a Linux version now; they stay on its Windows version
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Keep the Windows version"
+msgstr ""
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Keep them there for now"
 msgstr "Пока оставить там"
@@ -5116,6 +5130,14 @@ msgstr "Linux и Windows (этот компьютер)"
 #: ../../apps/launcher/src/App.tsx
 msgid "Linux only"
 msgstr "Только Linux"
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Linux version"
+msgstr ""
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Linux versions"
+msgstr ""
 
 #. Library layout, inspired by Steam's: a list of names down the left, the app picked in it open beside it
 #: ../../apps/launcher/src/view.ts
@@ -6090,9 +6112,11 @@ msgid "Not kept yet"
 msgstr "Пока не сохранено"
 
 #. Button: stop asking the player to share their setup of this app
+#. Button: stop telling the player this app has a Linux version now
 #: ../../apps/launcher/src/app-updates.tsx
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/old-library.tsx
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/setup.tsx
@@ -7597,6 +7621,8 @@ msgid "Return to catalog"
 msgstr "Вернуться в каталог"
 
 #. A kind of video
+#. Button: list the apps that have a Linux version now, to switch them
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/media.tsx
 msgid "Review"
 msgstr "Обзор"
@@ -8785,6 +8811,7 @@ msgid "Switch to the catalog's"
 msgstr "Перейти на вариант из каталога"
 
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 msgid "Switch to the Linux version"
 msgstr "Перейти на версию для Linux"
 
@@ -9303,6 +9330,10 @@ msgstr ""
 
 #: ../../apps/launcher/src/port-prepare.tsx
 msgid "There's no log of its setup step."
+msgstr ""
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "These apps have a Linux version now. You have their Windows versions."
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
