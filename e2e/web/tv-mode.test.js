@@ -94,7 +94,8 @@ test("Discover asks the catalog with the account's saved filters, and their orde
     await s2.until(async () => (await selectedTab(s2)) === "All");
     await press(s2, "RightTrigger2");
     await s2.until(async () => (await selectedTab(s2)) === "Discover");
-    await s2.until(() => asked().some((r) => r.includes("projectTypes=tool") && r.includes("sort=name")));
+    // One kind goes as projectType, several as projectTypes (packages/api).
+    await s2.until(() => asked().some((r) => /projectTypes?=tool/.test(r) && r.includes("sort=name")));
 
     // Another order picked here wins over the saved one, and the saved narrowing stays.
     const before = asked().length;
@@ -102,7 +103,7 @@ test("Discover asks the catalog with the account's saved filters, and their orde
     await page.locator(".tv-dropdown").waitFor();
     // Sort, first: from the saved Name A–Z back to Top rated.
     await press(s2, "DPadLeft");
-    await s2.until(() => asked().slice(before).some((r) => r.includes("projectTypes=tool") && r.includes("sort=rating")));
+    await s2.until(() => asked().slice(before).some((r) => /projectTypes?=tool/.test(r) && r.includes("sort=rating")));
   } finally {
     await s2.close();
   }
