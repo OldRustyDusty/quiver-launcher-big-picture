@@ -514,7 +514,7 @@ export function OwnCopyPrompt() {
             {/* Set up the game's own way already (its readme's steps, another version that runs): no more asking at Play. */}
             {!copy?.yours && !busy && (
               <button className="link-button own-copy-already" onClick={setUpAlready}>
-                <CircleCheck size={14} aria-hidden="true" /> {t({ message: "I've already set it up, don't ask again", comment: "Button: the player set up their copy of the game themselves" })}
+                <CircleCheck size={14} aria-hidden="true" /> {t({ message: "I've already set it up / I'll do it myself, don't ask again", comment: "Button: the player set up their copy of the game themselves, or will do it themselves" })}
               </button>
             )}
             {handled.length + queue.length > 1 && <p className="muted small">{t`${handled.length + 1} of ${handled.length + queue.length}`}</p>}

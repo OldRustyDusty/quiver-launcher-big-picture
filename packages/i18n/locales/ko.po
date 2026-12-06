@@ -4292,9 +4292,9 @@ msgstr "Quiver가 이 버전을 차단했다는 것을 이해해요"
 msgid "I understand this release was withdrawn, and I accept the risk"
 msgstr "이 버전이 철회되었다는 것을 이해하고 위험을 감수해요"
 
-#. Button: the player set up their copy of the game themselves
+#. Button: the player set up their copy of the game themselves, or will do it themselves
 #: ../../apps/launcher/src/own-copy-setup.tsx
-msgid "I've already set it up, don't ask again"
+msgid "I've already set it up / I'll do it myself, don't ask again"
 msgstr ""
 
 #. Home button setting: just Quiver Launcher's logo

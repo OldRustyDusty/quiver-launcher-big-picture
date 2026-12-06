@@ -42,7 +42,7 @@ test("I've already set it up stops Play asking for the copy, till Ask me again",
     await play.click();
     const dialog = page.getByRole("dialog", { name: "Set up your copy for Test Port" });
     await dialog.waitFor();
-    await dialog.getByRole("button", { name: "I've already set it up, don't ask again" }).click();
+    await dialog.getByRole("button", { name: "I've already set it up / I'll do it myself, don't ask again" }).click();
     await own.until(async () => (await launches(own)) === 1);
     await dialog.waitFor({ state: "detached" });
     // Remembered: Play starts it at once, and the chip says the player set it up.
@@ -58,7 +58,7 @@ test("I've already set it up stops Play asking for the copy, till Ask me again",
     await dialog.getByText("You set it up yourself, so Quiver doesn't ask for it when you play.").waitFor();
     await dialog.getByRole("button", { name: "Ask me again" }).click();
     await play.click();
-    await dialog.getByRole("button", { name: "I've already set it up, don't ask again" }).waitFor();
+    await dialog.getByRole("button", { name: "I've already set it up / I'll do it myself, don't ask again" }).waitFor();
     assert.equal(await launches(own), 2);
     assert.deepEqual(own.errors, []);
   } finally {
@@ -90,7 +90,7 @@ test("one there that isn't a copy the game takes says so, and offers I've alread
     const dialog = page.getByRole("dialog", { name: "Set up your copy for Test Port" });
     await dialog.getByText(`There's already a file where Test Port reads it. ${problem}`).waitFor();
     await dialog.getByText("If Test Port plays fine with it, choose I've already set it up below, and Quiver won't ask again.").waitFor();
-    await dialog.getByRole("button", { name: "I've already set it up, don't ask again" }).click();
+    await dialog.getByRole("button", { name: "I've already set it up / I'll do it myself, don't ask again" }).click();
     await own.until(async () => (await launches(own)) === 1);
     assert.deepEqual(own.errors, []);
   } finally {
