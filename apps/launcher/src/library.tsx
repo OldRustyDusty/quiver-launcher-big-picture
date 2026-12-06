@@ -2230,7 +2230,8 @@ export function Popover({
               sheet && at.beside
                 ? { left: at.beside.left, top: at.beside.top, maxWidth: `calc(${window.innerWidth / zoom()}px - ${at.beside.left + 12}px)`, maxHeight: `calc(${window.innerHeight / zoom()}px - ${at.beside.top + 12}px - max(env(safe-area-inset-bottom, 0px), var(--pad-hints, 0px)))`, overflowY: "auto" }
                 : sheet
-                ? { left: "auto", right: 12, top: "50%", transform: "translateY(-50%)", maxHeight: `calc(${window.innerHeight / zoom()}px - 24px)`, overflowY: "auto" }
+                ? // No wider than the window (a phone's is narrower than the panel would be) and clear of its system bars: Android's navigation bar is at a side in landscape.
+                  { left: "auto", right: "calc(12px + env(safe-area-inset-right, 0px))", top: "50%", transform: "translateY(-50%)", maxWidth: `calc(${window.innerWidth / zoom()}px - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))`, maxHeight: `calc(${window.innerHeight / zoom()}px - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))`, overflowY: "auto" }
                 : at.point
                 ? { left: Math.max(8, Math.min(at.left, at.left + at.right - 230)), top: Math.max(8, Math.min(at.top, at.top + at.bottom - 380)) }
                 : up

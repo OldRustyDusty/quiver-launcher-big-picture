@@ -10,6 +10,8 @@ html, body { overflow: hidden; }
 .shell {
   --gutter: clamp(24px, 3.5vw, 56px); position: fixed; inset: 0; display: flex; flex-direction: column;
   padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--pad-hints, 0px));
+  /* A phone on its side has its navigation bar (or its camera's cutout) at a side of the window: the top bar and the page stay clear of it. */
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
   /* A top bar too wide for the window, even compacted (top-bar-fit.ts), scrolls sideways to its last buttons. */
   /* Never up and down: the page does that, in its own area, with its own scrollbar. */
   overflow-x: auto; overflow-y: hidden;
@@ -1888,6 +1890,10 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
   .card-preview { grid-template-columns: max-content minmax(150px, 1fr); gap: 10px; }
   .card-sample > .entry-card { zoom: 0.62; }
   .card-sample > .entry-card.wide { width: 250px; }
+}
+/* A phone 360px wide, Wide art: the card at 250px left its boxes less than their 150px, and the panel scrolled sideways with its switches cut off. */
+@media (max-width: 400px) {
+  .card-sample > .entry-card.wide { width: 200px; }
 }
 /* The narrowest phones (320px): no room for the card beside its boxes, so the boxes go under it. */
 @media (max-width: 359px) {
