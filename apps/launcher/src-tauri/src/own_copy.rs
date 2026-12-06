@@ -47,6 +47,12 @@ pub struct SetupFile {
     /// it, as these list one file of a game kept as several (a .cue sheet's .bin) and its kind decides.
     #[serde(default)]
     pub crc32: Vec<CrcDump>,
+    /// A folder will do as well as a file. From a port's own setup file, as is `as_given`.
+    #[serde(default)]
+    pub or_folder: bool,
+    /// Handed to the port as the player chose it: never unpacked, and only its kind checked.
+    #[serde(default)]
+    pub as_given: bool,
 }
 
 /// A known good dump by CRC32 (lowercase hex) and, when the list gives it, its size.
@@ -231,6 +237,9 @@ pub struct Checked {
     pub size: u64,
     /// Its SHA-1, when it was read through: shown when it isn't a dump the app takes.
     pub sha1: Option<String>,
+    /// The file to use in place of the folder that was chosen, when that folder only holds the game's file.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
 }
 fn problem(text: impl Into<String>) -> Checked {
     Checked { problem: Some(text.into()), ..Default::default() }
@@ -269,14 +278,36 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
     if (file.flag.is_some() || file.positional || file.env.is_some()) && file.destination.is_none() && portal_path(path) {
         return problem("The game can't see files picked from there. Pick it from your home folder, a game drive or an SD card.");
     }
-    if file.folder() {
+    // A folder where a file would do as well, holding the game's .nup, .nsp or .xci: that file is the copy. Taken as
+    // the folder, the port looks for a game unpacked in it and finds none.
+    if file.or_folder && !file.as_given && path.is_dir() {
+        let wanted = file.wanted();
+        let mut inside: Vec<PathBuf> = fs::read_dir(path)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.is_file() && p.extension().is_some_and(|e| wanted.iter().any(|w| *w == e.to_string_lossy().to_ascii_lowercase())))
+            .collect();
+        if inside.len() > 1 {
+            return problem("That folder has more than one game file in it. Choose a file… and pick the one for this game.");
+        }
+        if let Some(only) = inside.pop() {
+            let mut checked = check(file, &only, progress);
+            if checked.ok {
+                checked.path = Some(only.to_string_lossy().into_owned());
+            }
+            return checked;
+        }
+    }
+    if file.folder() || (file.or_folder && path.is_dir()) {
         if !path.is_dir() {
             return problem("It needs the game's folder, not a file. Pick the folder your copy is in.");
         }
         if let Some(missing) = file.contains.iter().find(|name| !holds(path, name)) {
             return problem(format!("That folder doesn't have {missing} in it. Pick the folder with your copy of the game."));
         }
-        if file.contains.is_empty() && names_in(path).is_empty() {
+        if file.contains.is_empty() && !file.as_given && names_in(path).is_empty() {
             return problem("That folder is empty. Pick the folder with your copy of the game.");
         }
         return Checked { ok: true, ..Default::default() };
@@ -287,6 +318,9 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
     let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
     let wanted = file.wanted();
     let takes = |e: &str| wanted.iter().any(|w| w == e);
+    if file.as_given {
+        return if wanted.is_empty() || takes(&ext) { Checked { ok: true, ..Default::default() } } else { problem(format!("It needs a {} file.", kinds(&wanted))) };
+    }
     if ARCHIVES.contains(&ext.as_str()) && !takes(&ext) {
         return problem(format!("That's a compressed file (.{ext}). Unpack it first, then pick the game file inside it."));
     }
@@ -314,14 +348,14 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
             Err(e) => return problem(e),
         };
         let dump = file.crc32.iter().find(|d| hashes.matches_crc(d));
-        return Checked { ok: true, verified: dump.is_some(), dump: dump.and_then(|d| d.label.clone()), size: hashes.size, sha1: None, problem: None };
+        return Checked { ok: true, verified: dump.is_some(), dump: dump.and_then(|d| d.label.clone()), size: hashes.size, sha1: None, problem: None, path: None };
     }
     let hashes = match hash(path, file.n64(), progress) {
         Ok(h) => h,
         Err(e) => return problem(e),
     };
     match file.accepted.iter().find(|d| hashes.matches(d)) {
-        Some(dump) => Checked { ok: true, verified: true, dump: dump.label.clone(), size: hashes.size, sha1: Some(hashes.sha1), problem: None },
+        Some(dump) => Checked { ok: true, verified: true, dump: dump.label.clone(), size: hashes.size, sha1: Some(hashes.sha1), problem: None, path: None },
         None => Checked {
             problem: Some("This isn't a copy this game takes. It may be another region or version, or a changed or damaged copy.".into()),
             size: hashes.size,
@@ -329,6 +363,51 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
             ..Default::default()
         },
     }
+}
+
+/// A file or folder of the player's as a setup they share names it (share-setup.ts): what tells it apart, never
+/// what's in it.
+#[derive(Serialize, Debug, PartialEq, Default)]
+pub struct Shared {
+    pub name: String,
+    pub folder: bool,
+    /// For a file: its size and SHA-1, an N64 ROM's as No-Intro lists it.
+    pub size: u64,
+    pub sha1: Option<String>,
+    /// Where it is in the app's folder, with / between, when it's in there.
+    pub inside: Option<String>,
+    /// For a folder: a few of the names in it, to tell the right one by.
+    pub contains: Vec<String>,
+}
+
+/// Names in a shared folder: enough to tell it by, without listing what the player keeps.
+const SHARED_NAMES: usize = 4;
+
+/// Reads the player's file or folder for a setup they share. A file is read through once (`progress`: read, of how
+/// much); a folder is only listed.
+pub fn shared(app: Option<&Path>, path: &Path, progress: &dyn Fn(u64, u64)) -> Result<Shared, String> {
+    if !path.exists() {
+        return Err("That file isn't there any more.".into());
+    }
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).ok_or("Pick a file or a folder, not a whole drive.")?;
+    let real = |p: &Path| fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let inside = app.and_then(|dir| {
+        let rest = real(path).strip_prefix(real(dir)).ok()?.to_path_buf();
+        let parts: Vec<String> = rest.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+        (!parts.is_empty()).then(|| parts.join("/"))
+    });
+    if path.is_dir() {
+        let mut names: Vec<String> = fs::read_dir(path).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| !n.starts_with('.')).collect();
+        names.sort_by_key(|n| n.to_lowercase());
+        names.truncate(SHARED_NAMES);
+        return Ok(Shared { name, folder: true, inside, contains: names, ..Default::default() });
+    }
+    let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    let hashes = hash(path, N64.contains(&ext.as_str()), progress)?;
+    if hashes.size == 0 {
+        return Err("That file is empty.".into());
+    }
+    Ok(Shared { name, folder: false, size: hashes.size, sha1: Some(hashes.big.map(|b| b.0).unwrap_or(hashes.sha1)), inside, contains: vec![] })
 }
 
 /// The kinds of file a copy can be, for a player: ".z64, .n64 or .v64".
@@ -356,7 +435,7 @@ pub fn unpacked_dir(file: &SetupFile, app: &Path) -> Result<PathBuf, String> {
 /// Whether `path` is an archive the copy is packed in, for Quiver to unpack first: a .zip, .7z or .rar the app
 /// doesn't read itself.
 pub fn packed(file: &SetupFile, path: &Path) -> bool {
-    if file.folder() || !path.is_file() {
+    if file.folder() || file.as_given || !path.is_file() {
         return false;
     }
     let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
@@ -369,11 +448,11 @@ pub fn packed(file: &SetupFile, path: &Path) -> bool {
 /// the error says so for the player, and nothing is left unpacked.
 pub fn unpack(file: &SetupFile, archive: &Path, into: &Path) -> Result<Vec<Found>, String> {
     if into.symlink_metadata().is_ok() {
-        fs::remove_dir_all(into).map_err(|e| format!("Couldn't clear away the copy unpacked before: {e}"))?;
+        clear_away(into).map_err(|e| format!("Couldn't clear away the copy unpacked before: {e}"))?;
     }
     let name = archive.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let failed = |text: String| {
-        let _ = fs::remove_dir_all(into);
+        let _ = clear_away(into);
         text
     };
     crate::install::extract(archive, &name, into).map_err(|e| failed(format!("Couldn't unpack that compressed file: {e}")))?;
@@ -413,21 +492,66 @@ fn inside(wanted: &[String], dir: &Path, depth: usize, found: &mut Vec<Found>) {
 }
 
 /// After `place`: a copy unpacked from an archive (in `unpacked_dir`) that went where the app reads it is there now,
-/// a hard link or a copy of its own, so the unpacked one goes. One the app is only told of (by flag or variable), or
-/// picks itself, stays where it was unpacked, and that's where it's placed.
+/// a hard link or a copy of its own, so the unpacked one goes, and with it the folder of unpacked copies when no other
+/// copy is in it. One the app is only told of (by flag or variable), or picks itself, stays where it was unpacked, and
+/// that's where it's placed. A copy from anywhere else takes the place of one unpacked for it before, which goes too.
 pub fn settle(file: &SetupFile, copy: &Path, app: &Path, placed: Option<PathBuf>) -> Option<PathBuf> {
     let Ok(dir) = unpacked_dir(file, app) else { return placed };
-    if !copy.starts_with(&dir) {
-        return placed;
+    let placed = match placed {
+        None if copy.starts_with(&dir) => return Some(copy.to_path_buf()),
+        Some(to) if to.starts_with(&dir) => return Some(to),
+        placed => placed,
+    };
+    // Nothing the copy is read from is in it now: what it was placed from is a hard link or a copy away from it.
+    let _ = clear_away(&dir);
+    placed
+}
+
+/// What was unpacked for a copy, taken away when the player doesn't go on with it (closes Quiver's questions about the
+/// copy without one placed, or says it's set up their own way): unless `keep`, the copy the game has now, is in it.
+pub fn drop_unpacked(file: &SetupFile, app: &Path, keep: Option<&Path>) -> Result<(), String> {
+    let dir = unpacked_dir(file, app)?;
+    if keep.is_some_and(|k| !k.as_os_str().is_empty() && k.starts_with(&dir)) {
+        return Ok(());
     }
-    match placed {
-        Some(to) => {
-            if !to.starts_with(&dir) {
-                let _ = fs::remove_dir_all(&dir);
-            }
-            Some(to)
+    clear_away(&dir).map_err(|e| format!("Couldn't clear away the copy unpacked from its compressed file: {e}"))
+}
+
+/// Takes away `dir`, a folder in the folder of unpacked copies (`UNPACKED`), and that folder too when it's left empty.
+/// Read-only files in it go as well (a RAR unpacks some read-only, which Windows won't remove otherwise). Links in it
+/// go as links: what they lead to is never touched. Nothing at all goes outside the folder of unpacked copies.
+fn clear_away(dir: &Path) -> io::Result<()> {
+    let Some(parent) = dir.parent().filter(|p| p.file_name().is_some_and(|n| n == UNPACKED)) else {
+        return Err(io::Error::other("not an unpacked copy"));
+    };
+    let result = match dir.symlink_metadata() {
+        Ok(_) if is_link(dir) => remove_link(dir).map_err(io::Error::other),
+        Ok(_) => {
+            unlock(dir);
+            fs::remove_dir_all(dir)
         }
-        None => Some(copy.to_path_buf()),
+        Err(_) => Ok(()),
+    };
+    // Only when empty: another copy the app takes may still be unpacked there.
+    if !is_link(parent) {
+        let _ = fs::remove_dir(parent);
+    }
+    result
+}
+
+/// Clears the read-only flag on everything in `dir`, without following links out of it.
+fn unlock(dir: &Path) {
+    let Ok(entries) = fs::read_dir(dir) else { return };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if is_link(&path) {
+            continue;
+        }
+        if path.is_dir() {
+            unlock(&path);
+        } else {
+            crate::install::writable(&path);
+        }
     }
 }
 
@@ -856,6 +980,70 @@ mod tests {
     fn none(_: u64, _: u64) {}
 
     #[test]
+    fn a_shared_file_is_named_by_its_hash_and_where_it_is_in_the_app() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = dir.path().join("app");
+        fs::create_dir_all(app.join("roms")).unwrap();
+        // A ROM in another byte order is shared by the hash No-Intro lists.
+        let mut swapped = rom();
+        for pair in swapped.chunks_mut(2) {
+            pair.swap(0, 1);
+        }
+        let inside = app.join("roms").join("game.v64");
+        fs::write(&inside, &swapped).unwrap();
+        let got = shared(Some(&app), &inside, &none).unwrap();
+        assert_eq!(got, Shared { name: "game.v64".into(), folder: false, size: 256, sha1: Some(sha1_of(&rom())), inside: Some("roms/game.v64".into()), contains: vec![] });
+        // Kept elsewhere: no place in the app.
+        let outside = dir.path().join("disc.iso");
+        fs::write(&outside, b"a disc image").unwrap();
+        let got = shared(Some(&app), &outside, &none).unwrap();
+        assert_eq!((got.inside, got.sha1), (None, Some(sha1_of(b"a disc image"))));
+        // A folder is listed, not read: a few names, hidden ones left out.
+        for name in ["e", "d", "c", "b", "a", ".hidden"] {
+            fs::write(app.join("roms").join(name), "x").unwrap();
+        }
+        let got = shared(Some(&app), &app.join("roms"), &none).unwrap();
+        assert_eq!((got.folder, got.sha1, got.inside.as_deref(), got.contains), (true, None, Some("roms"), vec!["a".to_string(), "b".into(), "c".into(), "d".into()]));
+        fs::write(&outside, b"").unwrap();
+        assert!(shared(None, &outside, &none).is_err());
+        assert!(shared(None, &dir.path().join("gone"), &none).is_err());
+    }
+
+    #[test]
+    fn takes_a_folder_or_a_file_where_either_will_do_and_some_as_given() {
+        let dir = tempfile::tempdir().unwrap();
+        let (folder, nsp, zip) = (dir.path().join("extracted"), dir.path().join("g.nsp"), dir.path().join("f.zip"));
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::write(&nsp, "x").unwrap();
+        std::fs::write(&zip, "").unwrap();
+        let ok = |f: &SetupFile, p: &Path| check(f, p, &|_, _| {}).ok;
+        let either = SetupFile { extensions: vec!["nsp".into()], or_folder: true, ..Default::default() };
+        assert!(ok(&either, &nsp));
+        assert!(!ok(&either, &folder));
+        std::fs::write(folder.join("main"), "x").unwrap();
+        assert!(ok(&either, &folder));
+        assert!(!ok(&SetupFile { or_folder: false, ..either.clone() }, &folder));
+        // A folder that only holds the game's file stands for that file; one with two of them can't say which.
+        let holder = dir.path().join("Some Game [0100F43008C44000]");
+        std::fs::create_dir(&holder).unwrap();
+        std::fs::write(holder.join("Some Game.NSP"), "x").unwrap();
+        let checked = check(&either, &holder, &|_, _| {});
+        assert!(checked.ok);
+        assert_eq!(checked.path.as_deref().map(Path::new), Some(holder.join("Some Game.NSP").as_path()));
+        assert_eq!(check(&either, &nsp, &|_, _| {}).path, None);
+        std::fs::write(holder.join("Other.nsp"), "x").unwrap();
+        assert!(!ok(&either, &holder));
+        // As given: an empty file, a .zip and an empty folder are the port's to judge; another kind isn't.
+        let given = SetupFile { extensions: vec!["zip".into()], as_given: true, ..Default::default() };
+        assert!(ok(&given, &zip));
+        assert!(!ok(&given, &nsp));
+        assert!(!ok(&given, &folder));
+        assert!(!packed(&SetupFile { as_given: true, ..Default::default() }, &zip));
+        std::fs::remove_file(folder.join("main")).unwrap();
+        assert!(ok(&SetupFile { kind: Some("folder".into()), as_given: true, ..Default::default() }, &folder));
+    }
+
+    #[test]
     fn crc32_dumps_verify_a_copy_but_never_refuse_one() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("game.iso");
@@ -1117,8 +1305,49 @@ mod tests {
         assert_eq!(placed, app.join("baserom.us.z64"));
         assert_eq!(fs::read(&placed).unwrap(), rom());
         assert!(!into.exists());
+        // No other copy unpacked: the folder they're unpacked into goes too, leaving the game's folder as it was.
+        assert!(!app.join(UNPACKED).exists());
         // The player's archive is theirs: never touched.
         assert!(archive.is_file());
+    }
+
+    #[test]
+    fn what_was_unpacked_goes_when_the_player_doesnt_go_on_with_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = dir.path().join("app");
+        fs::create_dir_all(&app).unwrap();
+        let archive = dir.path().join("game.zip");
+        zip_of(&archive, &[("Game.z64", &rom()), ("docs/readme.txt", b"hi")]);
+        let (file, other) = (rom_file(&sha1_of(&rom())), SetupFile { id: "other".into(), ..rom_file("x") });
+        let into = unpacked_dir(&file, &app).unwrap();
+        unpack(&file, &archive, &into).unwrap();
+        // Another copy the app takes, unpacked too, stays.
+        let theirs = unpacked_dir(&other, &app).unwrap();
+        unpack(&other, &archive, &theirs).unwrap();
+        // Read-only, as a RAR can unpack it: it goes all the same.
+        let mut ro = fs::metadata(into.join("Game.z64")).unwrap().permissions();
+        ro.set_readonly(true);
+        fs::set_permissions(into.join("Game.z64"), ro).unwrap();
+        // A file outside, linked from what was unpacked: the link goes, never the file.
+        let outside = dir.path().join("keep.txt");
+        fs::write(&outside, b"mine").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&outside, into.join("docs/link")).unwrap();
+        // The game's copy is in it: it stays.
+        drop_unpacked(&file, &app, Some(&into.join("Game.z64"))).unwrap();
+        assert!(into.join("Game.z64").is_file());
+        drop_unpacked(&file, &app, Some(&dir.path().join("elsewhere.z64"))).unwrap();
+        assert!(!into.exists());
+        assert!(theirs.is_dir() && app.join(UNPACKED).is_dir());
+        assert_eq!(fs::read(&outside).unwrap(), b"mine");
+        // A copy from elsewhere placed in its stead: the one unpacked before for it goes, and the folder with the last.
+        let elsewhere = dir.path().join("Other.z64");
+        fs::write(&elsewhere, rom()).unwrap();
+        assert_eq!(settle(&other, &elsewhere, &app, Some(app.join("x.z64"))), Some(app.join("x.z64")));
+        assert!(!app.join(UNPACKED).exists());
+        assert!(archive.is_file() && elsewhere.is_file() && app.is_dir());
+        // Nothing unpacked: nothing to do.
+        drop_unpacked(&file, &app, None).unwrap();
     }
 
     #[test]

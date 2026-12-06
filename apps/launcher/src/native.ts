@@ -40,6 +40,10 @@ export type OldApp = {
   hidden?: boolean;
   /** Its picture in 3.x: a file on this computer the player chose, or an https address. */
   icon?: string;
+  /** The Wine prefix or Proton compatdata folder 3.x ran it in (Linux): relative when it's in the app's folder. */
+  prefix?: string;
+  /** What 3.x ran it with there: "wine", else the Proton the player chose for it. */
+  runner?: string;
 };
 /** A file or folder to ask for in the page's own browser (file-picker.tsx). */
 export type PickAsk = { id: number; folder: boolean; title: string; dir?: string | null; extensions: string[] };
@@ -171,6 +175,8 @@ export type LaunchOptions = {
   runner?: { kind: "direct" } | { kind: "wine" } | { kind: "proton"; path: string };
   /** What Settings runs every Windows program with on Linux, where the app has no runner of its own (never saved with an app). */
   windowsRunner?: WindowsRunner;
+  /** The Wine prefix (a Proton's compatdata folder) to run it in on Linux, in place of the one Quiver keeps: relative when it's in the app's folder. */
+  prefix?: string;
   /** As Steam takes them: `NAME=value` first sets the environment, `%command%` is where the game goes, otherwise arguments. */
   command?: string;
   /** The programs Play starts, relative to the app's folder: with more than one, Play asks which. The launcher itself reads only `executable`. */
@@ -179,11 +185,29 @@ export type LaunchOptions = {
   copies?: LaunchCopy[];
   /** The port's own setup file as the catalog has it (port-setup.ts), for what it starts its program with; never saved. */
   setupFile?: string;
+  /**
+   * A port with its own setup file opens its own launcher window first: started as Play starts it, without what tells
+   * it to skip that window (port_setup.rs's `with_own_launcher`). Saved, the app's own choice (unset: Settings' `openOwnLauncher`); Play passes
+   * the one it goes by.
+   */
+  ownLauncher?: boolean;
 };
 /** One of the player's copies, and how the game is told where it is: after `flag`, on its own (`positional`), or in `env`. */
 export type LaunchCopy = { flag?: string; positional?: boolean; env?: string; portInput?: string; path: string };
 /** The port's own setup step (port_prepare.rs), when Play runs it first: what it makes, as the port says. */
 export type PrepareAsk = { label: string | null };
+/** A file the port's own setup step needs that the player hasn't given (port_prepare.rs). */
+export type MissingInput = {
+  id: string;
+  label: string;
+  help: string | null;
+  folder: boolean;
+  orFolder: boolean;
+  asGiven: boolean;
+  extensions: string[];
+};
+/** A file the setup step says is wrong, why (in the port's words, or empty), and what to ask for again. */
+export type WrongInput = { id: string; reason: string; input: MissingInput };
 /** How far the setup step has got: 0 to 1 when it said, and what it's doing. */
 export type PrepareProgress = { id: string; fraction: number | null; text: string };
 /** Why the setup step didn't finish. */
@@ -198,6 +222,8 @@ export type PrepareFailed = {
   hint: string | null;
   /** It never started: why. */
   problem: string | null;
+  /** The file it says is wrong, when it's one the player chooses. */
+  wrong?: WrongInput | null;
 };
 /** What checking the player's copy found (own_copy.rs). */
 export type CheckedCopy = {
@@ -208,6 +234,19 @@ export type CheckedCopy = {
   problem?: string | null;
   size: number;
   sha1?: string | null;
+  /** The game's file, when the folder chosen only holds it: used in place of the folder. */
+  path?: string;
+};
+/** A file or folder of the player's as a setup they share names it (own_copy.rs): never what's in it. */
+export type SharedCopy = {
+  name: string;
+  folder: boolean;
+  size: number;
+  sha1?: string | null;
+  /** Where it is in the app's folder, with / between, when it's in there. */
+  inside?: string | null;
+  /** For a folder: a few of the names in it. */
+  contains: string[];
 };
 /** How far checking or putting a copy in place has got. */
 export type CopyProgress = { id: string; step: "check" | "place"; done: number; total: number };
@@ -284,6 +323,8 @@ export type SavesOf = {
   folder: string;
   dir?: string;
   wine: boolean;
+  /** The prefix the player chose for it in Launch options. */
+  prefix?: string;
   /** The catalog's places for its saves. */
   locations: { root: string; path: string; os?: string[] }[];
   version?: string;
@@ -313,7 +354,9 @@ export type SavesCloud = {
   synced?: string | null;
   /** The player switched cloud saves off for this app. */
   off: boolean;
-  os: "windows" | "linux" | "macos";
+  os: "windows" | "linux" | "macos" | "android";
+  /** The player said this app's saves load on any system. */
+  anywhere?: boolean;
 };
 /** An app's saves beside its backups in the sync folder (sync-folder.ts). */
 export type SavesFolder = {
@@ -326,6 +369,8 @@ export type SavesFolder = {
   there: boolean;
   /** The folder's backups of the app, newest first. The first arrived whole. */
   copies: SaveBackup[];
+  /** The player said this app's saves load on any system. */
+  anywhere?: boolean;
 };
 /** What the sync folder holds for one app. `label`: what its folder there is called. */
 export type SyncFolderApp = { id: string; label: string; copies: number; size: number; newest: SaveBackup };
@@ -338,8 +383,19 @@ export type SavesInfo = {
   backups: SaveBackup[];
   /** The player switched cloud saves off for this app. */
   cloudOff?: boolean;
+  /** The player said this app's saves load on any system, where the catalog doesn't say so. */
+  anywhere?: boolean;
   /** Signs that the places hold more than saves, for the tab to ask about (saves.rs `looks`). */
   look?: SavesLook | null;
+  /** Android only: what stands between Quiver and the app's saves, which Android keeps from other apps. */
+  device?: {
+    /** A place is in the device's shared storage, and Quiver may not read it yet (all files access). */
+    needsFiles: boolean;
+    /** A place is in the folder the app offers Android's file picker, and none is picked (or Android took it back). */
+    needsPick: boolean;
+    /** The picked folder's name. */
+    picked?: string | null;
+  };
 };
 /** Signs that a backup holds more than saves, and what filled it most. */
 export type SavesLook = { reasons: ("big" | "many" | "media" | "tooBig")[]; bytes: number; files: number; kinds: { ext: string; share: number }[] };
@@ -388,6 +444,9 @@ export const native = {
   /** Starts an app; `id` names it in `onAppClosed` once it closes. `presence` is what Discord shows the player playing while it runs. */
   launch: (id: string | undefined, folder: string, dir: string | undefined, preferred: string[], wine: boolean, program?: string, launch?: LaunchOptions, presence?: DiscordGame) =>
     invoke<void>("launch", { id, folder, dir, preferred, wine, program, launch, presence }),
+  /** Whether the app's port has its own setup file, in its folder or as the catalog has it (port_setup.rs). */
+  portSetupPresent: (folder: string, dir: string | undefined, setupFile: string | undefined) => invoke<boolean>("port_setup_present", { folder, dir, setupFile }),
+  portPrepareMissing: (folder: string, dir: string | undefined, launch: LaunchOptions) => invoke<MissingInput[]>("port_prepare_missing", { folder, dir, launch }),
   /** The port's own setup step, when Play should run it before the game (port_prepare.rs). */
   portPrepareNeeded: (folder: string, dir: string | undefined, launch: LaunchOptions) => invoke<PrepareAsk | null>("port_prepare_needed", { folder, dir, launch }),
   /** Runs it, as Play would run the game; fails with a PrepareFailed. */
@@ -401,6 +460,11 @@ export const native = {
   setDiscordPresence: (enabled: boolean, texts: { idle: string; button: string }) => invoke<void>("set_discord_presence", { enabled, texts }),
   /** An app started with an id has closed, after running this long; one a shortcut started says how it ended. */
   onAppClosed: (handler: (p: Closed) => void) => listen<Closed>("app-closed", (e) => handler(e.payload)),
+  /**
+   * Android: asks for the app the last run of Quiver started, when Android closed that run before the player came
+   * back. It comes as `onAppClosed`, once. Nothing comes elsewhere.
+   */
+  playedWhileClosed: () => invoke<void>("played_while_closed"),
   /** An app the launcher started closed with an error right after starting, or crashed (game_log.rs). */
   onAppFailed: (handler: (p: GameFailure) => void) => listen<GameFailure>("app-failed", (e) => handler(e.payload)),
   /** The end of what an app (by its id) last wrote as it ran, for a report of it; empty when it wrote nothing. */
@@ -446,6 +510,10 @@ export const native = {
   savesRemove: (id: string, name: string) => invoke<void>("saves_remove", { id, name }),
   /** The folder the player says an app saves in, or none to go back to Quiver's choice. */
   savesChoose: (of: SavesOf, path?: string) => invoke<SavesInfo | null>("saves_choose", { of, path }),
+  /** Android: asks the player to let Quiver read the device's shared storage. Resolves once they're back. */
+  savesFilesAsk: (of: SavesOf) => invoke<SavesInfo | null>("saves_files_ask", { of }),
+  /** Android: the player picks the app's save folder in Android's file picker. Rejects with "cancelled" when they back out. */
+  savesPick: (of: SavesOf) => invoke<SavesInfo | null>("saves_pick", { of }),
   savesOpen: (of: SavesOf, template: string) => invoke<void>("saves_open", { of, template }),
   /** Before an app starts: notes what's in its likely save places, so `savesPlayed` can tell where it saved. */
   savesWatch: (of: SavesOf) => invoke<void>("saves_watch", { of }),
@@ -458,6 +526,8 @@ export const native = {
   /** Remembers that saves with this checksum match the account's newest copy. */
   savesSynced: (of: SavesOf, hash: string | null) => invoke<void>("saves_synced", { of, hash }),
   savesCloudOff: (of: SavesOf, off: boolean) => invoke<void>("saves_cloud_off", { of, off }),
+  /** Says whether one app's saves load on any system, for when the catalog doesn't say. */
+  savesAnywhere: (of: SavesOf, anywhere: boolean) => invoke<void>("saves_anywhere", { of, anywhere }),
   /** Sends one backup to the link the site signed for it. */
   savesUpload: (id: string, name: string, url: string, headers: Record<string, string>) => invoke<void>("saves_upload", { id, name, url, headers }),
   /** Downloads a copy from the account and takes it in among the app's backups, where `savesRestore` can put it back. */
@@ -566,6 +636,8 @@ export const native = {
   /** `bypass` names the game itself in the shortcut instead of starting it through Quiver (no cloud saves). */
   addToSteam: (request: ShortcutRequest, bypass = false) => invoke<string>("add_to_steam", { request, bypass }),
   addSelectedToSteam: (requests: ShortcutRequest[], bypass = false) => invoke<string>("add_selected_to_steam", { requests, bypass }),
+  /** How far Add selected to Steam has got: games ready of the selection's. */
+  onSteamProgress: (handler: (p: { done: number; total: number }) => void) => listen<{ done: number; total: number }>("steam-progress", (e) => handler(e.payload)),
   /** Quiver Launcher itself as a non-Steam game, with its own artwork; says what happened. */
   addQuiverToSteam: () => invoke<string>("add_quiver_to_steam"),
   openUrl: (url: string) => invoke<void>("open_url", { url }),
@@ -647,6 +719,8 @@ export const native = {
   automaticRunner: () => invoke<string | null>("automatic_runner"),
   /** Asks for a Proton folder the launcher didn't find. */
   pickProton: () => invoke<string | null>("pick_proton"),
+  /** A prefix Quiver Launcher 3 kept in an app's folder: where it is, and whether it's Wine's own and not a Proton's. */
+  oldPrefix: (folder: string, dir?: string) => invoke<[string, boolean] | null>("old_prefix", { folder, dir }),
   controllers: () => invoke<string[]>("controllers"),
   onControllers: (handler: (names: string[]) => void) => listen<string[]>("pads", (e) => handler(e.payload)),
   controllerLabels: () => invoke<PadLabels | null>("controller_labels"),
@@ -664,7 +738,12 @@ export const native = {
    */
   unpackCopy: (folder: string, dir: string | undefined, file: SetupFile, path: string) =>
     invoke<{ path: string; size: number }[] | null>("unpack_copy", { folder, dir, file, path }),
+  /** Takes away what unpackCopy unpacked for a copy the player didn't go on with, unless `keep` (the copy the game has now) is in it. */
+  dropUnpackedCopy: (folder: string, dir: string | undefined, file: SetupFile, keep?: string) =>
+    invoke<void>("drop_unpacked_copy", { folder, dir, file, keep: keep || null }),
   checkCopy: (file: SetupFile, path: string) => invoke<CheckedCopy>("check_copy", { file, path }),
+  /** Reads a file or folder for a setup the player shares: its progress comes as a copy's does, under the id "shared". */
+  sharedCopy: (folder: string, dir: string | undefined, path: string) => invoke<SharedCopy>("shared_copy", { folder, dir, path }),
   /**
    * Puts a checked copy where the app reads it; where it went, or null when the app is told by flag or variable. One
    * unpacked from an archive that goes nowhere else is placed where it was unpacked.

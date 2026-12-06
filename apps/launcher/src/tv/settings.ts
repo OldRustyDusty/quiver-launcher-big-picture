@@ -9,7 +9,7 @@ export type ConsoleTabOrder = "manufacturerThenYear" | "gameCount" | "alphabetic
 import type { LibrarySort } from "../sort";
 
 /** The launcher's sorts TV mode's library tabs offer (sort.ts): they hold installed games, so not installed first or last. */
-export const TV_SORTS = ["name", "game", "released", "released-new", "played", "installed-at", "playtime", "added", "updated"] as const satisfies readonly LibrarySort[];
+export const TV_SORTS = ["name", "game", "released", "released-new", "played", "installed-at", "playtime", "rating", "added", "updated"] as const satisfies readonly LibrarySort[];
 export type TvSort = (typeof TV_SORTS)[number];
 /** After Get in Discover: stay there (get several in a row), or go to the game in the library. */
 export type AfterGet = "stay" | "library";

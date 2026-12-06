@@ -1,32 +1,34 @@
-import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { isDivider, isPageButton, TopBarMenu, topBarLabel, topBarOrder, topBarShows, type TopBarButton } from "./top-bar-buttons";
-import { ArrowUpDown, Filter, ArrowLeft, ArrowUp, Save, ChevronDown, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun } from "lucide-react";
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { abbreviatedConsole } from "./group";
+import { isDivider, isPageButton, TopBarMenu, topBarHidden, topBarLabel, topBarOrder, topBarShows, type TopBarButton } from "./top-bar-buttons";
+import { ArrowUpDown, Filter, ArrowLeft, ArrowUp, Save, ChevronDown, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Palette, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Share2, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, SquareMenu, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun } from "lucide-react";
 import { ApiError, type AppQuery, type Asset, type Entry, type GameMatch, type Os, type Page, type ProjectType } from "@quiverlauncher/api";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import { i18n } from "@quiverlauncher/i18n";
 import type { MessageDescriptor } from "@lingui/core";
-import { Artwork, OS_NAMES, PlatformIcons, ReleaseBadge, SourcedImage, cardSources, tagLabel, warmImage } from "@quiverlauncher/ui";
-import { PORTABLE_FILE, availableOn, canGet, catalogOs, declinedUpdate, earlyGetOffer, earlyOffer, filesAddable, folderNameOf, hasUpdate, locatable, movable, noProgram, pulledVerified, renamable, rootOf, samePath, setupBatch, skipped, stillWaiting, tvModeOn, updateFor, updatesByItself, updatesOf, useJob, useLauncher, KeptLauncher, versionKnown, type AppMove, type Choice, type SetupAsking } from "./store";
+import { Artwork, OS_NAMES, PlatformIcons, ReleaseBadge, SourcedImage, cardSources, warmImage } from "@quiverlauncher/ui";
+import { PORTABLE_FILE, availableOn, canGet, catalogOs, declinedUpdate, earlyGetOffer, earlyOffer, filesAddable, folderNameOf, hasUpdate, locatable, movable, noProgram, pulledVerified, renamable, rootOf, samePath, setupBatch, skipped, stillWaiting, tvModeOn, updateFor, updatesByItself, updatesOf, useJob, useLauncher, KeptLauncher, versionKnown, type AppMove, type Install, type Choice, type SetupAsking } from "./store";
 import { TabPrompt } from "./pad-hints";
 import { TabScroller } from "./tab-scroller";
 import { Dialog, FilterPill, LibraryPage, MultiPill, Popover, consoleOptions, filterLabel, pickedLabel, projectTypeOptions, withOverrides, type MultiOption } from "./library";
 import { BrowseCardOptions, browseCardSource, useBrowseCards, useLibraryView, useSidebarFits } from "./library-view";
 import { DownloadsButton, DownloadsPage, DownloadsStrip, SidebarDownloads } from "./downloads-page";
-import { VersionsDialog, PanelFormHead, ProjectDetails, isFeatureTag, Readme, ReleasesTab, RepositoryLink, Shortcuts, Consoles, Tags, Versions, checkingOf, foldersOn, hoursFrom, prefetchHistory, scanText, useAppDetail, useListed, useReleaseHistory, useReleases } from "./detail";
+import { VersionsDialog, PanelFormHead, ProjectDetails, Readme, ReleasesTab, RepositoryLink, Shortcuts, Consoles, Tags, Versions, checkingOf, foldersOn, hoursFrom, prefetchHistory, scanText, useAppDetail, useListed, useReleaseHistory, useReleases } from "./detail";
 import { UpdateBanner, useUpdateCheck } from "./update";
 import { useAnnouncementsCheck } from "./announcements";
 import { AnnouncementBanner, AnnouncementsButton, AnnouncementsDialog, useTidyDismissals } from "./announcements-ui";
-import { LaunchOptionsButton, outsideFolder } from "./launch-options";
+import { LaunchOptionsButton, opensOwnLauncher, outsideFolder, ownLauncherAction, useOwnLauncher } from "./launch-options";
 import { AddFilesButton, AddFilesDialogBody } from "./app-files";
 import { versionLabel, wayOffLabel } from "./versions";
 import { FeedbackBox, FeedbackTab, HowItRuns, useOwnFeedback, type Intent } from "./feedback";
 import { CommunityButton, CommunityPage, DiscussionNavProvider, DiscussionsTab, ThreadDetails, useDiscussionCount, useDiscussionsAhead, useThread } from "./discussions";
 import { useWiderThan } from "./wide";
 import { CorrectionStatusPanel, useReportProblem } from "./correction";
-import { GamePage, GamesSection, gameVersionLabel, type GameLink } from "./game";
+import { GamePage, GamesSection, type GameLink } from "./game";
 import { WaysToPlay, prefetchWaysToPlay } from "./ways-to-play";
-import { Discover, MoreLikeThis, launcherHero, prefetchBrowse, prefetchMoreLikeThis } from "./discover";
+import { DiscoverRowOptions } from "./discover-rows-ui";
+import { Discover, MoreLikeThis, launcherHero, prefetchBrowse, prefetchMoreLikeThis, type SeeAll } from "./discover";
 import { prefetchApp, prefetchGame, prefetchReviews } from "./app-memory";
 import { KeptScreen } from "./kept-screen";
 import { keepGames, keepGrid, keptEntry, keptGames, keptGrid } from "./browse-memory";
@@ -64,6 +66,8 @@ import { browseShown, hiddenMatches, toggleHidden, type HiddenView } from "./bro
 import { BrowseTickArea, TickableCard } from "./browse-ticking";
 import { closesOutside } from "./overlay";
 import { OwnCopyChips } from "./own-copy-setup";
+import { LinuxBuildNotice, LinuxBuildStrip } from "./linux-build-ui";
+import { ShareSetupPrompt, useShareSetup } from "./share-setup-ui";
 import { copiesNeeded } from "./own-copy";
 import { GameCopiesNotice } from "./own-copy-settings";
 import { AppUpdatesNotice } from "./app-updates";
@@ -257,20 +261,22 @@ export function App() {
     if (prefetched.current || tab !== "library" || !consoles.length || tvModeOn(settings, config)) return;
     const later = window.setTimeout(() => {
       prefetched.current = true;
-      void prefetchBrowse({ client, os: config.os, consoles, remember, cardSource: (entry) => browseCardSource(settings.browseCards, entry) });
+      void prefetchBrowse({ client, os: config.os, consoles, remember, cardSource: (entry) => browseCardSource(settings.browseCards, entry), rows: settings.discoverRows });
     }, 1500);
     return () => window.clearTimeout(later);
   }, [tab, consoles.length, client]); // eslint-disable-line react-hooks/exhaustive-deps
   // An app's page asked for ahead while the pointer or the focus rests on its card, row or Discover slide a moment, so
-  // it opens whole (app-memory.ts): its art (the banner and the icon on it), its ways to play, its discussion count and
-  // the apps like it too. Not one the player added, which has no page on the site.
-  const { count: countAhead } = useDiscussionsAhead();
-  const known = useRef({ catalog, library, remember, countAhead, os: config.os });
-  known.current = { catalog, library, remember, countAhead, os: config.os };
+  // it opens whole (app-memory.ts): its art (the banner and the icon on it), its ways to play and the apps like it
+  // too. Not one the player added, which has no page on the site. Its discussion count and its developer's badges
+  // come with its details, so nothing is watched live for a card. The pointer rests 150 ms; the focus longer
+  // (FOCUS_REST), so a controller or the keys going along a row ask for the card they stop on, not each one passed.
+  const known = useRef({ catalog, library, remember, os: config.os });
+  known.current = { catalog, library, remember, os: config.os };
   useEffect(() => {
     let slug: string | undefined;
     let later = 0;
     const rest = (e: Event) => {
+      const wait = e.type === "focusin" ? FOCUS_REST : POINTER_REST;
       // A game's page too, from a link to it (an app's "Based on", its ways to play).
       const game = e.target instanceof Element ? e.target.closest("button[data-game]")?.getAttribute("data-game") : null;
       const at = e.target instanceof Element ? e.target.closest(".entry-card[data-slug], .sidebar-row[data-slug], .featured-slide[data-slug], .port-row[data-slug]")?.getAttribute("data-slug") : null;
@@ -278,10 +284,10 @@ export function App() {
       if (key === slug) return;
       slug = key;
       window.clearTimeout(later);
-      if (game) later = window.setTimeout(() => prefetchGame(client, game), 150);
+      if (game) later = window.setTimeout(() => prefetchGame(client, game), wait);
       if (!at || game) return;
       later = window.setTimeout(() => {
-        const { catalog, library, remember, countAhead, os } = known.current;
+        const { catalog, library, remember, os } = known.current;
         // Browse's cards are all the catalog's; the library's may be the player's own.
         const item = library.find((i) => i.slug === at);
         if (item && isOwn(item.id)) return;
@@ -297,8 +303,7 @@ export function App() {
         if (icon) warmImage({ src: icon });
         prefetchWaysToPlay({ client, remember }, entry);
         prefetchMoreLikeThis(client, entry, os);
-        countAhead(entry.id);
-      }, 150);
+      }, wait);
     };
     document.addEventListener("pointerover", rest);
     document.addEventListener("focusin", rest);
@@ -406,6 +411,7 @@ export function App() {
       <header
         ref={topBar}
         className={buttons === "none" ? "topbar" : "topbar with-window-controls"}
+        data-color={settings.topBarColor}
         onMouseDown={buttons === "window" ? (e) => moveWindow(e, movesByPage(config.x11, maximized)) : undefined}
         onContextMenu={(e) => {
           // Past the tabs, not on the window's buttons.
@@ -435,7 +441,7 @@ export function App() {
         </nav>
         {/* In the player's order, those they hid left out (Settings → General → Top Bar). */}
         {topBarOrder(settings.topBarOrder).map((b) => {
-          if (!topBarShows(settings.topBarHidden, b)) return null;
+          if (!topBarShows(topBarHidden(settings.topBarHidden, config.os), b)) return null;
           // A line the player put between buttons.
           if (isDivider(b)) return <span key={b} className="topbar-divider" aria-hidden="true" />;
           // Its name beside its icon, where the player asked for names.
@@ -526,7 +532,7 @@ export function App() {
               <KeptLauncher shown={i === stack.length - 1}>
                 <ErrorBoundary fallback={(error) => <PageProblem error={error} back={backFrom(i)} onBack={goBack} />}>
                   {view.kind === "app" ? (
-                    <AppPage entry={view.entry} at={view.at} back={backFrom(i)} onClose={goBack} onOpenGame={openGame} onOpenApp={openApp} onSignIn={() => setSigningIn(true)} />
+                    <AppPage entry={view.entry} at={view.at} back={backFrom(i)} toLibrary={!stack[i - 1] && tab === "library"} onClose={goBack} onOpenGame={openGame} onOpenApp={openApp} onSignIn={() => setSigningIn(true)} />
                   ) : view.kind === "downloads" ? (
                     <DownloadsPage back={backFrom(i)} onBack={goBack} onOpen={openApp} action={downloadAction} />
                   ) : view.kind === "settings" ? (
@@ -557,6 +563,8 @@ export function App() {
             <UpdateBanner />
             {/* The updates waiting: the library's to offer, not Browse's; in TV mode, the Downloads button's count says so. */}
             {strip && tab === "library" && <DownloadsStrip onOpen={openDownloads} active={false} />}
+            {/* On Linux: apps on Windows' build that have a Linux one now, whichever way they were updated. */}
+            {tab === "library" && <LinuxBuildStrip />}
             {/* Bringing over Quiver Launcher 3: Settings has what comes and the choices it takes. */}
             <OldLibrary onOpen={() => open({ kind: "settings", section: "updates", anchor: "v3" })} />
             {/* Once, for a player set up before Game copies: where their ROMs and disc images are. */}
@@ -638,6 +646,16 @@ function BackToTop() {
   );
 }
 
+/** An app's description on its page: two lines, and a click opens the rest of it downward (and folds it again). */
+function Tagline({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <p className="app-tagline" data-open={open || undefined} onClick={() => setOpen(!open)}>
+      {text}
+    </p>
+  );
+}
+
 /** In place of a page that failed: what went wrong, and the way back (none beside the library's sidebar). */
 function PageProblem({ error, back, onBack }: { error: Error; back?: string; onBack?: () => void }) {
   return (
@@ -687,7 +705,7 @@ function BrowsePage({
   const setShowOwned = (on: boolean) => setSettings({ ...settings, browseShowsLibrary: on || undefined });
   const looks = useBrowseCards();
   // Apps the player hid from Browse (browse-hidden.ts): out of it as soon as they're hidden, unlike the library's.
-  const hidden = new Set(settings.browseHidden?.map((h) => h.id));
+  const hidden = useMemo(() => new Set(settings.browseHidden?.map((h) => h.id)), [settings.browseHidden]);
   const [hiddenView, setHiddenView] = useState<HiddenView>("hide");
   const only = hiddenView === "only";
   // Only hidden apps: asked for by themselves, as the catalog's pages could have them anywhere in it, and empty for pages of them.
@@ -752,6 +770,8 @@ function BrowsePage({
   const searching = Boolean(query.trim());
   // Only the newest request's answer is shown: an older one can arrive after it.
   const latest = useRef(0);
+  // The cursor of the page on its way, if one is.
+  const asking = useRef<string | null>(null);
 
   // The platforms to ask the catalog for: "here" as catalogOs has it, which on Linux is every one (its apps and
   // Windows' run there), narrowed to what runs here once they come (`runs`).
@@ -759,15 +779,29 @@ function BrowsePage({
   const platforms = askedOs?.some((p) => !p) ? undefined : [...new Set(askedOs as Os[])];
   /** The catalog's first page, or the one after `cursor`; `fresh` (Refresh) asks the site again rather than the webview's cache. */
   function load(cursor?: string | null, fresh = false) {
+    // A page already on its way isn't asked for again, while its spinner is still to show.
+    if (cursor && asking.current === cursor) return;
+    asking.current = cursor ?? null;
     const request = ++latest.current;
-    setLoading(true);
-    setRefreshing(fresh);
-    setError(null);
+    const start = () => {
+      setLoading(true);
+      setRefreshing(fresh);
+      setError(null);
+    };
+    // The next page's spinner between frames: at once, it was a render of the whole page, the front page's shelves and
+    // every card so far, that held a scrolling stick still each time. A new search or filter's at once, so what's left
+    // of the last one's list (its Show more) goes with it.
+    if (cursor) startTransition(start);
+    else start();
+    const done = () => {
+      if (asking.current === cursor) asking.current = null;
+    };
     client
       // A search orders by relevance.
       .apps({ ...filters, platforms, search: query, sort: searching ? undefined : filters.sort, cursor, fresh })
       .then((page) => {
         if (request !== latest.current) return;
+        done();
         remember(page.items);
         const mine = new Set(libraryNow.current.map((i) => i.id));
         const left = page.items.filter((e) => mine.has(e.id)).map((e) => e.id);
@@ -782,6 +816,7 @@ function BrowsePage({
       })
       .catch(() => {
         if (request !== latest.current) return;
+        done();
         setError(t`Couldn't reach quiverlauncher.com. Check your connection and try again.`);
         setLoading(false);
         setRefreshing(false);
@@ -836,6 +871,16 @@ function BrowsePage({
   // An order the player picked (the sort, or a shelf's See all): the whole list in it, in place of the front page, as a
   // search or a filter has it; its pill goes back to the front page.
   const [sorted, setSorted] = useState(kept?.sorted ?? false);
+  // The front page's own, the same from one drawing to the next, so it isn't drawn again with the grid (Discover).
+  const shelfAction = useCallback((entry: Entry) => <BrowseAction entry={entry} onOpen={onOpen} />, [onOpen]);
+  const seeAllNow = useRef<(to: SeeAll) => void>(() => {});
+  seeAllNow.current = (to) => {
+    choose({ ...filters, ...to });
+    if ("sort" in to) setSorted(true);
+    // To the whole list, at the top, the front page gone: in the shelf's order, or of its console.
+    requestAnimationFrame(() => pageArea().scrollTo({ top: 0 }));
+  };
+  const seeAll = useCallback((to: SeeAll) => seeAllNow.current(to), []);
   // What the player picked, for Browse to start from when they come back to it.
   useEffect(() => {
     if (picked.current) onKeep({ filters, sorted });
@@ -912,31 +957,6 @@ function BrowsePage({
       <div className="browse-head">
       <div className="browse-bar">
         <div className="browse-tools page-tools">
-          <span className="quiet-select">
-            <ArrowUpDown size={15} className="quiet-select-icon" aria-hidden="true" />
-            <select
-              aria-label={t({ message: "Sort", comment: "The order the catalog's apps are listed in" })}
-              value={searching ? "" : (filters.sort ?? "added")}
-              disabled={searching}
-              onChange={(e) => (setSorted(true), set("sort")(e))}
-            >
-              {searching && <option value="">{t`Most relevant`}</option>}
-              <option value="added">{t`Recently added`}</option>
-              <option value="updated">{t`Recently updated`}</option>
-              <option value="rating">{t`Top rated`}</option>
-              <option value="name">{t`Name A–Z`}</option>
-            </select>
-            <ChevronDown size={14} aria-hidden="true" />
-          </span>
-          <button
-            className={`tool${filtersOpen || filterCount ? " on" : ""}`}
-            aria-expanded={filtersOpen}
-            aria-controls="browse-filters"
-            onClick={() => setFiltersOpen(!filtersOpen)}
-          >
-            <Filter size={15} /> <Trans>Filters</Trans>
-            {filterCount > 0 && <span className="tool-count">{filterCount}</span>}
-          </button>
           {/* How Browse's cards look, as the library's View menu sets its own; Settings has the same. */}
           <button
             className="tool icon-only refresh"
@@ -947,8 +967,19 @@ function BrowsePage({
           >
             <RefreshCw size={16} className={(only ? waiting : refreshing) ? "spinning" : undefined} aria-hidden="true" />
           </button>
-          <Popover label={t`View options`} icon={<LayoutGrid size={17} />} role="group" className="tool icon-only" panel="view-panel" align="end">
-            {() => <BrowseCardOptions />}
+          <Popover label={t`View options`} icon={<Palette size={17} />} role="group" className="tool icon-only" panel="view-panel" align="end">
+            {() => (
+              <>
+                <BrowseCardOptions />
+                {/* Which of the front page's rows show, and in what order (discover-rows.ts). */}
+                <div className="view-choice discover-rows-choice">
+                  <span className="view-label">
+                    <Trans comment="Heading in Discover's View menu, over the list where the player hides and reorders Discover's rows">Customise rows</Trans>
+                  </span>
+                  <DiscoverRowOptions />
+                </div>
+              </>
+            )}
           </Popover>
           {/* New apps come to the catalog through the website's form; adding one to the library is the library's. */}
           <button
@@ -977,7 +1008,31 @@ function BrowsePage({
                 <X size={14} />
               </button>
             )}
+            {/* Filters, its icon alone, at the search's end. */}
+            <button type="button" className={`search-filters${filtersOpen || filterCount ? " on" : ""}${filterCount ? " filled" : ""}`} aria-label={t`Filters`} title={t`Filters`} aria-expanded={filtersOpen} aria-controls="browse-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+              <Filter size={16} />
+              {filterCount > 0 && <span className="tool-count">{filterCount}</span>}
+            </button>
           </label>
+          {/* Sort beside the search, on its right. */}
+          <span className="page-tools search-sort">
+            <span className="quiet-select">
+              <ArrowUpDown size={15} className="quiet-select-icon" aria-hidden="true" />
+              <select
+                aria-label={t({ message: "Sort", comment: "The order the catalog's apps are listed in" })}
+                value={searching ? "" : (filters.sort ?? "added")}
+                disabled={searching}
+                onChange={(e) => (setSorted(true), set("sort")(e))}
+              >
+                {searching && <option value="">{t`Most relevant`}</option>}
+                <option value="added">{t`Recently added`}</option>
+                <option value="updated">{t`Recently updated`}</option>
+                <option value="rating">{t`Top rated`}</option>
+                <option value="name">{t`Name A–Z`}</option>
+              </select>
+              <ChevronDown size={14} aria-hidden="true" />
+            </span>
+          </span>
         </div>
       </div>
       </div>
@@ -1007,7 +1062,7 @@ function BrowsePage({
               ],
               { none: ["here"] },
             )}
-            {list("consoles", t`Console`, consolesOn ?? t`Any console`, consolesOn, consoleOptions(consoles, consoleNames), { max: MAX_SYSTEMS })}
+            {list("consoles", t({ message: "System", comment: "Filter by the console or system an app is for" }), consolesOn ?? t`Any system`, consolesOn, consoleOptions(consoles, consoleNames), { max: MAX_SYSTEMS })}
             {list("projectTypes", t`Project type`, typesOn ?? t`Any project type`, typesOn, projectTypeOptions())}
             {pill(
               "ai",
@@ -1069,18 +1124,7 @@ function BrowsePage({
       )}
       {/* The front page, while the player isn't looking for something in particular. */}
       {!typed && !filtering && !sorted && !error && hiddenView === "hide" && (
-        <Discover
-          onOpen={onOpen}
-          showOwned={showOwned}
-          hidden={hidden}
-          action={(entry) => <BrowseAction entry={entry} onOpen={onOpen} />}
-          onSeeAll={(to) => {
-            choose({ ...filters, ...to });
-            if ("sort" in to) setSorted(true);
-            // To the whole list, at the top, the front page gone: in the shelf's order, or of its console.
-            requestAnimationFrame(() => pageArea().scrollTo({ top: 0 }));
-          }}
-        />
+        <Discover onOpen={onOpen} showOwned={showOwned} hidden={hidden} action={shelfAction} onSeeAll={seeAll} />
       )}
       {error ? (
         <div className="empty">
@@ -1106,16 +1150,12 @@ function BrowsePage({
           )}
           <div className={looks.grid}>
             {entries.map((entry) => (
-              <TickableCard
+              <GridCard
                 key={entry.id}
-                entry={withShownTags(entry)}
-                {...looks.card(entry)}
-                // A download's progress, or what went wrong, shows over the art without hover.
-                className={jobs[entry.id] ? "busy" : undefined}
-                consoleNames={consoleNames}
-                onOpen={() => onOpen(entry)}
+                entry={entry}
+                busy={Boolean(jobs[entry.id])}
+                onOpen={onOpen}
                 badge={hidden.has(entry.id) ? t`Hidden` : inLibrary.has(entry.id) ? t`In library` : undefined}
-                action={<BrowseAction entry={entry} onOpen={onOpen} />}
               />
             ))}
           </div>
@@ -1172,8 +1212,11 @@ function ShowMore({ onMore }: { onMore: () => void }) {
   const more = useRef(onMore);
   more.current = onMore;
   useEffect(() => {
-    // Hidden under a page, it isn't near the screen.
-    const near = new IntersectionObserver(([seen]) => seen.isIntersecting && more.current(), { rootMargin: "0px 0px 600px 0px" });
+    // Hidden under a page, it isn't near the screen. Near the part of the page that scrolls, which is what the margin
+    // is round: round the window, the page's own edge cut it off, so the next page was asked for only once Show more
+    // was on the screen, and a stick scrolling down stopped at it each time till it came. Two screens ahead: at a held
+    // stick's fastest, most of a second for the next page to come and be drawn.
+    const near = new IntersectionObserver(([seen]) => seen.isIntersecting && more.current(), { root: pageArea(), rootMargin: "0px 0px 200% 0px" });
     near.observe(ref.current!);
     return () => near.disconnect();
   }, []);
@@ -1185,6 +1228,27 @@ function ShowMore({ onMore }: { onMore: () => void }) {
     </div>
   );
 }
+
+/**
+ * A card in Browse's list, drawn again only when its own app or what shows on it changes: not every card so far each
+ * time a page of them comes, or its spinner, which held a scrolling stick still.
+ */
+const GridCard = memo(function GridCard({ entry, busy, onOpen, badge }: { entry: Entry; busy: boolean; onOpen: (e: Entry, at?: PageAt) => void; badge?: string }) {
+  const { consoleNames, withShownTags } = useLauncher();
+  const looks = useBrowseCards();
+  return (
+    <TickableCard
+      entry={withShownTags(entry)}
+      {...looks.card(entry)}
+      // A download's progress, or what went wrong, shows over the art without hover.
+      className={busy ? "busy" : undefined}
+      consoleNames={consoleNames}
+      onOpen={() => onOpen(entry)}
+      badge={badge}
+      action={<BrowseAction entry={entry} onOpen={onOpen} />}
+    />
+  );
+});
 
 /** A Browse card's button, and the menu its card opens (a right-click, a long press): its repository, README and feedback, and hiding it. */
 function BrowseAction({ entry, onOpen }: { entry: Entry; onOpen: (e: Entry, at?: PageAt) => void }) {
@@ -1442,6 +1506,7 @@ type PageTab = readonly [keyof typeof TAB_ICONS, string, string | undefined];
 function AppPage({
   entry: opened,
   back,
+  toLibrary,
   at,
   onClose,
   onOpenGame,
@@ -1451,6 +1516,8 @@ function AppPage({
   entry: Entry;
   /** What Back goes to; none beside the library's sidebar. */
   back?: string;
+  /** The way back goes to the library: a Library icon before its name. */
+  toLibrary?: boolean;
   /** Opened at its Releases, with that version's notes open, at its feedback, or at its README, rather than at the top of its Overview. */
   at?: PageAt;
   onClose?: () => void;
@@ -1459,7 +1526,7 @@ function AppPage({
   onOpenApp: (entry: Entry, at?: PageAt) => void;
   onSignIn: () => void;
 }) {
-  const { client, config, library, installs, jobs, catalog, remove, confirmUninstall, askRename, askName, managing, askManage, consoleNames, setUpdates, declineUpdate, haveUpdate, get, switched, switchToCatalog, locateInstall, askPlace, appMoves, settings, withShownTags } = useLauncher();
+  const { client, config, library, installs, jobs, catalog, checkPortFiles, remove, confirmUninstall, askRename, askName, managing, askManage, consoleNames, setUpdates, declineUpdate, haveUpdate, get, switched, switchToCatalog, locateInstall, askPlace, appMoves, settings, withShownTags, play } = useLauncher();
   // An app the player added and switched to the catalog's shows the catalog's.
   const id = switched[opened.id] ?? opened.id;
   const item = library.find((i) => i.id === id);
@@ -1468,11 +1535,23 @@ function AppPage({
   const switchable = useListed(entry).filter((app) => !library.some((i) => i.id === app.id));
   const install = installs[entry.id];
   const job = jobs[entry.id];
+  // The other way to start a port that has its own launcher window, beside Play.
+  const ownLauncher = useOwnLauncher(entry.slug, install);
+  const ownAction = ownLauncherAction(opensOwnLauncher(settings, install));
+  // The files its own setup step needs, found as soon as it's installed and its page is open: Play says "Set up and
+  // play" and the chip asks for them then, not only once Play has been pressed.
+  const installedAs = install && !(job && !("error" in job)) ? `${install.folder}|${install.version}` : undefined;
+  useEffect(() => {
+    if (installedAs) void checkPortFiles(entry.id);
+  }, [entry.id, installedAs]); // eslint-disable-line react-hooks/exhaustive-deps
   // Apps the player added have no page on the site: no releases or feedback there.
   const site = !isOwn(entry.id);
   const { source, detail } = useAppDetail(entry);
-  const releases = useReleases(entry, site);
-  const { own, refresh } = useOwnFeedback(entry, site);
+  // The newest releases, which only the feedback form lists: asked for once the player opens the Feedback tab or
+  // points at it (below), not with every page.
+  const [releasesFor, setReleasesFor] = useState<string | null>(null);
+  const releases = useReleases(entry, site && releasesFor === entry.slug);
+  const { own, mine, refresh } = useOwnFeedback(entry, site);
   const { user } = useAccount();
   const [tab, setTab] = useState<"overview" | "media" | "releases" | "feedback" | "discussions" | "computer" | "saves" | "settings">(
     at && "releases" in at ? "releases" : at && "feedback" in at ? "feedback" : at && "discussions" in at ? "discussions" : "overview",
@@ -1532,8 +1611,16 @@ function AppPage({
   const wantHistory = () => setHistoryFor(entry.slug);
   // A tab's first answers asked for as the pointer or the focus comes to it, so it opens whole.
   const discussionsAhead = useDiscussionsAhead();
+  if (tab === "feedback" && releasesFor !== entry.slug) setReleasesFor(entry.slug);
   const tabAhead: Partial<Record<string, () => void>> = site
-    ? { releases: wantHistory, feedback: () => prefetchReviews(client, entry.slug), discussions: () => discussionsAhead.board(entry.id) }
+    ? {
+        releases: wantHistory,
+        feedback: () => {
+          prefetchReviews(client, entry.slug);
+          setReleasesFor(entry.slug);
+        },
+        discussions: () => discussionsAhead.board(entry.id),
+      }
     : {};
   const history = useReleaseHistory(entry, site && historyFor === entry.slug);
   // Sharing feedback asked for here; signing in comes first when needed.
@@ -1544,8 +1631,9 @@ function AppPage({
     if (!user) onSignIn();
   };
   const said = entry.recommended + entry.reportIssues + entry.reportBroken;
-  const threads = useDiscussionCount(entry.id, site);
-  const checking = checkingOf(detail, releases);
+  // Live once the page is open; until that comes, the count the app's details carry, so the tab has it as it opens.
+  const threads = useDiscussionCount(entry.id, site) ?? detail?.discussionCount;
+  const checking = checkingOf(detail, entry);
   // Only when the app has videos, as on the website.
   const media = detail?.media ?? [];
   const overviewTab: PageTab = ["overview", t({ message: "Overview", comment: "Tab of an app's page" }), undefined];
@@ -1568,24 +1656,33 @@ function AppPage({
     ...savesTab,
   ];
   const tabs = site ? siteTabs : ownTabs.length > 1 ? ownTabs : [];
+  // A new tab's content fades in from the side it's on: from the right for a tab further right, from the left for one further left.
+  const shownTab = useRef(tab);
+  useLayoutEffect(() => {
+    const from = tabs.findIndex(([key]) => key === shownTab.current);
+    const to = tabs.findIndex(([key]) => key === tab);
+    shownTab.current = tab;
+    const el = content.current;
+    if (from < 0 || to < 0 || from === to || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const side = to > from ? 40 : -40;
+    el.animate([{ opacity: 0, translate: `${side}px 0` }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   const hero = entry.libraryArt?.hero || entry.libraryArt?.header;
   const [problem, setProblem] = useState<string | null>(null);
   // The installed release was withdrawn: why, over the way off it.
   const pulled = install && catalog[entry.id]?.withdrawn?.find((w) => w.version === install.version);
-  const eyebrow = [...new Set((entry.consoles ?? []).map((c) => consoleNames[c] ?? c.toUpperCase()))].join(", ");
-  // Its tags that say something the header doesn't already, quietly after what it's based on: not a console (the
-  // eyebrow names those), not what kind of project it is (the eyebrow again), not a port's features (App details lists
-  // them), none the player hid, each once.
-  const named = new Set([...(entry.consoles ?? []).map((c) => (consoleNames[c] ?? c).toLowerCase()), ...KIND_TAGS]);
-  const heroTags = withShownTags(entry).tags.flatMap((tag) => {
-    if (Object.hasOwn(consoleNames, tag) || named.has(tag.toLowerCase()) || (entry.projectType === "port" && isFeatureTag(tag))) return [];
-    const label = tagLabel(tag);
-    if (named.has(label.toLowerCase())) return [];
-    named.add(label.toLowerCase());
-    return [label];
+  // The header's console names, a long one's maker cut short (Nintendo Switch 2 is N Switch 2).
+  const headerNames = Object.fromEntries(Object.entries(consoleNames).map(([id, name]) => [id, abbreviatedConsole(name)]));
+  // Its consoles, with what the version of the game it's based on adds to them: that version's console when the app
+  // doesn't name it, and its edition after that console's name ("PlayStation · Director's Cut"). "Nintendo 64
+  // version" alone would only say the console again.
+  const basedOn = entry.basedOn;
+  const consoleIds = [...new Set([...(basedOn?.console && !(entry.consoles ?? []).includes(basedOn.console) ? [basedOn.console] : []), ...(entry.consoles ?? [])])];
+  const consoleLabels = consoleIds.map((c) => {
+    const name = headerNames[c] ?? c.toUpperCase();
+    return basedOn?.edition && c === basedOn.console ? `${name} · ${basedOn.edition}` : name;
   });
-  // With the version it's based on, as one: "Arcade version · Street Fighter", wrapping as a whole.
-  const notes = [entry.basedOn ? gameVersionLabel(entry.basedOn, consoleNames) : "", ...heroTags].filter(Boolean).join(" · ");
+  const eyebrow = [...new Set(basedOn?.edition && !basedOn.console ? [basedOn.edition, ...consoleLabels] : consoleLabels)].join(", ");
   // Put in the sentences below by name.
   const verifiedVersion = versionLabel(entry.verified?.version);
   // The release this computer could update to, which may not be the verified one: that may be for another system.
@@ -1595,7 +1692,9 @@ function AppPage({
   // Waiting 48 hours for updates: the newest release, which the player can take early for this app.
   // Not installed: the same release, to install in the offered one's place.
   const early = jobs[entry.id] ? undefined : (earlyOffer(known, install) ?? (canGet(known, config.os) ? earlyGetOffer(known, install) : undefined));
-  const earlyVersion = versionLabel(early?.version);
+  // In the version box at the top right, a long name (a nightly's) cut short, so the box stays small.
+  const boxVersion = (v: string) => (v.length > 14 ? `${v.slice(0, 11)}…` : v);
+  const earlyVersion = boxVersion(versionLabel(early?.version));
   const installedVersion = versionLabel(install?.version);
   const pulledVersion = versionLabel(pulled ? pulled.version : undefined);
   const blockedWhy = install?.blocked ?? "";
@@ -1694,10 +1793,13 @@ function AppPage({
     <>
       {tab === "overview" && (
         <>
+          {/* A Linux build came out since the player installed Windows' through Wine: first, as it changes how it plays. */}
+          {site && <LinuxBuildNotice entry={entry} />}
           {/* Short, general facts first, over the README, which can run long: beside it, with the column. */}
           {site && !rail && <ProjectDetails entry={entry} detail={detail} source={source} />}
           {/* Under its facts, as on the website: something there wrong or missing, for maintainers to fix. */}
           {site && !rail && <CorrectionStatusPanel entry={entry} />}
+          {site && !rail && <ShareSetupPrompt entry={entry} install={install} onSignIn={onSignIn} />}
           <Readme entry={entry} source={source} asked={readmeAsked} tall={rail} onArrived={() => setReadmeIn(entry.slug)} />
         </>
       )}
@@ -1712,6 +1814,7 @@ function AppPage({
           entry={entry}
           releases={releases.items}
           own={own}
+          mine={mine}
           onSaved={refresh}
           intent={intent}
           onIntentDone={() => setIntent(null)}
@@ -1725,15 +1828,34 @@ function AppPage({
       <div className={`app-backdrop${hero ? " has-art" : ""}`}>
         {hero && <SourcedImage key={hero} className="backdrop-art" sources={launcherHero(hero)} alt="" priority onFail={() => {}} />}
         <div className="backdrop-inner">
-          {onClose && (
-            <button className="back-link" onClick={onClose}>
-              <ArrowLeft size={15} /> {back}
-            </button>
-          )}
+          {/* The way back, and beside it where the app is: its console and kind. */}
+          <div className="app-path">
+            {onClose && (
+              <button className="back-link" onClick={onClose}>
+                <ArrowLeft size={15} />
+                {toLibrary && <Library size={13} aria-hidden="true" />}
+                {back}
+              </button>
+            )}
+            <div className="eyebrow">{[eyebrow, entry.games.length === 0 && PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])].filter(Boolean).join(" / ").toLocaleUpperCase(i18n.locale)}</div>
+            {/* The games it's based on, in place of its kind: each opens the game's page; one game also lists the other ways to play it. */}
+            {entry.games.length > 0 && (
+              <div className="app-path-games">
+                {site && entry.games.length === 1 ? (
+                  <WaysToPlay entry={entry} onOpenApp={onOpenApp} onOpenGame={onOpenGame} />
+                ) : (
+                  entry.games.map((g) => (
+                    <button key={g.id} type="button" className="game-chip" data-game={g.slug} onClick={() => onOpenGame(g)}>
+                      {g.title}
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
           <div className="app-hero">
             <Artwork src={entry.artwork ?? entry.libraryArt?.logo} name={entry.projectName} />
             <div className="app-heading">
-              <div className="eyebrow">{[eyebrow, PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])].filter(Boolean).join(" / ").toLocaleUpperCase(i18n.locale)}</div>
               {/* In the library: a double click on its name, or the pencil beside it, renames it. */}
               <div className="app-title">
                 <h1 onDoubleClick={item ? () => askName(item.id) : undefined}>{entry.projectName}</h1>
@@ -1755,32 +1877,9 @@ function AppPage({
                   </button>
                 )}
               </div>
-              {/* What it is under its name, then the games it's based on, in the website's order. */}
-              {entry.description && <p className="app-tagline">{entry.description}</p>}
-              {entry.games.length > 0 && (
-                <div className="based-on">
-                  <span className="based-on-label">
-                    <Trans>Based on</Trans>
-                  </span>
-                  {/* As on the website, each opens the original game's page. */}
-                  {entry.games.map((g) => (
-                    <button key={g.id} type="button" className="game-chip" data-game={g.slug} onClick={() => onOpenGame(g)}>
-                      {g.title}
-                    </button>
-                  ))}
-                  {notes && <span className="based-on-version">{notes}</span>}
-                  {/* The other apps that play its game, best first: which is best is easy to miss on the game's page alone. */}
-                  {site && <WaysToPlay entry={entry} onOpenApp={onOpenApp} onOpenGame={onOpenGame} />}
-                </div>
-              )}
-              {entry.games.length === 0 && heroTags.length > 0 && (
-                <div className="based-on">
-                  <span className="based-on-version">{heroTags.join(" · ")}</span>
-                </div>
-              )}
             </div>
             {/* The version, apart from the rest at the top right. */}
-            {(entry.verified || install) && (
+            {(entry.verified || install || early) && (
               <div className="app-version">
                 {/* A withdrawn one says so, never "verified" (the site should have moved verified back). */}
                 {entry.verified && pulledVerified(catalog[entry.id]) ? (
@@ -1801,7 +1900,10 @@ function AppPage({
                 {install && !install.local && (
                   <span className="muted">
                     {/* Not 3.x's 0.0.0, which every release is newer than: the update line asks which it is. */}
-                    {versionKnown(install) ? <Trans>Installed {installedVersion}</Trans> : <Trans>Installed, version unknown</Trans>}
+                    {versionKnown(install) ? (() => {
+                      const installedVersion = boxVersion(versionLabel(install.version));
+                      return <Trans>Installed {installedVersion}</Trans>;
+                    })() : <Trans>Installed, version unknown</Trans>}
                   </span>
                 )}
                 {install?.unverified &&
@@ -1810,6 +1912,21 @@ function AppPage({
                   ) : (
                     <ReleaseBadge state="unverified" title={t`Installed before Quiver offered it`} />
                   ))}
+                {/* A newer release Quiver isn't offering yet: with the version, at the top right. */}
+                {early && (
+                  <p className="release-pinned-line early-line">
+                    <span>
+                      {stillWaiting(early.releasedAt) ? (
+                        <Trans>{earlyVersion} is less than 48 hours old, so Quiver Launcher isn't offering it yet.</Trans>
+                      ) : (
+                        <Trans>{earlyVersion} is out, but Quiver Launcher isn't offering it yet.</Trans>
+                      )}
+                    </span>
+                    <button type="button" className="link-button" onClick={() => void get(known, undefined, { early: true })}>
+                      {install ? <Trans>Update early…</Trans> : <Trans>Install latest…</Trans>}
+                    </button>
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -1834,18 +1951,34 @@ function AppPage({
                 </button>
               )}
               {install && foldersOn(config.os) && (
-                <button onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}>
-                  <FolderOpen size={17} /> <Trans>Open folder</Trans>
+                // A square with its icon; its name opens out under the pointer (app.css).
+                <button className="grow-label" aria-label={t`Open folder`} onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}>
+                  <FolderOpen size={17} />
+                  <span className="grow-text" aria-hidden="true">
+                    <Trans>Open folder</Trans>
+                  </span>
+                </button>
+              )}
+              {/* Its own launcher window, which Play skips, or straight in when Play opens that window (launch-options.tsx). */}
+              {install && ownLauncher && !(job && !("error" in job)) && (
+                <button className="grow-label" aria-label={ownAction.text} onClick={() => void play(entry.id, undefined, undefined, undefined, ownAction.own)}>
+                  {ownAction.own ? <SquareMenu size={17} /> : <Play size={17} />}
+                  <span className="grow-text" aria-hidden="true">
+                    {ownAction.text}
+                  </span>
                 </button>
               )}
               {/* Its files go; the app stays in the library to get again. Taking it out is under Manage. */}
               {install && !install.local && !(job && !("error" in job)) && (
-                <button className="danger" onClick={() => confirmUninstall({ entry })}>
-                  <Trash2 size={17} /> <Trans>Uninstall</Trans>
+                <button className="danger grow-label" aria-label={t`Uninstall`} onClick={() => confirmUninstall({ entry })}>
+                  <Trash2 size={17} />
+                  <span className="grow-text" aria-hidden="true">
+                    <Trans>Uninstall</Trans>
+                  </span>
                 </button>
               )}
               {/* What's seldom wanted, in a menu at the end so the buttons stay few: hiding it from Discover, as its card's menu has it, and telling the maintainers something on the page is wrong or missing. */}
-              {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} onSignIn={onSignIn} />}
+              {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} onSignIn={onSignIn} />}
               {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
             </div>
             {/* When it was added to the library is the sidebar's to say; here, what playing it has come to. */}
@@ -1940,20 +2073,6 @@ function AppPage({
                 </button>
               </p>
             )}
-            {early && (
-              <p className="release-pinned-line">
-                <span>
-                  {stillWaiting(early.releasedAt) ? (
-                    <Trans>{earlyVersion} is less than 48 hours old, so Quiver Launcher isn't offering it yet.</Trans>
-                  ) : (
-                    <Trans>{earlyVersion} is out, but Quiver Launcher isn't offering it yet.</Trans>
-                  )}
-                </span>
-                <button type="button" className="link-button" onClick={() => void get(known, undefined, { early: true })}>
-                  {install ? <Trans>Update early…</Trans> : <Trans>Install latest…</Trans>}
-                </button>
-              </p>
-            )}
             {update && install?.updates !== "pinned" && declinedUpdate(known, install) && (
               <p className="release-pinned-line">
                 <span>
@@ -1981,6 +2100,7 @@ function AppPage({
               <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
             </div>
           )}
+          {entry.description && <Tagline text={entry.description} />}
         </div>
       </div>
       <div className="detail-bar">
@@ -2040,6 +2160,7 @@ function AppPage({
                     )}
                     <ProjectDetails entry={entry} detail={detail} source={source} />
                     <CorrectionStatusPanel entry={entry} />
+                    <ShareSetupPrompt entry={entry} install={install} onSignIn={onSignIn} />
                     <HowItRuns entry={entry} onOpen={tab === "feedback" ? undefined : () => setTab("feedback")} />
                   </>
                 )}
@@ -2064,6 +2185,15 @@ function AppPage({
 
 /** How wide an app's page is (not the window: in the library it shares it) before its tabs have a column beside them. */
 const RAIL_FROM = 1180;
+
+/** How long the pointer rests on a card before its page is asked for ahead. */
+const POINTER_REST = 150;
+/**
+ * How long the focus does. A held direction steps every 120 ms after the first 300 (spatial.ts), and presses in a row
+ * come about as fast, so at this only the card a controller or the keys stop on is asked for: each one passed used to
+ * be, and asking is what the site pays for.
+ */
+const FOCUS_REST = 350;
 
 /**
  * The column beside a wide page's tabs. It stays in view as the README scrolls by, when it fits the window
@@ -2092,8 +2222,6 @@ function Rail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // Names put in the language when shown, not here, where the module loads before any is picked.
-/** Tags that only say what kind of project an app is, which its page's eyebrow says already. */
-const KIND_TAGS = ["port", "ports", "pc-port", "native-port", "source-port", "recomp", "recompilation", "static-recompilation", "decomp", "decompilation", "remake", "tool", "emulator", "game"];
 const PROJECT_TYPES: Record<string, MessageDescriptor> = {
   port: msg({ message: "Port", comment: "A kind of project: a game brought to other platforms" }),
   tool: msg({ message: "Tool", comment: "A kind of project" }),
@@ -2223,11 +2351,12 @@ function HideButton({ id }: { id: string }) {
  * The app page's More (⋯) at the end of its buttons: whether Discover shows the app (browse-hidden.ts), for one not in
  * the library, and Report a problem, whose dialog stays when the menu closes.
  */
-function MoreActions({ entry, discover, installed, onSignIn }: { entry: Entry; discover: boolean; installed?: string; onSignIn: () => void }) {
+function MoreActions({ entry, discover, installed, install, onSignIn }: { entry: Entry; discover: boolean; installed?: string; install?: Install; onSignIn: () => void }) {
   const { settings, setSettings } = useLauncher();
   const spot = useRef<HTMLSpanElement>(null);
   // The menu's button: just before the spot, which holds nothing.
   const report = useReportProblem({ entry, installed, onSignIn, focusBack: () => spot.current?.previousElementSibling as HTMLElement | null });
+  const share = useShareSetup({ entry, install, onSignIn, focusBack: () => spot.current?.previousElementSibling as HTMLElement | null });
   const hidden = settings.browseHidden?.some((h) => h.id === entry.id);
   return (
     <>
@@ -2239,6 +2368,11 @@ function MoreActions({ entry, discover, installed, onSignIn }: { entry: Entry; d
                 {hidden ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />} {hidden ? t`Show in Discover` : t`Hide from Discover`}
               </button>
             )}
+            {share.can && (
+              <button type="button" role="menuitem" data-item onClick={() => (close(), share.start())}>
+                <Share2 size={16} aria-hidden="true" /> <Trans comment="App page menu item: send Quiver the game files this app needed and where they went, so it can set other players up">Share your setup…</Trans>
+              </button>
+            )}
             <button type="button" role="menuitem" data-item onClick={() => (close(), report.start())}>
               <Flag size={16} aria-hidden="true" /> <Trans comment="App page menu item: tell the maintainers something on the page is wrong or missing">Report a problem…</Trans>
             </button>
@@ -2247,6 +2381,7 @@ function MoreActions({ entry, discover, installed, onSignIn }: { entry: Entry; d
       </Popover>
       <span ref={spot} hidden />
       {report.dialog}
+      {share.dialog}
     </>
   );
 }
@@ -2513,7 +2648,7 @@ const NOTICE_SHOWS = 8000;
 function Notice() {
   const { notice, setNotice } = useLauncher();
   useEffect(() => {
-    if (!notice || notice.stays) return;
+    if (!notice || notice.stays || notice.busy !== undefined) return;
     const timer = setTimeout(() => setNotice(null), NOTICE_SHOWS);
     return () => clearTimeout(timer);
   }, [notice]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -2523,6 +2658,11 @@ function Notice() {
     return (
       <div className={`toast${notice.action ? " has-action" : ""}`} role="status" onClick={close}>
         <p>{notice.text}</p>
+        {notice.busy !== undefined && (
+          <div className="toast-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(notice.busy * 100)}>
+            <span style={{ width: `${Math.round(notice.busy * 100)}%` }} />
+          </div>
+        )}
         {/* Its click closes the toast too. */}
         {notice.action && (
           <button type="button" className="toast-action" onClick={notice.action.act}>
@@ -2552,7 +2692,8 @@ function Notice() {
  * either way, and is sent by itself once there's room.
  */
 function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
-  const { savesFull: id, closeSavesFull: close, catalog, installs, cloudCatchUp, setNotice } = useLauncher();
+  const { savesFull: id, closeSavesFull: close, catalog, installs, cloudCatchUp, setNotice, config } = useLauncher();
+  const android = config.os === "android";
   const account = useAccount();
   const api = account.cloudSaves;
   const [usage, setUsage] = useState<CloudUsage | null>(null);
@@ -2594,7 +2735,7 @@ function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
           <Cloud size={18} aria-hidden="true" /> <Trans>Your cloud saves are full</Trans>
         </h2>
         <p className="muted">
-          {usage ? t`${used} of ${limit} used.` : null} {t`The newest backup of ${name} is on this computer only, and so is each one after it until there's room. Quiver sends it by itself then.`}
+          {usage ? t`${used} of ${limit} used.` : null} {(android ? t`The newest backup of ${name} is on this device only, and so is each one after it until there's room. Quiver sends it by itself then.` : t`The newest backup of ${name} is on this computer only, and so is each one after it until there's room. Quiver sends it by itself then.`)}
         </p>
         <div className="choices">
           <button autoFocus disabled={busy} onClick={() => (close(), onFreeUp())}>
@@ -2612,10 +2753,15 @@ function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
               <span>
                 <strong>{t`Turn off cloud saves for ${largestName}`}</strong>
                 <small>
-                  {plural(count, {
-                    one: `It keeps the most. Its # copy (${largestSize}) is removed from your account. Its saves and backups on this computer stay.`,
-                    other: `It keeps the most. Its # copies (${largestSize}) are removed from your account. Its saves and backups on this computer stay.`,
-                  })}
+                  {android
+                    ? plural(count, {
+                        one: `It keeps the most. Its # copy (${largestSize}) is removed from your account. Its saves and backups on this device stay.`,
+                        other: `It keeps the most. Its # copies (${largestSize}) are removed from your account. Its saves and backups on this device stay.`,
+                      })
+                    : plural(count, {
+                        one: `It keeps the most. Its # copy (${largestSize}) is removed from your account. Its saves and backups on this computer stay.`,
+                        other: `It keeps the most. Its # copies (${largestSize}) are removed from your account. Its saves and backups on this computer stay.`,
+                      })}
                 </small>
               </span>
             </button>
@@ -2633,7 +2779,8 @@ function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
 
 /** Shown over both modes (tv/TvHost.tsx), as Play waits for it. */
 export function SavesConflictPrompt() {
-  const { savesConflict: conflict, catalog, installs, jobs, get } = useLauncher();
+  const { savesConflict: conflict, catalog, installs, jobs, get, config } = useLauncher();
+  const android = config.os === "android";
   if (!conflict) return null;
   // Saves from a newer version than the one installed: updating first is the way that can't go wrong, when there's an update.
   const latest = catalog[conflict.entry.id];
@@ -2661,7 +2808,11 @@ export function SavesConflictPrompt() {
               {folder ? (
                 <Trans>The saves in your sync folder would go in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this computer. Only use them if this is where the app saves:</Trans>
               ) : (
-                <Trans>Your cloud saves would go in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this computer. Only use them if this is where the app saves:</Trans>
+                android ? (
+                  <Trans>Your cloud saves would go in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this device. Only use them if this is where the app saves:</Trans>
+                ) : (
+                  <Trans>Your cloud saves would go in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this computer. Only use them if this is where the app saves:</Trans>
+                )
               )}
             </p>
             <SavePlaces places={conflict.places} />
@@ -2673,12 +2824,12 @@ export function SavesConflictPrompt() {
                 ? t`The saves in your sync folder were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. Update first, then play.`
                 : t`The saves in your sync folder were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab.`
               : update
-                ? t`Your cloud saves were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. Update first, then play.`
-                : t`Your cloud saves were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab.`}
+                ? (android ? t`Your cloud saves were made with ${madeWith} of this app, and this device has ${have}. An older version may not be able to load them. Update first, then play.` : t`Your cloud saves were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. Update first, then play.`)
+                : (android ? t`Your cloud saves were made with ${madeWith} of this app, and this device has ${have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab.` : t`Your cloud saves were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab.`)}
           </p>
         ) : (
           <p className="muted">
-            {t`${name} was played on this computer and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab.`}
+            {(android ? t`${name} was played on this device and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab.` : t`${name} was played on this computer and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab.`)}
           </p>
         )}
         <div className="choices">
@@ -2721,7 +2872,7 @@ export function SavesConflictPrompt() {
           <button onClick={() => conflict.answer("here")}>
             <span>
               <strong>
-                <Trans>Play with the saves on this computer</Trans>
+                {android ? <Trans>Play with the saves on this device</Trans> : <Trans>Play with the saves on this computer</Trans>}
               </strong>
               <small>
                 {folder
@@ -2762,7 +2913,8 @@ function SavePlaces({ places }: { places: { template: string; path: string }[] }
 
 /** Restore, for a backup whose saves were in a folder this computer hasn't kept that app's saves in: the player sees the folder and says whether to go ahead. */
 export function SavesPlacesPrompt() {
-  const { savesPlaces: asked } = useLauncher();
+  const { savesPlaces: asked, config } = useLauncher();
+  const android = config.os === "android";
   if (!asked) return null;
   const name = asked.name;
   return (
@@ -2772,7 +2924,7 @@ export function SavesPlacesPrompt() {
           <Cloud size={18} aria-hidden="true" /> {t`Restore ${name}'s saves to this folder?`}
         </h2>
         <p className="muted">
-          <Trans>This backup&apos;s saves were in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this computer. Only restore it if this is where the app saves:</Trans>
+          {android ? <Trans>This backup&apos;s saves were in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this device. Only restore it if this is where the app saves:</Trans> : <Trans>This backup&apos;s saves were in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this computer. Only restore it if this is where the app saves:</Trans>}
         </p>
         <SavePlaces places={asked.places} />
         <div className="row">

@@ -21,13 +21,17 @@ export type InstallSettings = {
   saves?: SaveSettings;
 };
 
-/** One place an app keeps saves: `path` under `root` (the app's folder, or one of the system's folders for apps' data). */
+/**
+ * One place an app keeps saves: `path` under `root` (the app's folder, or one of the system's folders for apps' data).
+ * Android has two roots of its own, always with `os: ["android"]`: "storage" is the device's shared storage, and
+ * "picked" is the folder the app itself offers Android's file picker.
+ */
 export type SaveLocation = {
-  root: "app" | "data" | "config" | "localData" | "documents" | "home";
+  root: "app" | "data" | "config" | "localData" | "documents" | "home" | "storage" | "picked";
   /** A folder, a file, or files matching one `*` in the last part ("saves/*.sav"). */
   path: string;
-  /** The systems it applies to; every system when missing. */
-  os?: ("windows" | "linux" | "macos")[];
+  /** The systems it applies to; Windows, Linux and macOS when missing. */
+  os?: ("windows" | "linux" | "macos" | "android")[];
   /** "settings": the app's settings rather than progress. */
   kind?: "settings";
 };
@@ -82,6 +86,10 @@ export type SetupFile = {
    * doesn't refuse it. Sites from before it leave it out.
    */
   crc32?: { value: string; size?: number; label?: string }[];
+  /** A folder will do as well as a file. Set by the launcher, from a port's own setup file, as is `asGiven`. */
+  orFolder?: boolean;
+  /** Handed to the port as the player chose it: never unpacked, and only its kind checked. */
+  asGiven?: boolean;
 };
 
 /** The setup file a port's repository keeps for other launchers (format 1 JSON), as the site last read it. */
@@ -119,6 +127,11 @@ export type BasedOn = {
 export type Entry = {
   id: string;
   catalogId?: string;
+  /**
+   * When the app's catalog card last changed (ms). A page of the catalog can be up to half an hour old, so of two
+   * copies of an app the one changed later is kept.
+   */
+  changedAt?: number;
   slug: string;
   name: string;
   description: string;
@@ -139,7 +152,10 @@ export type Entry = {
   supportedOS: Os[];
   recommended: number;
   reviewCount: number;
+  /** Reports of minor or major issues: everything between Runs great and Doesn't run. */
   reportIssues: number;
+  /** How many of `reportIssues` were minor issues; the rest were major. Missing when none, and from older sites. */
+  reportMinor?: number;
   reportBroken: number;
   addedAt: number;
   /** The newest release upstream, approved or not. */
@@ -333,6 +349,13 @@ export type Detail = {
   checking?: Checking;
   /** YouTube videos for the app's Media tab, in the order staff set. Missing from a site that has none yet. */
   media?: MediaVideo[];
+  /**
+   * The badges beside "Made by": Quiver's maintainers trust the developer; someone proved they develop this app.
+   * Missing for an app with no developer, and from a site that doesn't send them with the details yet.
+   */
+  developerBadges?: { trusted: boolean; verified: boolean };
+  /** How many discussions the app has, counted up to 100. Missing from a site that doesn't send it yet. */
+  discussionCount?: number;
 };
 
 /** What a video is, in the order the site lists them. */
@@ -368,6 +391,11 @@ export function listSlug(input: string): string | null {
   return m ? m[1].toLowerCase() : null;
 }
 
+/** How an app ran for a player: runs great, runs well with minor issues, runs poorly with major issues, or doesn't run. */
+export type FeedbackTier = "runs" | "minor" | "major" | "broken";
+/** A piece of feedback's tier, also from older sites, which only said "issues" (read as major, as the site does). */
+export const tierOf = (f: Pick<Feedback, "result" | "tier">): FeedbackTier => f.tier ?? (f.result === "issues" ? "major" : f.result);
+
 /** What a player said about how an app ran (reviews.list on the site). */
 export type Feedback = {
   id: string;
@@ -378,7 +406,10 @@ export type Feedback = {
   entryReleaseId?: string;
   /** The release they tested, as tagged ("v1.2.0"). */
   version?: string;
+  /** Among the three answers there were first: minor and major issues are both "issues". */
   result: "runs" | "issues" | "broken";
+  /** How it ran: runs great, minor or major issues, or doesn't run. Missing from older sites: `result`, "issues" being major. */
+  tier?: FeedbackTier;
   body: string;
   platform?: Os;
   createdAt: number;

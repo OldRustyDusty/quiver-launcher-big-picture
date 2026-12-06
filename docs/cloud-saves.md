@@ -43,8 +43,11 @@ the app has an update it offers it first ("Update to v1.1.0"), which starts noth
 are; after the update, Play puts the copy in place as usual. Only at play: a restore from the Saves tab is the
 player's own choice and isn't asked about. Versions compare as numbers; one that isn't a number never asks.
 
-A copy made on another system (Windows, Linux, macOS) is only put in place by itself when the catalog says the
-app's saves load on any system. The player can still restore any copy from the Saves tab.
+A copy made on another system (Windows, Linux, macOS) is only put in place by itself when the app's saves load on any
+system. The catalog's word counts, yes or no. Where it doesn't say, the player can switch on "These saves work on my
+other systems too" in the app's Saves tab, shown while cloud saves or a sync folder are in use. That switch is kept
+with the app's backups on the computer (`anywhere` in its `state.json`), so each computer says it for itself. The
+player can still restore any copy from the Saves tab.
 
 The check never holds an app back for long: when the account can't be reached within a few seconds, the app starts
 with the saves on the computer.
@@ -84,8 +87,11 @@ doesn't change a shortcut without being asked. Pick **Launch through Quiver** or
 again to change one; picking the kind it already has leaves Steam's files as they are and says "That shortcut
 already exists." The change keeps the shortcut's name, artwork, collections and play time. While Steam is open,
 Quiver writes it once Steam closes, so it takes effect the next time Steam starts; a change an earlier version left
-waiting is discarded when Quiver starts. Selecting several apps and picking **Add selected to Steam** does the same
-for each installed one, saying together what happened to them.
+waiting is discarded when Quiver starts. On Windows the running Quiver waits for Steam to close itself, one wait for
+everything queued, and picks it up again when it next starts if it was closed first; on Linux and macOS a separate
+copy of Quiver waits. Selecting several apps and picking **Add selected to Steam** does the same for each installed
+one, saying together what happened to them: their artwork is fetched several games at a time, and Steam's file is
+written once for the whole selection, with one backup.
 
 A Quiver a shortcut started quits once the saves are sent, unless the player opened its window. Each step is noted in
 `quiver.log` ("shortcut: …"). Quiver listens for
@@ -139,3 +145,29 @@ being restored (`restore` in `saves.rs`):
 
 A copy that isn't whole, or isn't the one asked for, is thrown away and the saves on the computer are left as they
 were.
+
+## Android
+
+Android keeps an app's files from other apps, so save backups there reach an app's saves in one of two ways, and
+nowhere else (`saves_at`, `saves_reach` in `lib.rs`; `SavesPlugin.kt`):
+
+- **Shared storage** (root `storage`): a folder of the device's own storage the catalog names, like `SOH/Save`. The
+  player allows Quiver all files access once, on the Saves tab; Quiver then reads it like any folder.
+  `Android/data` and `Android/obb` are refused: Android keeps those from other apps whatever is allowed.
+- **A picked folder** (root `picked`): a folder the player picks in Android's file picker, where an app can offer
+  its own files (a documents provider). Android only lets it be read through itself, so its save files are copied
+  to `saves/<app>/picked` (`pull`) before a backup or a comparison, and copied back after a restore (`push`), by the
+  same rules for what a save is (`saves::tree_rules`). The catalog can name places inside it (`picked/save`); a
+  folder the player picks for an app the catalog says nothing of is the place itself (`picked`).
+
+A place Quiver isn't let read yet is an error, never a place with no saves: nothing is backed up, compared or put in
+place until the player allows it, and the app starts as it is. A backup remembers which picked folder it was of
+(`Manifest.tree`) and isn't restored into another.
+
+Android doesn't say when an app closes, so the backup after playing is made when the player comes back to Quiver.
+A copy made on Android can be used on a computer, and a computer's on Android, when the catalog says the app's saves
+load on any system and lists its places on both, as many on each (`acrossAndroid`). An app's Android build keeps its
+saves in other places, so a backup from the other system is put in this system's place for the same saves: the
+catalog's places pair up in the order they're listed, a system's first with the other's first (`moves` in saves.rs).
+Without that the two stay apart in the account. The player's "These saves work on my other systems too" is about
+their computers and isn't offered on Android. There is no sync folder on Android, and nothing about where apps save is reported from it.

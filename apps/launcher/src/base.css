@@ -49,7 +49,7 @@
   --cover-4: radial-gradient(ellipse at 40% 90%, #8363913b, transparent 70%), #25212b;
   --backdrop-1: #1f2a36;
   --backdrop-2: #15171b;
-  --backdrop-art: 0.6;
+  --backdrop-art: 1;
   --hero-shadow: 0 2px 16px #000a;
 }
 /* Light: the same layout on paper white, with darker accents so text keeps its contrast. */
@@ -94,7 +94,7 @@
   --cover-4: radial-gradient(ellipse at 40% 90%, #8363912b, transparent 70%), #ebe6ef;
   --backdrop-1: #dbe7f2;
   --backdrop-2: #eceef2;
-  --backdrop-art: 0.35;
+  --backdrop-art: 1;
   --hero-shadow: none;
 }
 * { box-sizing: border-box; }
@@ -169,6 +169,13 @@ h1, h2, h3, p { margin: 0; }
 .catalog-grid.boxes {
   grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
   gap: 30px 22px;
+}
+/* A phone: as the shelves' cards above it (app.css's .shelf-row), two a row, not one huge card across the screen. */
+@media (max-width: 520px) {
+  .catalog-grid.boxes {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 24px 14px;
+  }
 }
 .spinner {
   border: 2px solid var(--line-strong); border-top-color: var(--accent); width: 20px; height: 20px;

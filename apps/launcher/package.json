@@ -1,6 +1,6 @@
 {
   "name": "@quiver/launcher",
-  "version": "4.0.0",
+  "version": "4.2.1",
   "license": "UNLICENSED",
   "private": true,
   "type": "module",
@@ -13,6 +13,10 @@
   },
   "dependencies": {
     "@convex-dev/auth": "2.1.0",
+    "@fontsource-variable/dm-sans": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
     "@lingui/core": "6.10.1",
     "@lingui/react": "6.10.1",
     "@quiverlauncher/api": "workspace:*",

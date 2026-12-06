@@ -9,8 +9,8 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #: ../../apps/launcher/src/ways-to-play.tsx
-msgid "\"Runs well\" is the share of players who said it runs well for them."
-msgstr "\"잘 실행됨\"은 잘 실행된다고 답한 플레이어의 비율이에요."
+msgid "\"Runs well\" is the share of players who said it runs great, or runs well with minor issues, for them."
+msgstr "\"잘 실행됨\"은 아주 잘 실행되거나, 사소한 문제만 있고 잘 실행된다고 답한 플레이어의 비율이에요."
 
 #. Beside Launch options: the player changed them
 #: ../../apps/launcher/src/launch-options.tsx
@@ -133,6 +133,11 @@ msgstr "{0, plural, other {이 중 #개 앱은 저장 데이터를 앱 폴더에
 msgid "{0, plural, one {# other file} other {# other files}}"
 msgstr ""
 
+#. placeholder {0}: ports.length
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "{0, plural, one {# Port:} other {# Ports:}}"
+msgstr ""
+
 #. placeholder {0}: library.apps.length
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{0, plural, one {If you already installed it somewhere else, show Quiver the folder.} other {If you already installed them somewhere else, show Quiver the folder.}}"
@@ -226,11 +231,16 @@ msgstr "{0} 남음"
 msgid "{0} has more than one file in it that could be your copy. Choose the one {name} needs."
 msgstr "{0}에 사본일 수 있는 파일이 둘 이상 있습니다. {name}에 필요한 파일을 선택하세요."
 
-#. placeholder {0}: placedCount + 1
-#. placeholder {1}: placedCount + queue.length
+#. placeholder {0}: handled.length + 1
+#. placeholder {1}: handled.length + queue.length
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "{0} of {1}"
 msgstr "{1}개 중 {0}"
+
+#. placeholder {0}: mine.projectName
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "{0}'s page"
+msgstr ""
 
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "{active, plural, one {# downloading, {percent}%} other {# downloading, {percent}%}}"
@@ -300,6 +310,10 @@ msgstr "{broken, plural, other {#명 실행 안 됨}}"
 msgid "{broken, plural, one {# doesn't run} other {# don't run}}"
 msgstr "{broken, plural, other {#명 실행 안 됨}}"
 
+#: ../../apps/launcher/src/store.tsx
+msgid "{busy} is still being set up. Play this once it's done."
+msgstr ""
+
 #: ../../apps/launcher/src/downloads.ts
 msgid "{bySetup, plural, one {Update all leaves out # app that updates with its setup program, which waits for you. Update it on its own.} other {Update all leaves out # apps that update with their setup programs, which wait for you. Update them one at a time.}}"
 msgstr "{bySetup, plural, other {모두 업데이트에서 설치 프로그램으로 업데이트되는 앱 #개는 제외됩니다. 설치 프로그램이 입력을 기다리므로 하나씩 업데이트하세요.}}"
@@ -312,6 +326,10 @@ msgstr "{console} 버전"
 #: ../../apps/launcher/src/library-view.tsx
 msgid "{count, plural, one {# app hidden} other {# apps hidden}}"
 msgstr "{count, plural, other {앱 #개 숨김}}"
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "{count, plural, one {# app in your library has a Linux version now.} other {# apps in your library have a Linux version now.}}"
+msgstr ""
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{count, plural, one {# app, already installed} other {# apps, all already installed}}"
@@ -373,6 +391,10 @@ msgstr "{count, plural, other {앱 #개 설치 위치}}"
 #: ../../apps/launcher/src/App.tsx
 msgid "{count, plural, one {It keeps the most. Its # copy ({largestSize}) is removed from your account. Its saves and backups on this computer stay.} other {It keeps the most. Its # copies ({largestSize}) are removed from your account. Its saves and backups on this computer stay.}}"
 msgstr "{count, plural, other {가장 많은 공간을 사용하는 앱입니다. 사본 #개({largestSize})가 계정에서 삭제됩니다. 이 컴퓨터의 세이브와 백업은 그대로 유지됩니다.}}"
+
+#: ../../apps/launcher/src/App.tsx
+msgid "{count, plural, one {It keeps the most. Its # copy ({largestSize}) is removed from your account. Its saves and backups on this device stay.} other {It keeps the most. Its # copies ({largestSize}) are removed from your account. Its saves and backups on this device stay.}}"
+msgstr "{count, plural, other {가장 많은 공간을 사용하는 앱입니다. 사본 #개({largestSize})가 계정에서 삭제됩니다. 이 기기의 세이브와 백업은 그대로 유지됩니다.}}"
 
 #: ../../apps/launcher/src/tv/views/Home.tsx
 msgid "{count, plural, one {It's on this computer with # game. Installed games stay where they are, so nothing downloads again.} other {It's on this computer with # games. Installed games stay where they are, so nothing downloads again.}}"
@@ -445,6 +467,11 @@ msgstr "{days, plural, other {#일 전}}"
 #: ../../apps/launcher/src/library.tsx
 msgid "{days, plural, one {Played # day ago} other {Played # days ago}}"
 msgstr "{days, plural, other {#일 전 플레이}}"
+
+#. On a library banner: when the app had its last release
+#: ../../apps/launcher/src/library.tsx
+msgid "{days, plural, one {Updated # day ago} other {Updated # days ago}}"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "{done} of {total} apps moved"
@@ -551,14 +578,6 @@ msgstr "{hours, plural, other {48시간 대기 기간 중이며, 약 #시간 뒤
 msgid "{hours, plural, one {not offered yet · available in about # hour} other {not offered yet · available in about # hours}}"
 msgstr "{hours, plural, other {아직 제공 안 함 · 약 #시간 뒤 사용 가능}}"
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "{issues, plural, one {# has issues} other {# have issues}}"
-msgstr "{issues, plural, other {#명 문제 있음}}"
-
-#: ../ui/src/index.tsx
-msgid "{issues, plural, one {# with issues} other {# with issues}}"
-msgstr "{issues, plural, other {#명 문제 있음}}"
-
 #: ../../apps/launcher/src/mods.tsx
 msgid "{kb} KB"
 msgstr "{kb} KB"
@@ -599,9 +618,19 @@ msgstr "이번 분 요청이 {most}회 중 {left}회 남았어요."
 msgid "{listed} and {more} more"
 msgstr "{listed} 외 {more}개"
 
+#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/index.tsx
+msgid "{major, plural, one {# major issues} other {# major issues}}"
+msgstr "{major, plural, other {#명 심각한 문제}}"
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "{mb} MB"
 msgstr "{mb} MB"
+
+#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/index.tsx
+msgid "{minor, plural, one {# minor issues} other {# minor issues}}"
+msgstr "{minor, plural, other {#명 사소한 문제}}"
 
 #: ../../apps/launcher/src/sidebar.ts
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
@@ -720,6 +749,10 @@ msgstr "{name} 실행 실패"
 
 #: ../../apps/launcher/src/tv/views/Notices.tsx
 msgid "{name} didn't update"
+msgstr "{name} 업데이트 실패"
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "{name} has a Linux version now. Yours is the Windows version."
 msgstr ""
 
 #: ../../apps/launcher/src/library-view.tsx
@@ -792,6 +825,10 @@ msgstr ""
 msgid "{name} was played on this computer and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab."
 msgstr ""
 
+#: ../../apps/launcher/src/App.tsx
+msgid "{name} was played on this device and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab."
+msgstr ""
+
 #: ../../apps/launcher/src/library-tile.tsx
 msgid "{name}, {pulledLabel} was withdrawn"
 msgstr "{name}, {pulledLabel} 철회됨"
@@ -803,6 +840,10 @@ msgstr "{name}: 컨트롤러"
 #: ../../apps/launcher/src/controls.tsx
 msgid "{name}: keyboard"
 msgstr "{name}: 키보드"
+
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "{name}'s page"
+msgstr ""
 
 #: ../../apps/launcher/src/app-files.tsx
 msgid "{names} has something in it, so it stays in the folder."
@@ -891,12 +932,12 @@ msgid "{release} is less than 48 hours old. You've chosen to wait 48 hours for u
 msgstr "{release}은(는) 나온 지 48시간이 안 됐어요. 업데이트를 48시간 기다리도록 선택하셨어요. 버전이 악성으로 밝혀지면 전달되기 전에 Quiver가 내릴 시간을 두기 위해서예요. 지금 설치하면 이 대기를 건너뛰어요."
 
 #: ../ui/src/index.tsx
-msgid "{runs, plural, one {# runs well} other {# run well}}"
-msgstr "{runs, plural, other {#명 잘 실행됨}}"
+msgid "{runs, plural, one {# runs great} other {# run great}}"
+msgstr "{runs, plural, other {#명 아주 잘 실행됨}}"
 
 #: ../../apps/launcher/src/detail.tsx
-msgid "{runs, plural, one {# runs well} other {# runs well}}"
-msgstr "{runs, plural, other {#명 잘 실행됨}}"
+msgid "{runs, plural, one {# runs great} other {# runs great}}"
+msgstr "{runs, plural, other {#명 아주 잘 실행됨}}"
 
 #. The share of players who said an app runs well, on a list of a game's apps
 #: ../../apps/launcher/src/ways-to-play.tsx
@@ -941,17 +982,14 @@ msgstr "{tb}TB"
 msgid "{there, plural, one {This folder already has saves of # app. Quiver offers them when you start it here.} other {This folder already has saves of # apps. Quiver offers them when you start those apps here.}}"
 msgstr ""
 
-#: ../ui/src/index.tsx
-msgid "{total, plural, one {# player} other {# players}}"
-msgstr "{total, plural, other {플레이어 #명}}"
-
 #: ../../apps/launcher/src/ways-to-play.tsx
+#: ../ui/src/index.tsx
 msgid "{total, plural, one {# report} other {# reports}}"
 msgstr "{total, plural, other {보고 #개}}"
 
 #: ../../apps/launcher/src/detail.tsx
-msgid "{total, plural, one {From the newest player feedback: # player tested this version} other {From the newest player feedback: # players tested this version}}"
-msgstr "{total, plural, other {최신 플레이어 피드백 기준: 플레이어 #명이 이 버전을 테스트했어요}}"
+msgid "{total, plural, one {From the newest player feedback: # report on this version} other {From the newest player feedback: # reports on this version}}"
+msgstr "{total, plural, other {최신 플레이어 피드백 기준: 이 버전에 대한 후기 #건}}"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "{unavailable, plural, one {# of its apps left the catalog.} other {# of its apps left the catalog.}}"
@@ -978,8 +1016,8 @@ msgid "{used} of {limit} used."
 msgstr "{limit} 중 {used} 사용 중."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
-msgid "{used} of {limit} used. Each app keeps its newest {keep} copies."
-msgstr "{limit} 중 {used} 사용 중. 앱마다 최신 사본 {keep}개가 보관됩니다."
+msgid "{used} of {limit} used. Each app keeps its newest {keep} copies. If an app's saves don't work across systems, each system keeps its own {keep}."
+msgstr "{limit} 중 {used} 사용 중. 앱마다 최신 사본 {keep}개가 보관됩니다. 앱의 세이브가 다른 시스템에서 작동하지 않으면 시스템마다 {keep}개씩 보관됩니다."
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "{usedLabel} of {limitLabel} used"
@@ -1050,6 +1088,11 @@ msgstr "{weeks, plural, other {#주 전}}"
 msgid "{weeks, plural, one {Played # wk ago} other {Played # wk ago}}"
 msgstr "{weeks, plural, other {#주 전 플레이}}"
 
+#. On a library banner: when the app had its last release. wk: weeks, short
+#: ../../apps/launcher/src/library.tsx
+msgid "{weeks, plural, one {Updated # wk ago} other {Updated # wk ago}}"
+msgstr ""
+
 #: ../ui/src/index.tsx
 msgid "{years, plural, one {# yr ago} other {# yrs ago}}"
 msgstr "{years, plural, other {#년 전}}"
@@ -1081,6 +1124,21 @@ msgstr "<0>*</0>는 아무 텍스트, <1>?</1>는 한 글자이며 이름 전체
 #: ../../apps/launcher/src/release-files.tsx
 msgid "<0>/…/</0> is a regular expression: <1>/^game-(win|linux)/</1>"
 msgstr "<0>/…/</0>는 정규식이에요: <1>/^game-(win|linux)/</1>"
+
+#. Library view option, Banners: how many slides
+#: ../../apps/launcher/src/view.ts
+msgid "10"
+msgstr ""
+
+#. Library view option, Banners: how many slides
+#: ../../apps/launcher/src/view.ts
+msgid "3"
+msgstr ""
+
+#. Library view option, Banners: how many slides
+#: ../../apps/launcher/src/view.ts
+msgid "5"
+msgstr ""
 
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "A cover's address follows your account. The other pictures, and any from a file, stay on this computer."
@@ -1122,10 +1180,9 @@ msgstr "관리자가 {app}에 대해 신고한 문제를 확인했고 페이지�
 msgid "A moderator hid your feedback, so others can't see it."
 msgstr "운영자가 피드백을 숨겨서 다른 사람에게 보이지 않아요."
 
-#. Tooltip in the library's View options: Show names on cards
-#: ../../apps/launcher/src/library-view.tsx
-msgid "A name under each card's picture. While it's off, cards show the picture alone, so Large name, Wrap long names and Show on cards can't be changed."
-msgstr ""
+#: ../../apps/launcher/src/feedback.tsx
+msgid "A nearly flawless experience after following the setup on this page."
+msgstr "이 페이지의 설정을 따른 뒤 거의 완벽하게 즐겼어요."
 
 #. Library Group by menu: sorted by name, each first letter starts a row of its own
 #: ../../apps/launcher/src/library-view.tsx
@@ -1159,6 +1216,16 @@ msgstr ""
 #. Tooltip in the library's Group by menu: Group backgrounds
 #: ../../apps/launcher/src/library-view.tsx
 msgid "A rounded box behind each group, its name and all its apps, so the groups stand apart."
+msgstr ""
+
+#. Tooltip in the library's View options: Show updates
+#: ../../apps/launcher/src/library-view.tsx
+msgid "A small mark beside the name of an app with an update waiting."
+msgstr ""
+
+#. Tooltip in the library's View options: Show installed
+#: ../../apps/launcher/src/library-view.tsx
+msgid "A small tick beside the name of an app installed on this computer."
 msgstr ""
 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
@@ -1253,6 +1320,14 @@ msgstr "콘솔 추가…"
 msgid "Add a divider"
 msgstr ""
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add a file"
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add a folder"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-settings.tsx
 msgid "Add a folder for {console}"
 msgstr "{console} 폴더 추가"
@@ -1306,9 +1381,18 @@ msgstr "이메일 추가"
 msgid "Add and get"
 msgstr "추가 후 받기"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add another file"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Add another folder…"
 msgstr "다른 폴더 추가…"
+
+#. Button: share feedback on how an app ran on another platform than the ones already done
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Add another platform"
+msgstr "다른 플랫폼 추가"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Add another system for {name}"
@@ -1347,6 +1431,10 @@ msgstr "폴더 추가…"
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Add selected to Steam"
 msgstr "선택 항목을 Steam에 추가"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add the file the app needed first."
+msgstr ""
 
 #. Button over the apps selected in Discover: adds them to the library without installing them
 #: ../../apps/launcher/src/browse-ticking.tsx
@@ -1414,6 +1502,11 @@ msgstr "앱 추가 중"
 msgid "Adding them moves nothing: your installed apps stay where Quiver Launcher 3 put them, and play from there. Next, you choose whether to move them into Quiver Launcher 4's folder now or later."
 msgstr "추가해도 아무것도 옮기지 않아요. 설치된 앱은 Quiver Launcher 3가 둔 곳에 그대로 있고 거기서 실행돼요. 다음 단계에서 지금 Quiver Launcher 4 폴더로 옮길지 나중에 옮길지 선택해요."
 
+#. Shown while adding the selected apps to Steam, counting up
+#: ../../apps/launcher/src/library-ticking.tsx
+msgid "Adding to Steam: {done} of {total}…"
+msgstr "Steam에 추가 중: {total}개 중 {done}개…"
+
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "After getting a game"
 msgstr "게임을 받은 후"
@@ -1442,6 +1535,7 @@ msgstr "AI 보조"
 #. Discover's filter: games in the library or not
 #. Library tab: every app in the library
 #. Library tab: every app in the library
+#. Library view option, Banners: show both apps played and apps updated
 #. Lists every catalog tag
 #. Shows mods from every site
 #. Shows videos of every kind
@@ -1452,6 +1546,7 @@ msgstr "AI 보조"
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "All"
 msgstr "전체"
 
@@ -1474,7 +1569,6 @@ msgstr "모든 공지"
 msgid "All apps"
 msgstr "모든 앱"
 
-#: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "All consoles"
 msgstr "모든 콘솔"
@@ -1502,6 +1596,10 @@ msgid "All project types"
 msgstr "모든 프로젝트 유형"
 
 #: ../../apps/launcher/src/library.tsx
+msgid "All systems"
+msgstr "모든 시스템"
+
+#: ../../apps/launcher/src/library.tsx
 msgid "All tags"
 msgstr "모든 태그"
 
@@ -1509,6 +1607,10 @@ msgstr "모든 태그"
 #: ../../apps/launcher/src/telemetry-ui.tsx
 msgid "Allow"
 msgstr "허용"
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Allow in Android settings"
+msgstr "Android 설정에서 허용"
 
 #: ../../apps/launcher/src/game.tsx
 msgid "Also known as {matched}"
@@ -1553,6 +1655,14 @@ msgstr "엔진 1개에서 파일 하나를 위험 항목으로 감지했어요. 
 msgid "An icon before each group's name. For now every group has the same one."
 msgstr ""
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Android keeps each app's files to itself. Some apps offer their folder in Android's file picker: open its menu and look for the app's name. If it isn't there, Quiver can't back up this app's saves yet."
+msgstr "Android는 각 앱의 파일을 그 앱만 쓸 수 있게 보관합니다. 일부 앱은 Android 파일 선택기에서 자기 폴더를 제공합니다. 선택기의 메뉴를 열고 앱 이름을 찾아보세요. 이름이 없으면 Quiver는 아직 이 앱의 세이브를 백업할 수 없습니다."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Android only lets Quiver back up this app's saves after you pick its folder once. Just pick the app's folder. Quiver finds the saves inside it."
+msgstr "Android는 이 앱의 폴더를 한 번 선택한 뒤에만 Quiver가 세이브를 백업하도록 허용합니다. 앱의 폴더만 선택하세요. 그 안의 세이브는 Quiver가 찾습니다."
+
 #: ../../apps/launcher/src/announcements-ui.tsx
 msgid "Announcement"
 msgstr "공지"
@@ -1580,17 +1690,10 @@ msgid "Another Proton…"
 msgstr "다른 Proton…"
 
 #: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
 msgid "Any AI use"
 msgstr "AI 사용 무관"
 
 #: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
-msgid "Any console"
-msgstr "모든 콘솔"
-
-#: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
 msgid "Any project type"
 msgstr "모든 프로젝트 유형"
 
@@ -1602,9 +1705,9 @@ msgstr "모든 설정"
 msgid "Any source"
 msgstr "모든 출처"
 
-#: ../../apps/launcher/src/library.tsx
-msgid "Any tag"
-msgstr "모든 태그"
+#: ../../apps/launcher/src/App.tsx
+msgid "Any system"
+msgstr "모든 시스템"
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "Any that were installed play from where Quiver Launcher 3 put them: keep that folder until you move them, in Settings › Apps."
@@ -1613,6 +1716,10 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 msgid "Anyone with the link can see it on quiverlauncher.com and add it to their library. Changes you make here reach them when you update it."
 msgstr "링크가 있는 누구나 quiverlauncher.com에서 보고 자신의 라이브러리에 추가할 수 있어요. 여기서 바꾼 내용은 업데이트하면 그 사람들에게도 반영돼요."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Anything the next player should know? (optional)"
+msgstr ""
 
 #. Which name is the large one on a library card: the app's (the port's)
 #: ../../apps/launcher/src/own.tsx
@@ -1642,8 +1749,11 @@ msgstr "앱 아이콘"
 msgid "App install folders"
 msgstr ""
 
+#. Library view option, Clicking a card: opens the app's page
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/cloud-saves-page.tsx
+#: ../../apps/launcher/src/library-tile.tsx
+#: ../../apps/launcher/src/library-view.tsx
 msgid "App page"
 msgstr "앱 페이지"
 
@@ -1931,9 +2041,41 @@ msgstr "배너"
 msgid "Banner address"
 msgstr "배너 주소"
 
+#. Title at the top of the banners' right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Banner options"
+msgstr ""
+
+#. Library view option: Continue playing's banner above the library (Off, On or Tall)
+#. Library view option: Continue playing's banner above the library (Off, On or Tall)
+#. Menu from a right-click on the library's banners
+#: ../../apps/launcher/src/library-view.tsx
+#: ../../apps/launcher/src/library.tsx
+msgid "Banners"
+msgstr ""
+
+#. Tooltip in the library's View options: Banners
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners above the library, sliding from one app to the next, to start it again in one press. Tall makes them taller."
+msgstr ""
+
+#. Library view option: where the banners go (Top or Middle)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners place"
+msgstr ""
+
+#. Library view option: what the mouse wheel does over the banners (Scroll down or Scroll tabs)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners scroll"
+msgstr ""
+
+#. Library view option: which apps the banners show (Playing, Updates or All)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners show"
+msgstr ""
+
 #. Before the game(s) an app is made from
 #. Before the game(s) an app is made from
-#: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/browse-cards.ts
 #: ../ui/src/index.tsx
 msgid "Based on"
@@ -1978,15 +2120,29 @@ msgstr "업데이트 전"
 msgid "Before uninstalling"
 msgstr "제거 전"
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Before you play, Quiver also uses saves from your other computers, even ones on Windows, Linux or macOS. Only turn this on if the game uses the same save files on each."
+msgstr ""
+
 #. Heading in Settings → General: how the launcher behaves (the tray, scrolling, Discord)
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Behavior"
+msgstr ""
+
+#. Show names: under the card's picture
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Below"
 msgstr ""
 
 #. Settings: description under the Saves heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Besides this computer, Quiver can keep your apps' save backups with your Quiver account and in a folder of your own, so they follow you to your other computers."
 msgstr ""
+
+#. Settings on Android: description under the Saves heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Besides this device, Quiver can keep your apps' save backups with your Quiver account, so you get them back after a reinstall or on another Android device."
+msgstr "이 기기 외에도 Quiver는 앱의 세이브 백업을 Quiver 계정에 보관할 수 있어, 재설치 후나 다른 Android 기기에서 다시 받을 수 있습니다."
 
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
@@ -2008,6 +2164,21 @@ msgstr ""
 #: ../ui/src/index.tsx
 msgid "Blocked"
 msgstr "차단됨"
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Blue"
+msgstr ""
+
+#. Library view option, Main button: blue, as before
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Blue button"
+msgstr ""
+
+#. Library view option: how much a card's picture blurs when the pointer is over it (4 steps)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Blur on hover"
+msgstr ""
 
 #. Browse card style: the portrait box art over the catalog's details
 #. Library card image: the portrait capsule
@@ -2067,7 +2238,7 @@ msgstr "일부 AI의 도움을 받아 제작됨"
 
 #. Settings → Top Bar: the group of which buttons show, and their order
 #: ../../apps/launcher/src/top-bar-buttons.tsx
-msgid "Buttons"
+msgid "Buttons - reorder and hide"
 msgstr ""
 
 #. Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Top Bar
@@ -2135,6 +2306,7 @@ msgstr "추가할 수 없음: Quiver Launcher 3이 어디서 받은 앱인지 �
 #: ../../apps/launcher/src/release-files.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/programs/ProgramPrompt.tsx
@@ -2158,14 +2330,34 @@ msgstr "다운로드 취소"
 msgid "Cancel downloading {name}"
 msgstr "{name} 다운로드 취소"
 
-#. Library View menu: opens a side menu of options for how the library's cards look
+#. Library View options: heading over what cards show with their names, and their marks
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Card customisation options"
+msgid "Card details"
+msgstr ""
+
+#. Library View options: heading over how a card looks while the pointer is over it
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card hover"
 msgstr ""
 
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Card image"
 msgstr "카드 이미지"
+
+#. Library View options: heading over where cards show their names and how
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card names"
+msgstr ""
+
+#. Library View options: heading over the options for the library's cards
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card options"
+msgstr ""
+
+#. Library View options: heading over the card picture (Cover, Box art, Icon) and the card size
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card shape"
+msgstr ""
 
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Card size"
@@ -2451,6 +2643,10 @@ msgstr "{name} 버전 또는 플랫폼 선택"
 msgid "Choose a version…"
 msgstr "버전 선택…"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Choose a Wine prefix folder"
+msgstr "Wine 프리픽스 폴더 선택"
+
 #: ../../apps/launcher/src/own.tsx
 msgid "Choose an app that starts the app."
 msgstr "앱을 실행하는 앱을 선택하세요."
@@ -2462,6 +2658,10 @@ msgstr "앱을 실행하는 AppImage나 다른 프로그램을 선택하세요."
 #: ../../apps/launcher/src/own.tsx
 msgid "Choose another program…"
 msgstr "다른 프로그램 선택…"
+
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "Choose another way to play {title}"
+msgstr ""
 
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Choose another…"
@@ -2483,6 +2683,10 @@ msgstr "실행 파일 선택…"
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "Choose folder"
 msgstr "폴더 선택"
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Choose folder…"
+msgstr "폴더 선택…"
 
 #. Generate token is the name of GitHub's button, as GitHub shows it in English
 #. Generate token is the name of GitLab's button, as GitLab shows it in English
@@ -2506,6 +2710,10 @@ msgstr "음악 선택…"
 #: ../../apps/launcher/src/old-library.tsx
 msgid "Choose my Quiver Launcher 3 folder…"
 msgstr "내 Quiver Launcher 3 폴더 선택…"
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Choose save folder"
+msgstr "세이브 폴더 선택"
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Choose the apps you want in your playlists and arrange them your way. Share them too, and add other people's that stay synced."
@@ -2599,7 +2807,10 @@ msgstr "Quiver Launcher 3 폴더 선택"
 msgid "Choose your sync folder"
 msgstr ""
 
+#. Button on a game's card with several ways to play: pick the one its Play starts
+#. Button on a game's card with several ways to play: pick the one its Play starts
 #: ../../apps/launcher/src/app-updates.tsx
+#: ../../apps/launcher/src/library-tile.tsx
 msgid "Choose…"
 msgstr "선택…"
 
@@ -2651,11 +2862,18 @@ msgstr "검색 지우기"
 msgid "Click a button to show or hide it in the top bar. Drag a button to change its place, or press {options} on it, then the arrow keys and Enter. + adds a divider; drag a divider onto + to remove it."
 msgstr ""
 
+#. Library view option: what a mouse click on a library card does (open the app's page, or Play / Install)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Clicking a card"
+msgstr ""
+
 #. Closes a dialog
 #. Window button: close Quiver's window
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/game-report-prompt.tsx
+#: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/own-copy-setup.tsx
 #: ../../apps/launcher/src/port-prepare.tsx
@@ -2707,6 +2925,10 @@ msgstr "클라우드 세이브"
 msgid "Cloud saves are for apps from Quiver's catalog. This app's backups stay on this computer."
 msgstr "클라우드 세이브는 Quiver 카탈로그의 앱에 사용할 수 있습니다. 이 앱의 백업은 이 컴퓨터에 남습니다."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves are for apps from Quiver's catalog. This app's backups stay on this device."
+msgstr "클라우드 세이브는 Quiver 카탈로그의 앱에 사용할 수 있습니다. 이 앱의 백업은 이 기기에 남습니다."
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Cloud saves are off for {largestName}, and its copies were removed from your account."
 msgstr "{largestName}의 클라우드 세이브를 껐고, 사본을 계정에서 삭제했습니다."
@@ -2715,9 +2937,17 @@ msgstr "{largestName}의 클라우드 세이브를 껐고, 사본을 계정에�
 msgid "Cloud saves are paused for now, so nothing new is being sent. Backups stay on this computer."
 msgstr "클라우드 세이브가 잠시 일시 중지되어 새로 전송되는 것이 없습니다. 백업은 이 컴퓨터에 남습니다."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves are paused for now, so nothing new is being sent. Backups stay on this device."
+msgstr "클라우드 세이브가 잠시 일시 중지되어 새로 전송되는 것이 없습니다. 백업은 이 기기에 남습니다."
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves are paused for now, so nothing new is being sent. Your copies are safe, and backups carry on on this computer."
 msgstr "클라우드 세이브가 잠시 일시 중지되어 새로 전송되는 것이 없습니다. 사본은 안전하며, 이 컴퓨터의 백업은 계속됩니다."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "Cloud saves are paused for now, so nothing new is being sent. Your copies are safe, and backups carry on on this device."
+msgstr "클라우드 세이브가 잠시 일시 중지되어 새로 전송되는 것이 없습니다. 사본은 안전하며, 이 기기의 백업은 계속됩니다."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves are switched off for this app on its Saves tab."
@@ -2728,8 +2958,16 @@ msgid "Cloud saves are switched off in Settings. Backups stay on this computer."
 msgstr "클라우드 세이브가 설정에서 꺼져 있습니다. 백업은 이 컴퓨터에 남습니다."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves are switched off in Settings. Backups stay on this device."
+msgstr "클라우드 세이브가 설정에서 꺼져 있습니다. 백업은 이 기기에 남습니다."
+
+#: ../../apps/launcher/src/saves-tab.tsx
 msgid "Cloud saves aren't available yet. Backups stay on this computer."
 msgstr "클라우드 세이브는 아직 사용할 수 없습니다. 백업은 이 컴퓨터에 남습니다."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves aren't available yet. Backups stay on this device."
+msgstr "클라우드 세이브는 아직 사용할 수 없습니다. 백업은 이 기기에 남습니다."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves used"
@@ -2740,8 +2978,8 @@ msgid "Collapse all"
 msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
-msgid "Collapse all sections"
-msgstr "모든 섹션 접기"
+msgid "Collapse all groups"
+msgstr ""
 
 #. Settings sections start: folded away
 #: ../../apps/launcher/src/settings-page.tsx
@@ -2790,8 +3028,6 @@ msgid "Confirm / Select"
 msgstr "확인 / 선택"
 
 #. Button on a game's page in TV mode: picks the console tab it's in
-#: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Console"
 msgstr "콘솔"
@@ -2809,6 +3045,11 @@ msgstr "콘솔 탭 순서"
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Consoles"
 msgstr "콘솔"
+
+#. Tooltip in the library's Group by menu: Shorten names
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Consoles' groups under their short names: Nintendo DS is DS, Nintendo 64 is N64, PlayStation 2 is PS2."
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Continue playing"
@@ -2903,6 +3144,10 @@ msgstr ""
 msgid "Couldn't get your cloud saves. The app starts with the saves on this computer."
 msgstr "클라우드 세이브를 가져오지 못했습니다. 이 컴퓨터의 세이브로 앱을 시작합니다."
 
+#: ../../apps/launcher/src/store.tsx
+msgid "Couldn't get your cloud saves. The app starts with the saves on this device."
+msgstr "클라우드 세이브를 가져오지 못했습니다. 이 기기의 세이브로 앱을 시작합니다."
+
 #: ../../apps/launcher/src/library-sidebar.tsx
 msgid "Couldn't install"
 msgstr "설치 실패"
@@ -2937,6 +3182,10 @@ msgstr "카탈로그에 연결할 수 없어요"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this computer for now."
 msgstr "클라우드 세이브에 연결하지 못했습니다. 백업은 당분간 이 컴퓨터에 남습니다."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Couldn't reach your cloud saves. Backups stay on this device for now."
+msgstr "클라우드 세이브에 연결하지 못했습니다. 백업은 당분간 이 기기에 남습니다."
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cloud-saves-page.tsx
@@ -2980,6 +3229,10 @@ msgid "Couldn't send them just now. Try again soon."
 msgstr "지금은 보낼 수 없습니다. 잠시 후 다시 시도하세요."
 
 #: ../../apps/launcher/src/account.tsx
+msgid "Couldn't share it. Try again."
+msgstr ""
+
+#: ../../apps/launcher/src/account.tsx
 msgid "Couldn't share this playlist. Try again."
 msgstr "이 재생 목록을 공유하지 못했어요. 다시 시도하세요."
 
@@ -3009,10 +3262,6 @@ msgstr "커버"
 msgid "Cover address"
 msgstr "커버 주소"
 
-#: ../../apps/launcher/src/feedback.tsx
-msgid "Crashes, poor performance, broken controls or features, or I had to do extra setup this page didn't mention."
-msgstr "충돌, 낮은 성능, 작동하지 않는 조작이나 기능이 있었거나, 이 페이지에 없는 추가 설정이 필요했어요."
-
 #: ../../apps/launcher/src/repository-tokens.tsx
 msgid "Create a token"
 msgstr ""
@@ -3041,14 +3290,34 @@ msgstr "Quiver 계정 만들기"
 msgid "Creates an empty file with each name. Separate several names with commas. Some apps look for these files to change how they run."
 msgstr "이름마다 빈 파일을 만듭니다. 이름이 여러 개면 쉼표로 구분하세요. 일부 앱은 이 파일을 찾아 실행 방식을 바꿉니다."
 
+#. Menu from a right-click on the library's banners: opens View options at Banners
+#: ../../apps/launcher/src/library.tsx
+msgid "Customise banners"
+msgstr ""
+
 #. Settings: short description under the Discover cards look heading
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Customise Discover's cards"
 msgstr ""
 
+#. Shown beside the View options button in the library as the pointer is over it
+#: ../../apps/launcher/src/library.tsx
+msgid "Customise library"
+msgstr ""
+
 #. Settings: short description under the Sounds heading
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Customise Quiver's sounds"
+msgstr ""
+
+#. Heading in Discover's View menu, over the list where the player hides and reorders Discover's rows
+#: ../../apps/launcher/src/App.tsx
+msgid "Customise rows"
+msgstr ""
+
+#. Menu from a right-click on the library's search bar: opens View options at Search bar
+#: ../../apps/launcher/src/library.tsx
+msgid "Customise search bar"
 msgstr ""
 
 #. Settings: short description under the Top Bar heading
@@ -3061,6 +3330,11 @@ msgstr ""
 msgid "Customise your library's backdrop"
 msgstr ""
 
+#. Settings: short description under the Library look heading
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Customise your library's banners, search bar and playlists"
+msgstr ""
+
 #. Settings: short description under the Library cards look heading
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Customise your library's cards"
@@ -3070,6 +3344,16 @@ msgstr ""
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Dark"
 msgstr "어둡게"
+
+#. Library view option, Main button: dark and frosted
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Dark button"
+msgstr ""
+
+#. Library view option: how much a card's picture darkens when the pointer is over it (4 steps)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Darken on hover"
+msgstr ""
 
 #. The apps folder new apps install in
 #: ../../apps/launcher/src/App.tsx
@@ -3165,6 +3449,11 @@ msgstr "개발자도 확실하지 않음"
 msgid "Developers mark some releases as pre-releases: early or experimental builds, such as betas and nightlies. They can bring new features sooner, but they may change how things work, break saves or settings, or leave out builds for some systems. Most players should use main releases."
 msgstr "개발자는 일부 버전을 사전 출시로 표시해요. 베타나 나이틀리 같은 초기 또는 실험적인 빌드예요. 새 기능을 더 빨리 만날 수 있지만, 작동 방식이 바뀌거나 저장 데이터나 설정이 망가지거나 일부 시스템용 빌드가 빠질 수 있어요. 대부분의 플레이어는 정식 버전을 쓰는 게 좋아요."
 
+#. Android: where an app's saves are, a folder in the phone's own storage. {path} is the folder, like SOH/Save
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Device storage › {path}"
+msgstr "기기 저장공간 › {path}"
+
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "Didn't finish"
 msgstr "완료되지 않음"
@@ -3197,6 +3486,12 @@ msgstr "앱 탐색"
 #. Settings section: how the catalog's cards look in Discover
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Discover cards look"
+msgstr ""
+
+#. Settings section: which rows Discover shows, and in what order
+#. Settings section: which rows Discover shows, and in what order
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Discover rows"
 msgstr ""
 
 #. Heading over a discussion's facts, in the column beside it
@@ -3276,12 +3571,14 @@ msgstr "업데이트 안 함"
 #. Button: stops selecting apps in the library
 #. Closes a dialog
 #. Closes the thanks after a problem was reported
+#. Closes the thanks after a setup was shared
 #. On-screen keyboard: the key, and the controller hint, that finishes typing
 #: ../../apps/launcher/src/announcements-ui.tsx
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/correction.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/tv/views/Osk.tsx
 msgid "Done"
 msgstr "완료"
@@ -3574,8 +3871,8 @@ msgid "Expand all"
 msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
-msgid "Expand all sections"
-msgstr "모든 섹션 펼치기"
+msgid "Expand all groups"
+msgstr ""
 
 #. Settings sections start: open
 #: ../../apps/launcher/src/settings-page.tsx
@@ -3596,6 +3893,11 @@ msgstr "실패"
 #: ../ui/src/discover.tsx
 msgid "Featured"
 msgstr "추천"
+
+#. The name of the row of large slides at the top of Discover, in the list where the player hides and reorders Discover's rows
+#: ../../apps/launcher/src/discover.tsx
+msgid "Featured apps"
+msgstr ""
 
 #. Heading over a port's features, as Widescreen or Controller support
 #: ../../apps/launcher/src/detail.tsx
@@ -3670,6 +3972,11 @@ msgstr "업데이트로 해결됨 ({0})"
 msgid "flagged"
 msgstr "위험 감지됨"
 
+#. Top bar colour setting: its usual solid colour
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Flat"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Folder"
 msgstr "폴더"
@@ -3697,6 +4004,12 @@ msgstr ""
 msgid "Following"
 msgstr "팔로우 중"
 
+#. Library view option: the font of the cards' names
+#. Library view option: the font of the cards' names
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Font"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-settings.tsx
 msgid "For a folder with games for many consoles in it."
 msgstr "여러 콘솔의 게임이 든 폴더용이에요."
@@ -3713,9 +4026,17 @@ msgstr "이 기능을 지원하는 앱은 ROM이나 디스크 이미지만 준�
 msgid "For archiving only. Every version of every app can need terabytes of storage and a very long time to download."
 msgstr "보관 전용입니다. 모든 앱의 모든 버전에는 테라바이트 단위의 저장 공간과 매우 긴 다운로드 시간이 필요할 수 있습니다."
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "For example: it needs the US version, and the first start takes a minute."
+msgstr ""
+
 #: ../../apps/launcher/src/correction.tsx
 msgid "For example: it starts the level editor instead of the game, or it needs the US version of the game."
 msgstr "예: 게임 대신 레벨 에디터가 실행되거나, 미국판 게임이 필요합니다."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "For example: Majora's Mask (US) ROM"
+msgstr ""
 
 #: ../../apps/launcher/src/correction.tsx
 msgid "For what the listing gets wrong, like the wrong program or game file. To say how it ran, use Player feedback."
@@ -3796,7 +4117,9 @@ msgid "From the catalog"
 msgstr "카탈로그에서"
 
 #. Home button setting: Quiver Launcher's logo and name
+#. Library view option: a card's name in full, on as many lines as it takes
 #: ../../apps/launcher/src/top-bar-buttons.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "Full"
 msgstr ""
 
@@ -3921,6 +4244,11 @@ msgstr "기타에 있는 게임에 콘솔 지정"
 msgid "Go back"
 msgstr "뒤로 가기"
 
+#. Starts an app past its own launcher window, where Play would open that window first
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Go straight into the app"
+msgstr ""
+
 #. TV mode setting, After getting a game: go to the game in the library
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Go to it"
@@ -3939,6 +4267,20 @@ msgstr "게시된 곳에 더 이상 없음"
 msgid "Good copy"
 msgstr "정상 사본"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Got {name} running with your own copy of the game? Add the files it needed and say where they went. Once it's approved, Quiver sets the next player up the same way."
+msgstr ""
+
+#. Top bar colour setting: its usual colour, fading out towards its bottom
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Gradient"
+msgstr ""
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Green"
+msgstr ""
+
 #. Library view option: the cards of apps in the library but not installed on this computer have a greyed picture
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Grey out apps that aren't installed"
@@ -3949,9 +4291,9 @@ msgstr "설치되지 않은 앱 흐리게 표시"
 msgid "Grid"
 msgstr "격자"
 
-#. Tooltip in the library's View options: the Layout box
+#. Tooltip in the library's View options: Layout
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Grid shows your apps as cards, List as names down the side with the app picked open beside them. The card picture and card size are for the grid: List has no cards."
+msgid "Grid shows your apps as cards, List as names down the side with the app picked open beside them."
 msgstr ""
 
 #. Library Group by menu: a box behind each group, its name and its apps
@@ -3979,15 +4321,35 @@ msgstr "개발자별로 그룹화"
 msgid "Group by game"
 msgstr "게임별로 그룹화"
 
+#. Library Group by: a section for each first letter of the names
+#: ../../apps/launcher/src/group.ts
+msgid "Group by letter"
+msgstr ""
+
+#. Library Group by: Has updates, Installed and Not installed
+#: ../../apps/launcher/src/group.ts
+msgid "Group by status"
+msgstr ""
+
+#. Menu from a right-click on a library group: a colour for its background
+#: ../../apps/launcher/src/library.tsx
+msgid "Group colour"
+msgstr ""
+
+#. Title at the top of a library group's right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Group options"
+msgstr ""
+
 #. Discover's filter: handheld consoles, such as the Game Boy or PSP
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Handhelds"
 msgstr "휴대용 콘솔"
 
-#: ../../apps/launcher/src/feedback.tsx
-#: ../ui/src/index.tsx
-msgid "Has issues"
-msgstr "문제 있음"
+#. Library section, Group by status: installed apps with an update waiting
+#: ../../apps/launcher/src/group.ts
+msgid "Has updates"
+msgstr ""
 
 #: ../../apps/launcher/src/telemetry-ui.tsx
 msgid "Helps improve Quiver Launcher: which screens and features get used, and errors. Never your files or folders."
@@ -4004,6 +4366,7 @@ msgstr "숨김"
 msgid "Hidden ({hiddenCount})"
 msgstr "숨김 ({hiddenCount})"
 
+#. Filter: whether the apps the player hid from the library show
 #. Filter: whether the apps the player hid from the library show
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -4028,8 +4391,12 @@ msgid "Hidden from your library"
 msgstr "라이브러리에서 숨김"
 
 #. Hides a post from everyone
+#. Right-click menu on the library's playlists: hides them (View options, Playlists: Hide)
+#. Where the library's playlists go: hidden, the library shows none
 #: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "Hide"
 msgstr "숨기기"
 
@@ -4041,6 +4408,11 @@ msgstr ""
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Hide all"
 msgstr "모두 숨기기"
+
+#. Settings: short description under the Discover rows heading
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Hide and reorder Discover's rows"
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Hide any AI use"
@@ -4139,9 +4511,7 @@ msgstr "게임 실행 중 이 버튼들을 1초 동안 함께 누르면 종료�
 msgid "Hold to uninstall. Its files go to the Recycle Bin."
 msgstr "길게 눌러 제거해요. 파일은 휴지통으로 이동해요."
 
-#. Settings → Top Bar: the group of the home button, Quiver's logo
 #. TV mode's first tab: recently played games, updates and recently installed
-#: ../../apps/launcher/src/top-bar-buttons.tsx
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
 msgid "Home"
 msgstr "홈"
@@ -4193,6 +4563,16 @@ msgstr "어떻게 실행됐나요"
 msgid "HOW IT RUNS"
 msgstr ""
 
+#. Tooltip in the library's Group by menu: Show number of titles
+#: ../../apps/launcher/src/library-view.tsx
+msgid "How many apps each group has, in a circle after its name."
+msgstr ""
+
+#. Tooltip in the library's View options: Slides
+#: ../../apps/launcher/src/library-view.tsx
+msgid "How many banners slide by. With the pointer on them, the mouse wheel goes to the next or previous one. It needs Banners."
+msgstr ""
+
 #. Settings: description under the Behavior heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "How Quiver starts and runs, how scrolling feels, and how it works with other apps."
@@ -4201,6 +4581,11 @@ msgstr ""
 #: ../../apps/launcher/src/setup.tsx
 msgid "How should apps update?"
 msgstr "앱을 어떻게 업데이트할까요?"
+
+#. placeholder {0}: copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "How the game got {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/github-token.tsx
 #: ../../apps/launcher/src/gitlab-token.tsx
@@ -4211,13 +4596,13 @@ msgstr "만드는 방법"
 msgid "I already have an account"
 msgstr "이미 계정이 있어요"
 
-#: ../../apps/launcher/src/feedback.tsx
-msgid "I followed the setup on this page and had no problems."
-msgstr "이 페이지의 설정을 따랐고 문제가 없었어요."
-
 #: ../../apps/launcher/src/App.tsx
 msgid "I have {updateVersion}"
 msgstr "{updateVersion}이(가) 이미 있어요"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "I put it in the app's folder"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "I understand Quiver blocked this release"
@@ -4227,9 +4612,9 @@ msgstr "Quiver가 이 버전을 차단했다는 것을 이해해요"
 msgid "I understand this release was withdrawn, and I accept the risk"
 msgstr "이 버전이 철회되었다는 것을 이해하고 위험을 감수해요"
 
-#. Button: the player set up their copy of the game themselves
+#. Button: the player set up their copy of the game themselves, or will do it themselves
 #: ../../apps/launcher/src/own-copy-setup.tsx
-msgid "I've already set it up, don't ask again"
+msgid "I've already set it up / I'll do it myself, don't ask again"
 msgstr ""
 
 #. Home button setting: just Quiver Launcher's logo
@@ -4250,6 +4635,14 @@ msgstr "탭 아이콘"
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "If {name} plays fine with it, choose I've already set it up below, and Quiver won't ask again."
+msgstr ""
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "If the app saves somewhere else, choose that folder."
+msgstr "앱이 다른 곳에 저장한다면 그 폴더를 선택하세요."
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "If this app has its own launcher window, Quiver skips it unless you choose it here."
 msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
@@ -4324,6 +4717,11 @@ msgstr "미리 보기 업데이트 포함"
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Increased internal resolution"
+msgstr ""
+
+#. Show names: in a band on the card's picture
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Inside"
 msgstr ""
 
 #. Button over the apps selected in Discover: installs them
@@ -4465,7 +4863,11 @@ msgstr "업데이트 자동으로 설치"
 
 #. A mod that's installed
 #. Filter by whether an app is installed
+#. Filter by whether an app is installed
+#. Library section, Group by status: apps installed on this computer
 #. On a game's tile in Discover: the game just got has finished installing
+#: ../../apps/launcher/src/group.ts
+#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/GameTile.tsx
@@ -4645,10 +5047,6 @@ msgstr ""
 msgid "It closed, and its developer explains why like this:"
 msgstr ""
 
-#: ../../apps/launcher/src/feedback.tsx
-msgid "It didn't run"
-msgstr "실행되지 않았어요"
-
 #: ../../apps/launcher/src/game-report-prompt.tsx
 msgid "It didn't say why."
 msgstr ""
@@ -4674,8 +5072,8 @@ msgid "It may have been deleted or hidden."
 msgstr "삭제되었거나 숨겨졌을 수 있어요."
 
 #: ../../apps/launcher/src/feedback.tsx
-msgid "It ran, but I had issues"
-msgstr "실행됐지만 문제가 있었어요"
+msgid "It runs, but has frequent or severe problems, such as crashes, broken controls or features, or very poor performance, which make it unpleasant to play."
+msgstr "실행은 되지만, 충돌, 작동하지 않는 조작이나 기능, 매우 낮은 성능 같은 잦거나 심각한 문제가 있어서 플레이하기 힘들어요."
 
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "It started {program}. The next Play asks which program starts it."
@@ -4709,10 +5107,6 @@ msgstr ""
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "It takes: {0}"
 msgstr "지원: {0}"
-
-#: ../../apps/launcher/src/feedback.tsx
-msgid "It worked well"
-msgstr "잘 작동했어요"
 
 #: ../../apps/launcher/src/feedback.tsx
 msgid "It wouldn't install, open, or start."
@@ -4797,6 +5191,8 @@ msgid "Just this device's"
 msgstr "이 기기의 플랫폼만"
 
 #. A shelf on the catalog's front page: apps with a new release lately
+#. On a library banner: this app had a release lately
+#: ../../apps/launcher/src/library.tsx
 #: ../ui/src/discover.tsx
 msgid "Just updated"
 msgstr "방금 업데이트됨"
@@ -4873,6 +5269,11 @@ msgstr "Quiver가 다운로드한 파일을 보관해 오프라인에서도 다�
 msgid "Keep the token private. When it expires, make a new one and save it here."
 msgstr "토큰은 비공개로 보관하세요. 만료되면 새로 만들어 여기에 저장하세요."
 
+#. Button: stop telling the player this app has a Linux version now; they stay on its Windows version
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Keep the Windows version"
+msgstr ""
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Keep them there for now"
 msgstr "당분간 그대로 두기"
@@ -4885,6 +5286,10 @@ msgstr "이 앱의 데이터를 앱 폴더에 보관(<0>portable.txt</0>)"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Keep this app's saves with my Quiver account"
 msgstr "이 앱의 세이브를 내 Quiver 계정에 보관"
+
+#: ../../apps/launcher/src/port-prepare.tsx
+msgid "Keep using Quiver"
+msgstr ""
 
 #. Settings: description under the Sync folder heading, while it's open
 #: ../../apps/launcher/src/sync-folder-page.tsx
@@ -4936,6 +5341,8 @@ msgid "Language"
 msgstr "언어"
 
 #. Library card size
+#. Library view option, Search bar size
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Large"
 msgstr "크게"
@@ -5010,7 +5417,7 @@ msgstr "Quiver를 통해 실행"
 msgid "Launcher update"
 msgstr "런처 업데이트"
 
-#. Library view option
+#. Library View options: heading over Grid or List
 #. Library view option
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Layout"
@@ -5031,6 +5438,11 @@ msgstr "read_api 범위는 선택한 채로 두세요. 공개 버전에는 더 �
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Leave them"
 msgstr "그대로 두기"
+
+#. Library view option, Search bar place: at the left, the playlists in the middle
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Left"
+msgstr ""
 
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Left out"
@@ -5073,6 +5485,11 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 msgid "Library filters"
 msgstr "라이브러리 필터"
+
+#. Settings section: the library's banners, search bar and playlists, as the library's View options have them
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Library look"
+msgstr ""
 
 #: ../../apps/launcher/src/recovery.tsx
 msgid "Library problem"
@@ -5126,6 +5543,14 @@ msgstr "Linux 및 Windows (이 컴퓨터)"
 #: ../../apps/launcher/src/App.tsx
 msgid "Linux only"
 msgstr "Linux만"
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Linux version"
+msgstr ""
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Linux versions"
+msgstr ""
 
 #. Library layout, inspired by Steam's: a list of names down the left, the app picked in it open beside it
 #: ../../apps/launcher/src/view.ts
@@ -5215,9 +5640,9 @@ msgstr "로고"
 msgid "Logo address"
 msgstr "로고 주소"
 
-#. Tooltip in the library's View options: Wrap long names
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Long names go onto more lines instead of being cut short. It needs Show names on cards."
+#. Settings → Top Bar: the group of how the top bar looks, its home button (Quiver's logo) and its style
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Look"
 msgstr ""
 
 #: ../../apps/launcher/src/old-library.tsx
@@ -5268,10 +5693,22 @@ msgstr "만든 사람"
 msgid "Made by you"
 msgstr "직접 만든 백업"
 
+#. Library view option: the look of a card's Play or Install button
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Main button"
+msgstr ""
+
 #. Which releases an app gets: only the ones its developer didn't mark as pre-releases
 #: ../../apps/launcher/src/App.tsx
 msgid "Main releases only"
 msgstr "정식 버전만"
+
+#. Answer to “How did it run?”: it runs poorly, with major issues
+#. Verdict on an app: most players said it runs poorly, with major issues
+#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/index.tsx
+msgid "Major issues"
+msgstr "심각한 문제"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Make a copy"
@@ -5330,6 +5767,7 @@ msgid "Manage your tags"
 msgstr ""
 
 #. Filter by whether Quiver downloads and updates an app, or the player looks after it
+#. Filter by whether Quiver downloads and updates an app, or the player looks after it
 #: ../../apps/launcher/src/library.tsx
 msgid "Managed by"
 msgstr "관리 주체"
@@ -5341,6 +5779,11 @@ msgstr "Quiver가 관리"
 #: ../../apps/launcher/src/library.tsx
 msgid "Manually managed"
 msgstr "직접 관리"
+
+#. Top bar colour setting: the same colour as the page behind it, with no line under it
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Match"
+msgstr ""
 
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Matches"
@@ -5366,6 +5809,8 @@ msgid "Media"
 msgstr "미디어"
 
 #. Library card size
+#. Library view option, Search bar size
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Medium"
 msgstr "보통"
@@ -5377,10 +5822,29 @@ msgstr "보통"
 msgid "Menu"
 msgstr "메뉴"
 
+#. Library view option, Banners: under the search, over the library
+#. Library view option, Search bar place: in the middle
+#: ../../apps/launcher/src/library-view.tsx
+#: ../../apps/launcher/src/view.ts
+msgid "Middle"
+msgstr ""
+
+#. Tooltip in the library's View options: Search bar place
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Middle: the search bar in the middle. Left: at the left, with the playlists in the middle beside it."
+msgstr ""
+
 #. Window button
 #: ../../apps/launcher/src/window-bar.tsx
 msgid "Minimize"
 msgstr "최소화"
+
+#. Answer to “How did it run?”: it runs well, with minor issues
+#. Verdict on an app: most players said it runs well, with minor issues
+#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/index.tsx
+msgid "Minor issues"
+msgstr "사소한 문제"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Miss the tag filters from Quiver Launcher 3? Try the side panel view that holds your playlists."
@@ -5478,6 +5942,10 @@ msgstr "대부분 AI"
 msgid "Mostly AI-generated"
 msgstr "대부분 AI 생성"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Mostly enjoyable, with infrequent or minor issues, or I had to do some setup this page didn't mention."
+msgstr "대체로 즐길 만했고 문제는 드물거나 사소했어요. 또는 이 페이지에 없는 설정이 필요했어요."
+
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Mouse pointer with Select"
 msgstr "Select로 마우스 포인터"
@@ -5497,6 +5965,16 @@ msgstr "옮기기"
 msgid "Move {app}"
 msgstr "{app} 옮기기"
 
+#. Button beside a row's name in the list of Discover's rows: puts the row one place lower on Discover
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Move {name} down"
+msgstr ""
+
+#. Button beside a row's name in the list of Discover's rows: puts the row one place higher on Discover
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Move {name} up"
+msgstr ""
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Move apps"
 msgstr "앱 옮기기"
@@ -5506,6 +5984,8 @@ msgid "Move apps into the default folder"
 msgstr "앱을 기본 폴더로 옮기기"
 
 #. Moves a playlist one place down the library's side panel
+#. Tooltip of the button that puts a row of Discover one place lower
+#: ../../apps/launcher/src/discover-rows-ui.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Move down"
 msgstr "아래로 이동"
@@ -5534,6 +6014,8 @@ msgid "Move to…"
 msgstr "옮길 위치…"
 
 #. Moves a playlist one place up the library's side panel
+#. Tooltip of the button that puts a row of Discover one place higher
+#: ../../apps/launcher/src/discover-rows-ui.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Move up"
 msgstr "위로 이동"
@@ -5625,6 +6107,11 @@ msgstr "이름 가나다순"
 msgid "Name and artwork"
 msgstr "이름 및 아트워크"
 
+#. Library view option: a card's name on one line, two, or in full
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Name lines"
+msgstr ""
+
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Name on top"
 msgstr "이름을 위에"
@@ -5642,7 +6129,9 @@ msgstr "아래 이름"
 msgid "Name, like Favourites"
 msgstr "이름(예: 즐겨찾기)"
 
+#. Library view option: where cards show their names: Off, Inside (on the picture) or Below (under it)
 #. Settings → Top Bar: the group of the buttons' names beside their icons
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Names"
 msgstr ""
@@ -5655,11 +6144,6 @@ msgstr "이름에 포함"
 #: ../../apps/launcher/src/library.tsx
 msgid "Names with, like Zelda"
 msgstr "이름에 포함(예: Zelda)"
-
-#. Tooltip in the library's View options: Card customisation options
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Names, marks and what each card shows, in a menu beside this one."
-msgstr ""
 
 #. Library sidebar width
 #: ../../apps/launcher/src/sidebar.ts
@@ -5868,6 +6352,10 @@ msgstr "라이브러리에 있는 앱에 아직 토론이 없습니다."
 msgid "No discussions yet. Ask a question or share a tip."
 msgstr "아직 토론이 없어요. 질문하거나 팁을 공유하세요."
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "No easy setup yet. Got it running? Share how, and Quiver sets the next player up."
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "No features listed yet."
 msgstr ""
@@ -5963,10 +6451,8 @@ msgstr "아직 실행 후기를 공유한 사람이 없어요"
 
 #. Home button setting: no home button
 #. No game's artwork and consoles
-#. Where the library's playlists go: nowhere, the library shows none
 #: ../../apps/launcher/src/own.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
-#: ../../apps/launcher/src/view.ts
 msgid "None"
 msgstr "없음"
 
@@ -6070,6 +6556,9 @@ msgstr "라이브러리에 없음"
 msgid "Not in your library"
 msgstr "라이브러리에 없음"
 
+#. Library section, Group by status: apps in the library but not on this computer
+#: ../../apps/launcher/src/group.ts
+#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Not installed"
 msgstr "설치 안 됨"
@@ -6099,12 +6588,16 @@ msgstr "아직 설치되지 않음"
 msgid "Not kept yet"
 msgstr "아직 보관 안 됨"
 
+#. Button: stop asking the player to share their setup of this app
+#. Button: stop telling the player this app has a Linux version now
 #: ../../apps/launcher/src/app-updates.tsx
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/old-library.tsx
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/update.tsx
 msgid "Not now"
 msgstr "나중에"
@@ -6170,6 +6663,11 @@ msgstr "메모"
 msgctxt "README callout"
 msgid "Note"
 msgstr "참고"
+
+#. Library view option, Clicking a card: a click on the card does nothing, only the buttons on it do
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Nothing"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Nothing changed since the last backup."
@@ -6257,9 +6755,12 @@ msgid "Notice"
 msgstr "알림"
 
 #. A TV mode setting's value: turned off
+#. Banners: no Continue playing banner
 #. Download cache mode: nothing is kept
+#. Show names: cards show no name
 #. TV mode setting
 #: ../../apps/launcher/src/cache.ts
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Off"
@@ -6287,12 +6788,20 @@ msgstr "확인"
 msgid "On"
 msgstr "켜기"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Once it's approved, Quiver sets the next player up the same way."
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Online co-op"
 msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Online multiplayer"
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Only each file's name, size and hash are sent. The file never leaves your computer."
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
@@ -6344,6 +6853,11 @@ msgstr "다운로드 캐시에서 {shown} 폴더 열기"
 msgid "Open app"
 msgstr "앱 열기"
 
+#. Starts an app with its own launcher window first, where Play would go straight into the app
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Open app's launcher"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cache-page.tsx
 #: ../../apps/launcher/src/card-menu.tsx
@@ -6385,6 +6899,10 @@ msgstr "세이브 폴더 열기"
 msgid "Open Settings"
 msgstr "설정 열기"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Open the app's own launcher first"
+msgstr ""
+
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Open the folder to check. If the app saves somewhere else, choose that folder."
 msgstr ""
@@ -6420,6 +6938,11 @@ msgstr "또는"
 #: ../../apps/launcher/src/own.tsx
 msgid "Or paste an app's link from quiverlauncher.com to open its page."
 msgstr "또는 quiverlauncher.com의 앱 링크를 붙여 넣어 해당 페이지를 여세요."
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Orange"
+msgstr ""
 
 #. A kind of video
 #. Library section for apps with no console, maker, game or developer
@@ -6521,6 +7044,15 @@ msgstr "이 컴퓨터의 이미지"
 msgid "Pin"
 msgstr "고정"
 
+#. A library group's pin: keep it at the top
+#: ../../apps/launcher/src/library.tsx
+msgid "Pin {name} to the top"
+msgstr ""
+
+#: ../../apps/launcher/src/library.tsx
+msgid "Pin to the top"
+msgstr ""
+
 #. A discussion kept at the top of the list
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Pinned"
@@ -6582,6 +7114,7 @@ msgstr "플랫폼"
 #. Button: start the app
 #. Button: start the app
 #. Button: start the app
+#. Button: start the app
 #. Controller hint: what Confirm does on a library card
 #. Menu item that starts an installed app
 #: ../../apps/launcher/src/App.tsx
@@ -6594,6 +7127,11 @@ msgstr "플랫폼"
 #: ../../apps/launcher/src/tv/views/tileActions.ts
 msgid "Play"
 msgstr "플레이"
+
+#. placeholder {0}: chosen.projectName
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "Play {0}"
+msgstr ""
 
 #. Button: plays the version already installed, as in Play v1.2
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
@@ -6610,10 +7148,20 @@ msgstr "{name} 플레이"
 msgid "Play {name} from Quiver once, to choose the program its setup installed."
 msgstr "Quiver에서 {name}을(를) 한 번 실행해서 설치 프로그램이 설치한 프로그램을 골라 주세요."
 
+#. Library view option, Clicking a card: plays the app, or installs it when it isn't installed
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Play / Install"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-tile.tsx
+#: ../../apps/launcher/src/port-prepare.tsx
 msgid "Play anyway"
 msgstr "그래도 플레이"
+
+#: ../../apps/launcher/src/port-prepare.tsx
+msgid "Play anyway starts {name} as opening it from its folder would, so its own window can take you through setting it up."
+msgstr ""
 
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
@@ -6626,6 +7174,10 @@ msgstr "플레이할 프로그램"
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Play with the saves on this computer"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Play with the saves on this device"
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -6663,14 +7215,31 @@ msgstr "플레이어 피드백"
 msgid "Players say it runs well"
 msgstr "플레이어 평가: 잘 실행됨"
 
+#. Library view option, Banners: show the apps the player played
+#: ../../apps/launcher/src/view.ts
+msgid "Playing"
+msgstr ""
+
+#. Tooltip in the library's View options: Banners show
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Playing: the apps you played last. Updates: apps updated lately or with an update waiting. All: both. It needs Banners."
+msgstr ""
+
 #: ../../apps/launcher/src/library.tsx
 msgid "Playlist name"
 msgstr "재생 목록 이름"
 
+#. Title at the top of the library playlists' right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Playlist options"
+msgstr ""
+
 #. Button over the selected apps: puts them on playlists
 #. Button over the selected apps: puts them on playlists
 #. Filter by whether an app is on any of the player's playlists
+#. Filter by whether an app is on any of the player's playlists
 #. Heading over the player's playlists in the library's side panel
+#. Library view option: where the library's playlists go (Top, Side or None)
 #. Library view option: where the library's playlists go (Top, Side or None)
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/detail.tsx
@@ -6771,6 +7340,7 @@ msgstr "사용할 키나 버튼을 누르거나, Esc를 눌러 취소하세요."
 
 #. Above a sample card, showing how the options picked look
 #. Above a sample card, showing how the options picked look
+#. Above a sample card, showing how the options picked look
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Preview"
 msgstr "미리 보기"
@@ -6799,6 +7369,11 @@ msgstr "이전 탭"
 #: ../../apps/launcher/src/library.tsx
 msgid "Project type"
 msgstr "프로젝트 유형"
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Purple"
+msgstr ""
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Put {name}'s folder back in the usual place"
@@ -6833,6 +7408,10 @@ msgstr "빠른 실행"
 msgid "Quit"
 msgstr "종료"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Quiver already sets this app up this way. Thanks for checking."
+msgstr ""
+
 #. Settings section: Quiver Launcher itself: its and the apps' updates, bringing a library back from Quiver Launcher 3 or a backup, and setup again
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Quiver App"
@@ -6841,6 +7420,10 @@ msgstr ""
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver backs up your saves after you play, before an update and before uninstalling. It keeps the newest 10 on this computer."
 msgstr "Quiver는 플레이 후, 업데이트 전, 제거 전에 세이브를 백업합니다. 이 컴퓨터에 최신 10개를 보관합니다."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver backs up your saves when you come back from playing, before an update and before uninstalling. It keeps the newest 10 on this device."
+msgstr "Quiver는 플레이를 마치고 돌아왔을 때, 업데이트 전, 제거 전에 세이브를 백업합니다. 이 기기에 최신 10개를 보관합니다."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Quiver blocked {installedVersion}: {blockedWhy}"
@@ -6923,6 +7506,10 @@ msgid "Quiver didn't find one in your game folders."
 msgstr "Quiver가 게임 폴더에서 찾지 못했습니다."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver doesn't know where this app saves yet. Choose its save folder, if the app offers one."
+msgstr "Quiver는 이 앱이 어디에 저장하는지 아직 모릅니다. 앱이 폴더를 제공한다면 세이브 폴더를 선택하세요."
+
+#: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver doesn't know where this app saves yet. Play it once, or choose the folder."
 msgstr "Quiver가 아직 이 앱의 저장 위치를 모릅니다. 한 번 플레이하거나 폴더를 선택하세요."
 
@@ -6950,6 +7537,10 @@ msgstr "{name}의 정상 사본 목록이 없어서 이 사본을 확인할 수 
 msgid "Quiver has stopped this account adding to its cloud saves. Backups stay on this computer."
 msgstr "Quiver가 이 계정의 클라우드 세이브 추가를 중지했습니다. 백업은 이 컴퓨터에 남습니다."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver has stopped this account adding to its cloud saves. Backups stay on this device."
+msgstr "Quiver가 이 계정의 클라우드 세이브 추가를 중지했습니다. 백업은 이 기기에 남습니다."
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Quiver has stopped this account adding to its cloud saves. You can still restore and remove the copies you have."
 msgstr "Quiver가 이 계정의 클라우드 세이브 추가를 중지했습니다. 가지고 있는 사본은 계속 복원하고 삭제할 수 있습니다."
@@ -6957,6 +7548,10 @@ msgstr "Quiver가 이 계정의 클라우드 세이브 추가를 중지했습니
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver has switched cloud saves off for this app. Its backups stay on this computer."
 msgstr "Quiver가 이 앱의 클라우드 세이브를 껐습니다. 백업은 이 컴퓨터에 남습니다."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver has switched cloud saves off for this app. Its backups stay on this device."
+msgstr "Quiver가 이 앱의 클라우드 세이브를 껐습니다. 백업은 이 기기에 남습니다."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Quiver has switched cloud saves off for this app. These copies stay until you remove them."
@@ -7073,6 +7668,10 @@ msgstr "Quiver가 {dir}에 폴더를 만들고 열어요. 그곳에 앱 파일�
 msgid "Quiver needs the catalog to know their system. Try again once you're online."
 msgstr "Quiver가 시스템을 알려면 카탈로그가 필요합니다. 온라인 상태에서 다시 시도하세요."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver needs your OK to read this folder. Android calls it “All files access”. Quiver only uses it for your apps' save folders."
+msgstr "Quiver가 이 폴더를 읽으려면 허용이 필요합니다. Android에서는 이를 “모든 파일 액세스”라고 부릅니다. Quiver는 앱의 세이브 폴더에만 사용합니다."
+
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Quiver remembers the one you pick."
 msgstr "Quiver가 선택한 항목을 기억해요."
@@ -7148,6 +7747,10 @@ msgstr "이제 Quiver 카탈로그에 이 앱이 등록되어 있고, 버전도 
 msgid "Quiver's maintainers trust this creator"
 msgstr "Quiver 관리자가 신뢰하는 제작자입니다"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Quiver's own folder for this app"
+msgstr "이 앱을 위한 Quiver 자체 폴더"
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "quiverlauncher.com can't be reached, so this is the copy saved in your download cache on {when}."
 msgstr "quiverlauncher.com에 연결할 수 없어 {when}에 다운로드 캐시에 저장된 사본을 표시합니다."
@@ -7163,6 +7766,16 @@ msgstr "설명서 읽기"
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Read the README"
 msgstr "README 읽기"
+
+#. placeholder {0}: fileName(reading)
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Reading {0}…"
+msgstr ""
+
+#. placeholder {0}: fileName(reading)
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Reading {0}… {percent}%"
+msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Ready"
@@ -7226,6 +7839,11 @@ msgstr "최근 플레이 순(누르면 가나다순)"
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Recently updated"
 msgstr "최근 업데이트"
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Red"
+msgstr ""
 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Reduce motion"
@@ -7302,6 +7920,7 @@ msgstr ""
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Remove"
 msgstr "삭제"
@@ -7309,6 +7928,11 @@ msgstr "삭제"
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Remove “{tag}” from {count}?"
 msgstr "{count}에서 “{tag}” 태그를 제거할까요?"
+
+#. placeholder {0}: copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Remove {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/app-files.tsx
 #: ../../apps/launcher/src/App.tsx
@@ -7342,6 +7966,10 @@ msgstr "콘솔 {name} 삭제"
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Remove every copy of {name} from your account? Saves on your computers aren't touched."
 msgstr "계정에서 {name}의 모든 사본을 삭제할까요? 컴퓨터에 있는 세이브는 그대로 유지됩니다."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "Remove every copy of {name} from your account? Saves on your devices aren't touched."
+msgstr "계정에서 {name}의 모든 사본을 삭제할까요? 기기에 있는 세이브는 그대로 유지됩니다."
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Remove every file in the download cache? Installed apps aren't affected."
@@ -7517,6 +8145,11 @@ msgstr ""
 msgid "Reset everything to default…"
 msgstr ""
 
+#. Button under the list of Discover's rows: shows every row again, in the usual order
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Reset to default"
+msgstr ""
+
 #. Window button: un-maximize
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cloud-saves-page.tsx
@@ -7593,6 +8226,8 @@ msgid "Return to catalog"
 msgstr "카탈로그로 돌아가기"
 
 #. A kind of video
+#. Button: list the apps that have a Linux version now, to switch them
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/media.tsx
 msgid "Review"
 msgstr "리뷰"
@@ -7635,12 +8270,16 @@ msgstr "실행 도구"
 
 #: ../../apps/launcher/src/feedback.tsx
 #: ../ui/src/index.tsx
-msgid "Runs well"
-msgstr "잘 실행됨"
+msgid "Runs great"
+msgstr "아주 잘 실행됨"
 
 #: ../../apps/launcher/src/feedback.tsx
-msgid "Runs with issues"
-msgstr "문제 있음"
+msgid "Runs poorly, major issues"
+msgstr "잘 실행되지 않음, 심각한 문제"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Runs well, minor issues"
+msgstr "잘 실행됨, 사소한 문제"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Same as the system"
@@ -7722,6 +8361,16 @@ msgstr "개발자와 다른 플레이어가 이해할 수 있도록 무엇이 �
 msgid "Say what's wrong or missing."
 msgstr "무엇이 잘못되었거나 빠졌는지 알려 주세요."
 
+#. placeholder {0}: bad.copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Say where {0} goes in the app's folder, like roms/game.z64."
+msgstr ""
+
+#. placeholder {0}: vague.copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Say where the folder {0} goes in the app's folder."
+msgstr ""
+
 #. TV mode setting: the monitor it fills
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Screen"
@@ -7745,9 +8394,21 @@ msgstr "{title} 이전으로 스크롤"
 msgid "Scroll {title} on"
 msgstr "{title} 다음으로 스크롤"
 
+#. Library view option, Banners: the mouse wheel over them scrolls the page, as anywhere else
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/view.ts
 msgid "Scroll down"
 msgstr "아래로 스크롤"
+
+#. Tooltip in the library's View options: Banners scroll
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Scroll down: the mouse wheel over the banners scrolls the page down, as anywhere else. Scroll tabs: it goes to the next or previous banner. It needs Banners."
+msgstr ""
+
+#. Library view option, Banners: the mouse wheel over them goes to the next or previous slide
+#: ../../apps/launcher/src/view.ts
+msgid "Scroll tabs"
+msgstr ""
 
 #: ../../apps/launcher/src/tab-scroller.tsx
 msgid "Scroll the tabs back"
@@ -7775,6 +8436,28 @@ msgstr "검색"
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Search again, or B to clear the search."
 msgstr "다시 검색하거나 B를 눌러 검색을 지우세요."
+
+#. Library View options: heading over the options for the library's search bar
+#. Menu from a right-click on the library's search bar
+#: ../../apps/launcher/src/library-view.tsx
+#: ../../apps/launcher/src/library.tsx
+msgid "Search bar"
+msgstr ""
+
+#. Title at the top of the search bar's right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Search bar options"
+msgstr ""
+
+#. Library view option: the search bar in the middle or at the left
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Search bar place"
+msgstr ""
+
+#. Library view option: the search bar small, medium or large
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Search bar size"
+msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Search discussion titles"
@@ -7838,7 +8521,6 @@ msgstr ""
 msgid "See {0} on quiverlauncher.com"
 msgstr "quiverlauncher.com에서 {0} 보기"
 
-#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "See {name} in the catalog"
 msgstr "카탈로그에서 {name} 보기"
@@ -7864,14 +8546,9 @@ msgstr "변경 사항 보기"
 msgid "See downloads"
 msgstr "다운로드 보기"
 
-#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "See it in the catalog"
 msgstr "카탈로그에서 보기"
-
-#: ../../apps/launcher/src/ways-to-play.tsx
-msgid "See the game's page"
-msgstr "게임 페이지 보기"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
@@ -8037,16 +8714,22 @@ msgstr "설정 섹션"
 msgid "Setup"
 msgstr "구성"
 
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "Setup couldn't use the one you chose."
+msgstr ""
+
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
 msgid "several engines flag one of its files."
 msgstr "여러 엔진이 파일 하나를 탐지했어요."
 
+#. Button: send the player's setup of an app to Quiver
 #. Button: share the player's feedback
 #. Shares a playlist
 #. Shares a playlist
 #: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Share"
 msgstr "공유"
 
@@ -8058,6 +8741,10 @@ msgstr "{name} 공유"
 msgid "Share a playlist"
 msgstr "재생 목록 공유"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Share another"
+msgstr ""
+
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Share feedback…"
 msgstr "피드백 공유…"
@@ -8065,6 +8752,15 @@ msgstr "피드백 공유…"
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Share how it ran"
 msgstr "실행 후기 공유"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Share your setup"
+msgstr ""
+
+#. App page menu item: send Quiver the game files this app needed and where they went, so it can set other players up
+#: ../../apps/launcher/src/App.tsx
+msgid "Share your setup…"
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Shared playlist"
@@ -8074,6 +8770,15 @@ msgstr "공유된 재생 목록"
 msgid "Shared playlist link"
 msgstr "공유 재생 목록 링크"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Sharing…"
+msgstr ""
+
+#. Banners: the banners at their usual height
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Short"
+msgstr ""
+
 #. Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Add Quiver Launcher to Steam
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "shortcut big picture game mode steam deck non-steam"
@@ -8082,6 +8787,11 @@ msgstr "바로가기 빅 픽처 big picture 게임 모드 game mode 스팀 덱 s
 #: ../../apps/launcher/src/App.tsx
 msgid "Shortcuts"
 msgstr "바로 가기"
+
+#. Library Group by menu: consoles' groups under their short names (DS, N64, PS2)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Shorten names"
+msgstr ""
 
 #. Controller hint: what Confirm does, scrolling the focused control into view
 #. Makes a hidden post visible again
@@ -8128,6 +8838,11 @@ msgstr "모든 앱 보기"
 msgid "Show all files"
 msgstr "모든 파일 보기"
 
+#. First line of an app page's list of the apps that play its game: opens the game's page, with all of them
+#: ../../apps/launcher/src/ways-to-play.tsx
+msgid "Show all ports"
+msgstr ""
+
 #. Above a box for each platform (Windows, macOS, Linux, Android): the library lists apps for the ones ticked
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Show apps for"
@@ -8156,10 +8871,6 @@ msgstr "두 이름 모두 표시"
 msgid "Show button names"
 msgstr ""
 
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Show Continue playing"
-msgstr "이어서 플레이 표시"
-
 #: ../../apps/launcher/src/announcements-ui.tsx
 msgid "Show dismissed ({count})"
 msgstr "닫은 공지 보기({count})"
@@ -8167,6 +8878,11 @@ msgstr "닫은 공지 보기({count})"
 #. Library Group by menu: an icon before each group's name
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Show group icons"
+msgstr ""
+
+#. Menu from a right-click on a library group: opens the Group by menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Show group options"
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
@@ -8186,9 +8902,10 @@ msgstr "탐색에 표시"
 msgid "Show in library"
 msgstr "라이브러리에서 보기"
 
+#. Library view option: a small tick beside the name of an app installed on this computer
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Show installed and update icons"
-msgstr "설치됨 및 업데이트 아이콘 표시"
+msgid "Show installed"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Show less"
@@ -8204,13 +8921,18 @@ msgstr "긴 이름을 여러 줄로 표시"
 msgid "Show more"
 msgstr "더 보기"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Show my account name on it once it's approved"
+msgstr ""
+
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Show my PC specs to other players"
 msgstr "다른 플레이어에게 내 PC 사양 표시"
 
+#. Library Group by menu: how many apps each group has, in a circle after its name
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Show names on cards"
-msgstr "카드에 이름 표시"
+msgid "Show number of titles"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Show older releases"
@@ -8265,6 +8987,11 @@ msgstr "보기"
 msgid "Show these"
 msgstr "이 태그 표시"
 
+#. Library view option: a small mark beside the name of an app with an update waiting
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Show updates"
+msgstr ""
+
 #: ../../apps/launcher/src/media.tsx
 msgid "Show videos"
 msgstr "동영상 보기"
@@ -8298,6 +9025,11 @@ msgstr "로그인하고 동기화"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Sign in to keep your saves with your Quiver account, so they follow you to another computer."
 msgstr "로그인하면 세이브를 Quiver 계정에 보관해 다른 컴퓨터에서도 이어서 쓸 수 있습니다."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Sign in to keep your saves with your Quiver account, so they follow you to another device."
+msgstr "로그인하면 세이브를 Quiver 계정에 보관해 다른 기기에서도 이어서 쓸 수 있습니다."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Sign in to Quiver"
@@ -8351,10 +9083,30 @@ msgstr "로그인과 계정도 거기에 있어요"
 msgid "Simpler protection"
 msgstr "더 간단한 보호"
 
+#. Library view option: a card's name on one line, cut short with …
+#: ../../apps/launcher/src/view.ts
+msgid "Single line"
+msgstr ""
+
+#. Tooltip in the library's View options: Name lines
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Single line cuts a long name short with …, Two lines after its second line, and Full shows it all, on as many lines as it takes. It needs Names."
+msgstr ""
+
 #. TV mode setting: the launcher's interface size
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Size"
 msgstr "크기"
+
+#. Button: don't set up this copy of the game now, go on to the next one
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "Skip"
+msgstr ""
+
+#. Settings: short description under the When you press Play heading
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Skip or open an app's own launcher"
+msgstr ""
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Skip setup"
@@ -8378,15 +9130,17 @@ msgstr "이 버전 건너뛰기"
 msgid "slide"
 msgstr "슬라이드"
 
+#. Library view option: how many banners slide by (3, 5 or 10)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Slides"
+msgstr ""
+
 #. Library card size
+#. Library view option, Search bar size
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Small"
 msgstr "작게"
-
-#. Tooltip in the library's View options: Show installed and update icons
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Small marks on a card: one for apps installed on this computer, another for apps with an update waiting."
-msgstr ""
 
 #. Setting: the mouse wheel and a controller's steps ease the page there, rather than jumping
 #: ../../apps/launcher/src/settings-page.tsx
@@ -8400,6 +9154,10 @@ msgstr "비밀번호를 잊었을 때 재설정할 수 있도록"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Some AI assistance"
 msgstr "일부 AI 지원"
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Some apps have their own launcher window for settings, controllers and mods."
+msgstr ""
 
 #: ../../apps/launcher/src/own-copy-settings.tsx
 msgid "Some apps need your own copy of a game, like a ROM or a disc image. Tell Quiver where you keep them for each console, and it finds them for you."
@@ -8613,6 +9371,11 @@ msgstr "Steam이 Quiver를 실행 중이라 지금은 추가할 수 없습니다
 msgid "Step {n} of {total}"
 msgstr "{total}단계 중 {n}단계"
 
+#. Library View options: the search bar and filters stay at the top while scrolling
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Sticky search bar"
+msgstr ""
+
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
 msgid "still scanning its files."
@@ -8662,6 +9425,10 @@ msgstr "다운로드 캐시 중지"
 msgid "Stop using"
 msgstr ""
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Stop using this folder"
+msgstr "이 폴더 사용 중지"
+
 #. Settings → Archive apps: the group of its storage limit, where it is and what's in it
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Storage"
@@ -8671,6 +9438,12 @@ msgstr ""
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Storage limit"
 msgstr "저장 공간 한도"
+
+#. Setting: the top bar's look: flat, matching the page, or fading out
+#. Setting: the top bar's look: flat, matching the page, or fading out
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Style"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Submit a correction for a release file's platform"
@@ -8706,6 +9479,7 @@ msgid "Switch to the catalog's"
 msgstr "카탈로그 버전으로 전환"
 
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 msgid "Switch to the Linux version"
 msgstr "Linux 버전으로 전환"
 
@@ -8724,6 +9498,13 @@ msgstr ""
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "Sync saves through a folder"
 msgstr ""
+
+#. Filter by the console or system an app is for
+#. Filter by the console or system an app is for
+#: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/library.tsx
+msgid "System"
+msgstr "시스템"
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "System folder names and places"
@@ -8754,6 +9535,7 @@ msgid "Tabs"
 msgstr "탭"
 
 #. Filter by one of an app's tags
+#. Filter by one of an app's tags
 #: ../../apps/launcher/src/library.tsx
 msgid "Tag"
 msgstr "태그"
@@ -8772,10 +9554,32 @@ msgstr "태그"
 msgid "Tags"
 msgstr "태그"
 
+#. Banners: the Continue playing banner, taller
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Tall"
+msgstr ""
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap “Use this folder” straight away, without opening any folder."
+msgstr "폴더를 열지 말고 바로 “이 폴더 사용”을 누르세요."
+
+#. Android file picker step. {pickName} is the app's name as the picker's side menu lists it, like Dusklight
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap {pickName}."
+msgstr "{pickName}을(를) 누르세요."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap ☰ at the top left."
+msgstr "왼쪽 위의 ☰를 누르세요."
+
 #. Settings → Top Bar's instructions on a touch screen
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Tap a button to show or hide it in the top bar. To move one, touch and hold it, then drag it. + adds a divider; drag a divider onto + to remove it."
 msgstr ""
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap Choose save folder."
+msgstr "세이브 폴더 선택을 누르세요."
 
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Tell others how it ran after following the setup."
@@ -8827,6 +9631,10 @@ msgstr "실행 후기를 공유해 주셔서 감사해요."
 msgid "Thanks! A maintainer will take a look."
 msgstr "감사해요! 관리자가 확인할 거예요."
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Thanks! Quiver staff or the app's developer will take a look."
+msgstr ""
+
 #: ../../apps/launcher/src/store.tsx
 msgid "That address isn't a repository on {host}."
 msgstr ""
@@ -8850,6 +9658,10 @@ msgstr "그 폴더에는 Quiver Launcher 3도, 이 앱들도 없어요."
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "That isn't a copy this game takes."
 msgstr "이 게임이 지원하는 사본이 아니에요."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "That one's already in the list."
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "That page hit a problem as it closed: {why}"
@@ -8896,14 +9708,14 @@ msgstr "{date} 버전"
 msgid "The {installedVersion} Quiver offers isn't the file you installed."
 msgstr "Quiver가 제공하는 {installedVersion}은(는) 설치한 파일과 달라요."
 
-#. Tooltip in the library's View options: Show Continue playing
-#: ../../apps/launcher/src/library-view.tsx
-msgid "The app you played last, in a strip above the library, to start it again in one press."
-msgstr ""
-
 #: ../../apps/launcher/src/feedback.tsx
 msgid "The app's developer sees them either way."
 msgstr "앱 개발자는 어느 쪽이든 볼 수 있습니다."
+
+#. Android: the folder an app offers in the file picker, before the player picked it
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "The app's own folder"
+msgstr "앱의 자체 폴더"
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "The cache was cleared."
@@ -8980,6 +9792,10 @@ msgstr "처음 시작할 때의 질문을 차례로 다시 해요: 언어, Quive
 msgid "The folder opened on the desktop."
 msgstr "데스크톱에서 폴더를 열었어요."
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "The folder where Wine or Proton keeps this app's Windows files and settings. Leave it empty to use Quiver's own."
+msgstr "Wine 또는 Proton이 이 앱의 Windows 파일과 설정을 보관하는 폴더입니다. 비워 두면 Quiver 자체 폴더를 사용합니다."
+
 #: ../../apps/launcher/src/old-library.tsx
 msgid "The folder with Quiver Launcher 3's program in it. For a portable copy, that's the folder you unzipped it to."
 msgstr "Quiver Launcher 3 프로그램이 들어 있는 폴더예요. 포터블 버전이라면 압축을 푼 폴더예요."
@@ -8987,6 +9803,10 @@ msgstr "Quiver Launcher 3 프로그램이 들어 있는 폴더예요. 포터블 
 #. Settings: description under the App install folders heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "The folders apps install into and the space left in them, whether Quiver asks where to install each app, a folder for each system, and how new installs are set up."
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "The game asked me for it"
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -8997,6 +9817,11 @@ msgstr "게임이 시작할 때 요청해요. Quiver가 먼저 확인해 줄 수
 msgid "The game's developer can tell what went wrong from these lines. Copy them to send with your question."
 msgstr ""
 
+#. Tooltip in the library's View options: Main button
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The look of a card's Play or Install button: dark and frosted, or blue."
+msgstr ""
+
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "the newest 5 of each app are kept"
 msgstr ""
@@ -9005,6 +9830,10 @@ msgstr ""
 msgid "The newest backup of {name} is on this computer only, and so is each one after it until there's room. Quiver sends it by itself then."
 msgstr "{name}의 최신 백업은 이 컴퓨터에만 있으며, 공간이 생길 때까지 이후 백업도 마찬가지입니다. 공간이 생기면 Quiver가 자동으로 보냅니다."
 
+#: ../../apps/launcher/src/App.tsx
+msgid "The newest backup of {name} is on this device only, and so is each one after it until there's room. Quiver sends it by itself then."
+msgstr "{name}의 최신 백업은 이 기기에만 있으며, 공간이 생길 때까지 이후 백업도 마찬가지입니다. 공간이 생기면 Quiver가 자동으로 보냅니다."
+
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "The order of the games on All and each console's tab; X there changes it too"
 msgstr "전체 탭과 각 콘솔 탭의 게임 순서예요. 거기서 X로도 바꿀 수 있어요"
@@ -9012,6 +9841,11 @@ msgstr "전체 탭과 각 콘솔 탭의 게임 순서예요. 거기서 X로도 �
 #: ../../apps/launcher/src/game.tsx
 msgid "THE ORIGINAL GAME"
 msgstr "원작 게임"
+
+#. Tooltip in the library's View options: the Card shape box
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The picture the cards show, and how big they are."
+msgstr ""
 
 #: ../../apps/launcher/src/correction.tsx
 msgid "The problem you reported on {sent} was fixed. Thanks!"
@@ -9045,14 +9879,24 @@ msgstr "이 릴리스의 다른 파일이에요. 이 컴퓨터에서 실행되�
 msgid "The release's other files. They may not run on your device."
 msgstr "이 릴리스의 다른 파일이에요. 이 기기에서 실행되지 않을 수도 있어요."
 
+#. Settings: description under the Discover rows heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "The same list as Discover's View menu: untick a row to hide it, and move rows up or down. With every row hidden, Discover shows all apps straight away."
+msgstr ""
+
 #. Settings: description under the Discover cards look heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "The same options as Discover's View menu: the card style, long names, and what each card shows, with a preview."
 msgstr ""
 
+#. Settings: description under the Library look heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "The same options as the library's View menu: the banners, the search bar and where the playlists go, with a preview."
+msgstr ""
+
 #. Settings: description under the Library cards look heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
-msgid "The same options as the library's View menu: the card picture and size, names and what shows under them, layout, sections and the marks on each card, with a preview."
+msgid "The same options as the library's View menu: the card layout, names, details and options, and the library's sections, with a preview."
 msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
@@ -9077,6 +9921,24 @@ msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "The saves in your sync folder would go in a folder Quiver hasn't kept this app's saves in on this computer. Only use them if this is where the app saves:"
+msgstr ""
+
+#. Tooltip in the library's View options: Sticky search bar
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The search bar and its filters stay at the top as you scroll down the library, over a dark shade."
+msgstr ""
+
+#. Tooltip in the library's View options: Search bar size
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The search bar small, medium or large, with a little less or more room above and below it."
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "The setup you shared on {sent} was approved. Quiver now sets other players up the same way. Thanks!"
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "The setup you shared on {sent} wasn't used."
 msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
@@ -9154,6 +10016,10 @@ msgstr ""
 msgid "There's no log of its setup step."
 msgstr ""
 
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "These apps have a Linux version now. You have their Windows versions."
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "These apps install with their own setup programs: {names}. Quiver opens them one at a time, and you finish each one there."
 msgstr ""
@@ -9190,9 +10056,17 @@ msgstr "이 이전 사본들은 안전하게 옮겼지만, 일부 파일이 사�
 msgid "These saves are too big for cloud saves ({max}). They're backed up on this computer only."
 msgstr "이 세이브는 클라우드 세이브에 넣기에는 너무 큽니다({max}). 이 컴퓨터에만 백업됩니다."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "These saves are too big for cloud saves ({max}). They're backed up on this device only."
+msgstr "이 세이브는 클라우드 세이브에 넣기에는 너무 큽니다({max}). 이 기기에만 백업됩니다."
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "These saves are too big for cloud saves."
 msgstr "이 세이브는 클라우드 세이브에 넣기에는 너무 큽니다."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "These saves work on my other systems too"
+msgstr ""
 
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "They leave your library. Nothing is deleted."
@@ -9210,6 +10084,11 @@ msgstr "모두 이미 설치되어 있거나 여기에 설치할 수 없어요."
 msgid "This account is suspended."
 msgstr "이 계정은 정지됐어요."
 
+#. placeholder {0}: OS_NAMES[platform]
+#: ../../apps/launcher/src/feedback.tsx
+msgid "This adds feedback for {0}. What you said for other platforms stays as it is."
+msgstr "{0}에 대한 피드백을 추가해요. 다른 플랫폼에 남긴 내용은 그대로 유지돼요."
+
 #: ../../apps/launcher/src/own.tsx
 msgid "This app gets that app's page, artwork and reviews. Its files stay yours: Quiver won't update, move or delete them, so you'd get new versions yourself."
 msgstr "이 앱은 해당 앱의 페이지, 아트워크, 리뷰를 사용합니다. 파일은 그대로 내 것입니다. Quiver가 업데이트하거나 옮기거나 삭제하지 않으므로 새 버전은 직접 받아야 합니다."
@@ -9224,8 +10103,16 @@ msgid "This app has no saves on this computer yet."
 msgstr "이 앱은 아직 이 컴퓨터에 세이브가 없습니다."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "This app has no saves on this device yet."
+msgstr "이 앱은 아직 이 기기에 세이브가 없습니다."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "This app isn't installed on this computer. Install it to restore a copy."
 msgstr "이 앱은 이 컴퓨터에 설치되어 있지 않습니다. 사본을 복원하려면 설치하세요."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "This app isn't installed on this device. Install it to restore a copy."
+msgstr "이 앱은 이 기기에 설치되어 있지 않습니다. 사본을 복원하려면 설치하세요."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "This app may keep your saves in its folder. They'll go to the trash too."
@@ -9261,6 +10148,10 @@ msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "This backup's saves were in a folder Quiver hasn't kept this app's saves in on this computer. Only restore it if this is where the app saves:"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "This backup's saves were in a folder Quiver hasn't kept this app's saves in on this device. Only restore it if this is where the app saves:"
 msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
@@ -9350,6 +10241,11 @@ msgstr "이 버전은 철회되어 파일 링크를 제공하지 않아요. 설�
 msgid "This repository has no releases yet."
 msgstr "이 저장소에는 아직 버전이 없어요."
 
+#. placeholder {0}: OS_NAMES[platform]
+#: ../../apps/launcher/src/feedback.tsx
+msgid "This updates your feedback for {0}. What you said for other platforms stays as it is."
+msgstr "{0}에 대한 피드백을 수정해요. 다른 플랫폼에 남긴 내용은 그대로 유지돼요."
+
 #. Heading of a README's tip callout, as on GitHub
 #: ../ui/src/index.tsx
 msgctxt "README callout"
@@ -9406,6 +10302,7 @@ msgid "Tools"
 msgstr "도구"
 
 #. Controller hint: what Back to top does
+#. Library view option, Banners: at the top, over the search
 #. Where the library grid's playlists go: tabs along the top
 #: ../../apps/launcher/src/spatial.ts
 #: ../../apps/launcher/src/view.ts
@@ -9415,6 +10312,11 @@ msgstr "맨 위로"
 #. Settings section: which of the top bar's buttons show, and their order
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Top Bar"
+msgstr ""
+
+#. Title at the top of the top bar's right-click menu
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Top bar menu"
 msgstr ""
 
 #. Menu item: opens Settings at the Top Bar section
@@ -9441,6 +10343,11 @@ msgstr "최고 평점"
 msgctxt "one app"
 msgid "Top rated"
 msgstr "높은 평점"
+
+#. Tooltip in the library's View options: where the banners go
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Top: the banners over the search. Middle: under the search, over the library, as Discover has its featured apps. It needs Banners."
+msgstr ""
 
 #. A kind of video
 #: ../../apps/launcher/src/media.tsx
@@ -9494,6 +10401,11 @@ msgstr "TV 모드: 컨트롤러, 소파, Steam Deck을 위한 화면"
 #: ../../apps/launcher/src/setup.tsx
 msgid "Two library views"
 msgstr "두 가지 라이브러리 보기"
+
+#. Library view option: a card's name on two lines at most, cut short with …
+#: ../../apps/launcher/src/view.ts
+msgid "Two lines"
+msgstr ""
 
 #. Controller hint: what Confirm does on a text field
 #. Controller hint: what Confirm does on a text field
@@ -9588,8 +10500,14 @@ msgstr "사본 압축 푸는 중…"
 #. Moderation action
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/discussions.tsx
+#: ../../apps/launcher/src/library.tsx
 msgid "Unpin"
 msgstr "고정 해제"
+
+#. A library group's pin: no longer keep it at the top
+#: ../../apps/launcher/src/library.tsx
+msgid "Unpin {name}"
+msgstr ""
 
 #: ../../apps/launcher/src/versions.ts
 msgid "Unpin and downgrade to {version}"
@@ -9659,6 +10577,7 @@ msgid "Update and restart"
 msgstr "업데이트 후 다시 시작"
 
 #. Library card detail: the newer version there is to update to, on a line under the name
+#. On a library banner: this app has an update waiting
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -9756,10 +10675,22 @@ msgstr "{when} 업데이트됨"
 msgid "Updated to {version} · {when}"
 msgstr "{version}(으)로 업데이트됨 · {when}"
 
+#. On a library banner: when the app had its last release
+#: ../../apps/launcher/src/library.tsx
+msgid "Updated today"
+msgstr ""
+
+#. On a library banner: when the app had its last release
+#: ../../apps/launcher/src/library.tsx
+msgid "Updated yesterday"
+msgstr ""
+
 #. How an installed app gets new releases
 #. How an installed app gets new releases
+#. Library view option, Banners: show the apps updated lately or with an update
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "Updates"
 msgstr "업데이트"
 
@@ -9867,6 +10798,11 @@ msgstr ""
 msgid "Use my default"
 msgstr "내 기본값 사용"
 
+#. Launch options: Play does as Settings says
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use my default (go straight into the app)"
+msgstr ""
+
 #. Which releases an app gets: whatever Settings, Updates says, which is to include pre-releases
 #: ../../apps/launcher/src/App.tsx
 msgid "Use my default (include pre-releases)"
@@ -9887,6 +10823,11 @@ msgstr "내 기본값 사용(정식 버전만)"
 msgid "Use my default (offer them)"
 msgstr "내 기본값 사용(알려 주기)"
 
+#. Launch options: Play does as Settings says
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use my default (open the app's own launcher first)"
+msgstr ""
+
 #: ../../apps/launcher/src/account.tsx
 msgid "Use no more than 100 characters."
 msgstr "100자 이하로 입력하세요."
@@ -9906,6 +10847,11 @@ msgstr "카탈로그의 이름 사용"
 #: ../../apps/launcher/src/App.tsx
 msgid "Use the catalog's name and artwork"
 msgstr "카탈로그의 이름과 아트워크 사용"
+
+#. Launch options: fills in the Wine prefix folder that Quiver Launcher 3 made for this app
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use the one from Quiver Launcher 3"
+msgstr "Quiver Launcher 3의 폴더 사용"
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Use the same account as the website to sync your apps and playlists, share feedback and report issues without leaving Quiver."
@@ -10090,9 +11036,18 @@ msgstr "지금 새 계정이 많이 만들어지고 있어요. 몇 분 후에 �
 msgid "Welcome to Quiver Launcher!"
 msgstr "Quiver Launcher에 오신 것을 환영해요!"
 
+#. Tooltip in the library's View options: Clicking a card
+#: ../../apps/launcher/src/library-view.tsx
+msgid "What a click on a card does: open its app page, press its Play or Install button, or nothing. The buttons that show on hover work whichever you pick."
+msgstr ""
+
 #: ../../apps/launcher/src/old-library.tsx
 msgid "What comes over"
 msgstr "가져오는 항목"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "What is it? (optional)"
+msgstr ""
 
 #: ../../apps/launcher/src/game-report-prompt.tsx
 msgid "What it said last"
@@ -10113,7 +11068,7 @@ msgstr "플레이어 평가"
 
 #. Tooltip in the library's View options: Show on cards
 #: ../../apps/launcher/src/library-view.tsx
-msgid "What shows with a card's name, such as its icon, subtitle or rating. It needs Show names on cards."
+msgid "What shows with a card's name, such as its icon, subtitle or rating. It needs Names."
 msgstr ""
 
 #: ../../apps/launcher/src/cache-page.tsx
@@ -10173,6 +11128,10 @@ msgstr "무엇이 잘못되거나 빠졌나요?"
 msgid "When {name} asks for it, pick this file: {0}"
 msgstr "{name}이(가) 요청하면 이 파일을 고르세요: {0}"
 
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "When {name} asks for them, pick these files:"
+msgstr ""
+
 #: ../../apps/launcher/src/app-files.tsx
 msgid "When a download is a setup program, Quiver runs it once while installing, and Play starts what it installed."
 msgstr "다운로드가 설치 프로그램이면 Quiver가 설치 중에 한 번 실행하고, 플레이는 설치된 프로그램을 시작합니다."
@@ -10207,6 +11166,10 @@ msgstr ""
 msgid "When you install or update several apps together, this many download at a time and the rest wait their turn."
 msgstr ""
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "When you press Play"
+msgstr ""
+
 #: ../../apps/launcher/src/setup.tsx
 msgid "Where apps install"
 msgstr "앱 설치 위치"
@@ -10214,6 +11177,15 @@ msgstr "앱 설치 위치"
 #: ../../apps/launcher/src/setup.tsx
 msgid "Where are your games?"
 msgstr "게임은 어디에 있나요?"
+
+#. Tooltip in the library's View options: Show names
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Where each card shows its name: not at all, in a band on its picture, or under it. While it's off, cards show the picture alone, so the options under it and Details can't be changed."
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Where in the app's folder, with the name the game wants"
+msgstr ""
 
 #: ../../apps/launcher/src/own.tsx
 msgid "Where it's hosted"
@@ -10230,12 +11202,17 @@ msgstr "세이브 저장 위치"
 
 #. Tooltip in the library's View options: Playlists
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Where your playlists show: as tabs along the top, in a panel at the side, or nowhere. None also hides Add a playlist, and a playlist that was open goes back to All."
+msgid "Where your playlists show: as tabs along the top, in a panel at the side, or nowhere. Hide hides the tabs, All included, and the library shows all your apps."
 msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Where your Quiver Launcher 3 apps are, and Quiver's apps folder"
 msgstr "Quiver Launcher 3의 앱이 있는 곳과 Quiver의 앱 폴더"
+
+#. Settings: description under the When you press Play heading, while it's open
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Whether Play skips an app's own launcher window or opens it first. Each app's launch options can choose otherwise."
+msgstr ""
 
 #. Under the Sections start setting
 #: ../../apps/launcher/src/settings-page.tsx
@@ -10262,7 +11239,7 @@ msgstr "TV 모드를 표시할 모니터"
 
 #. Tooltip in the library's View options: Large name
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Which name is the large one on a card: the game's or the app's. It needs Show names on cards, and can't be changed while Combine same game is on, as those cards show the game's name."
+msgid "Which name is the large one on a card, and the one sorting by name goes by: the game's or the app's. Cards that combine a game's apps always show the game's name."
 msgstr ""
 
 #: ../../apps/launcher/src/tv/programs/ProgramPrompt.tsx
@@ -10301,9 +11278,18 @@ msgstr "게임 중 Select를 누르고 있으면 오른쪽 스틱으로 포인�
 msgid "While you're signed in, backups of your saves are also kept with your Quiver account, so they follow you to another computer. Each app's Saves tab has its own switch."
 msgstr "로그인한 동안에는 세이브 백업이 Quiver 계정에도 보관되어 다른 컴퓨터에서도 이어서 쓸 수 있습니다. 앱마다 세이브 탭에 별도의 스위치가 있습니다."
 
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "While you're signed in, backups of your saves are also kept with your Quiver account, so they follow you to another device. Each app's Saves tab has its own switch."
+msgstr "로그인한 동안에는 세이브 백업이 Quiver 계정에도 보관되어 다른 기기에서도 이어서 쓸 수 있습니다. 앱마다 세이브 탭에 별도의 스위치가 있습니다."
+
 #. Settings: description under the Cloud saves heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another computer. See how much space they use."
+msgstr ""
+
+#. Settings on Android: description under the Cloud saves heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another device. See how much space they use."
 msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
@@ -10341,6 +11327,10 @@ msgstr "Windows (Wine)"
 msgid "Windows apps"
 msgstr "Windows 앱"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Wine prefix"
+msgstr "Wine 프리픽스"
+
 #. A release that was taken back
 #: ../../apps/launcher/src/detail.tsx
 msgid "Withdrawn"
@@ -10353,6 +11343,11 @@ msgstr "철회됨:"
 
 #: ../../apps/launcher/src/port-prepare.tsx
 msgid "Working…"
+msgstr ""
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Yellow"
 msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
@@ -10394,6 +11389,10 @@ msgstr "{sent}에 문제를 신고했습니다. 관리자가 확인할 예정입
 msgid "You set it up yourself, so Quiver doesn't ask for it when you play."
 msgstr ""
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "You shared your setup on {sent}. Quiver staff or the app's developer will take a look."
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "You skipped {updateVersion}. Quiver Launcher offers the next new release."
 msgstr "{updateVersion}을(를) 건너뛰었어요. Quiver Launcher가 다음 새 버전을 제안해요."
@@ -10431,6 +11430,11 @@ msgstr "글자 수 제한({limit}자)에 도달했어요."
 msgid "You've reached the {max}-character limit."
 msgstr "{max}자 제한에 도달했어요."
 
+#. On an app's feedback tab; the platforms are like 'Windows and Linux'
+#: ../../apps/launcher/src/feedback.tsx
+msgid "You've shared how it ran on {list}. Has anything changed since?"
+msgstr "{list}에서의 실행 후기를 공유했어요. 그 이후 달라진 점이 있나요?"
+
 #: ../../apps/launcher/src/feedback.tsx
 msgid "You've shared how it ran. Has anything changed since?"
 msgstr "실행 후기를 공유했어요. 그 이후 달라진 점이 있나요?"
@@ -10455,6 +11459,10 @@ msgstr "클라우드 세이브가 가득 찼습니다({limit}). 사본을 삭제
 msgid "Your cloud saves are full ({limit}). The newest backup is on this computer only. Remove copies here or from another app to make room."
 msgstr "클라우드 세이브가 가득 찼습니다({limit}). 최신 백업은 이 컴퓨터에만 있습니다. 여기나 다른 앱에서 사본을 삭제해 공간을 확보하세요."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Your cloud saves are full ({limit}). The newest backup is on this device only. Remove copies here or from another app to make room."
+msgstr "클라우드 세이브가 가득 찼습니다({limit}). 최신 백업은 이 기기에만 있습니다. 여기나 다른 앱에서 사본을 삭제해 공간을 확보하세요."
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Your cloud saves stay in your account as a backup."
 msgstr ""
@@ -10472,7 +11480,23 @@ msgid "Your cloud saves were made with {madeWith} of this app, and this computer
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
+msgid "Your cloud saves were made with {madeWith} of this app, and this device has {have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab."
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Your cloud saves were made with {madeWith} of this app, and this device has {have}. An older version may not be able to load them. Update first, then play."
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
 msgid "Your cloud saves would go in a folder Quiver hasn't kept this app's saves in on this computer. Only use them if this is where the app saves:"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Your cloud saves would go in a folder Quiver hasn't kept this app's saves in on this device. Only use them if this is where the app saves:"
+msgstr ""
+
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "Your copies are good ones."
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -10585,6 +11609,10 @@ msgstr ""
 #: ../../apps/launcher/src/store.tsx
 msgid "Your saves from {device} were put in place. The saves that were here are backed up."
 msgstr "{device}의 세이브를 적용했습니다. 여기 있던 세이브는 백업되었습니다."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Your setup"
+msgstr ""
 
 #. Tab: the player's own tags
 #: ../../apps/launcher/src/detail.tsx

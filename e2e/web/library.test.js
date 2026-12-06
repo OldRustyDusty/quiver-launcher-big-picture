@@ -35,6 +35,29 @@ test("the first press lands on Continue playing's Play, else on the library's fi
   }
 });
 
+test("what has a controller's or the keys' focus is marked for its blue border, and what a click left it on isn't", async () => {
+  // app.css goes by this mark, not :has(:focus-visible), which had the webview restyle the whole page with each step
+  // (docs/ui-performance.md).
+  const mark = (selector) => app.execute((selector) => document.querySelector(selector)?.getAttribute("data-focus") ?? null, selector);
+  await reach.press(app, "DPadDown");
+  assert.equal(await focusedSelector(app), "play");
+  assert.equal(await mark(".continue"), "keys", "the banner, its Play focused by the d-pad");
+  // On down, past the search, to a card.
+  const onCard = () => app.execute(() => !!document.activeElement?.closest("article[data-slug]"));
+  for (let i = 0; i < 4 && !(await onCard()); i++) {
+    await reach.press(app, "DPadDown");
+    await pause(200);
+  }
+  assert.equal(await mark("article[data-slug][data-focus]"), "keys", "the card the d-pad is on");
+  assert.equal(await mark(".continue"), null, "and the banner no longer");
+  // The mouse: a click on a card's ⋯ menu leaves the focus there, with no ring.
+  const card = page.locator("article[data-slug]").first();
+  await card.hover();
+  await card.locator(".menu-button").first().click();
+  assert.notEqual(await card.getAttribute("data-focus"), "keys");
+  assert.equal(await app.execute(() => document.querySelectorAll('[data-focus="keys"]').length), 0, "nothing marked as the keys' after a click");
+});
+
 test("with a controller there as the library comes, Play has the focus at once", async () => {
   await s.emit("pads", ["Test pad"]);
   await s.until(async () => (await focusedSelector(app)) === "play");
@@ -108,6 +131,8 @@ test("the library's sidebar layout", async () => {
   await home();
   await open("button", { text: "Library" });
   await open('button[aria-label="View options"]');
+  // Its sections open folded, one open at a time: Layout has Grid and List.
+  await app.execute(() => [...document.querySelectorAll('.view-section-head[aria-expanded="false"]')].find((b) => b.textContent.trim() === "Layout")?.click());
   await app.execute(() => [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === "List").focus());
   await reach.press(app, "South");
   await back();
@@ -140,7 +165,8 @@ test("the grid's playlists in a side panel: the d-pad gets everywhere, and a rig
     { key: "fav", name: "Favourites", tags: [], consoles: [], apps: ["entry_test-port"], order: 0 },
     { key: "todo", name: "To finish", tags: [], consoles: [], apps: [], order: 1 },
   ];
-  const s2 = await openApp({ state: { ...installed, collections: playlists, settings: { library: { playlists: "side" } } } });
+  // Wide enough for the playlists' tabs at the search's left: those that don't fit there go in a list.
+  const s2 = await openApp({ state: { ...installed, collections: playlists, settings: { library: { playlists: "side" } } }, width: 1920 });
   try {
     const { page: p } = s2;
     await p.locator("article[data-slug]").first().waitFor();
@@ -157,13 +183,13 @@ test("the grid's playlists in a side panel: the d-pad gets everywhere, and a rig
     assert.deepEqual(outOfSight, []);
     // A right-click on the panel: back along the top, the playlist still open.
     await p.locator(".playlist-panel").click({ button: "right", position: { x: 30, y: 20 } });
-    await p.getByRole("menuitem", { name: "Show at top of library" }).click();
+    await p.getByRole("menuitemradio", { name: "Show at top of library" }).click();
     await p.locator("nav.playlists").waitFor();
     assert.equal(await p.locator(".playlist-panel").count(), 0);
     assert.equal(await p.locator(".playlist-tab button.active").innerText(), "Favourites");
     // And from the tabs, to the side again.
     await p.locator("nav.playlists").click({ button: "right", position: { x: 4, y: 10 } });
-    await p.getByRole("menuitem", { name: "Show as side panel" }).click();
+    await p.getByRole("menuitemradio", { name: "Show as side panel" }).click();
     await p.locator(".playlist-panel").waitFor();
   } finally {
     await s2.close();
@@ -180,7 +206,7 @@ test("players from Quiver Launcher 3 are offered the side panel once", async () 
     assert.equal(await p.locator(".playlists-tip").count(), 0);
     // Answered: not again, along the top once more.
     await p.locator(".playlist-panel").click({ button: "right", position: { x: 30, y: 20 } });
-    await p.getByRole("menuitem", { name: "Show at top of library" }).click();
+    await p.getByRole("menuitemradio", { name: "Show at top of library" }).click();
     await p.locator("nav.playlists").waitFor();
     assert.equal(await p.locator(".playlists-tip").count(), 0);
   } finally {
@@ -243,7 +269,7 @@ test("the library's sidebar rows line up: one icon size and one name column", as
 test("A on a dropdown opens its options: the d-pad goes through them, A picks one, and B closes them and goes no further", async () => {
   await home();
   await open("button", { text: "Library" });
-  const SORT = ".library-tools select[aria-label=Sort]";
+  const SORT = ".library-bar select[aria-label=Sort]";
   const picked = () => app.execute((q) => document.querySelector(q).selectedOptions[0].label, SORT);
   const inList = () => app.execute(() => Boolean(document.querySelector(".select-picker")?.contains(document.activeElement)));
   const was = await picked();
@@ -279,7 +305,7 @@ test("A on a dropdown opens its options: the d-pad goes through them, A picks on
 test("a click on a dropdown opens Quiver's list, not the system's: a click picks, a second click or Escape closes it, and the keys open it too", async () => {
   await home();
   await open("button", { text: "Library" });
-  const SORT = ".library-tools select[aria-label=Sort]";
+  const SORT = ".library-bar select[aria-label=Sort]";
   const picked = () => app.execute((q) => document.querySelector(q).selectedOptions[0].label, SORT);
   const list = page.locator(".select-picker");
   const was = await picked();

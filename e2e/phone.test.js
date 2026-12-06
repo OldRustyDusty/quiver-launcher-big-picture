@@ -46,7 +46,8 @@ test("an app removed in Android's settings while Quiver stayed in view offers Ge
   const s = await openPhone({ state: { library: state.library, installs: state.installs } });
   try {
     const { page } = s;
-    await page.locator('article[data-slug="test-port"] .card-open').first().click();
+    // A finger's tap opens a card's page (with a mouse, View options' Clicking a card says what a click does: library-tile.tsx).
+    await page.locator('article[data-slug="test-port"] .card-open').first().tap();
     await page.locator(".detail-tabs").waitFor();
     const play = page.locator("main").getByRole("button", { name: "Play", exact: true }).first();
     await play.waitFor();
@@ -97,6 +98,11 @@ for (const [device, theme] of [
       await whole(true);
       await page.screenshot({ path: join(folder, `${name}.png`), fullPage: true });
       await whole(false);
+      // The whole page's picture leaves the phone's screen emulated as a mouse's (a fine pointer that hovers), on which a
+      // library card leaves its clicks to its buttons (app.css): the phone's touch, back on.
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+      await cdp.detach();
       assert.deepEqual(await sideways(page), { by: 0, elements: [] }, `${name} scrolls sideways`);
       assert.deepEqual(await cutOff(page), [], `${name} has text cut off at the edge`);
       assert.deepEqual(await squeezed(page), [], `${name} has text squeezed to a few letters a line`);
@@ -115,7 +121,7 @@ for (const [device, theme] of [
       await tap(/^View/);
       await check("02-library-view");
       await page.keyboard.press("Escape");
-      await page.locator(".library-tools").getByRole("button", { name: "Filters" }).click();
+      await page.locator(".library-bar .search").getByRole("button", { name: "Filters" }).click();
       await check("03-library-filters");
     });
 
@@ -143,7 +149,7 @@ for (const [device, theme] of [
     });
 
     test("a game's card lists its ports", async () => {
-      await page.locator('.library-grid article[data-game="test-port"] .card-open').click();
+      await page.locator('.library-grid article[data-game="test-port"] .card-open').tap();
       await page.locator(".port-panel").waitFor();
       await page.waitForTimeout(400);
       // The screen as it is: a whole page's picture changes the window's size, which closes the list.
@@ -166,7 +172,7 @@ for (const [device, theme] of [
     test("An app's page", async () => {
       await tab("Library");
       // From its game's card, its line in the list.
-      await page.locator('.library-grid article[data-game="test-port"] .card-open').click();
+      await page.locator('.library-grid article[data-game="test-port"] .card-open').tap();
       await page.locator(".port-panel .port-open", { hasText: "Test Port" }).click();
       await page.locator(".detail-tabs").waitFor();
       await check("06-app");

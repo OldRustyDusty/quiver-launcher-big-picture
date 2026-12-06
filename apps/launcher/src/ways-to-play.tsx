@@ -4,7 +4,7 @@
  * player sees at once whether there's a better one for them.
  */
 import { useEffect, useState } from "react";
-import { ChevronDown, Layers } from "lucide-react";
+import { Layers, SquareArrowOutUpRight } from "lucide-react";
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Entry, GameDetail } from "@quiverlauncher/api";
@@ -18,10 +18,10 @@ import { answer, appKey, keptAnswer } from "./app-memory";
 /** Fewer reports than this, and an app's share of "runs well" says too little to show, or to rank it top. */
 export const ENOUGH_REPORTS = 5;
 
-/** The share of players who said an app runs well, in whole percent; none without enough reports. */
-export function runsWellShare(entry: Pick<Entry, "recommended" | "reportIssues" | "reportBroken">) {
+/** The share of players who said an app runs well (runs great, or runs well with minor issues), in whole percent; none without enough reports. */
+export function runsWellShare(entry: Pick<Entry, "recommended" | "reportIssues" | "reportMinor" | "reportBroken">) {
   const total = reportCount(entry);
-  return total >= ENOUGH_REPORTS ? Math.round((100 * entry.recommended) / total) : undefined;
+  return total >= ENOUGH_REPORTS ? Math.round((100 * (entry.recommended + (entry.reportMinor ?? 0))) / total) : undefined;
 }
 
 /**
@@ -117,15 +117,21 @@ function Way({ entry, current, top, installed, onOpen }: { entry: Entry; current
 }
 
 /**
- * The pill and its list, for an app based on one game that other apps play too.
- * Nothing for an app of several games (a collection) or none, or a game it alone plays.
+ * The game's name, for an app based on one game: with other apps playing it too, one button with how many there are,
+ * whose list starts with the game's page (all its ports); else just the game's name, which opens its page.
  */
 export function WaysToPlay({ entry, onOpenApp, onOpenGame }: { entry: Entry; onOpenApp: (entry: Entry) => void; onOpenGame: (game: { slug: string; title: string }) => void }) {
   const { config, installs } = useLauncher();
   const game = entry.games.length === 1 ? entry.games[0] : undefined;
   const data = useGameApps(game?.slug);
   const entries = data?.entries ?? [];
-  if (!game || entries.length < 2) return null;
+  if (!game) return null;
+  if (entries.length < 2)
+    return (
+      <button type="button" className="game-chip" data-game={game.slug} onClick={() => onOpenGame(game)}>
+        {game.title}
+      </button>
+    );
   const { here, elsewhere, top } = waysToPlay(entries, config.os);
   const apps = entries.length;
   const title = game.title;
@@ -137,13 +143,16 @@ export function WaysToPlay({ entry, onOpenApp, onOpenGame }: { entry: Entry; onO
       label={plural(apps, { one: "# way to play", other: "# ways to play" })}
       panelLabel={t`Ways to play ${title}`}
       role="group"
-      className="ways-pill"
+      className="game-chip ways-chip"
       panel="port-panel ways-panel"
+      // The game's name, then the stack's icon and how many ways there are.
       icon={
         <>
-          <Layers size={14} aria-hidden />
-          {plural(apps, { one: "# way to play", other: "# ways to play" })}
-          <ChevronDown size={14} aria-hidden className="ways-chevron" />
+          <span className="ways-game">{title}</span>
+          <span className="ways-count" aria-hidden="true">
+            <Layers size={13} />
+            {apps}
+          </span>
         </>
       }
     >
@@ -153,6 +162,15 @@ export function WaysToPlay({ entry, onOpenApp, onOpenGame }: { entry: Entry; onO
             <strong>{t`Ways to play ${title}`}</strong>
             <span className="muted">{t`Best first, by player feedback`}</span>
           </div>
+          {/* First, the game's page, with all its ports. */}
+          <div className="port-row way-row ways-all">
+            <button type="button" className="port-open" data-game={game.slug} onClick={() => (close(), onOpenGame(game))}>
+              <span className="port-names">
+                <strong>{t({ message: "Show all ports", comment: "First line of an app page's list of the apps that play its game: opens the game's page, with all of them" })}</strong>
+              </span>
+              <SquareArrowOutUpRight size={16} aria-hidden="true" />
+            </button>
+          </div>
           {here.map(way(close))}
           {elsewhere.length > 0 && (
             <div className="ways-group" role="presentation">
@@ -161,10 +179,7 @@ export function WaysToPlay({ entry, onOpenApp, onOpenGame }: { entry: Entry; onO
           )}
           {elsewhere.map(way(close))}
           <div className="ways-foot">
-            <span className="muted">{t`"Runs well" is the share of players who said it runs well for them.`}</span>
-            <button type="button" className="link-button" data-game={game.slug} onClick={() => (close(), onOpenGame(game))}>
-              {t`See the game's page`} →
-            </button>
+            <span className="muted">{t`"Runs well" is the share of players who said it runs great, or runs well with minor issues, for them.`}</span>
           </div>
         </div>
       )}

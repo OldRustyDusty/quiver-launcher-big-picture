@@ -1,29 +1,36 @@
 /**
  * The port's own setup step, which Play runs before the game when its setup file has one (port_prepare.rs): how far
- * it has got, with Stop; or, when it failed, why, with the last lines it printed, Copy, the full log and Try again.
+ * it has got, with Stop; or, when it failed, why, with the last lines it printed, Copy, the full log, Try again, and
+ * Play anyway, which starts the game as opening it from its folder would, so its own window can take over.
+ * While it runs the player can put it aside and go on using the launcher: a strip in the corner shows how far it has
+ * got and brings it back, and the game still starts once it's done.
  */
 import { useState } from "react";
-import { Check, Copy, FileText, RotateCcw, Square, TriangleAlert, Wrench } from "lucide-react";
+import { Check, Copy, FileText, Minimize2, Play, RotateCcw, Square, TriangleAlert, Wrench } from "lucide-react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { OS_NAMES } from "@quiverlauncher/ui";
 import { Dialog } from "./library";
 import { native } from "./native";
-import { useLauncher, type Preparing } from "./store";
+import { useLauncher, usePrepareProgress, type Preparing } from "./store";
 
 export function PortPreparePrompt() {
   const { preparing } = useLauncher();
   if (!preparing) return null;
-  return preparing.failed ? <Failed preparing={preparing} /> : <Running preparing={preparing} />;
+  if (preparing.failed) return <Failed preparing={preparing} />;
+  return preparing.hidden ? <Aside preparing={preparing} /> : <Running preparing={preparing} />;
 }
 
+const percentOf = (fraction: number | null | undefined) => (fraction == null ? null : Math.round(fraction * 100));
+
 function Running({ preparing }: { preparing: Preparing }) {
-  const { name, label, progress } = preparing;
-  const percent = progress?.fraction == null ? null : Math.round(progress.fraction * 100);
+  const { id, name, label } = preparing;
+  const progress = usePrepareProgress(id);
+  const percent = percentOf(progress?.fraction);
   const title = t`Setting up ${name}`;
   return (
-    // It goes on until it ends or is stopped: Escape and a click outside leave it running.
-    <Dialog label={title} className="port-prepare" onClose={() => {}}>
+    // It goes on until it ends or is stopped: Escape and a click outside put it aside, still running.
+    <Dialog label={title} className="port-prepare" onClose={preparing.hide}>
       <div className="detail-body port-prepare-body">
         <h2>
           <Wrench size={18} aria-hidden="true" /> {title}
@@ -41,12 +48,36 @@ function Running({ preparing }: { preparing: Preparing }) {
         </div>
         {progress?.text && <p className="port-prepare-step">{progress.text}</p>}
         <div className="row">
+          <button type="button" className="primary" autoFocus onClick={preparing.hide}>
+            <Minimize2 size={14} aria-hidden="true" /> <Trans>Keep using Quiver</Trans>
+          </button>
           <button type="button" onClick={preparing.stop}>
             <Square size={14} aria-hidden="true" /> <Trans>Stop</Trans>
           </button>
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/** Put aside: how far it has got, in the corner, out of the player's way. Opens it again. */
+function Aside({ preparing }: { preparing: Preparing }) {
+  const { id, name } = preparing;
+  const progress = usePrepareProgress(id);
+  const percent = percentOf(progress?.fraction);
+  return (
+    <button type="button" className="port-prepare-aside" onClick={preparing.show} title={progress?.text || undefined}>
+      <Wrench size={15} aria-hidden="true" />
+      <span className="port-prepare-aside-text">
+        <span className="port-prepare-aside-name">
+          <Trans>Setting up {name}</Trans>
+        </span>
+        <span className={percent === null ? "port-prepare-aside-bar waiting" : "port-prepare-aside-bar"}>
+          <span style={{ width: `${percent ?? 100}%` }} />
+        </span>
+      </span>
+      <span className="port-prepare-aside-percent">{percent === null ? t`Working…` : `${percent}%`}</span>
+    </button>
   );
 }
 
@@ -93,13 +124,19 @@ function Failed({ preparing }: { preparing: Preparing }) {
             <Trans>The game&apos;s developer can tell what went wrong from these lines. Copy them to send with your question.</Trans>
           </p>
         )}
+        <p className="muted">
+          <Trans>Play anyway starts {name} as opening it from its folder would, so its own window can take you through setting it up.</Trans>
+        </p>
         {noLog && (
           <p className="job-error" role="status">
             <Trans>There&apos;s no log of its setup step.</Trans>
           </p>
         )}
         <div className="row">
-          <button className="primary" autoFocus onClick={preparing.retry}>
+          <button className="primary" autoFocus onClick={preparing.playAnyway}>
+            <Play size={15} aria-hidden="true" /> <Trans>Play anyway</Trans>
+          </button>
+          <button type="button" onClick={preparing.retry}>
             <RotateCcw size={15} aria-hidden="true" /> <Trans>Try again</Trans>
           </button>
           {!failed.problem && (

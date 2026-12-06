@@ -5,7 +5,7 @@
  * with a way back to the list; Back from a section goes to the list first.
  */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
-import { PackagePlus, Volume2, ListCollapse, Plug, Mouse, PanelBottom, Maximize, Palette, Keyboard, ListRestart, RotateCcw, Save, ChevronsDownUp, ChevronsUpDown, AppWindow, ArchiveRestore, Compass, Image as ImageIcon, MonitorSmartphone, Music, SlidersHorizontal, ArrowLeft, ArrowRight, ChevronRight, Clock, Cloud, Disc3, Folder, FolderInput, FolderOpen, Gamepad2, HardDrive, Library, Monitor, RefreshCw, Search, Settings as SettingsIcon, Wrench, X } from "lucide-react";
+import { Rows3, PanelTop, PackagePlus, Volume2, ListCollapse, Plug, Mouse, PanelBottom, Maximize, Palette, Keyboard, ListRestart, RotateCcw, Save, ChevronsDownUp, ChevronsUpDown, AppWindow, ArchiveRestore, Compass, Image as ImageIcon, MonitorSmartphone, Music, SlidersHorizontal, ArrowLeft, ArrowRight, ChevronRight, Clock, Cloud, Disc3, Folder, FolderInput, FolderOpen, Gamepad2, HardDrive, Library, Monitor, RefreshCw, Search, Settings as SettingsIcon, Wrench, X } from "lucide-react";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { i18n, LANGUAGES, type Language } from "@quiverlauncher/i18n";
@@ -19,11 +19,12 @@ import { DEFAULT_MUSIC_VOLUME, musicProblem, watchMusicProblem } from "./music";
 import { DEFAULT_BACKGROUND_OPACITY, useBackgroundImage } from "./library-background";
 import { enter, useEnterOnChange } from "./motion";
 import { BrowseCardOptions, PlatformChoice, ViewOptions } from "./library-view";
+import { DiscoverRowOptions } from "./discover-rows-ui";
 import { Snapshots } from "./recovery";
 import { FindOldLibrary } from "./old-library";
 import { TagSettings } from "./tag-settings";
 import { BindingSettings, ControlSettings } from "./controls";
-import { WindowsRunnerSetting } from "./launch-options";
+import { OwnLauncherSetting, WindowsRunnerSetting } from "./launch-options";
 import { PortableDefaultSetting } from "./app-files";
 import { UpdateSettings } from "./update";
 import { AppUpdatesSetting } from "./app-updates";
@@ -31,14 +32,14 @@ import { GithubTokenSetting } from "./github-token";
 import { GitlabTokenSetting } from "./gitlab-token";
 import { RepositoryTokens } from "./repository-tokens";
 import { TelemetrySetting } from "./telemetry-ui";
-import { savesOn } from "./saves";
+import { savesOn, savesOnComputer } from "./saves";
 import { CloudSavesSettings } from "./cloud-saves-page";
 import { CacheSettingsSection } from "./cache-page";
 import { SyncFolderSettings } from "./sync-folder-page";
 import { ConsoleFolders } from "./console-folders";
 import type { Theme } from "./theme";
 import type { Entry } from "@quiverlauncher/api";
-import { INTERFACE_SIZES } from "./zoom";
+import { INTERFACE_SIZES, boxZoom } from "./zoom";
 import { GameCopySettings } from "./own-copy-settings";
 import { foldersOn, shortcutsOn, useConsolePicks } from "./detail";
 import { filterSettings, highlightMatches } from "./settings-search";
@@ -343,7 +344,11 @@ function CloudSavesPart({ shown }: { shown?: boolean }) {
   return (
     <SubSection ref={part} icon={<Save size={17} aria-hidden="true" />} title={t({ message: "Saves", comment: "Heading in Settings → Apps: where apps' save backups are also kept: with the player's account (Cloud saves), and a sync folder of their own" })}
       summary={t({ message: "Back up and sync your saves", comment: "Settings: short description under the Saves heading" })}
-      details={t({ message: "Besides this computer, Quiver can keep your apps' save backups with your Quiver account and in a folder of your own, so they follow you to your other computers.", comment: "Settings: description under the Saves heading, while it's open" })}
+      details={
+        savesOnComputer(config.os)
+          ? t({ message: "Besides this computer, Quiver can keep your apps' save backups with your Quiver account and in a folder of your own, so they follow you to your other computers.", comment: "Settings: description under the Saves heading, while it's open" })
+          : t({ message: "Besides this device, Quiver can keep your apps' save backups with your Quiver account, so you get them back after a reinstall or on another Android device.", comment: "Settings on Android: description under the Saves heading, while it's open" })
+      }
     >
       {/* Its two places, each under a heading of its own, as Sync folder has. */}
       <section className="settings-section" aria-label={t`Cloud saves`}>
@@ -351,11 +356,15 @@ function CloudSavesPart({ shown }: { shown?: boolean }) {
           icon={<Cloud size={17} aria-hidden="true" />}
           title={<Trans>Cloud saves</Trans>}
           summary={t({ message: "Keep saves in your account", comment: "Settings: short description under the Cloud saves heading" })}
-          details={t({ message: "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another computer. See how much space they use.", comment: "Settings: description under the Cloud saves heading, while it's open" })}
+          details={
+            config.os === "android"
+              ? t({ message: "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another device. See how much space they use.", comment: "Settings on Android: description under the Cloud saves heading, while it's open" })
+              : t({ message: "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another computer. See how much space they use.", comment: "Settings: description under the Cloud saves heading, while it's open" })
+          }
         />
         <CloudSavesSettings />
       </section>
-      <SyncFolderSettings />
+      {savesOnComputer(config.os) && <SyncFolderSettings />}
     </SubSection>
   );
 }
@@ -433,31 +442,212 @@ function useFolding(page: { current: HTMLElement | null }) {
           const left = settingsRememberFolds ? settingsFolds?.[at] : undefined;
           if (left ?? (Boolean(settingsStartFolded) || h.parentElement!.hasAttribute("data-start-folded"))) folded.current.add(at);
         }
-        const shut = folded.current.has(at);
         if (h.getAttribute("role") !== "button") (h.setAttribute("role", "button"), (h.tabIndex = 0));
-        if (h.getAttribute("aria-expanded") !== String(!shut)) h.setAttribute("aria-expanded", String(!shut));
-        const part = h.parentElement!;
-        if (shut && part.getAttribute("data-folded") !== "true") part.setAttribute("data-folded", "true");
       }
+      place();
       report();
+    };
+    /*
+     * Where the window leaves room beside the pane (sideFits), the parts open beside their list instead of under their
+     * headings: the one under the pointer opens on its own, its settings in the room at the right, from the pane's top;
+     * a click on its heading puts them away, until the pointer moves to another heading. Narrower, each folds by its
+     * heading as above. Whichever, `folded` keeps how the parts were left in the usual layout.
+     */
+    const PANE = ".settings-pane:not(.settings-results)";
+    let side = false;
+    let shown: string | null = null;
+    let quiet: string | null = null;
+    const sideFits = () => {
+      const pane = root.querySelector<HTMLElement>(PANE);
+      if (!pane || !pane.querySelector(HEADINGS)) return false;
+      return root.getBoundingClientRect().right - pane.getBoundingClientRect().left >= 1120 * boxZoom();
+    };
+    /*
+     * Beside the pane, the parts' list is its own (their headings hide): a button for each, with its icon, name, chevron
+     * and short description, lit under the pointer and while its part is open at the right. Nothing in it changes size.
+     */
+    let list: HTMLElement | null = null;
+    let listed = "";
+    const build = (pane: HTMLElement) => {
+      const hs = [...pane.querySelectorAll<HTMLElement>(":scope > .settings-section:not([data-no-fold]) > h3")];
+      const now = hs.map(keyOf).join("\n");
+      if (list && list.parentElement === pane && now === listed) return;
+      list?.remove();
+      listed = now;
+      list = document.createElement("div");
+      list.className = "settings-side-list";
+      for (const h of hs) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "settings-side-item";
+        b.dataset.key = keyOf(h);
+        const icon = h.querySelector(":scope > svg");
+        if (icon) b.append(icon.cloneNode(true));
+        const name = document.createElement("span");
+        name.className = "settings-side-name";
+        name.textContent = (h.querySelector(".heading-title") ?? h).textContent;
+        const chevron = document.createElement("span");
+        chevron.className = "settings-side-chevron";
+        b.append(name, chevron);
+        const about = h.querySelector(".heading-summary")?.textContent;
+        if (about) {
+          const p = document.createElement("span");
+          p.className = "settings-side-about";
+          p.textContent = about;
+          b.append(p);
+        }
+        list.append(b);
+      }
+      pane.prepend(list);
+    };
+    // Each part open or folded as it is now, and the one open beside the list moved up level with the pane's top.
+    const place = () => {
+      const pane = root.querySelector<HTMLElement>(PANE);
+      // Whether a part was open beside the list already: the grey box fades in only where there was none.
+      const had = !!pane?.querySelector(":scope > .settings-section[data-side-open]");
+      pane?.toggleAttribute("data-side-mode", side);
+      if (side && pane) build(pane);
+      else if (list) {
+        list.remove();
+        [list, listed] = [null, ""];
+      }
+      for (const b of list?.querySelectorAll<HTMLElement>(".settings-side-item") ?? []) {
+        const lit = b.dataset.key === shown;
+        b.toggleAttribute("data-open", lit);
+        b.setAttribute("aria-expanded", String(lit));
+      }
+      for (const h of root.querySelectorAll<HTMLElement>(HEADINGS)) {
+        const part = h.parentElement!;
+        // Only the pane's own parts go in the list: a part inside one (Saves' Cloud saves and Sync folder) folds by its heading as above.
+        const inList = side && part.parentElement === pane;
+        const open = inList ? keyOf(h) === shown : !folded.current.has(keyOf(h));
+        // Beside the list every part stays folded as it looks (the open one only shown by data-side-open), so nothing in the list moves.
+        const shut = String(inList || !open);
+        if (part.getAttribute("data-folded") !== shut) part.setAttribute("data-folded", shut);
+        if (h.getAttribute("aria-expanded") !== String(open)) h.setAttribute("aria-expanded", String(open));
+        const beside = inList && open;
+        if (beside !== part.hasAttribute("data-side-open")) part.toggleAttribute("data-side-open", beside);
+        if (!beside) {
+          part.style.removeProperty("--side-shift");
+          part.style.removeProperty("--side-pull");
+          part.style.removeProperty("min-height");
+          part.removeAttribute("data-side-flush");
+          part.removeAttribute("data-side-flush-top");
+          part.style.removeProperty("height");
+        }
+      }
+      const open = side ? pane?.querySelector<HTMLElement>(":scope > .settings-section[data-side-open]") : null;
+      const first = pane?.querySelector<HTMLElement>(":scope > *");
+      if (open && first) {
+        const h = open.querySelector<HTMLElement>(":scope > h3")!;
+        // As tall as its heading, as it is folded: its settings beside the list don't push the parts under it down.
+        const style = getComputedStyle(open);
+        const top = open.offsetTop + parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth);
+        open.style.setProperty("--side-shift", `${first.offsetTop - top}px`);
+        // One rounded box behind all its settings, as an open part has in one column.
+        const box = pane!.getBoundingClientRect();
+        const z = boxZoom();
+        let t = Infinity, l = Infinity, r = -Infinity, b = -Infinity;
+        for (const el of open.querySelectorAll<HTMLElement>(":scope > :not(h3)")) {
+          const at = el.getBoundingClientRect();
+          if (!at.width && !at.height) continue;
+          [t, l, r, b] = [Math.min(t, at.top), Math.min(l, at.left), Math.max(r, at.right), Math.max(b, at.bottom)];
+        }
+        if (t < Infinity) {
+          pane!.style.setProperty("--side-box-top", `${(t - box.top) / z}px`);
+          pane!.style.setProperty("--side-box-left", `${(l - box.left) / z}px`);
+          // Its left side against the list's buttons' right side, the two joined.
+          const tile = list?.querySelector(".settings-side-item");
+          if (tile) pane!.style.setProperty("--side-join", `${(tile.getBoundingClientRect().right - box.left) / z}px`);
+          pane!.style.setProperty("--side-box-width", `${(r - l) / z}px`);
+          pane!.style.setProperty("--side-box-height", `${(b - t) / z}px`);
+          // Its settings 12px in from the grey box's left side (the open part's own), whatever their indent.
+          const was = parseFloat(open.style.getPropertyValue("--side-pull")) || 0;
+          open.style.setProperty("--side-pull", `${Math.max(0, (l - open.getBoundingClientRect().left) / z - 12 + was)}px`);
+        }
+      }
+      // The grey box at least down to its button's bottom, the two touching along the button's whole side.
+      const lit = list?.querySelector<HTMLElement>(".settings-side-item[data-open]");
+      // (From the list's own top, level with the box's at rest: the same however far the page is scrolled, the list staying put.)
+      if (open && lit && list) open.style.minHeight = `${(lit.getBoundingClientRect().bottom - list.getBoundingClientRect().top) / boxZoom()}px`;
+      // Where they end level, the box's bottom left corner square: the two's bottom one line.
+      if (open) open.toggleAttribute("data-side-flush", !!lit && Math.abs(open.getBoundingClientRect().bottom - lit.getBoundingClientRect().bottom) < 1);
+      // And where they start level (the list's first part), its top left corner square.
+      if (open) open.toggleAttribute("data-side-flush-top", !!lit && Math.abs(open.getBoundingClientRect().top - lit.getBoundingClientRect().top) < 1);
+      pane?.toggleAttribute("data-side-box", !!open);
+      pane?.toggleAttribute("data-side-steady", had && !!open);
+      if (side && pane) {
+        // Its settings at most twice as wide as the list.
+        const list = parseFloat(getComputedStyle(pane).gridTemplateColumns);
+        if (list) pane.style.setProperty("--side-max", `${list * 2}px`);
+      }
     };
     const fold = (h: HTMLElement, shut: boolean) => {
       const key = keyOf(h);
       if (shut === folded.current.has(key)) return;
       if (shut) folded.current.add(key);
       else folded.current.delete(key);
-      h.parentElement!.setAttribute("data-folded", String(shut));
-      h.setAttribute("aria-expanded", String(!shut));
       changed[key] = shut;
     };
-    const flip = (h: HTMLElement) => (fold(h, !folded.current.has(keyOf(h))), report(), save());
+    const flip = (h: HTMLElement) => {
+      fold(h, !folded.current.has(keyOf(h)));
+      place();
+      report();
+      save();
+    };
+    // Beside the list: a click puts the open one away (until the pointer goes to another), or opens another.
+    // Put away, the open part and its button's grey fade out first (app.css's data-side-closing), then it closes.
+    let closing = 0;
+    const settle = () => {
+      clearTimeout(closing);
+      closing = 0;
+      root.querySelector(PANE)?.removeAttribute("data-side-closing");
+    };
+    const pick = (k: string) => {
+      settle();
+      if (shown !== k) {
+        [shown, quiet] = [k, null];
+        return place();
+      }
+      quiet = k;
+      root.querySelector(PANE)?.setAttribute("data-side-closing", "");
+      closing = window.setTimeout(() => {
+        settle();
+        shown = null;
+        place();
+      }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180);
+    };
+    const item = (e: Event) => (e.target instanceof Element ? e.target.closest<HTMLElement>(".settings-side-item") : null);
+    const over = (e: PointerEvent) => {
+      const k = item(e)?.dataset.key;
+      if (!side || !k || k === quiet || (k === shown && !closing)) return;
+      settle();
+      [shown, quiet] = [k, null];
+      place();
+    };
+    const out = (e: PointerEvent) => {
+      if (!quiet) return;
+      const from = item(e);
+      if (from?.dataset.key === quiet && item({ target: e.relatedTarget } as Event) !== from) quiet = null;
+    };
+    const fit = () => {
+      const now = sideFits();
+      if (now !== side) {
+        side = now;
+        [shown, quiet] = [null, null];
+      }
+      place();
+    };
     foldAll.current = (shut) => {
       for (const h of root.querySelectorAll<HTMLElement>(HEADINGS)) fold(h, shut);
+      place();
       report();
       save();
     };
     const heading = (e: Event) => (e.target instanceof Element ? e.target.closest<HTMLElement>(HEADINGS) : null);
     const click = (e: MouseEvent) => {
+      const k = item(e)?.dataset.key;
+      if (k) return pick(k);
       const h = heading(e);
       if (h) flip(h);
     };
@@ -467,16 +657,33 @@ function useFolding(page: { current: HTMLElement | null }) {
       e.preventDefault();
       flip(h);
     };
+    side = sideFits();
     mark();
     // Parts come and go (another section picked, a setting that loads): marked as they come.
-    const watch = new MutationObserver(mark);
+    const ours = (n: Node) => n instanceof Element && !!n.closest(".settings-side-list");
+    const watch = new MutationObserver((records) => {
+      // Not the list beside the pane, which this puts there itself.
+      if (records.every((r) => ours(r.target) || [...r.addedNodes, ...r.removedNodes].every(ours))) return;
+      const now = sideFits();
+      if (now !== side) [side, shown, quiet] = [now, null, null];
+      mark();
+    });
     watch.observe(root, { childList: true, subtree: true });
+    const resize = new ResizeObserver(fit);
+    resize.observe(root);
     root.addEventListener("click", click);
     root.addEventListener("keydown", key);
+    root.addEventListener("pointerover", over);
+    root.addEventListener("pointerout", out);
     return () => {
+      settle();
       watch.disconnect();
+      list?.remove();
+      resize.disconnect();
       root.removeEventListener("click", click);
       root.removeEventListener("keydown", key);
+      root.removeEventListener("pointerover", over);
+      root.removeEventListener("pointerout", out);
     };
   }, [page]);
   return { allShut, foldAll: (shut: boolean) => foldAll.current(shut) };
@@ -504,6 +711,7 @@ function SectionBody({ section, v3, topBar, part, onRunSetup, onOpen }: { sectio
           </SubSection>
           {/* How the catalog's apps update (Quiver Launcher's own updates are in Quiver App). */}
           <AppUpdatesPart shown={part === "app-updates"} />
+          <OwnLauncherSetting />
           <WindowsRunnerSetting />
           <GameCopiesPart shown={part === "copies"} />
           <CloudSavesPart shown={part === "cloud"} />
@@ -756,10 +964,10 @@ function GeneralSettings({ onRunSetup, topBar }: { onRunSetup: () => void; topBa
         />
         <OptionText name={<Trans comment="Setting: Settings' sections open or collapsed as the player left them, kept for next time">Remember sections</Trans>} description={<Trans comment="Under the Remember sections setting">Keep Settings sections open or collapsed as you left them.</Trans>} />
       </label>
+      <TelemetrySetting />
       </SubSection>
       <TopBarSettings shown={topBar} />
       {config.os !== "android" && config.os !== "ios" && <MusicSetting />}
-      <TelemetrySetting />
     </>
   );
 }
@@ -771,9 +979,9 @@ function GeneralSettings({ onRunSetup, topBar }: { onRunSetup: () => void; topBa
  */
 const PREFERENCES: (keyof Settings)[] = [
   "windowsRunner", "projectDetailsClosed", "tvMode", "fullscreen", "systemTitleBar", "closeToTray", "discordPresenceOff",
-  "topBarOrder", "topBarHidden", "topBarHome", "topBarNames", "topBarPageNames", "scale", "scrollSpeed", "smoothScrollOff",
+  "topBarOrder", "topBarHidden", "topBarHome", "topBarColor", "topBarNames", "topBarPageNames", "scale", "scrollSpeed", "smoothScrollOff",
   "settingsStartFolded", "settingsRememberFolds", "settingsFolds", "music", "musicVolume", "libraryBackground",
-  "libraryBackgroundOpacity", "theme", "language", "portableByDefault", "runSetupPrograms", "downloadsAtOnce",
+  "libraryBackgroundOpacity", "theme", "language", "portableByDefault", "runSetupPrograms", "openOwnLauncher", "downloadsAtOnce",
   "askWhereToInstall", "groupByConsole", "systemFolderNames", "updatesBannerOff", "keys", "pad", "padOff", "padHintsOff",
   "closeComboOff", "closeCombo", "byConsole", "groupBy", "browseShowsLibrary", "browseCards", "librarySort", "libraryTab",
   "libraryFilters", "platforms", "library", "sidebarWidth", "appUpdates", "autoUpdates", "prereleases",
@@ -924,12 +1132,19 @@ function LibrarySettings() {
       </section>
       <TagSettings />
       {/* The library's and Discover's own View options, here too (for the search, and a controller): last, and folded at first. */}
-      <SubSection icon={<Library size={17} aria-hidden="true" />} title={t({ message: "Library cards look", comment: "Settings section: how the library's cards look, as the library's View options have it" })}
-        summary={t({ message: "Customise your library's cards", comment: "Settings: short description under the Library cards look heading" })}
-        details={t({ message: "The same options as the library's View menu: the card picture and size, names and what shows under them, layout, sections and the marks on each card, with a preview.", comment: "Settings: description under the Library cards look heading, while it's open" })}
+      <SubSection icon={<PanelTop size={17} aria-hidden="true" />} title={t({ message: "Library look", comment: "Settings section: the library's banners, search bar and playlists, as the library's View options have them" })}
+        summary={t({ message: "Customise your library's banners, search bar and playlists", comment: "Settings: short description under the Library look heading" })}
+        details={t({ message: "The same options as the library's View menu: the banners, the search bar and where the playlists go, with a preview.", comment: "Settings: description under the Library look heading, while it's open" })}
         startFolded
       >
-        <ViewOptions groups inSettings />
+        <ViewOptions inSettings part="library" />
+      </SubSection>
+      <SubSection icon={<Library size={17} aria-hidden="true" />} title={t({ message: "Library cards look", comment: "Settings section: how the library's cards look, as the library's View options have it" })}
+        summary={t({ message: "Customise your library's cards", comment: "Settings: short description under the Library cards look heading" })}
+        details={t({ message: "The same options as the library's View menu: the card layout, names, details and options, and the library's sections, with a preview.", comment: "Settings: description under the Library cards look heading, while it's open" })}
+        startFolded
+      >
+        <ViewOptions groups inSettings part="cards" />
       </SubSection>
       <section className="settings-section" aria-label={t({ message: "Discover cards look", comment: "Settings section: how the catalog's cards look in Discover" })} data-start-folded="">
         <SettingsHeading
@@ -939,6 +1154,15 @@ function LibrarySettings() {
           details={t({ message: "The same options as Discover's View menu: the card style, long names, and what each card shows, with a preview.", comment: "Settings: description under the Discover cards look heading, while it's open" })}
         />
         <BrowseCardOptions />
+      </section>
+      <section className="settings-section" aria-label={t({ message: "Discover rows", comment: "Settings section: which rows Discover shows, and in what order" })} data-start-folded="">
+        <SettingsHeading
+          icon={<Rows3 size={17} aria-hidden="true" />}
+          title={<Trans comment="Settings section: which rows Discover shows, and in what order">Discover rows</Trans>}
+          summary={t({ message: "Hide and reorder Discover's rows", comment: "Settings: short description under the Discover rows heading" })}
+          details={t({ message: "The same list as Discover's View menu: untick a row to hide it, and move rows up or down. With every row hidden, Discover shows all apps straight away.", comment: "Settings: description under the Discover rows heading, while it's open" })}
+        />
+        <DiscoverRowOptions />
       </section>
     </>
   );

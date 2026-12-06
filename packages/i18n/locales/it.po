@@ -9,8 +9,8 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #: ../../apps/launcher/src/ways-to-play.tsx
-msgid "\"Runs well\" is the share of players who said it runs well for them."
-msgstr "«Funziona bene» è la quota di giocatori che hanno detto che per loro funziona bene."
+msgid "\"Runs well\" is the share of players who said it runs great, or runs well with minor issues, for them."
+msgstr "«Funziona bene» è la quota di giocatori che hanno detto che per loro funziona benissimo, o bene con problemi minori."
 
 #. Beside Launch options: the player changed them
 #: ../../apps/launcher/src/launch-options.tsx
@@ -133,6 +133,11 @@ msgstr "{0, plural, one {# di queste potrebbe tenere i tuoi salvataggi nella sua
 msgid "{0, plural, one {# other file} other {# other files}}"
 msgstr ""
 
+#. placeholder {0}: ports.length
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "{0, plural, one {# Port:} other {# Ports:}}"
+msgstr ""
+
 #. placeholder {0}: library.apps.length
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{0, plural, one {If you already installed it somewhere else, show Quiver the folder.} other {If you already installed them somewhere else, show Quiver the folder.}}"
@@ -226,11 +231,16 @@ msgstr "{0} liberi"
 msgid "{0} has more than one file in it that could be your copy. Choose the one {name} needs."
 msgstr "{0} contiene più di un file che potrebbe essere la tua copia. Scegli quello che serve a {name}."
 
-#. placeholder {0}: placedCount + 1
-#. placeholder {1}: placedCount + queue.length
+#. placeholder {0}: handled.length + 1
+#. placeholder {1}: handled.length + queue.length
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "{0} of {1}"
 msgstr "{0} di {1}"
+
+#. placeholder {0}: mine.projectName
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "{0}'s page"
+msgstr ""
 
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "{active, plural, one {# downloading, {percent}%} other {# downloading, {percent}%}}"
@@ -300,6 +310,10 @@ msgstr "{broken, plural, one {# non funzionante} other {# non funzionanti}}"
 msgid "{broken, plural, one {# doesn't run} other {# don't run}}"
 msgstr "{broken, plural, one {# non si avvia} other {# non si avviano}}"
 
+#: ../../apps/launcher/src/store.tsx
+msgid "{busy} is still being set up. Play this once it's done."
+msgstr ""
+
 #: ../../apps/launcher/src/downloads.ts
 msgid "{bySetup, plural, one {Update all leaves out # app that updates with its setup program, which waits for you. Update it on its own.} other {Update all leaves out # apps that update with their setup programs, which wait for you. Update them one at a time.}}"
 msgstr "{bySetup, plural, one {Aggiorna tutto esclude # app che si aggiorna con il suo programma di installazione, che ti aspetta. Aggiornala da sola.} other {Aggiorna tutto esclude # app che si aggiornano con i loro programmi di installazione, che ti aspettano. Aggiornale una alla volta.}}"
@@ -312,6 +326,10 @@ msgstr "Versione {console}"
 #: ../../apps/launcher/src/library-view.tsx
 msgid "{count, plural, one {# app hidden} other {# apps hidden}}"
 msgstr "{count, plural, one {# app nascosta} other {# app nascoste}}"
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "{count, plural, one {# app in your library has a Linux version now.} other {# apps in your library have a Linux version now.}}"
+msgstr ""
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{count, plural, one {# app, already installed} other {# apps, all already installed}}"
@@ -373,6 +391,10 @@ msgstr "{count, plural, one {Installa # app in} other {Installa # app in}}"
 #: ../../apps/launcher/src/App.tsx
 msgid "{count, plural, one {It keeps the most. Its # copy ({largestSize}) is removed from your account. Its saves and backups on this computer stay.} other {It keeps the most. Its # copies ({largestSize}) are removed from your account. Its saves and backups on this computer stay.}}"
 msgstr "{count, plural, one {È quella che occupa di più. La sua # copia ({largestSize}) viene rimossa dal tuo account. I suoi salvataggi e backup su questo computer restano.} other {È quella che occupa di più. Le sue # copie ({largestSize}) vengono rimosse dal tuo account. I suoi salvataggi e backup su questo computer restano.}}"
+
+#: ../../apps/launcher/src/App.tsx
+msgid "{count, plural, one {It keeps the most. Its # copy ({largestSize}) is removed from your account. Its saves and backups on this device stay.} other {It keeps the most. Its # copies ({largestSize}) are removed from your account. Its saves and backups on this device stay.}}"
+msgstr "{count, plural, one {È quella che occupa di più. La sua # copia ({largestSize}) viene rimossa dal tuo account. I suoi salvataggi e backup su questo dispositivo restano.} other {È quella che occupa di più. Le sue # copie ({largestSize}) vengono rimosse dal tuo account. I suoi salvataggi e backup su questo dispositivo restano.}}"
 
 #: ../../apps/launcher/src/tv/views/Home.tsx
 msgid "{count, plural, one {It's on this computer with # game. Installed games stay where they are, so nothing downloads again.} other {It's on this computer with # games. Installed games stay where they are, so nothing downloads again.}}"
@@ -445,6 +467,11 @@ msgstr "{days, plural, one {# giorno fa} other {# giorni fa}}"
 #: ../../apps/launcher/src/library.tsx
 msgid "{days, plural, one {Played # day ago} other {Played # days ago}}"
 msgstr "{days, plural, one {Giocato # giorno fa} other {Giocato # giorni fa}}"
+
+#. On a library banner: when the app had its last release
+#: ../../apps/launcher/src/library.tsx
+msgid "{days, plural, one {Updated # day ago} other {Updated # days ago}}"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "{done} of {total} apps moved"
@@ -551,14 +578,6 @@ msgstr "{hours, plural, one {È nel suo periodo di attesa di 48 ore, che termina
 msgid "{hours, plural, one {not offered yet · available in about # hour} other {not offered yet · available in about # hours}}"
 msgstr "{hours, plural, one {non ancora proposta · disponibile tra circa # ora} other {non ancora proposta · disponibile tra circa # ore}}"
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "{issues, plural, one {# has issues} other {# have issues}}"
-msgstr "{issues, plural, one {# ha problemi} other {# hanno problemi}}"
-
-#: ../ui/src/index.tsx
-msgid "{issues, plural, one {# with issues} other {# with issues}}"
-msgstr "{issues, plural, one {# con problemi} other {# con problemi}}"
-
 #: ../../apps/launcher/src/mods.tsx
 msgid "{kb} KB"
 msgstr "{kb} KB"
@@ -599,9 +618,19 @@ msgstr "{left} richieste su {most} rimaste in questo minuto."
 msgid "{listed} and {more} more"
 msgstr "{listed} e altre {more}"
 
+#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/index.tsx
+msgid "{major, plural, one {# major issues} other {# major issues}}"
+msgstr "{major, plural, one {# con problemi gravi} other {# con problemi gravi}}"
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "{mb} MB"
 msgstr "{mb} MB"
+
+#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/index.tsx
+msgid "{minor, plural, one {# minor issues} other {# minor issues}}"
+msgstr "{minor, plural, one {# con problemi minori} other {# con problemi minori}}"
 
 #: ../../apps/launcher/src/sidebar.ts
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
@@ -720,6 +749,10 @@ msgstr "Avvio di {name} non riuscito"
 
 #: ../../apps/launcher/src/tv/views/Notices.tsx
 msgid "{name} didn't update"
+msgstr "Aggiornamento di {name} non riuscito"
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "{name} has a Linux version now. Yours is the Windows version."
 msgstr ""
 
 #: ../../apps/launcher/src/library-view.tsx
@@ -792,6 +825,10 @@ msgstr ""
 msgid "{name} was played on this computer and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab."
 msgstr ""
 
+#: ../../apps/launcher/src/App.tsx
+msgid "{name} was played on this device and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab."
+msgstr ""
+
 #: ../../apps/launcher/src/library-tile.tsx
 msgid "{name}, {pulledLabel} was withdrawn"
 msgstr "{name}, {pulledLabel} è stata ritirata"
@@ -803,6 +840,10 @@ msgstr "{name}: controller"
 #: ../../apps/launcher/src/controls.tsx
 msgid "{name}: keyboard"
 msgstr "{name}: tastiera"
+
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "{name}'s page"
+msgstr ""
 
 #: ../../apps/launcher/src/app-files.tsx
 msgid "{names} has something in it, so it stays in the folder."
@@ -891,12 +932,12 @@ msgid "{release} is less than 48 hours old. You've chosen to wait 48 hours for u
 msgstr "{release} ha meno di 48 ore. Hai scelto di aspettare 48 ore per gli aggiornamenti, così, se una versione si rivela dannosa, Quiver ha il tempo di ritirarla prima che ti raggiunga. Installandola ora salti questa attesa."
 
 #: ../ui/src/index.tsx
-msgid "{runs, plural, one {# runs well} other {# run well}}"
-msgstr "{runs, plural, one {# funziona bene} other {# funzionano bene}}"
+msgid "{runs, plural, one {# runs great} other {# run great}}"
+msgstr "{runs, plural, one {# funziona benissimo} other {# funzionano benissimo}}"
 
 #: ../../apps/launcher/src/detail.tsx
-msgid "{runs, plural, one {# runs well} other {# runs well}}"
-msgstr "{runs, plural, one {# funziona bene} other {# funzionano bene}}"
+msgid "{runs, plural, one {# runs great} other {# runs great}}"
+msgstr "{runs, plural, one {# funziona benissimo} other {# funzionano benissimo}}"
 
 #. The share of players who said an app runs well, on a list of a game's apps
 #: ../../apps/launcher/src/ways-to-play.tsx
@@ -941,17 +982,14 @@ msgstr "{tb} TB"
 msgid "{there, plural, one {This folder already has saves of # app. Quiver offers them when you start it here.} other {This folder already has saves of # apps. Quiver offers them when you start those apps here.}}"
 msgstr ""
 
-#: ../ui/src/index.tsx
-msgid "{total, plural, one {# player} other {# players}}"
-msgstr "{total, plural, one {# giocatore} other {# giocatori}}"
-
 #: ../../apps/launcher/src/ways-to-play.tsx
+#: ../ui/src/index.tsx
 msgid "{total, plural, one {# report} other {# reports}}"
 msgstr "{total, plural, one {# segnalazione} other {# segnalazioni}}"
 
 #: ../../apps/launcher/src/detail.tsx
-msgid "{total, plural, one {From the newest player feedback: # player tested this version} other {From the newest player feedback: # players tested this version}}"
-msgstr "{total, plural, one {Dai feedback più recenti dei giocatori: # giocatore ha provato questa versione} other {Dai feedback più recenti dei giocatori: # giocatori hanno provato questa versione}}"
+msgid "{total, plural, one {From the newest player feedback: # report on this version} other {From the newest player feedback: # reports on this version}}"
+msgstr "{total, plural, one {Dal feedback più recente dei giocatori: # segnalazione su questa versione} other {Dal feedback più recente dei giocatori: # segnalazioni su questa versione}}"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "{unavailable, plural, one {# of its apps left the catalog.} other {# of its apps left the catalog.}}"
@@ -978,8 +1016,8 @@ msgid "{used} of {limit} used."
 msgstr "{used} di {limit} in uso."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
-msgid "{used} of {limit} used. Each app keeps its newest {keep} copies."
-msgstr "{used} di {limit} in uso. Ogni app conserva le sue {keep} copie più recenti."
+msgid "{used} of {limit} used. Each app keeps its newest {keep} copies. If an app's saves don't work across systems, each system keeps its own {keep}."
+msgstr "{used} di {limit} in uso. Ogni app conserva le sue {keep} copie più recenti. Se i salvataggi di un'app non funzionano tra sistemi diversi, ogni sistema conserva le proprie {keep}."
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "{usedLabel} of {limitLabel} used"
@@ -1050,6 +1088,11 @@ msgstr "{weeks, plural, one {# sett. fa} other {# sett. fa}}"
 msgid "{weeks, plural, one {Played # wk ago} other {Played # wk ago}}"
 msgstr "{weeks, plural, one {Giocato # sett. fa} other {Giocato # sett. fa}}"
 
+#. On a library banner: when the app had its last release. wk: weeks, short
+#: ../../apps/launcher/src/library.tsx
+msgid "{weeks, plural, one {Updated # wk ago} other {Updated # wk ago}}"
+msgstr ""
+
 #: ../ui/src/index.tsx
 msgid "{years, plural, one {# yr ago} other {# yrs ago}}"
 msgstr "{years, plural, one {# anno fa} other {# anni fa}}"
@@ -1081,6 +1124,21 @@ msgstr "<0>*</0> è qualsiasi testo e <1>?</1> un carattere, su tutto il nome: <
 #: ../../apps/launcher/src/release-files.tsx
 msgid "<0>/…/</0> is a regular expression: <1>/^game-(win|linux)/</1>"
 msgstr "<0>/…/</0> è un'espressione regolare: <1>/^game-(win|linux)/</1>"
+
+#. Library view option, Banners: how many slides
+#: ../../apps/launcher/src/view.ts
+msgid "10"
+msgstr ""
+
+#. Library view option, Banners: how many slides
+#: ../../apps/launcher/src/view.ts
+msgid "3"
+msgstr ""
+
+#. Library view option, Banners: how many slides
+#: ../../apps/launcher/src/view.ts
+msgid "5"
+msgstr ""
 
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "A cover's address follows your account. The other pictures, and any from a file, stay on this computer."
@@ -1122,10 +1180,9 @@ msgstr "Un manutentore ha esaminato il problema che hai segnalato su {app} e ha 
 msgid "A moderator hid your feedback, so others can't see it."
 msgstr "Un moderatore ha nascosto il tuo feedback, quindi gli altri non possono vederlo."
 
-#. Tooltip in the library's View options: Show names on cards
-#: ../../apps/launcher/src/library-view.tsx
-msgid "A name under each card's picture. While it's off, cards show the picture alone, so Large name, Wrap long names and Show on cards can't be changed."
-msgstr ""
+#: ../../apps/launcher/src/feedback.tsx
+msgid "A nearly flawless experience after following the setup on this page."
+msgstr "Un'esperienza quasi perfetta dopo aver seguito la configurazione di questa pagina."
 
 #. Library Group by menu: sorted by name, each first letter starts a row of its own
 #: ../../apps/launcher/src/library-view.tsx
@@ -1159,6 +1216,16 @@ msgstr ""
 #. Tooltip in the library's Group by menu: Group backgrounds
 #: ../../apps/launcher/src/library-view.tsx
 msgid "A rounded box behind each group, its name and all its apps, so the groups stand apart."
+msgstr ""
+
+#. Tooltip in the library's View options: Show updates
+#: ../../apps/launcher/src/library-view.tsx
+msgid "A small mark beside the name of an app with an update waiting."
+msgstr ""
+
+#. Tooltip in the library's View options: Show installed
+#: ../../apps/launcher/src/library-view.tsx
+msgid "A small tick beside the name of an app installed on this computer."
 msgstr ""
 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
@@ -1253,6 +1320,14 @@ msgstr "Aggiungi una console…"
 msgid "Add a divider"
 msgstr ""
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add a file"
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add a folder"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-settings.tsx
 msgid "Add a folder for {console}"
 msgstr "Aggiungi una cartella per {console}"
@@ -1306,9 +1381,18 @@ msgstr "Aggiungi un'email"
 msgid "Add and get"
 msgstr "Aggiungi e ottieni"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add another file"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Add another folder…"
 msgstr "Aggiungi un'altra cartella…"
+
+#. Button: share feedback on how an app ran on another platform than the ones already done
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Add another platform"
+msgstr "Aggiungi un'altra piattaforma"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Add another system for {name}"
@@ -1347,6 +1431,10 @@ msgstr "Aggiungi cartelle…"
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Add selected to Steam"
 msgstr "Aggiungi selezionate a Steam"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Add the file the app needed first."
+msgstr ""
 
 #. Button over the apps selected in Discover: adds them to the library without installing them
 #: ../../apps/launcher/src/browse-ticking.tsx
@@ -1414,6 +1502,11 @@ msgstr "Aggiunta delle app"
 msgid "Adding them moves nothing: your installed apps stay where Quiver Launcher 3 put them, and play from there. Next, you choose whether to move them into Quiver Launcher 4's folder now or later."
 msgstr "Aggiungerle non sposta nulla: le app installate restano dove le ha messe Quiver Launcher 3 e si avviano da lì. Al passaggio successivo scegli se spostarle nella cartella di Quiver Launcher 4 ora o più tardi."
 
+#. Shown while adding the selected apps to Steam, counting up
+#: ../../apps/launcher/src/library-ticking.tsx
+msgid "Adding to Steam: {done} of {total}…"
+msgstr "Aggiunta a Steam: {done} di {total}…"
+
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "After getting a game"
 msgstr "Dopo aver ottenuto un gioco"
@@ -1442,6 +1535,7 @@ msgstr "Assistito da IA"
 #. Discover's filter: games in the library or not
 #. Library tab: every app in the library
 #. Library tab: every app in the library
+#. Library view option, Banners: show both apps played and apps updated
 #. Lists every catalog tag
 #. Shows mods from every site
 #. Shows videos of every kind
@@ -1452,6 +1546,7 @@ msgstr "Assistito da IA"
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "All"
 msgstr "Tutto"
 
@@ -1474,7 +1569,6 @@ msgstr "Tutti gli annunci"
 msgid "All apps"
 msgstr "Tutte le app"
 
-#: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "All consoles"
 msgstr "Tutte le console"
@@ -1502,6 +1596,10 @@ msgid "All project types"
 msgstr "Tutti i tipi di progetto"
 
 #: ../../apps/launcher/src/library.tsx
+msgid "All systems"
+msgstr "Tutti i sistemi"
+
+#: ../../apps/launcher/src/library.tsx
 msgid "All tags"
 msgstr "Tutti i tag"
 
@@ -1509,6 +1607,10 @@ msgstr "Tutti i tag"
 #: ../../apps/launcher/src/telemetry-ui.tsx
 msgid "Allow"
 msgstr "Consenti"
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Allow in Android settings"
+msgstr "Consenti nelle impostazioni di Android"
 
 #: ../../apps/launcher/src/game.tsx
 msgid "Also known as {matched}"
@@ -1553,6 +1655,14 @@ msgstr "un motore segnala uno dei suoi file. Un singolo rilevamento è spesso un
 msgid "An icon before each group's name. For now every group has the same one."
 msgstr ""
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Android keeps each app's files to itself. Some apps offer their folder in Android's file picker: open its menu and look for the app's name. If it isn't there, Quiver can't back up this app's saves yet."
+msgstr "Android tiene i file di ogni app riservati all'app stessa. Alcune app offrono la propria cartella nel selettore di file di Android: apri il suo menu e cerca il nome dell'app. Se non c'è, Quiver non può ancora eseguire il backup dei salvataggi di questa app."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Android only lets Quiver back up this app's saves after you pick its folder once. Just pick the app's folder. Quiver finds the saves inside it."
+msgstr "Android permette a Quiver di salvare una copia dei salvataggi di questa app solo dopo che ne hai scelto la cartella una volta. Scegli semplicemente la cartella dell'app. Quiver trova i salvataggi al suo interno."
+
 #: ../../apps/launcher/src/announcements-ui.tsx
 msgid "Announcement"
 msgstr "Annuncio"
@@ -1580,17 +1690,10 @@ msgid "Another Proton…"
 msgstr "Un altro Proton…"
 
 #: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
 msgid "Any AI use"
 msgstr "Qualsiasi uso dell'IA"
 
 #: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
-msgid "Any console"
-msgstr "Qualsiasi console"
-
-#: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
 msgid "Any project type"
 msgstr "Qualsiasi tipo di progetto"
 
@@ -1602,9 +1705,9 @@ msgstr "Qualsiasi configurazione"
 msgid "Any source"
 msgstr "Qualsiasi origine"
 
-#: ../../apps/launcher/src/library.tsx
-msgid "Any tag"
-msgstr "Qualsiasi tag"
+#: ../../apps/launcher/src/App.tsx
+msgid "Any system"
+msgstr "Qualsiasi sistema"
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "Any that were installed play from where Quiver Launcher 3 put them: keep that folder until you move them, in Settings › Apps."
@@ -1613,6 +1716,10 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 msgid "Anyone with the link can see it on quiverlauncher.com and add it to their library. Changes you make here reach them when you update it."
 msgstr "Chiunque abbia il link può vederla su quiverlauncher.com e aggiungerla alla propria libreria. Le modifiche che fai qui gli arrivano quando la aggiorni."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Anything the next player should know? (optional)"
+msgstr ""
 
 #. Which name is the large one on a library card: the app's (the port's)
 #: ../../apps/launcher/src/own.tsx
@@ -1642,8 +1749,11 @@ msgstr "Icona dell'app"
 msgid "App install folders"
 msgstr ""
 
+#. Library view option, Clicking a card: opens the app's page
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/cloud-saves-page.tsx
+#: ../../apps/launcher/src/library-tile.tsx
+#: ../../apps/launcher/src/library-view.tsx
 msgid "App page"
 msgstr "Pagina dell'app"
 
@@ -1931,9 +2041,41 @@ msgstr "Banner"
 msgid "Banner address"
 msgstr "Indirizzo del banner"
 
+#. Title at the top of the banners' right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Banner options"
+msgstr ""
+
+#. Library view option: Continue playing's banner above the library (Off, On or Tall)
+#. Library view option: Continue playing's banner above the library (Off, On or Tall)
+#. Menu from a right-click on the library's banners
+#: ../../apps/launcher/src/library-view.tsx
+#: ../../apps/launcher/src/library.tsx
+msgid "Banners"
+msgstr ""
+
+#. Tooltip in the library's View options: Banners
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners above the library, sliding from one app to the next, to start it again in one press. Tall makes them taller."
+msgstr ""
+
+#. Library view option: where the banners go (Top or Middle)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners place"
+msgstr ""
+
+#. Library view option: what the mouse wheel does over the banners (Scroll down or Scroll tabs)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners scroll"
+msgstr ""
+
+#. Library view option: which apps the banners show (Playing, Updates or All)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Banners show"
+msgstr ""
+
 #. Before the game(s) an app is made from
 #. Before the game(s) an app is made from
-#: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/browse-cards.ts
 #: ../ui/src/index.tsx
 msgid "Based on"
@@ -1978,15 +2120,29 @@ msgstr "Prima di un aggiornamento"
 msgid "Before uninstalling"
 msgstr "Prima della disinstallazione"
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Before you play, Quiver also uses saves from your other computers, even ones on Windows, Linux or macOS. Only turn this on if the game uses the same save files on each."
+msgstr ""
+
 #. Heading in Settings → General: how the launcher behaves (the tray, scrolling, Discord)
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Behavior"
+msgstr ""
+
+#. Show names: under the card's picture
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Below"
 msgstr ""
 
 #. Settings: description under the Saves heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Besides this computer, Quiver can keep your apps' save backups with your Quiver account and in a folder of your own, so they follow you to your other computers."
 msgstr ""
+
+#. Settings on Android: description under the Saves heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Besides this device, Quiver can keep your apps' save backups with your Quiver account, so you get them back after a reinstall or on another Android device."
+msgstr "Oltre che su questo dispositivo, Quiver può conservare i backup dei salvataggi delle tue app nel tuo account Quiver, così li ritrovi dopo una reinstallazione o su un altro dispositivo Android."
 
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
@@ -2008,6 +2164,21 @@ msgstr ""
 #: ../ui/src/index.tsx
 msgid "Blocked"
 msgstr "Bloccata"
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Blue"
+msgstr ""
+
+#. Library view option, Main button: blue, as before
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Blue button"
+msgstr ""
+
+#. Library view option: how much a card's picture blurs when the pointer is over it (4 steps)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Blur on hover"
+msgstr ""
 
 #. Browse card style: the portrait box art over the catalog's details
 #. Library card image: the portrait capsule
@@ -2067,7 +2238,7 @@ msgstr "Creato con un po' di assistenza dell'IA"
 
 #. Settings → Top Bar: the group of which buttons show, and their order
 #: ../../apps/launcher/src/top-bar-buttons.tsx
-msgid "Buttons"
+msgid "Buttons - reorder and hide"
 msgstr ""
 
 #. Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Top Bar
@@ -2135,6 +2306,7 @@ msgstr "Non può essere aggiunta: Quiver Launcher 3 non sa da dove viene"
 #: ../../apps/launcher/src/release-files.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/programs/ProgramPrompt.tsx
@@ -2158,14 +2330,34 @@ msgstr "Annulla download"
 msgid "Cancel downloading {name}"
 msgstr "Annulla il download di {name}"
 
-#. Library View menu: opens a side menu of options for how the library's cards look
+#. Library View options: heading over what cards show with their names, and their marks
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Card customisation options"
+msgid "Card details"
+msgstr ""
+
+#. Library View options: heading over how a card looks while the pointer is over it
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card hover"
 msgstr ""
 
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Card image"
 msgstr "Immagine della scheda"
+
+#. Library View options: heading over where cards show their names and how
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card names"
+msgstr ""
+
+#. Library View options: heading over the options for the library's cards
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card options"
+msgstr ""
+
+#. Library View options: heading over the card picture (Cover, Box art, Icon) and the card size
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Card shape"
+msgstr ""
 
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Card size"
@@ -2451,6 +2643,10 @@ msgstr "Scegli una versione o una piattaforma di {name}"
 msgid "Choose a version…"
 msgstr "Scegli una versione…"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Choose a Wine prefix folder"
+msgstr "Scegli una cartella del prefisso Wine"
+
 #: ../../apps/launcher/src/own.tsx
 msgid "Choose an app that starts the app."
 msgstr "Scegli un'app che avvia l'app."
@@ -2462,6 +2658,10 @@ msgstr "Scegli un AppImage o un altro programma che avvia l'app."
 #: ../../apps/launcher/src/own.tsx
 msgid "Choose another program…"
 msgstr "Scegli un altro programma…"
+
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "Choose another way to play {title}"
+msgstr ""
 
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Choose another…"
@@ -2483,6 +2683,10 @@ msgstr "Scegli eseguibile…"
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "Choose folder"
 msgstr "Scegli cartella"
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Choose folder…"
+msgstr "Scegli cartella…"
 
 #. Generate token is the name of GitHub's button, as GitHub shows it in English
 #. Generate token is the name of GitLab's button, as GitLab shows it in English
@@ -2506,6 +2710,10 @@ msgstr "Scegli musica…"
 #: ../../apps/launcher/src/old-library.tsx
 msgid "Choose my Quiver Launcher 3 folder…"
 msgstr "Scegli la mia cartella di Quiver Launcher 3…"
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Choose save folder"
+msgstr "Scegli cartella dei salvataggi"
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Choose the apps you want in your playlists and arrange them your way. Share them too, and add other people's that stay synced."
@@ -2599,7 +2807,10 @@ msgstr "Scegli la tua cartella di Quiver Launcher 3"
 msgid "Choose your sync folder"
 msgstr ""
 
+#. Button on a game's card with several ways to play: pick the one its Play starts
+#. Button on a game's card with several ways to play: pick the one its Play starts
 #: ../../apps/launcher/src/app-updates.tsx
+#: ../../apps/launcher/src/library-tile.tsx
 msgid "Choose…"
 msgstr "Scegli…"
 
@@ -2651,11 +2862,18 @@ msgstr "Cancella la ricerca"
 msgid "Click a button to show or hide it in the top bar. Drag a button to change its place, or press {options} on it, then the arrow keys and Enter. + adds a divider; drag a divider onto + to remove it."
 msgstr ""
 
+#. Library view option: what a mouse click on a library card does (open the app's page, or Play / Install)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Clicking a card"
+msgstr ""
+
 #. Closes a dialog
 #. Window button: close Quiver's window
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/game-report-prompt.tsx
+#: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/own-copy-setup.tsx
 #: ../../apps/launcher/src/port-prepare.tsx
@@ -2707,6 +2925,10 @@ msgstr "Salvataggi cloud"
 msgid "Cloud saves are for apps from Quiver's catalog. This app's backups stay on this computer."
 msgstr "I salvataggi cloud sono per le app del catalogo di Quiver. I backup di questa app restano su questo computer."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves are for apps from Quiver's catalog. This app's backups stay on this device."
+msgstr "I salvataggi cloud sono per le app del catalogo di Quiver. I backup di questa app restano su questo dispositivo."
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Cloud saves are off for {largestName}, and its copies were removed from your account."
 msgstr "I salvataggi cloud sono disattivati per {largestName} e le sue copie sono state rimosse dal tuo account."
@@ -2715,9 +2937,17 @@ msgstr "I salvataggi cloud sono disattivati per {largestName} e le sue copie son
 msgid "Cloud saves are paused for now, so nothing new is being sent. Backups stay on this computer."
 msgstr "I salvataggi cloud sono in pausa per ora, quindi non viene inviato nulla di nuovo. I backup restano su questo computer."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves are paused for now, so nothing new is being sent. Backups stay on this device."
+msgstr "I salvataggi cloud sono in pausa per ora, quindi non viene inviato nulla di nuovo. I backup restano su questo dispositivo."
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves are paused for now, so nothing new is being sent. Your copies are safe, and backups carry on on this computer."
 msgstr "I salvataggi cloud sono in pausa per ora, quindi non viene inviato nulla di nuovo. Le tue copie sono al sicuro e i backup continuano su questo computer."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "Cloud saves are paused for now, so nothing new is being sent. Your copies are safe, and backups carry on on this device."
+msgstr "I salvataggi cloud sono in pausa per ora, quindi non viene inviato nulla di nuovo. Le tue copie sono al sicuro e i backup continuano su questo dispositivo."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves are switched off for this app on its Saves tab."
@@ -2728,8 +2958,16 @@ msgid "Cloud saves are switched off in Settings. Backups stay on this computer."
 msgstr "I salvataggi cloud sono disattivati nelle Impostazioni. I backup restano su questo computer."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves are switched off in Settings. Backups stay on this device."
+msgstr "I salvataggi cloud sono disattivati nelle Impostazioni. I backup restano su questo dispositivo."
+
+#: ../../apps/launcher/src/saves-tab.tsx
 msgid "Cloud saves aren't available yet. Backups stay on this computer."
 msgstr "I salvataggi cloud non sono ancora disponibili. I backup restano su questo computer."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Cloud saves aren't available yet. Backups stay on this device."
+msgstr "I salvataggi cloud non sono ancora disponibili. I backup restano su questo dispositivo."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves used"
@@ -2740,8 +2978,8 @@ msgid "Collapse all"
 msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
-msgid "Collapse all sections"
-msgstr "Comprimi tutte le sezioni"
+msgid "Collapse all groups"
+msgstr ""
 
 #. Settings sections start: folded away
 #: ../../apps/launcher/src/settings-page.tsx
@@ -2790,8 +3028,6 @@ msgid "Confirm / Select"
 msgstr "Conferma / Seleziona"
 
 #. Button on a game's page in TV mode: picks the console tab it's in
-#: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Console"
 msgstr "Console"
@@ -2809,6 +3045,11 @@ msgstr "Ordine delle schede console"
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Consoles"
 msgstr "Console"
+
+#. Tooltip in the library's Group by menu: Shorten names
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Consoles' groups under their short names: Nintendo DS is DS, Nintendo 64 is N64, PlayStation 2 is PS2."
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Continue playing"
@@ -2903,6 +3144,10 @@ msgstr ""
 msgid "Couldn't get your cloud saves. The app starts with the saves on this computer."
 msgstr "Impossibile recuperare i tuoi salvataggi cloud. L'app si avvia con i salvataggi su questo computer."
 
+#: ../../apps/launcher/src/store.tsx
+msgid "Couldn't get your cloud saves. The app starts with the saves on this device."
+msgstr "Impossibile recuperare i tuoi salvataggi cloud. L'app si avvia con i salvataggi su questo dispositivo."
+
 #: ../../apps/launcher/src/library-sidebar.tsx
 msgid "Couldn't install"
 msgstr "Installazione non riuscita"
@@ -2937,6 +3182,10 @@ msgstr "Impossibile raggiungere il catalogo"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this computer for now."
 msgstr "Impossibile raggiungere i tuoi salvataggi cloud. Per ora i backup restano su questo computer."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Couldn't reach your cloud saves. Backups stay on this device for now."
+msgstr "Impossibile raggiungere i tuoi salvataggi cloud. Per ora i backup restano su questo dispositivo."
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cloud-saves-page.tsx
@@ -2980,6 +3229,10 @@ msgid "Couldn't send them just now. Try again soon."
 msgstr "Impossibile inviarli in questo momento. Riprova tra poco."
 
 #: ../../apps/launcher/src/account.tsx
+msgid "Couldn't share it. Try again."
+msgstr ""
+
+#: ../../apps/launcher/src/account.tsx
 msgid "Couldn't share this playlist. Try again."
 msgstr "Impossibile condividere questa playlist. Riprova."
 
@@ -3009,10 +3262,6 @@ msgstr "Copertina"
 msgid "Cover address"
 msgstr "Indirizzo della copertina"
 
-#: ../../apps/launcher/src/feedback.tsx
-msgid "Crashes, poor performance, broken controls or features, or I had to do extra setup this page didn't mention."
-msgstr "Crash, prestazioni scarse, controlli o funzioni che non vanno, oppure ho dovuto fare una configurazione extra che questa pagina non indicava."
-
 #: ../../apps/launcher/src/repository-tokens.tsx
 msgid "Create a token"
 msgstr ""
@@ -3041,14 +3290,34 @@ msgstr "Crea il tuo account Quiver"
 msgid "Creates an empty file with each name. Separate several names with commas. Some apps look for these files to change how they run."
 msgstr "Crea un file vuoto per ogni nome. Separa più nomi con le virgole. Alcune app cercano questi file per cambiare il proprio funzionamento."
 
+#. Menu from a right-click on the library's banners: opens View options at Banners
+#: ../../apps/launcher/src/library.tsx
+msgid "Customise banners"
+msgstr ""
+
 #. Settings: short description under the Discover cards look heading
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Customise Discover's cards"
 msgstr ""
 
+#. Shown beside the View options button in the library as the pointer is over it
+#: ../../apps/launcher/src/library.tsx
+msgid "Customise library"
+msgstr ""
+
 #. Settings: short description under the Sounds heading
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Customise Quiver's sounds"
+msgstr ""
+
+#. Heading in Discover's View menu, over the list where the player hides and reorders Discover's rows
+#: ../../apps/launcher/src/App.tsx
+msgid "Customise rows"
+msgstr ""
+
+#. Menu from a right-click on the library's search bar: opens View options at Search bar
+#: ../../apps/launcher/src/library.tsx
+msgid "Customise search bar"
 msgstr ""
 
 #. Settings: short description under the Top Bar heading
@@ -3061,6 +3330,11 @@ msgstr ""
 msgid "Customise your library's backdrop"
 msgstr ""
 
+#. Settings: short description under the Library look heading
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Customise your library's banners, search bar and playlists"
+msgstr ""
+
 #. Settings: short description under the Library cards look heading
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Customise your library's cards"
@@ -3070,6 +3344,16 @@ msgstr ""
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Dark"
 msgstr "Scuro"
+
+#. Library view option, Main button: dark and frosted
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Dark button"
+msgstr ""
+
+#. Library view option: how much a card's picture darkens when the pointer is over it (4 steps)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Darken on hover"
+msgstr ""
 
 #. The apps folder new apps install in
 #: ../../apps/launcher/src/App.tsx
@@ -3165,6 +3449,11 @@ msgstr "Lo sviluppatore non era sicuro"
 msgid "Developers mark some releases as pre-releases: early or experimental builds, such as betas and nightlies. They can bring new features sooner, but they may change how things work, break saves or settings, or leave out builds for some systems. Most players should use main releases."
 msgstr "Gli sviluppatori segnano alcune versioni come anteprime: build iniziali o sperimentali, come beta e nightly. Possono portare novità prima, ma potrebbero cambiare il funzionamento, rovinare salvataggi o impostazioni, o non includere build per alcuni sistemi. La maggior parte dei giocatori dovrebbe usare le versioni principali."
 
+#. Android: where an app's saves are, a folder in the phone's own storage. {path} is the folder, like SOH/Save
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Device storage › {path}"
+msgstr "Memoria del dispositivo › {path}"
+
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "Didn't finish"
 msgstr "Non completato"
@@ -3197,6 +3486,12 @@ msgstr "Scopri app"
 #. Settings section: how the catalog's cards look in Discover
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Discover cards look"
+msgstr ""
+
+#. Settings section: which rows Discover shows, and in what order
+#. Settings section: which rows Discover shows, and in what order
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Discover rows"
 msgstr ""
 
 #. Heading over a discussion's facts, in the column beside it
@@ -3276,12 +3571,14 @@ msgstr "Non aggiornare"
 #. Button: stops selecting apps in the library
 #. Closes a dialog
 #. Closes the thanks after a problem was reported
+#. Closes the thanks after a setup was shared
 #. On-screen keyboard: the key, and the controller hint, that finishes typing
 #: ../../apps/launcher/src/announcements-ui.tsx
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/correction.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/tv/views/Osk.tsx
 msgid "Done"
 msgstr "Fatto"
@@ -3574,8 +3871,8 @@ msgid "Expand all"
 msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
-msgid "Expand all sections"
-msgstr "Espandi tutte le sezioni"
+msgid "Expand all groups"
+msgstr ""
 
 #. Settings sections start: open
 #: ../../apps/launcher/src/settings-page.tsx
@@ -3596,6 +3893,11 @@ msgstr "Non riuscito"
 #: ../ui/src/discover.tsx
 msgid "Featured"
 msgstr "In evidenza"
+
+#. The name of the row of large slides at the top of Discover, in the list where the player hides and reorders Discover's rows
+#: ../../apps/launcher/src/discover.tsx
+msgid "Featured apps"
+msgstr ""
 
 #. Heading over a port's features, as Widescreen or Controller support
 #: ../../apps/launcher/src/detail.tsx
@@ -3670,6 +3972,11 @@ msgstr "Risolto in un aggiornamento ({0})"
 msgid "flagged"
 msgstr "segnalata"
 
+#. Top bar colour setting: its usual solid colour
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Flat"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Folder"
 msgstr "Cartella"
@@ -3697,6 +4004,12 @@ msgstr ""
 msgid "Following"
 msgstr "Seguite"
 
+#. Library view option: the font of the cards' names
+#. Library view option: the font of the cards' names
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Font"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-settings.tsx
 msgid "For a folder with games for many consoles in it."
 msgstr "Per una cartella con giochi di molte console."
@@ -3713,9 +4026,17 @@ msgstr "Per le app che lo supportano fornisci solo la tua ROM o immagine disco, 
 msgid "For archiving only. Every version of every app can need terabytes of storage and a very long time to download."
 msgstr "Solo per l'archiviazione. Ogni versione di ogni app può richiedere terabyte di spazio e moltissimo tempo per il download."
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "For example: it needs the US version, and the first start takes a minute."
+msgstr ""
+
 #: ../../apps/launcher/src/correction.tsx
 msgid "For example: it starts the level editor instead of the game, or it needs the US version of the game."
 msgstr "Ad esempio: avvia l’editor dei livelli invece del gioco, oppure serve la versione USA del gioco."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "For example: Majora's Mask (US) ROM"
+msgstr ""
 
 #: ../../apps/launcher/src/correction.tsx
 msgid "For what the listing gets wrong, like the wrong program or game file. To say how it ran, use Player feedback."
@@ -3796,7 +4117,9 @@ msgid "From the catalog"
 msgstr "Dal catalogo"
 
 #. Home button setting: Quiver Launcher's logo and name
+#. Library view option: a card's name in full, on as many lines as it takes
 #: ../../apps/launcher/src/top-bar-buttons.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "Full"
 msgstr ""
 
@@ -3921,6 +4244,11 @@ msgstr "Assegna una console ai giochi in Altro"
 msgid "Go back"
 msgstr "Torna indietro"
 
+#. Starts an app past its own launcher window, where Play would open that window first
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Go straight into the app"
+msgstr ""
+
 #. TV mode setting, After getting a game: go to the game in the library
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Go to it"
@@ -3939,6 +4267,20 @@ msgstr "Non è più dove era stato pubblicato"
 msgid "Good copy"
 msgstr "Copia valida"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Got {name} running with your own copy of the game? Add the files it needed and say where they went. Once it's approved, Quiver sets the next player up the same way."
+msgstr ""
+
+#. Top bar colour setting: its usual colour, fading out towards its bottom
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Gradient"
+msgstr ""
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Green"
+msgstr ""
+
 #. Library view option: the cards of apps in the library but not installed on this computer have a greyed picture
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Grey out apps that aren't installed"
@@ -3949,9 +4291,9 @@ msgstr "Mostra in grigio le app non installate"
 msgid "Grid"
 msgstr "Griglia"
 
-#. Tooltip in the library's View options: the Layout box
+#. Tooltip in the library's View options: Layout
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Grid shows your apps as cards, List as names down the side with the app picked open beside them. The card picture and card size are for the grid: List has no cards."
+msgid "Grid shows your apps as cards, List as names down the side with the app picked open beside them."
 msgstr ""
 
 #. Library Group by menu: a box behind each group, its name and its apps
@@ -3979,15 +4321,35 @@ msgstr "Raggruppa per sviluppatore"
 msgid "Group by game"
 msgstr "Raggruppa per gioco"
 
+#. Library Group by: a section for each first letter of the names
+#: ../../apps/launcher/src/group.ts
+msgid "Group by letter"
+msgstr ""
+
+#. Library Group by: Has updates, Installed and Not installed
+#: ../../apps/launcher/src/group.ts
+msgid "Group by status"
+msgstr ""
+
+#. Menu from a right-click on a library group: a colour for its background
+#: ../../apps/launcher/src/library.tsx
+msgid "Group colour"
+msgstr ""
+
+#. Title at the top of a library group's right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Group options"
+msgstr ""
+
 #. Discover's filter: handheld consoles, such as the Game Boy or PSP
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Handhelds"
 msgstr "Portatili"
 
-#: ../../apps/launcher/src/feedback.tsx
-#: ../ui/src/index.tsx
-msgid "Has issues"
-msgstr "Ha problemi"
+#. Library section, Group by status: installed apps with an update waiting
+#: ../../apps/launcher/src/group.ts
+msgid "Has updates"
+msgstr ""
 
 #: ../../apps/launcher/src/telemetry-ui.tsx
 msgid "Helps improve Quiver Launcher: which screens and features get used, and errors. Never your files or folders."
@@ -4004,6 +4366,7 @@ msgstr "Nascosta"
 msgid "Hidden ({hiddenCount})"
 msgstr "Nascoste ({hiddenCount})"
 
+#. Filter: whether the apps the player hid from the library show
 #. Filter: whether the apps the player hid from the library show
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -4028,8 +4391,12 @@ msgid "Hidden from your library"
 msgstr "Nascosta nella tua libreria"
 
 #. Hides a post from everyone
+#. Right-click menu on the library's playlists: hides them (View options, Playlists: Hide)
+#. Where the library's playlists go: hidden, the library shows none
 #: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "Hide"
 msgstr "Nascondi"
 
@@ -4041,6 +4408,11 @@ msgstr ""
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Hide all"
 msgstr "Nascondi tutti"
+
+#. Settings: short description under the Discover rows heading
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Hide and reorder Discover's rows"
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Hide any AI use"
@@ -4139,9 +4511,7 @@ msgstr "Tieni premuti insieme questi pulsanti per un secondo mentre un gioco è 
 msgid "Hold to uninstall. Its files go to the Recycle Bin."
 msgstr "Tieni premuto per disinstallare. I suoi file vanno nel Cestino."
 
-#. Settings → Top Bar: the group of the home button, Quiver's logo
 #. TV mode's first tab: recently played games, updates and recently installed
-#: ../../apps/launcher/src/top-bar-buttons.tsx
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
 msgid "Home"
 msgstr "Home"
@@ -4193,6 +4563,16 @@ msgstr "Come ha funzionato"
 msgid "HOW IT RUNS"
 msgstr ""
 
+#. Tooltip in the library's Group by menu: Show number of titles
+#: ../../apps/launcher/src/library-view.tsx
+msgid "How many apps each group has, in a circle after its name."
+msgstr ""
+
+#. Tooltip in the library's View options: Slides
+#: ../../apps/launcher/src/library-view.tsx
+msgid "How many banners slide by. With the pointer on them, the mouse wheel goes to the next or previous one. It needs Banners."
+msgstr ""
+
 #. Settings: description under the Behavior heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "How Quiver starts and runs, how scrolling feels, and how it works with other apps."
@@ -4201,6 +4581,11 @@ msgstr ""
 #: ../../apps/launcher/src/setup.tsx
 msgid "How should apps update?"
 msgstr "Come devono aggiornarsi le app?"
+
+#. placeholder {0}: copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "How the game got {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/github-token.tsx
 #: ../../apps/launcher/src/gitlab-token.tsx
@@ -4211,13 +4596,13 @@ msgstr "Come crearne uno"
 msgid "I already have an account"
 msgstr "Ho già un account"
 
-#: ../../apps/launcher/src/feedback.tsx
-msgid "I followed the setup on this page and had no problems."
-msgstr "Ho seguito la configurazione di questa pagina e non ho avuto problemi."
-
 #: ../../apps/launcher/src/App.tsx
 msgid "I have {updateVersion}"
 msgstr "Ho già {updateVersion}"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "I put it in the app's folder"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "I understand Quiver blocked this release"
@@ -4227,9 +4612,9 @@ msgstr "Ho capito che Quiver ha bloccato questa versione"
 msgid "I understand this release was withdrawn, and I accept the risk"
 msgstr "Ho capito che questa versione è stata ritirata e accetto il rischio"
 
-#. Button: the player set up their copy of the game themselves
+#. Button: the player set up their copy of the game themselves, or will do it themselves
 #: ../../apps/launcher/src/own-copy-setup.tsx
-msgid "I've already set it up, don't ask again"
+msgid "I've already set it up / I'll do it myself, don't ask again"
 msgstr ""
 
 #. Home button setting: just Quiver Launcher's logo
@@ -4250,6 +4635,14 @@ msgstr "Icona nella sua scheda"
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "If {name} plays fine with it, choose I've already set it up below, and Quiver won't ask again."
+msgstr ""
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "If the app saves somewhere else, choose that folder."
+msgstr "Se l'app salva altrove, scegli quella cartella."
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "If this app has its own launcher window, Quiver skips it unless you choose it here."
 msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
@@ -4324,6 +4717,11 @@ msgstr "Includi aggiornamenti di anteprima"
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Increased internal resolution"
+msgstr ""
+
+#. Show names: in a band on the card's picture
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Inside"
 msgstr ""
 
 #. Button over the apps selected in Discover: installs them
@@ -4465,7 +4863,11 @@ msgstr "Installa gli aggiornamenti automaticamente"
 
 #. A mod that's installed
 #. Filter by whether an app is installed
+#. Filter by whether an app is installed
+#. Library section, Group by status: apps installed on this computer
 #. On a game's tile in Discover: the game just got has finished installing
+#: ../../apps/launcher/src/group.ts
+#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/GameTile.tsx
@@ -4645,10 +5047,6 @@ msgstr ""
 msgid "It closed, and its developer explains why like this:"
 msgstr ""
 
-#: ../../apps/launcher/src/feedback.tsx
-msgid "It didn't run"
-msgstr "Non si è avviato"
-
 #: ../../apps/launcher/src/game-report-prompt.tsx
 msgid "It didn't say why."
 msgstr ""
@@ -4674,8 +5072,8 @@ msgid "It may have been deleted or hidden."
 msgstr "Potrebbe essere stata eliminata o nascosta."
 
 #: ../../apps/launcher/src/feedback.tsx
-msgid "It ran, but I had issues"
-msgstr "Si è avviato, ma ho avuto problemi"
+msgid "It runs, but has frequent or severe problems, such as crashes, broken controls or features, or very poor performance, which make it unpleasant to play."
+msgstr "Si avvia, ma ha problemi frequenti o gravi, come crash, controlli o funzioni che non vanno, o prestazioni molto scarse, che rendono spiacevole giocare."
 
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "It started {program}. The next Play asks which program starts it."
@@ -4709,10 +5107,6 @@ msgstr ""
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "It takes: {0}"
 msgstr "Accetta: {0}"
-
-#: ../../apps/launcher/src/feedback.tsx
-msgid "It worked well"
-msgstr "Ha funzionato bene"
 
 #: ../../apps/launcher/src/feedback.tsx
 msgid "It wouldn't install, open, or start."
@@ -4797,6 +5191,8 @@ msgid "Just this device's"
 msgstr "Solo quelle di questo dispositivo"
 
 #. A shelf on the catalog's front page: apps with a new release lately
+#. On a library banner: this app had a release lately
+#: ../../apps/launcher/src/library.tsx
 #: ../ui/src/discover.tsx
 msgid "Just updated"
 msgstr "Appena aggiornati"
@@ -4873,6 +5269,11 @@ msgstr "Conserva i file che Quiver scarica, per reinstallarli senza scaricarli d
 msgid "Keep the token private. When it expires, make a new one and save it here."
 msgstr "Tieni il token privato. Quando scade, creane uno nuovo e salvalo qui."
 
+#. Button: stop telling the player this app has a Linux version now; they stay on its Windows version
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Keep the Windows version"
+msgstr ""
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Keep them there for now"
 msgstr "Lasciale lì per ora"
@@ -4885,6 +5286,10 @@ msgstr "Tieni i dati di questa app nella sua cartella (<0>portable.txt</0>)"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Keep this app's saves with my Quiver account"
 msgstr "Conserva i salvataggi di questa app nel mio account Quiver"
+
+#: ../../apps/launcher/src/port-prepare.tsx
+msgid "Keep using Quiver"
+msgstr ""
 
 #. Settings: description under the Sync folder heading, while it's open
 #: ../../apps/launcher/src/sync-folder-page.tsx
@@ -4936,6 +5341,8 @@ msgid "Language"
 msgstr "Lingua"
 
 #. Library card size
+#. Library view option, Search bar size
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Large"
 msgstr "Grande"
@@ -5010,7 +5417,7 @@ msgstr "Avvia tramite Quiver"
 msgid "Launcher update"
 msgstr "Aggiornamento del launcher"
 
-#. Library view option
+#. Library View options: heading over Grid or List
 #. Library view option
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Layout"
@@ -5031,6 +5438,11 @@ msgstr "Lascia selezionato lo scope read_api: le versioni pubbliche non richiedo
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Leave them"
 msgstr "Lasciale"
+
+#. Library view option, Search bar place: at the left, the playlists in the middle
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Left"
+msgstr ""
 
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Left out"
@@ -5073,6 +5485,11 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 msgid "Library filters"
 msgstr "Filtri della libreria"
+
+#. Settings section: the library's banners, search bar and playlists, as the library's View options have them
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Library look"
+msgstr ""
 
 #: ../../apps/launcher/src/recovery.tsx
 msgid "Library problem"
@@ -5126,6 +5543,14 @@ msgstr "Linux e Windows (questo computer)"
 #: ../../apps/launcher/src/App.tsx
 msgid "Linux only"
 msgstr "Solo Linux"
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Linux version"
+msgstr ""
+
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "Linux versions"
+msgstr ""
 
 #. Library layout, inspired by Steam's: a list of names down the left, the app picked in it open beside it
 #: ../../apps/launcher/src/view.ts
@@ -5215,9 +5640,9 @@ msgstr "Logo"
 msgid "Logo address"
 msgstr "Indirizzo del logo"
 
-#. Tooltip in the library's View options: Wrap long names
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Long names go onto more lines instead of being cut short. It needs Show names on cards."
+#. Settings → Top Bar: the group of how the top bar looks, its home button (Quiver's logo) and its style
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Look"
 msgstr ""
 
 #: ../../apps/launcher/src/old-library.tsx
@@ -5268,10 +5693,22 @@ msgstr "Creato da"
 msgid "Made by you"
 msgstr "Creato da te"
 
+#. Library view option: the look of a card's Play or Install button
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Main button"
+msgstr ""
+
 #. Which releases an app gets: only the ones its developer didn't mark as pre-releases
 #: ../../apps/launcher/src/App.tsx
 msgid "Main releases only"
 msgstr "Solo versioni principali"
+
+#. Answer to “How did it run?”: it runs poorly, with major issues
+#. Verdict on an app: most players said it runs poorly, with major issues
+#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/index.tsx
+msgid "Major issues"
+msgstr "Problemi gravi"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Make a copy"
@@ -5330,6 +5767,7 @@ msgid "Manage your tags"
 msgstr ""
 
 #. Filter by whether Quiver downloads and updates an app, or the player looks after it
+#. Filter by whether Quiver downloads and updates an app, or the player looks after it
 #: ../../apps/launcher/src/library.tsx
 msgid "Managed by"
 msgstr "Gestito da"
@@ -5341,6 +5779,11 @@ msgstr "Gestito da Quiver"
 #: ../../apps/launcher/src/library.tsx
 msgid "Manually managed"
 msgstr "Gestito manualmente"
+
+#. Top bar colour setting: the same colour as the page behind it, with no line under it
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Match"
+msgstr ""
 
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Matches"
@@ -5366,6 +5809,8 @@ msgid "Media"
 msgstr "Media"
 
 #. Library card size
+#. Library view option, Search bar size
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Medium"
 msgstr "Medio"
@@ -5377,10 +5822,29 @@ msgstr "Medio"
 msgid "Menu"
 msgstr "Menu"
 
+#. Library view option, Banners: under the search, over the library
+#. Library view option, Search bar place: in the middle
+#: ../../apps/launcher/src/library-view.tsx
+#: ../../apps/launcher/src/view.ts
+msgid "Middle"
+msgstr ""
+
+#. Tooltip in the library's View options: Search bar place
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Middle: the search bar in the middle. Left: at the left, with the playlists in the middle beside it."
+msgstr ""
+
 #. Window button
 #: ../../apps/launcher/src/window-bar.tsx
 msgid "Minimize"
 msgstr "Riduci a icona"
+
+#. Answer to “How did it run?”: it runs well, with minor issues
+#. Verdict on an app: most players said it runs well, with minor issues
+#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/index.tsx
+msgid "Minor issues"
+msgstr "Problemi minori"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Miss the tag filters from Quiver Launcher 3? Try the side panel view that holds your playlists."
@@ -5478,6 +5942,10 @@ msgstr "Perlopiù IA"
 msgid "Mostly AI-generated"
 msgstr "Generato perlopiù con IA"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Mostly enjoyable, with infrequent or minor issues, or I had to do some setup this page didn't mention."
+msgstr "Per lo più piacevole, con problemi rari o minori, oppure ho dovuto fare una configurazione che questa pagina non indicava."
+
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Mouse pointer with Select"
 msgstr "Puntatore del mouse con Select"
@@ -5497,6 +5965,16 @@ msgstr "Sposta"
 msgid "Move {app}"
 msgstr "Sposta {app}"
 
+#. Button beside a row's name in the list of Discover's rows: puts the row one place lower on Discover
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Move {name} down"
+msgstr ""
+
+#. Button beside a row's name in the list of Discover's rows: puts the row one place higher on Discover
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Move {name} up"
+msgstr ""
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Move apps"
 msgstr "Sposta le app"
@@ -5506,6 +5984,8 @@ msgid "Move apps into the default folder"
 msgstr "Sposta le app nella cartella predefinita"
 
 #. Moves a playlist one place down the library's side panel
+#. Tooltip of the button that puts a row of Discover one place lower
+#: ../../apps/launcher/src/discover-rows-ui.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Move down"
 msgstr "Sposta giù"
@@ -5534,6 +6014,8 @@ msgid "Move to…"
 msgstr "Sposta in…"
 
 #. Moves a playlist one place up the library's side panel
+#. Tooltip of the button that puts a row of Discover one place higher
+#: ../../apps/launcher/src/discover-rows-ui.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Move up"
 msgstr "Sposta su"
@@ -5625,6 +6107,11 @@ msgstr "Nome A–Z"
 msgid "Name and artwork"
 msgstr "Nome e immagini"
 
+#. Library view option: a card's name on one line, two, or in full
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Name lines"
+msgstr ""
+
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Name on top"
 msgstr "Nome in alto"
@@ -5642,7 +6129,9 @@ msgstr "Nome sotto"
 msgid "Name, like Favourites"
 msgstr "Nome, ad es. Preferiti"
 
+#. Library view option: where cards show their names: Off, Inside (on the picture) or Below (under it)
 #. Settings → Top Bar: the group of the buttons' names beside their icons
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Names"
 msgstr ""
@@ -5655,11 +6144,6 @@ msgstr "Nomi con"
 #: ../../apps/launcher/src/library.tsx
 msgid "Names with, like Zelda"
 msgstr "Nomi con, ad es. Zelda"
-
-#. Tooltip in the library's View options: Card customisation options
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Names, marks and what each card shows, in a menu beside this one."
-msgstr ""
 
 #. Library sidebar width
 #: ../../apps/launcher/src/sidebar.ts
@@ -5868,6 +6352,10 @@ msgstr "Ancora nessuna discussione sulle app nella tua libreria."
 msgid "No discussions yet. Ask a question or share a tip."
 msgstr "Ancora nessuna discussione. Fai una domanda o condividi un consiglio."
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "No easy setup yet. Got it running? Share how, and Quiver sets the next player up."
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "No features listed yet."
 msgstr ""
@@ -5963,10 +6451,8 @@ msgstr "Nessuno ha ancora condiviso come funziona"
 
 #. Home button setting: no home button
 #. No game's artwork and consoles
-#. Where the library's playlists go: nowhere, the library shows none
 #: ../../apps/launcher/src/own.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
-#: ../../apps/launcher/src/view.ts
 msgid "None"
 msgstr "Nessuno"
 
@@ -6070,6 +6556,9 @@ msgstr "Non in libreria"
 msgid "Not in your library"
 msgstr "Non nella tua libreria"
 
+#. Library section, Group by status: apps in the library but not on this computer
+#: ../../apps/launcher/src/group.ts
+#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Not installed"
 msgstr "Non installato"
@@ -6099,12 +6588,16 @@ msgstr "Non ancora installata"
 msgid "Not kept yet"
 msgstr "Non ancora conservato"
 
+#. Button: stop asking the player to share their setup of this app
+#. Button: stop telling the player this app has a Linux version now
 #: ../../apps/launcher/src/app-updates.tsx
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/old-library.tsx
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/update.tsx
 msgid "Not now"
 msgstr "Non ora"
@@ -6170,6 +6663,11 @@ msgstr "Nota"
 msgctxt "README callout"
 msgid "Note"
 msgstr "Nota"
+
+#. Library view option, Clicking a card: a click on the card does nothing, only the buttons on it do
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Nothing"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Nothing changed since the last backup."
@@ -6257,9 +6755,12 @@ msgid "Notice"
 msgstr "Avviso"
 
 #. A TV mode setting's value: turned off
+#. Banners: no Continue playing banner
 #. Download cache mode: nothing is kept
+#. Show names: cards show no name
 #. TV mode setting
 #: ../../apps/launcher/src/cache.ts
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Off"
@@ -6287,12 +6788,20 @@ msgstr "OK"
 msgid "On"
 msgstr "Attivata"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Once it's approved, Quiver sets the next player up the same way."
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Online co-op"
 msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Online multiplayer"
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Only each file's name, size and hash are sent. The file never leaves your computer."
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
@@ -6344,6 +6853,11 @@ msgstr "Apri la cartella di {shown} nella cache dei download"
 msgid "Open app"
 msgstr "Apri app"
 
+#. Starts an app with its own launcher window first, where Play would go straight into the app
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Open app's launcher"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cache-page.tsx
 #: ../../apps/launcher/src/card-menu.tsx
@@ -6385,6 +6899,10 @@ msgstr "Apri cartella dei salvataggi"
 msgid "Open Settings"
 msgstr "Apri Impostazioni"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Open the app's own launcher first"
+msgstr ""
+
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Open the folder to check. If the app saves somewhere else, choose that folder."
 msgstr ""
@@ -6420,6 +6938,11 @@ msgstr "oppure"
 #: ../../apps/launcher/src/own.tsx
 msgid "Or paste an app's link from quiverlauncher.com to open its page."
 msgstr "Oppure incolla il link di un'app da quiverlauncher.com per aprirne la pagina."
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Orange"
+msgstr ""
 
 #. A kind of video
 #. Library section for apps with no console, maker, game or developer
@@ -6521,6 +7044,15 @@ msgstr "Immagine da questo computer"
 msgid "Pin"
 msgstr "Fissa in alto"
 
+#. A library group's pin: keep it at the top
+#: ../../apps/launcher/src/library.tsx
+msgid "Pin {name} to the top"
+msgstr ""
+
+#: ../../apps/launcher/src/library.tsx
+msgid "Pin to the top"
+msgstr ""
+
 #. A discussion kept at the top of the list
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Pinned"
@@ -6582,6 +7114,7 @@ msgstr "Piattaforme"
 #. Button: start the app
 #. Button: start the app
 #. Button: start the app
+#. Button: start the app
 #. Controller hint: what Confirm does on a library card
 #. Menu item that starts an installed app
 #: ../../apps/launcher/src/App.tsx
@@ -6594,6 +7127,11 @@ msgstr "Piattaforme"
 #: ../../apps/launcher/src/tv/views/tileActions.ts
 msgid "Play"
 msgstr "Gioca"
+
+#. placeholder {0}: chosen.projectName
+#: ../../apps/launcher/src/library-tile.tsx
+msgid "Play {0}"
+msgstr ""
 
 #. Button: plays the version already installed, as in Play v1.2
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
@@ -6610,10 +7148,20 @@ msgstr "Avvia {name}"
 msgid "Play {name} from Quiver once, to choose the program its setup installed."
 msgstr "Avvia {name} una volta da Quiver per scegliere il programma installato dalla sua installazione."
 
+#. Library view option, Clicking a card: plays the app, or installs it when it isn't installed
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Play / Install"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-tile.tsx
+#: ../../apps/launcher/src/port-prepare.tsx
 msgid "Play anyway"
 msgstr "Gioca comunque"
+
+#: ../../apps/launcher/src/port-prepare.tsx
+msgid "Play anyway starts {name} as opening it from its folder would, so its own window can take you through setting it up."
+msgstr ""
 
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
@@ -6626,6 +7174,10 @@ msgstr "Gioca con"
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Play with the saves on this computer"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Play with the saves on this device"
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -6663,14 +7215,31 @@ msgstr "Feedback dei giocatori"
 msgid "Players say it runs well"
 msgstr "Secondo i giocatori funziona bene"
 
+#. Library view option, Banners: show the apps the player played
+#: ../../apps/launcher/src/view.ts
+msgid "Playing"
+msgstr ""
+
+#. Tooltip in the library's View options: Banners show
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Playing: the apps you played last. Updates: apps updated lately or with an update waiting. All: both. It needs Banners."
+msgstr ""
+
 #: ../../apps/launcher/src/library.tsx
 msgid "Playlist name"
 msgstr "Nome della playlist"
 
+#. Title at the top of the library playlists' right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Playlist options"
+msgstr ""
+
 #. Button over the selected apps: puts them on playlists
 #. Button over the selected apps: puts them on playlists
 #. Filter by whether an app is on any of the player's playlists
+#. Filter by whether an app is on any of the player's playlists
 #. Heading over the player's playlists in the library's side panel
+#. Library view option: where the library's playlists go (Top, Side or None)
 #. Library view option: where the library's playlists go (Top, Side or None)
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/detail.tsx
@@ -6771,6 +7340,7 @@ msgstr "Premi ciò che vuoi usare, o Esc per annullare."
 
 #. Above a sample card, showing how the options picked look
 #. Above a sample card, showing how the options picked look
+#. Above a sample card, showing how the options picked look
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Preview"
 msgstr "Anteprima"
@@ -6799,6 +7369,11 @@ msgstr "Scheda precedente"
 #: ../../apps/launcher/src/library.tsx
 msgid "Project type"
 msgstr "Tipo di progetto"
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Purple"
+msgstr ""
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Put {name}'s folder back in the usual place"
@@ -6833,6 +7408,10 @@ msgstr "Azione rapida"
 msgid "Quit"
 msgstr "Esci"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Quiver already sets this app up this way. Thanks for checking."
+msgstr ""
+
 #. Settings section: Quiver Launcher itself: its and the apps' updates, bringing a library back from Quiver Launcher 3 or a backup, and setup again
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Quiver App"
@@ -6841,6 +7420,10 @@ msgstr ""
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver backs up your saves after you play, before an update and before uninstalling. It keeps the newest 10 on this computer."
 msgstr "Quiver esegue il backup dei tuoi salvataggi dopo aver giocato, prima di un aggiornamento e prima della disinstallazione. Conserva i 10 più recenti su questo computer."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver backs up your saves when you come back from playing, before an update and before uninstalling. It keeps the newest 10 on this device."
+msgstr "Quiver esegue il backup dei tuoi salvataggi quando torni dal gioco, prima di un aggiornamento e prima della disinstallazione. Conserva i 10 più recenti su questo dispositivo."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Quiver blocked {installedVersion}: {blockedWhy}"
@@ -6923,6 +7506,10 @@ msgid "Quiver didn't find one in your game folders."
 msgstr "Quiver non ne ha trovata nessuna nelle cartelle dei tuoi giochi."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver doesn't know where this app saves yet. Choose its save folder, if the app offers one."
+msgstr "Quiver non sa ancora dove salva questa app. Scegli la sua cartella dei salvataggi, se l'app ne offre una."
+
+#: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver doesn't know where this app saves yet. Play it once, or choose the folder."
 msgstr "Quiver non sa ancora dove salva questa app. Giocala una volta o scegli la cartella."
 
@@ -6950,6 +7537,10 @@ msgstr "Non c'è un elenco di copie valide di {name} con cui controllare questa.
 msgid "Quiver has stopped this account adding to its cloud saves. Backups stay on this computer."
 msgstr "Quiver ha bloccato l'aggiunta di salvataggi cloud per questo account. I backup restano su questo computer."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver has stopped this account adding to its cloud saves. Backups stay on this device."
+msgstr "Quiver ha bloccato l'aggiunta di salvataggi cloud per questo account. I backup restano su questo dispositivo."
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Quiver has stopped this account adding to its cloud saves. You can still restore and remove the copies you have."
 msgstr "Quiver ha bloccato l'aggiunta di salvataggi cloud per questo account. Puoi ancora ripristinare e rimuovere le copie che hai."
@@ -6957,6 +7548,10 @@ msgstr "Quiver ha bloccato l'aggiunta di salvataggi cloud per questo account. Pu
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver has switched cloud saves off for this app. Its backups stay on this computer."
 msgstr "Quiver ha disattivato i salvataggi cloud per questa app. I suoi backup restano su questo computer."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver has switched cloud saves off for this app. Its backups stay on this device."
+msgstr "Quiver ha disattivato i salvataggi cloud per questa app. I suoi backup restano su questo dispositivo."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Quiver has switched cloud saves off for this app. These copies stay until you remove them."
@@ -7073,6 +7668,10 @@ msgstr "Quiver crea una cartella in {dir} e la apre. Metti lì i file dell'app; 
 msgid "Quiver needs the catalog to know their system. Try again once you're online."
 msgstr "Quiver ha bisogno del catalogo per conoscere il loro sistema. Riprova quando sei online."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Quiver needs your OK to read this folder. Android calls it “All files access”. Quiver only uses it for your apps' save folders."
+msgstr "Quiver ha bisogno del tuo OK per leggere questa cartella. Android lo chiama “Accesso a tutti i file”. Quiver lo usa solo per le cartelle dei salvataggi delle tue app."
+
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Quiver remembers the one you pick."
 msgstr "Quiver ricorda quello che scegli."
@@ -7148,6 +7747,10 @@ msgstr "Ora il catalogo di Quiver include questa app e ne controlla le versioni.
 msgid "Quiver's maintainers trust this creator"
 msgstr "I manutentori di Quiver si fidano di questo creatore"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Quiver's own folder for this app"
+msgstr "La cartella di Quiver per questa app"
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "quiverlauncher.com can't be reached, so this is the copy saved in your download cache on {when}."
 msgstr "quiverlauncher.com non è raggiungibile, quindi questa è la copia salvata nella tua cache dei download il {when}."
@@ -7163,6 +7766,16 @@ msgstr "Leggi le istruzioni"
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Read the README"
 msgstr "Leggi il README"
+
+#. placeholder {0}: fileName(reading)
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Reading {0}…"
+msgstr ""
+
+#. placeholder {0}: fileName(reading)
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Reading {0}… {percent}%"
+msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Ready"
@@ -7226,6 +7839,11 @@ msgstr "Prima i giocati di recente (premi per A–Z)"
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Recently updated"
 msgstr "Aggiornati di recente"
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Red"
+msgstr ""
 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Reduce motion"
@@ -7302,6 +7920,7 @@ msgstr ""
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Remove"
 msgstr "Rimuovi"
@@ -7309,6 +7928,11 @@ msgstr "Rimuovi"
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Remove “{tag}” from {count}?"
 msgstr "Rimuovere «{tag}» da {count}?"
+
+#. placeholder {0}: copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Remove {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/app-files.tsx
 #: ../../apps/launcher/src/App.tsx
@@ -7342,6 +7966,10 @@ msgstr "Rimuovi console {name}"
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Remove every copy of {name} from your account? Saves on your computers aren't touched."
 msgstr "Rimuovere tutte le copie di {name} dal tuo account? I salvataggi sui tuoi computer non vengono toccati."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "Remove every copy of {name} from your account? Saves on your devices aren't touched."
+msgstr "Rimuovere tutte le copie di {name} dal tuo account? I salvataggi sui tuoi dispositivi non vengono toccati."
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Remove every file in the download cache? Installed apps aren't affected."
@@ -7517,6 +8145,11 @@ msgstr ""
 msgid "Reset everything to default…"
 msgstr ""
 
+#. Button under the list of Discover's rows: shows every row again, in the usual order
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Reset to default"
+msgstr ""
+
 #. Window button: un-maximize
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cloud-saves-page.tsx
@@ -7593,6 +8226,8 @@ msgid "Return to catalog"
 msgstr "Torna al catalogo"
 
 #. A kind of video
+#. Button: list the apps that have a Linux version now, to switch them
+#: ../../apps/launcher/src/linux-build-ui.tsx
 #: ../../apps/launcher/src/media.tsx
 msgid "Review"
 msgstr "Recensione"
@@ -7635,12 +8270,16 @@ msgstr "Esegui con"
 
 #: ../../apps/launcher/src/feedback.tsx
 #: ../ui/src/index.tsx
-msgid "Runs well"
-msgstr "Funziona bene"
+msgid "Runs great"
+msgstr "Funziona benissimo"
 
 #: ../../apps/launcher/src/feedback.tsx
-msgid "Runs with issues"
-msgstr "Funziona con problemi"
+msgid "Runs poorly, major issues"
+msgstr "Funziona male, problemi gravi"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Runs well, minor issues"
+msgstr "Funziona bene, problemi minori"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Same as the system"
@@ -7722,6 +8361,16 @@ msgstr "Di’ cosa è andato storto, così lo sviluppatore e gli altri giocatori
 msgid "Say what's wrong or missing."
 msgstr "Di’ cosa è sbagliato o manca."
 
+#. placeholder {0}: bad.copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Say where {0} goes in the app's folder, like roms/game.z64."
+msgstr ""
+
+#. placeholder {0}: vague.copy.name
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Say where the folder {0} goes in the app's folder."
+msgstr ""
+
 #. TV mode setting: the monitor it fills
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Screen"
@@ -7745,9 +8394,21 @@ msgstr "Scorri {title} indietro"
 msgid "Scroll {title} on"
 msgstr "Scorri {title} avanti"
 
+#. Library view option, Banners: the mouse wheel over them scrolls the page, as anywhere else
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/view.ts
 msgid "Scroll down"
 msgstr "Scorri giù"
+
+#. Tooltip in the library's View options: Banners scroll
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Scroll down: the mouse wheel over the banners scrolls the page down, as anywhere else. Scroll tabs: it goes to the next or previous banner. It needs Banners."
+msgstr ""
+
+#. Library view option, Banners: the mouse wheel over them goes to the next or previous slide
+#: ../../apps/launcher/src/view.ts
+msgid "Scroll tabs"
+msgstr ""
 
 #: ../../apps/launcher/src/tab-scroller.tsx
 msgid "Scroll the tabs back"
@@ -7775,6 +8436,28 @@ msgstr "Cerca"
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Search again, or B to clear the search."
 msgstr "Cerca di nuovo, o premi B per cancellare la ricerca."
+
+#. Library View options: heading over the options for the library's search bar
+#. Menu from a right-click on the library's search bar
+#: ../../apps/launcher/src/library-view.tsx
+#: ../../apps/launcher/src/library.tsx
+msgid "Search bar"
+msgstr ""
+
+#. Title at the top of the search bar's right-click menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Search bar options"
+msgstr ""
+
+#. Library view option: the search bar in the middle or at the left
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Search bar place"
+msgstr ""
+
+#. Library view option: the search bar small, medium or large
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Search bar size"
+msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Search discussion titles"
@@ -7838,7 +8521,6 @@ msgstr ""
 msgid "See {0} on quiverlauncher.com"
 msgstr "Vedi {0} su quiverlauncher.com"
 
-#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "See {name} in the catalog"
 msgstr "Vedi {name} nel catalogo"
@@ -7864,14 +8546,9 @@ msgstr "Vedi le novità"
 msgid "See downloads"
 msgstr "Vedi download"
 
-#: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "See it in the catalog"
 msgstr "Vedi nel catalogo"
-
-#: ../../apps/launcher/src/ways-to-play.tsx
-msgid "See the game's page"
-msgstr "Vedi la pagina del gioco"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
@@ -8037,16 +8714,22 @@ msgstr "Sezioni delle impostazioni"
 msgid "Setup"
 msgstr "Configurazione"
 
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "Setup couldn't use the one you chose."
+msgstr ""
+
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
 msgid "several engines flag one of its files."
 msgstr "diversi motori segnalano uno dei suoi file."
 
+#. Button: send the player's setup of an app to Quiver
 #. Button: share the player's feedback
 #. Shares a playlist
 #. Shares a playlist
 #: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Share"
 msgstr "Condividi"
 
@@ -8058,6 +8741,10 @@ msgstr "Condividi {name}"
 msgid "Share a playlist"
 msgstr "Condividi una playlist"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Share another"
+msgstr ""
+
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Share feedback…"
 msgstr "Condividi un feedback…"
@@ -8065,6 +8752,15 @@ msgstr "Condividi un feedback…"
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Share how it ran"
 msgstr "Condividi com'è andata"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Share your setup"
+msgstr ""
+
+#. App page menu item: send Quiver the game files this app needed and where they went, so it can set other players up
+#: ../../apps/launcher/src/App.tsx
+msgid "Share your setup…"
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Shared playlist"
@@ -8074,6 +8770,15 @@ msgstr "Playlist condivisa"
 msgid "Shared playlist link"
 msgstr "Link della playlist condivisa"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Sharing…"
+msgstr ""
+
+#. Banners: the banners at their usual height
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Short"
+msgstr ""
+
 #. Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Add Quiver Launcher to Steam
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "shortcut big picture game mode steam deck non-steam"
@@ -8082,6 +8787,11 @@ msgstr "collegamento big picture modalità gioco game mode steam deck non steam"
 #: ../../apps/launcher/src/App.tsx
 msgid "Shortcuts"
 msgstr "Collegamenti"
+
+#. Library Group by menu: consoles' groups under their short names (DS, N64, PS2)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Shorten names"
+msgstr ""
 
 #. Controller hint: what Confirm does, scrolling the focused control into view
 #. Makes a hidden post visible again
@@ -8128,6 +8838,11 @@ msgstr "Mostra tutte le app"
 msgid "Show all files"
 msgstr "Mostra tutti i file"
 
+#. First line of an app page's list of the apps that play its game: opens the game's page, with all of them
+#: ../../apps/launcher/src/ways-to-play.tsx
+msgid "Show all ports"
+msgstr ""
+
 #. Above a box for each platform (Windows, macOS, Linux, Android): the library lists apps for the ones ticked
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Show apps for"
@@ -8156,10 +8871,6 @@ msgstr "Mostra entrambi i nomi"
 msgid "Show button names"
 msgstr ""
 
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Show Continue playing"
-msgstr "Mostra Continua a giocare"
-
 #: ../../apps/launcher/src/announcements-ui.tsx
 msgid "Show dismissed ({count})"
 msgstr "Mostra ignorati ({count})"
@@ -8167,6 +8878,11 @@ msgstr "Mostra ignorati ({count})"
 #. Library Group by menu: an icon before each group's name
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Show group icons"
+msgstr ""
+
+#. Menu from a right-click on a library group: opens the Group by menu
+#: ../../apps/launcher/src/library.tsx
+msgid "Show group options"
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
@@ -8186,9 +8902,10 @@ msgstr "Mostra in Scopri"
 msgid "Show in library"
 msgstr "Mostra nella libreria"
 
+#. Library view option: a small tick beside the name of an app installed on this computer
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Show installed and update icons"
-msgstr "Mostra icone di installazione e aggiornamento"
+msgid "Show installed"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Show less"
@@ -8204,13 +8921,18 @@ msgstr "Mostra i nomi lunghi su più righe"
 msgid "Show more"
 msgstr "Mostra altro"
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Show my account name on it once it's approved"
+msgstr ""
+
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Show my PC specs to other players"
 msgstr "Mostra le specifiche del mio PC agli altri giocatori"
 
+#. Library Group by menu: how many apps each group has, in a circle after its name
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Show names on cards"
-msgstr "Mostra i nomi sulle schede"
+msgid "Show number of titles"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Show older releases"
@@ -8265,6 +8987,11 @@ msgstr "Mostrale"
 msgid "Show these"
 msgstr "Mostra questi"
 
+#. Library view option: a small mark beside the name of an app with an update waiting
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Show updates"
+msgstr ""
+
 #: ../../apps/launcher/src/media.tsx
 msgid "Show videos"
 msgstr "Mostra video"
@@ -8298,6 +9025,11 @@ msgstr "Accedi e sincronizza"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Sign in to keep your saves with your Quiver account, so they follow you to another computer."
 msgstr "Accedi per conservare i salvataggi nel tuo account Quiver, così ti seguono su un altro computer."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Sign in to keep your saves with your Quiver account, so they follow you to another device."
+msgstr "Accedi per conservare i salvataggi nel tuo account Quiver, così ti seguono su un altro dispositivo."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Sign in to Quiver"
@@ -8351,10 +9083,30 @@ msgstr "Lì trovi anche l'accesso e gli account"
 msgid "Simpler protection"
 msgstr "Protezione più semplice"
 
+#. Library view option: a card's name on one line, cut short with …
+#: ../../apps/launcher/src/view.ts
+msgid "Single line"
+msgstr ""
+
+#. Tooltip in the library's View options: Name lines
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Single line cuts a long name short with …, Two lines after its second line, and Full shows it all, on as many lines as it takes. It needs Names."
+msgstr ""
+
 #. TV mode setting: the launcher's interface size
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Size"
 msgstr "Dimensione"
+
+#. Button: don't set up this copy of the game now, go on to the next one
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "Skip"
+msgstr ""
+
+#. Settings: short description under the When you press Play heading
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Skip or open an app's own launcher"
+msgstr ""
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Skip setup"
@@ -8378,15 +9130,17 @@ msgstr "Salta questa versione"
 msgid "slide"
 msgstr "diapositiva"
 
+#. Library view option: how many banners slide by (3, 5 or 10)
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Slides"
+msgstr ""
+
 #. Library card size
+#. Library view option, Search bar size
+#: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Small"
 msgstr "Piccolo"
-
-#. Tooltip in the library's View options: Show installed and update icons
-#: ../../apps/launcher/src/library-view.tsx
-msgid "Small marks on a card: one for apps installed on this computer, another for apps with an update waiting."
-msgstr ""
 
 #. Setting: the mouse wheel and a controller's steps ease the page there, rather than jumping
 #: ../../apps/launcher/src/settings-page.tsx
@@ -8400,6 +9154,10 @@ msgstr "Così puoi reimpostare la password se la dimentichi"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Some AI assistance"
 msgstr "Qualche aiuto dall'IA"
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Some apps have their own launcher window for settings, controllers and mods."
+msgstr ""
 
 #: ../../apps/launcher/src/own-copy-settings.tsx
 msgid "Some apps need your own copy of a game, like a ROM or a disc image. Tell Quiver where you keep them for each console, and it finds them for you."
@@ -8613,6 +9371,11 @@ msgstr "Steam sta eseguendo Quiver, quindi ora non può aggiungerlo. Chiudi Stea
 msgid "Step {n} of {total}"
 msgstr "Passo {n} di {total}"
 
+#. Library View options: the search bar and filters stay at the top while scrolling
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Sticky search bar"
+msgstr ""
+
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
 msgid "still scanning its files."
@@ -8662,6 +9425,10 @@ msgstr "Interrompi la cache dei download"
 msgid "Stop using"
 msgstr ""
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Stop using this folder"
+msgstr "Non usare più questa cartella"
+
 #. Settings → Archive apps: the group of its storage limit, where it is and what's in it
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Storage"
@@ -8671,6 +9438,12 @@ msgstr ""
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Storage limit"
 msgstr "Limite di spazio"
+
+#. Setting: the top bar's look: flat, matching the page, or fading out
+#. Setting: the top bar's look: flat, matching the page, or fading out
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Style"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Submit a correction for a release file's platform"
@@ -8706,6 +9479,7 @@ msgid "Switch to the catalog's"
 msgstr "Passa a quella del catalogo"
 
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/linux-build-ui.tsx
 msgid "Switch to the Linux version"
 msgstr "Passa alla versione Linux"
 
@@ -8724,6 +9498,13 @@ msgstr ""
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "Sync saves through a folder"
 msgstr ""
+
+#. Filter by the console or system an app is for
+#. Filter by the console or system an app is for
+#: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/library.tsx
+msgid "System"
+msgstr "Sistema"
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "System folder names and places"
@@ -8754,6 +9535,7 @@ msgid "Tabs"
 msgstr "Schede"
 
 #. Filter by one of an app's tags
+#. Filter by one of an app's tags
 #: ../../apps/launcher/src/library.tsx
 msgid "Tag"
 msgstr "Tag"
@@ -8772,10 +9554,32 @@ msgstr "Tag"
 msgid "Tags"
 msgstr "Tag"
 
+#. Banners: the Continue playing banner, taller
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Tall"
+msgstr ""
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap “Use this folder” straight away, without opening any folder."
+msgstr "Tocca subito “Usa questa cartella”, senza aprire nessuna cartella."
+
+#. Android file picker step. {pickName} is the app's name as the picker's side menu lists it, like Dusklight
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap {pickName}."
+msgstr "Tocca {pickName}."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap ☰ at the top left."
+msgstr "Tocca ☰ in alto a sinistra."
+
 #. Settings → Top Bar's instructions on a touch screen
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Tap a button to show or hide it in the top bar. To move one, touch and hold it, then drag it. + adds a divider; drag a divider onto + to remove it."
 msgstr ""
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Tap Choose save folder."
+msgstr "Tocca Scegli cartella dei salvataggi."
 
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Tell others how it ran after following the setup."
@@ -8827,6 +9631,10 @@ msgstr "Grazie per aver condiviso com'è andata."
 msgid "Thanks! A maintainer will take a look."
 msgstr "Grazie! Un responsabile darà un'occhiata."
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Thanks! Quiver staff or the app's developer will take a look."
+msgstr ""
+
 #: ../../apps/launcher/src/store.tsx
 msgid "That address isn't a repository on {host}."
 msgstr ""
@@ -8850,6 +9658,10 @@ msgstr "Quella cartella non contiene Quiver Launcher 3 né nessuna di queste app
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "That isn't a copy this game takes."
 msgstr "Questa non è una copia accettata dal gioco."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "That one's already in the list."
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "That page hit a problem as it closed: {why}"
@@ -8896,14 +9708,14 @@ msgstr "la versione del {date}"
 msgid "The {installedVersion} Quiver offers isn't the file you installed."
 msgstr "La {installedVersion} che Quiver propone non è il file che hai installato."
 
-#. Tooltip in the library's View options: Show Continue playing
-#: ../../apps/launcher/src/library-view.tsx
-msgid "The app you played last, in a strip above the library, to start it again in one press."
-msgstr ""
-
 #: ../../apps/launcher/src/feedback.tsx
 msgid "The app's developer sees them either way."
 msgstr "Lo sviluppatore dell’app le vede comunque."
+
+#. Android: the folder an app offers in the file picker, before the player picked it
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "The app's own folder"
+msgstr "La cartella dell'app"
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "The cache was cleared."
@@ -8980,6 +9792,10 @@ msgstr "Le domande del primo avvio, una alla volta: la lingua, l'aggiunta delle 
 msgid "The folder opened on the desktop."
 msgstr "La cartella si è aperta sul desktop."
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "The folder where Wine or Proton keeps this app's Windows files and settings. Leave it empty to use Quiver's own."
+msgstr "La cartella in cui Wine o Proton tiene i file e le impostazioni di Windows di questa app. Lasciala vuota per usare quella di Quiver."
+
 #: ../../apps/launcher/src/old-library.tsx
 msgid "The folder with Quiver Launcher 3's program in it. For a portable copy, that's the folder you unzipped it to."
 msgstr "La cartella in cui si trova il programma di Quiver Launcher 3. Per una copia portatile, è la cartella in cui l'hai estratta."
@@ -8987,6 +9803,10 @@ msgstr "La cartella in cui si trova il programma di Quiver Launcher 3. Per una c
 #. Settings: description under the App install folders heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "The folders apps install into and the space left in them, whether Quiver asks where to install each app, a folder for each system, and how new installs are set up."
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "The game asked me for it"
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -8997,6 +9817,11 @@ msgstr "Il gioco la chiede all'avvio. Quiver può controllare la tua prima."
 msgid "The game's developer can tell what went wrong from these lines. Copy them to send with your question."
 msgstr ""
 
+#. Tooltip in the library's View options: Main button
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The look of a card's Play or Install button: dark and frosted, or blue."
+msgstr ""
+
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "the newest 5 of each app are kept"
 msgstr ""
@@ -9005,6 +9830,10 @@ msgstr ""
 msgid "The newest backup of {name} is on this computer only, and so is each one after it until there's room. Quiver sends it by itself then."
 msgstr "Il backup più recente di {name} è solo su questo computer, come ogni backup successivo finché non c'è spazio. A quel punto Quiver lo invia da solo."
 
+#: ../../apps/launcher/src/App.tsx
+msgid "The newest backup of {name} is on this device only, and so is each one after it until there's room. Quiver sends it by itself then."
+msgstr "Il backup più recente di {name} è solo su questo dispositivo, come ogni backup successivo finché non c'è spazio. A quel punto Quiver lo invia da solo."
+
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "The order of the games on All and each console's tab; X there changes it too"
 msgstr "L'ordine dei giochi in Tutti e nella scheda di ogni console; anche X lì lo cambia"
@@ -9012,6 +9841,11 @@ msgstr "L'ordine dei giochi in Tutti e nella scheda di ogni console; anche X lì
 #: ../../apps/launcher/src/game.tsx
 msgid "THE ORIGINAL GAME"
 msgstr "IL GIOCO ORIGINALE"
+
+#. Tooltip in the library's View options: the Card shape box
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The picture the cards show, and how big they are."
+msgstr ""
 
 #: ../../apps/launcher/src/correction.tsx
 msgid "The problem you reported on {sent} was fixed. Thanks!"
@@ -9045,14 +9879,24 @@ msgstr "Gli altri file della release. Potrebbero non funzionare sul tuo computer
 msgid "The release's other files. They may not run on your device."
 msgstr "Gli altri file della release. Potrebbero non funzionare sul tuo dispositivo."
 
+#. Settings: description under the Discover rows heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "The same list as Discover's View menu: untick a row to hide it, and move rows up or down. With every row hidden, Discover shows all apps straight away."
+msgstr ""
+
 #. Settings: description under the Discover cards look heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "The same options as Discover's View menu: the card style, long names, and what each card shows, with a preview."
 msgstr ""
 
+#. Settings: description under the Library look heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "The same options as the library's View menu: the banners, the search bar and where the playlists go, with a preview."
+msgstr ""
+
 #. Settings: description under the Library cards look heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
-msgid "The same options as the library's View menu: the card picture and size, names and what shows under them, layout, sections and the marks on each card, with a preview."
+msgid "The same options as the library's View menu: the card layout, names, details and options, and the library's sections, with a preview."
 msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
@@ -9077,6 +9921,24 @@ msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "The saves in your sync folder would go in a folder Quiver hasn't kept this app's saves in on this computer. Only use them if this is where the app saves:"
+msgstr ""
+
+#. Tooltip in the library's View options: Sticky search bar
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The search bar and its filters stay at the top as you scroll down the library, over a dark shade."
+msgstr ""
+
+#. Tooltip in the library's View options: Search bar size
+#: ../../apps/launcher/src/library-view.tsx
+msgid "The search bar small, medium or large, with a little less or more room above and below it."
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "The setup you shared on {sent} was approved. Quiver now sets other players up the same way. Thanks!"
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "The setup you shared on {sent} wasn't used."
 msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
@@ -9154,6 +10016,10 @@ msgstr ""
 msgid "There's no log of its setup step."
 msgstr ""
 
+#: ../../apps/launcher/src/linux-build-ui.tsx
+msgid "These apps have a Linux version now. You have their Windows versions."
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "These apps install with their own setup programs: {names}. Quiver opens them one at a time, and you finish each one there."
 msgstr ""
@@ -9190,9 +10056,17 @@ msgstr "Queste vecchie copie sono state spostate in sicurezza, ma alcuni dei lor
 msgid "These saves are too big for cloud saves ({max}). They're backed up on this computer only."
 msgstr "Questi salvataggi sono troppo grandi per i salvataggi cloud ({max}). Il backup è solo su questo computer."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "These saves are too big for cloud saves ({max}). They're backed up on this device only."
+msgstr "Questi salvataggi sono troppo grandi per i salvataggi cloud ({max}). Il backup è solo su questo dispositivo."
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "These saves are too big for cloud saves."
 msgstr "Questi salvataggi sono troppo grandi per i salvataggi cloud."
+
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "These saves work on my other systems too"
+msgstr ""
 
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "They leave your library. Nothing is deleted."
@@ -9210,6 +10084,11 @@ msgstr "Sono già tutte installate, o non si possono installare qui."
 msgid "This account is suspended."
 msgstr "Questo account è sospeso."
 
+#. placeholder {0}: OS_NAMES[platform]
+#: ../../apps/launcher/src/feedback.tsx
+msgid "This adds feedback for {0}. What you said for other platforms stays as it is."
+msgstr "Così aggiungi un feedback per {0}. Quello che hai detto per le altre piattaforme resta com'è."
+
 #: ../../apps/launcher/src/own.tsx
 msgid "This app gets that app's page, artwork and reviews. Its files stay yours: Quiver won't update, move or delete them, so you'd get new versions yourself."
 msgstr "Questa app ottiene la pagina, le immagini e le recensioni di quell'app. I suoi file restano tuoi: Quiver non li aggiornerà, sposterà o eliminerà, quindi le nuove versioni dovrai procurartele da solo."
@@ -9224,8 +10103,16 @@ msgid "This app has no saves on this computer yet."
 msgstr "Questa app non ha ancora salvataggi su questo computer."
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "This app has no saves on this device yet."
+msgstr "Questa app non ha ancora salvataggi su questo dispositivo."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "This app isn't installed on this computer. Install it to restore a copy."
 msgstr "Questa app non è installata su questo computer. Installala per ripristinare una copia."
+
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "This app isn't installed on this device. Install it to restore a copy."
+msgstr "Questa app non è installata su questo dispositivo. Installala per ripristinare una copia."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "This app may keep your saves in its folder. They'll go to the trash too."
@@ -9261,6 +10148,10 @@ msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "This backup's saves were in a folder Quiver hasn't kept this app's saves in on this computer. Only restore it if this is where the app saves:"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "This backup's saves were in a folder Quiver hasn't kept this app's saves in on this device. Only restore it if this is where the app saves:"
 msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
@@ -9350,6 +10241,11 @@ msgstr "Questa versione è stata ritirata, quindi non ne collega i file. Per ins
 msgid "This repository has no releases yet."
 msgstr "Questo repository non ha ancora versioni."
 
+#. placeholder {0}: OS_NAMES[platform]
+#: ../../apps/launcher/src/feedback.tsx
+msgid "This updates your feedback for {0}. What you said for other platforms stays as it is."
+msgstr "Così aggiorni il tuo feedback per {0}. Quello che hai detto per le altre piattaforme resta com'è."
+
 #. Heading of a README's tip callout, as on GitHub
 #: ../ui/src/index.tsx
 msgctxt "README callout"
@@ -9406,6 +10302,7 @@ msgid "Tools"
 msgstr "Strumenti"
 
 #. Controller hint: what Back to top does
+#. Library view option, Banners: at the top, over the search
 #. Where the library grid's playlists go: tabs along the top
 #: ../../apps/launcher/src/spatial.ts
 #: ../../apps/launcher/src/view.ts
@@ -9415,6 +10312,11 @@ msgstr "In cima"
 #. Settings section: which of the top bar's buttons show, and their order
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Top Bar"
+msgstr ""
+
+#. Title at the top of the top bar's right-click menu
+#: ../../apps/launcher/src/top-bar-buttons.tsx
+msgid "Top bar menu"
 msgstr ""
 
 #. Menu item: opens Settings at the Top Bar section
@@ -9441,6 +10343,11 @@ msgstr "La più votata"
 msgctxt "one app"
 msgid "Top rated"
 msgstr "Tra le più votate"
+
+#. Tooltip in the library's View options: where the banners go
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Top: the banners over the search. Middle: under the search, over the library, as Discover has its featured apps. It needs Banners."
+msgstr ""
 
 #. A kind of video
 #: ../../apps/launcher/src/media.tsx
@@ -9494,6 +10401,11 @@ msgstr "Modalità TV: per un controller, il divano e uno Steam Deck"
 #: ../../apps/launcher/src/setup.tsx
 msgid "Two library views"
 msgstr "Due viste della libreria"
+
+#. Library view option: a card's name on two lines at most, cut short with …
+#: ../../apps/launcher/src/view.ts
+msgid "Two lines"
+msgstr ""
 
 #. Controller hint: what Confirm does on a text field
 #. Controller hint: what Confirm does on a text field
@@ -9588,8 +10500,14 @@ msgstr "Estrazione della tua copia…"
 #. Moderation action
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/discussions.tsx
+#: ../../apps/launcher/src/library.tsx
 msgid "Unpin"
 msgstr "Sblocca"
+
+#. A library group's pin: no longer keep it at the top
+#: ../../apps/launcher/src/library.tsx
+msgid "Unpin {name}"
+msgstr ""
 
 #: ../../apps/launcher/src/versions.ts
 msgid "Unpin and downgrade to {version}"
@@ -9659,6 +10577,7 @@ msgid "Update and restart"
 msgstr "Aggiorna e riavvia"
 
 #. Library card detail: the newer version there is to update to, on a line under the name
+#. On a library banner: this app has an update waiting
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -9756,10 +10675,22 @@ msgstr "Aggiornato {when}"
 msgid "Updated to {version} · {when}"
 msgstr "Aggiornato a {version} · {when}"
 
+#. On a library banner: when the app had its last release
+#: ../../apps/launcher/src/library.tsx
+msgid "Updated today"
+msgstr ""
+
+#. On a library banner: when the app had its last release
+#: ../../apps/launcher/src/library.tsx
+msgid "Updated yesterday"
+msgstr ""
+
 #. How an installed app gets new releases
 #. How an installed app gets new releases
+#. Library view option, Banners: show the apps updated lately or with an update
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/view.ts
 msgid "Updates"
 msgstr "Aggiornamenti"
 
@@ -9867,6 +10798,11 @@ msgstr ""
 msgid "Use my default"
 msgstr "Usa la mia impostazione predefinita"
 
+#. Launch options: Play does as Settings says
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use my default (go straight into the app)"
+msgstr ""
+
 #. Which releases an app gets: whatever Settings, Updates says, which is to include pre-releases
 #: ../../apps/launcher/src/App.tsx
 msgid "Use my default (include pre-releases)"
@@ -9887,6 +10823,11 @@ msgstr "Usa la mia impostazione predefinita (solo versioni principali)"
 msgid "Use my default (offer them)"
 msgstr "Usa la mia impostazione predefinita (proponili)"
 
+#. Launch options: Play does as Settings says
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use my default (open the app's own launcher first)"
+msgstr ""
+
 #: ../../apps/launcher/src/account.tsx
 msgid "Use no more than 100 characters."
 msgstr "Usa al massimo 100 caratteri."
@@ -9906,6 +10847,11 @@ msgstr "Usa il nome del catalogo"
 #: ../../apps/launcher/src/App.tsx
 msgid "Use the catalog's name and artwork"
 msgstr "Usa il nome e le immagini del catalogo"
+
+#. Launch options: fills in the Wine prefix folder that Quiver Launcher 3 made for this app
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use the one from Quiver Launcher 3"
+msgstr "Usa quella di Quiver Launcher 3"
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Use the same account as the website to sync your apps and playlists, share feedback and report issues without leaving Quiver."
@@ -10090,9 +11036,18 @@ msgstr "Stiamo ricevendo molte nuove registrazioni in questo momento. Riprova tr
 msgid "Welcome to Quiver Launcher!"
 msgstr "Benvenuto in Quiver Launcher!"
 
+#. Tooltip in the library's View options: Clicking a card
+#: ../../apps/launcher/src/library-view.tsx
+msgid "What a click on a card does: open its app page, press its Play or Install button, or nothing. The buttons that show on hover work whichever you pick."
+msgstr ""
+
 #: ../../apps/launcher/src/old-library.tsx
 msgid "What comes over"
 msgstr "Cosa arriva"
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "What is it? (optional)"
+msgstr ""
 
 #: ../../apps/launcher/src/game-report-prompt.tsx
 msgid "What it said last"
@@ -10113,7 +11068,7 @@ msgstr "Cosa dicono i giocatori"
 
 #. Tooltip in the library's View options: Show on cards
 #: ../../apps/launcher/src/library-view.tsx
-msgid "What shows with a card's name, such as its icon, subtitle or rating. It needs Show names on cards."
+msgid "What shows with a card's name, such as its icon, subtitle or rating. It needs Names."
 msgstr ""
 
 #: ../../apps/launcher/src/cache-page.tsx
@@ -10173,6 +11128,10 @@ msgstr "Cosa è sbagliato o mancante?"
 msgid "When {name} asks for it, pick this file: {0}"
 msgstr "Quando {name} la chiede, scegli questo file: {0}"
 
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "When {name} asks for them, pick these files:"
+msgstr ""
+
 #: ../../apps/launcher/src/app-files.tsx
 msgid "When a download is a setup program, Quiver runs it once while installing, and Play starts what it installed."
 msgstr "Quando un download è un programma di installazione, Quiver lo esegue una volta durante l'installazione, e Gioca avvia ciò che ha installato."
@@ -10207,6 +11166,10 @@ msgstr ""
 msgid "When you install or update several apps together, this many download at a time and the rest wait their turn."
 msgstr ""
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "When you press Play"
+msgstr ""
+
 #: ../../apps/launcher/src/setup.tsx
 msgid "Where apps install"
 msgstr "Dove vengono installate le app"
@@ -10214,6 +11177,15 @@ msgstr "Dove vengono installate le app"
 #: ../../apps/launcher/src/setup.tsx
 msgid "Where are your games?"
 msgstr "Dove sono i tuoi giochi?"
+
+#. Tooltip in the library's View options: Show names
+#: ../../apps/launcher/src/library-view.tsx
+msgid "Where each card shows its name: not at all, in a band on its picture, or under it. While it's off, cards show the picture alone, so the options under it and Details can't be changed."
+msgstr ""
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Where in the app's folder, with the name the game wants"
+msgstr ""
 
 #: ../../apps/launcher/src/own.tsx
 msgid "Where it's hosted"
@@ -10230,12 +11202,17 @@ msgstr "Dove si trovano i salvataggi"
 
 #. Tooltip in the library's View options: Playlists
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Where your playlists show: as tabs along the top, in a panel at the side, or nowhere. None also hides Add a playlist, and a playlist that was open goes back to All."
+msgid "Where your playlists show: as tabs along the top, in a panel at the side, or nowhere. Hide hides the tabs, All included, and the library shows all your apps."
 msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Where your Quiver Launcher 3 apps are, and Quiver's apps folder"
 msgstr "Dove si trovano le tue app di Quiver Launcher 3, e la cartella delle app di Quiver"
+
+#. Settings: description under the When you press Play heading, while it's open
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Whether Play skips an app's own launcher window or opens it first. Each app's launch options can choose otherwise."
+msgstr ""
 
 #. Under the Sections start setting
 #: ../../apps/launcher/src/settings-page.tsx
@@ -10262,7 +11239,7 @@ msgstr "Su quale monitor si apre la modalità TV"
 
 #. Tooltip in the library's View options: Large name
 #: ../../apps/launcher/src/library-view.tsx
-msgid "Which name is the large one on a card: the game's or the app's. It needs Show names on cards, and can't be changed while Combine same game is on, as those cards show the game's name."
+msgid "Which name is the large one on a card, and the one sorting by name goes by: the game's or the app's. Cards that combine a game's apps always show the game's name."
 msgstr ""
 
 #: ../../apps/launcher/src/tv/programs/ProgramPrompt.tsx
@@ -10301,9 +11278,18 @@ msgstr "Mentre un gioco è avviato, tieni premuto Select: lo stick destro muove 
 msgid "While you're signed in, backups of your saves are also kept with your Quiver account, so they follow you to another computer. Each app's Saves tab has its own switch."
 msgstr "Mentre hai effettuato l'accesso, i backup dei salvataggi vengono conservati anche nel tuo account Quiver, così ti seguono su un altro computer. La scheda Salvataggi di ogni app ha il proprio interruttore."
 
+#: ../../apps/launcher/src/cloud-saves-page.tsx
+msgid "While you're signed in, backups of your saves are also kept with your Quiver account, so they follow you to another device. Each app's Saves tab has its own switch."
+msgstr "Mentre hai effettuato l'accesso, i backup dei salvataggi vengono conservati anche nel tuo account Quiver, così ti seguono su un altro dispositivo. La scheda Salvataggi di ogni app ha il proprio interruttore."
+
 #. Settings: description under the Cloud saves heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another computer. See how much space they use."
+msgstr ""
+
+#. Settings on Android: description under the Cloud saves heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another device. See how much space they use."
 msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
@@ -10341,6 +11327,10 @@ msgstr "Windows (Wine)"
 msgid "Windows apps"
 msgstr "App Windows"
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Wine prefix"
+msgstr "Prefisso Wine"
+
 #. A release that was taken back
 #: ../../apps/launcher/src/detail.tsx
 msgid "Withdrawn"
@@ -10353,6 +11343,11 @@ msgstr "Ritirata:"
 
 #: ../../apps/launcher/src/port-prepare.tsx
 msgid "Working…"
+msgstr ""
+
+#. A colour for a library group's background
+#: ../../apps/launcher/src/group.ts
+msgid "Yellow"
 msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
@@ -10394,6 +11389,10 @@ msgstr "Hai segnalato un problema il {sent}. Un manutentore lo esaminerà."
 msgid "You set it up yourself, so Quiver doesn't ask for it when you play."
 msgstr ""
 
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "You shared your setup on {sent}. Quiver staff or the app's developer will take a look."
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "You skipped {updateVersion}. Quiver Launcher offers the next new release."
 msgstr "Hai saltato {updateVersion}. Quiver Launcher proporrà la prossima nuova versione."
@@ -10431,6 +11430,11 @@ msgstr "Hai raggiunto il limite di {limit} caratteri."
 msgid "You've reached the {max}-character limit."
 msgstr "Hai raggiunto il limite di {max} caratteri."
 
+#. On an app's feedback tab; the platforms are like 'Windows and Linux'
+#: ../../apps/launcher/src/feedback.tsx
+msgid "You've shared how it ran on {list}. Has anything changed since?"
+msgstr "Hai condiviso com'è andata su {list}. È cambiato qualcosa da allora?"
+
 #: ../../apps/launcher/src/feedback.tsx
 msgid "You've shared how it ran. Has anything changed since?"
 msgstr "Hai condiviso com'è andata. È cambiato qualcosa da allora?"
@@ -10455,6 +11459,10 @@ msgstr "I tuoi salvataggi cloud sono pieni ({limit}). Rimuovi copie per fare spa
 msgid "Your cloud saves are full ({limit}). The newest backup is on this computer only. Remove copies here or from another app to make room."
 msgstr "I tuoi salvataggi cloud sono pieni ({limit}). Il backup più recente è solo su questo computer. Rimuovi copie qui o da un'altra app per fare spazio."
 
+#: ../../apps/launcher/src/saves-tab.tsx
+msgid "Your cloud saves are full ({limit}). The newest backup is on this device only. Remove copies here or from another app to make room."
+msgstr "I tuoi salvataggi cloud sono pieni ({limit}). Il backup più recente è solo su questo dispositivo. Rimuovi copie qui o da un'altra app per fare spazio."
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Your cloud saves stay in your account as a backup."
 msgstr ""
@@ -10472,7 +11480,23 @@ msgid "Your cloud saves were made with {madeWith} of this app, and this computer
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
+msgid "Your cloud saves were made with {madeWith} of this app, and this device has {have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab."
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Your cloud saves were made with {madeWith} of this app, and this device has {have}. An older version may not be able to load them. Update first, then play."
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
 msgid "Your cloud saves would go in a folder Quiver hasn't kept this app's saves in on this computer. Only use them if this is where the app saves:"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Your cloud saves would go in a folder Quiver hasn't kept this app's saves in on this device. Only use them if this is where the app saves:"
+msgstr ""
+
+#: ../../apps/launcher/src/own-copy-setup.tsx
+msgid "Your copies are good ones."
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -10585,6 +11609,10 @@ msgstr ""
 #: ../../apps/launcher/src/store.tsx
 msgid "Your saves from {device} were put in place. The saves that were here are backed up."
 msgstr "I tuoi salvataggi da {device} sono stati applicati. Quelli che erano qui sono stati salvati in un backup."
+
+#: ../../apps/launcher/src/share-setup-ui.tsx
+msgid "Your setup"
+msgstr ""
 
 #. Tab: the player's own tags
 #: ../../apps/launcher/src/detail.tsx

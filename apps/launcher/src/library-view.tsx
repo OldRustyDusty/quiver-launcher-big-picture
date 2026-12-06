@@ -2,22 +2,22 @@
  * The library's view options (view.ts): the controls, in the library's View
  * menu and in Settings, and the picture a box art or icon card shows.
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { LibraryTile } from "./library-tile";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { GameTile, LibraryTile } from "./library-tile";
 import { Popover } from "./library";
-import { SquareDashed, Folder, CaseSensitive, Check, Group, ChevronDown, ChevronRight, EyeOff, Gamepad2, Ghost, Layers, Palette, Play, Grid2x2, Grid3x3, LayoutGrid, List, PanelLeft, PanelTop, RectangleHorizontal, RectangleVertical, Square } from "lucide-react";
+import { MousePointer2, Droplets, SunDim, Hash, Search, Pin, ListChecks, Type, GalleryHorizontal, ListVideo, SquareStack, ArrowDownToLine, PanelBottom, SquareDashed, Folder, CaseSensitive, Check, Group, ChevronDown, EyeOff, Gamepad2, Ghost, Layers, Grid2x2, Grid3x3, LayoutGrid, List, PanelLeft, PanelTop, RectangleHorizontal, RectangleVertical, Square, MousePointerClick } from "lucide-react";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@quiverlauncher/i18n";
 import type { Entry } from "@quiverlauncher/api";
 import { CARD_DETAILS, EntryCardContent, OS_ICONS, OS_NAMES, blurSource, boxOf, cardSources, coverOf, imageLoading, type CardDetail, type CardLook } from "@quiverlauncher/ui";
-import { catalogOs, useLauncher } from "./store";
+import { LauncherOverride, catalogOs, useLauncher, type CatalogEntry, type Install } from "./store";
 import { CARD_LOOKS, DETAIL_NAMES, browseCardsOf, sampleEntry, savedBrowseCards, type BrowseCards } from "./browse-cards";
 import { PLATFORMS, platformsOf, savedPlatforms, type Platform } from "./platforms";
 import { SIDEBAR_SIZES } from "./sidebar";
 import { GRID_GROUP_BYS, GROUP_BYS, gridGroupBy, isGroupBy, type GroupBy } from "./group";
-import { CARD_IMAGES, CARD_SCALE, LAYOUTS, LIBRARY_DETAILS, NAME_ORDERS, PLAYLISTS_PLACES, SIDEBAR_MIN_WIDTH, artFor, savedView, viewOf, type CardImage, type CardSize, type LibraryDetail, type LibraryView, type PlaylistsPlace } from "./view";
+import { libraryGridClass, libraryGridStyle, CARD_FONTS, cardFontFamily, CARD_IMAGES, CARD_SCALE, LAYOUTS, LIBRARY_DETAILS, NAME_ORDERS, NAME_LINES, PLAYLISTS_PLACES, BANNER_PLACES, BANNER_SCROLLS, BANNER_SHOWS, BANNER_SLIDES, SIDEBAR_MIN_WIDTH, artFor, savedView, viewOf, type CardClick, type CardImage, type CardSize, type LibraryDetail, type LibraryView, type PlaylistsPlace } from "./view";
 
 /** This computer's library view, and a way to change it. */
 export function useLibraryView() {
@@ -43,7 +43,7 @@ export function useLibraryView() {
  * The library's sections, a menu of their own beside Sort; the grid's without sections by game (group.ts). In a grid,
  * under a line, a switch for a row of its own for each first letter, in each section (when it's sorted by name).
  */
-export function GroupBySelect({ grid }: { grid?: boolean }) {
+export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: boolean }) {
   const { view, groupBy: picked, set } = useLibraryView();
   const { settings, setSettings } = useLauncher();
   const groupBy = grid ? gridGroupBy(picked) : picked;
@@ -58,26 +58,32 @@ export function GroupBySelect({ grid }: { grid?: boolean }) {
     <Popover
       label={t`Group by`}
       role="group"
-      className={`group-by-button${groupBy ? " on" : ""}`}
+      className={inSearch ? `search-filters search-groups${groupBy ? " on filled" : ""}` : `group-by-button${groupBy ? " on" : ""}`}
       panel="view-panel group-by-panel"
       icon={
+        inSearch ? (
+          <Folder size={16} aria-hidden="true" />
+        ) : (
         <>
           <Group size={15} aria-hidden="true" />
           <span>{name ? i18n._(name) : t`Group by`}</span>
           <ChevronDown size={14} aria-hidden="true" />
         </>
+        )
       }
     >
       {(close) => (
         <div className="view-options">
-          {options.map(([value, label]) => {
+          {options.map(([value, label], i) => {
             const on = (groupBy ?? "") === value;
-            return (
+            return [
+              // No groups, then a line, then the ways to group.
+              value === "" ? null : i === 1 ? <hr key="no-groups-divider" className="view-divider" /> : null,
               <button key={value} type="button" className={`group-choice${on ? " on" : ""}`} aria-pressed={on} onClick={() => (set({ groupBy: isGroupBy(value) ? value : null }), close())}>
                 {on ? <Check size={15} aria-hidden="true" /> : <span className="menu-check-space" aria-hidden="true" />}
                 {i18n._(label)}
-              </button>
-            );
+              </button>,
+            ];
           })}
           {grid && <hr className="view-divider" />}
           {grid && (
@@ -105,6 +111,24 @@ export function GroupBySelect({ grid }: { grid?: boolean }) {
               <span className="toggle-text">
                 <SquareDashed size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: a box behind each group, its name and its apps">Group backgrounds</Trans>
+              </span>
+            </label>
+          )}
+          {grid && (
+            <label className="toggle" data-tip={t({ message: "Consoles' groups under their short names: Nintendo DS is DS, Nintendo 64 is N64, PlayStation 2 is PS2.", comment: "Tooltip in the library's Group by menu: Shorten names" })}>
+              <input type="checkbox" checked={view.shortNames} onChange={(e) => set({ shortNames: e.target.checked })} />
+              <span className="toggle-text">
+                <Type size={15} aria-hidden="true" />
+                <Trans comment="Library Group by menu: consoles' groups under their short names (DS, N64, PS2)">Shorten names</Trans>
+              </span>
+            </label>
+          )}
+          {grid && (
+            <label className="toggle" data-tip={t({ message: "How many apps each group has, in a circle after its name.", comment: "Tooltip in the library's Group by menu: Show number of titles" })}>
+              <input type="checkbox" checked={view.groupCounts} onChange={(e) => set({ groupCounts: e.target.checked })} />
+              <span className="toggle-text">
+                <Hash size={15} aria-hidden="true" />
+                <Trans comment="Library Group by menu: how many apps each group has, in a circle after its name">Show number of titles</Trans>
               </span>
             </label>
           )}
@@ -137,162 +161,274 @@ export function useSidebarFits() {
  * Layout, card image, card size, names and what the cards show with them; in Settings and on a phone, the library's
  * sections too (elsewhere the library has them beside Sort).
  */
-export function ViewOptions({ groups, inSettings }: { groups?: boolean; inSettings?: boolean }) {
+export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; inSettings?: boolean; part?: "library" | "cards" }) {
   const { view, set } = useLibraryView();
   const fits = useSidebarFits();
+  // In the menu, one section open at a time: opening another folds the one that was open.
+  // In Settings the same, all folded at first and not remembered.
+  const [openSection, setOpenSection] = useState<string | null>(() => (inSettings ? null : (openSections()[0] ?? null)));
+  // In Settings, Library look (banners, search bar, playlists) and Library cards look are apart, each with its preview.
+  // In Settings, the section under the pointer, for the preview while none is open.
+  const [hoverSection, setHoverSection] = useState<string | null>(null);
+  // While Settings' Card hover is open, the preview's cards look as under the pointer, so its options show on all of them.
+  useEffect(() => {
+    if (!inSettings || openSection !== "card-hover") return;
+    const mark = () => document.querySelectorAll(".library-card-sample .library-tile:not([data-focus])").forEach((tile) => tile.setAttribute("data-focus", "show"));
+    mark();
+    const cards = new MutationObserver(mark);
+    cards.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      cards.disconnect();
+      document.querySelectorAll('.library-card-sample .library-tile[data-focus="show"]').forEach((tile) => tile.removeAttribute("data-focus"));
+    };
+  }, [openSection, inSettings]);
+  const showLibrary = !inSettings || part !== "cards";
+  const showCards = !inSettings || part !== "library";
   // Where the sidebar doesn't fit, the library is a grid; the choice is kept for a wider window.
   const layout = view.layout === "sidebar" && !fits ? "grid" : view.layout;
   const cards = layout !== "sidebar";
-  // The card's look, its long names and what shows with them: what Discover's cards have too (BrowseCardOptions), so in
-  // Settings, where the two are one under the other, first and in the same order.
-  const cardImage = cards && <Choice label={t`Card image`} options={CARD_IMAGES} icons={IMAGE_ICONS} value={view.image} onChange={(image) => set({ image })} />;
   // What goes with a card's names: always there, so it's found, but faded and not to be changed while names are off
   // (a card without them has the art alone). Large name too while each game has one card, which has the game's name.
   const namesOff = !view.names;
-  const wrapNames = cards && (
-    <fieldset className="view-fieldset" disabled={namesOff} data-tip={t({ message: "Long names go onto more lines instead of being cut short. It needs Show names on cards.", comment: "Tooltip in the library's View options: Wrap long names" })}>
-      <WrapNamesToggle value={view.wrapNames} onChange={(wrapNames) => set({ wrapNames })} />
-    </fieldset>
-  );
   const details = cards && (
-    <fieldset className="view-fieldset" disabled={namesOff} data-tip={t({ message: "What shows with a card's name, such as its icon, subtitle or rating. It needs Show names on cards.", comment: "Tooltip in the library's View options: Show on cards" })}>
-      <DetailChoice options={LIBRARY_DETAILS} value={view.details} onChange={(details) => set({ details })} names={LIBRARY_DETAIL_NAMES} />
+    <fieldset className="view-fieldset" disabled={namesOff} data-tip={t({ message: "What shows with a card's name, such as its icon, subtitle or rating. It needs Names.", comment: "Tooltip in the library's View options: Show on cards" })}>
+      <DetailChoice options={LIBRARY_DETAILS} value={view.details} onChange={(details) => set({ details })} names={LIBRARY_DETAIL_NAMES} titleIcon={<ListChecks size={13} aria-hidden="true" />} noTitle />
     </fieldset>
   );
-  const largeName = cards && (
-    <fieldset className="view-fieldset" disabled={namesOff || view.byGame} data-tip={t({ message: "Which name is the large one on a card: the game's or the app's. It needs Show names on cards, and can't be changed while Combine same game is on, as those cards show the game's name.", comment: "Tooltip in the library's View options: Large name" })}>
-      <Choice label={t`Large name`} options={NAME_ORDERS} value={view.nameOrder} onChange={(nameOrder) => set({ nameOrder })} />
-    </fieldset>
-  );
+  // Off, on the card's picture, or under it: as the card's picture is picked, three side by side.
+  const namesPlace = !view.names ? "off" : view.namesInside ? "inside" : "below";
   const showNames = cards && (
-    <label className="toggle" data-tip={t({ message: "A name under each card's picture. While it's off, cards show the picture alone, so Large name, Wrap long names and Show on cards can't be changed.", comment: "Tooltip in the library's View options: Show names on cards" })}>
-      <input type="checkbox" checked={view.names} onChange={(e) => set({ names: e.target.checked })} />
-      <Trans>Show names on cards</Trans>
-    </label>
+    <Choice
+      bare
+      label={t({ message: "Names", comment: "Library view option: where cards show their names: Off, Inside (on the picture) or Below (under it)" })}
+      labelIcon={<Type size={13} aria-hidden="true" />}
+      options={NAME_PLACES}
+      icons={NAME_PLACE_ICONS}
+      value={namesPlace}
+      onChange={(place) => set({ names: place !== "off", namesInside: place === "inside" })}
+      tip={t({ message: "Where each card shows its name: not at all, in a band on its picture, or under it. While it's off, cards show the picture alone, so the options under it and Details can't be changed.", comment: "Tooltip in the library's View options: Show names" })}
+    />
+  );
+  // Under Names: how many lines a name takes.
+  const nameOptions = cards && (
+    <fieldset className="view-fieldset" disabled={namesOff}>
+      <Choice
+        bare
+        label={t({ message: "Name lines", comment: "Library view option: a card's name on one line, two, or in full" })}
+        options={NAME_LINES}
+        value={view.nameLines}
+        onChange={(nameLines) => set({ nameLines, wrapNames: nameLines === "full" })}
+        tip={t({ message: "Single line cuts a long name short with …, Two lines after its second line, and Full shows it all, on as many lines as it takes. It needs Names.", comment: "Tooltip in the library's View options: Name lines" })}
+      />
+    </fieldset>
+  );
+  // First under Names, and there with names off too: the name the library sorts by name with, the game's or the app's.
+  const largeName = cards && (
+    <Choice
+      bare
+      label={t`Large name`}
+      options={NAME_ORDERS}
+      value={view.nameOrder}
+      onChange={(nameOrder) => set({ nameOrder })}
+      tip={t({ message: "Which name is the large one on a card, and the one sorting by name goes by: the game's or the app's. Cards that combine a game's apps always show the game's name.", comment: "Tooltip in the library's View options: Large name" })}
+    />
   );
   const marks = cards && (
-    <label className="toggle" data-tip={t({ message: "Small marks on a card: one for apps installed on this computer, another for apps with an update waiting.", comment: "Tooltip in the library's View options: Show installed and update icons" })}>
-      <input type="checkbox" checked={view.marks} onChange={(e) => set({ marks: e.target.checked })} />
-      <Trans>Show installed and update icons</Trans>
-    </label>
+    <>
+      <label className="toggle" data-tip={t({ message: "A small tick beside the name of an app installed on this computer.", comment: "Tooltip in the library's View options: Show installed" })}>
+        <input type="checkbox" checked={view.installedMarks} onChange={(e) => set({ installedMarks: e.target.checked })} />
+        <Trans comment="Library view option: a small tick beside the name of an app installed on this computer">Show installed</Trans>
+      </label>
+      <label className="toggle" data-tip={t({ message: "A small mark beside the name of an app with an update waiting.", comment: "Tooltip in the library's View options: Show updates" })}>
+        <input type="checkbox" checked={view.marks} onChange={(e) => set({ marks: e.target.checked })} />
+        <Trans comment="Library view option: a small mark beside the name of an app with an update waiting">Show updates</Trans>
+      </label>
+    </>
   );
-  // In the View menu, how a card looks is a side menu of its own, opened from one line.
-  const [cardMenu, setCardMenu] = useState(false);
+  // The font of the cards' names: each choice written in its own font.
+  const fontChoice = cards && (
+    <div className="view-choice">
+      <span className="view-label">
+        <Trans comment="Library view option: the font of the cards' names">Font</Trans>
+      </span>
+      <div className="segmented card-fonts" role="group" aria-label={t({ message: "Font", comment: "Library view option: the font of the cards' names" })}>
+        {CARD_FONTS.map(([font, name]) => (
+          <button key={font} type="button" aria-pressed={view.cardFont === font} style={{ fontFamily: cardFontFamily(font) }} onClick={() => set({ cardFont: font })}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  const sectionsPicker = groups && (
+    <div className="view-choice">
+      <span className="view-label">
+        <Trans comment="Library view option: how the library is split into sections">Sections</Trans>
+      </span>
+      <GroupBySelect grid={cards} />
+    </div>
+  );
   const list = (
     <div className="view-options">
-      {/* First of all: where the playlists go, along the top, down a panel beside the grid, or nowhere. */}
-      <Choice label={t({ message: "Playlists", comment: "Library view option: where the library's playlists go (Top, Side or None)" })} options={PLAYLISTS_PLACES} icons={PLAYLISTS_ICONS} value={view.playlists} onChange={(playlists) => set({ playlists })} tip={t({ message: "Where your playlists show: as tabs along the top, in a panel at the side, or nowhere. None also hides Add a playlist, and a playlist that was open goes back to All.", comment: "Tooltip in the library's View options: Playlists" })} />
-      {inSettings && (
-        <>
-          {cardImage}
-          {wrapNames}
-          {/* A card from the library as these options have it, beside what the cards show: as Discover cards has. */}
-          {cards && (
-            <div className="card-preview">
-              <LibraryCardSample />
-              {details}
-            </div>
-          )}
-        </>
+      {/* Settings' Library look: a small picture of the library's top, as these options have it. */}
+      {inSettings && part === "library" && <LibraryLookPreview />}
+      {/* Settings' Library cards look: a card from the library as these options have it. */}
+      {inSettings && part === "cards" && cards && <LibraryCardSample />}
+      {/* First of all: Layout, Grid or List (where the sidebar doesn't fit, the grid is the only layout, and there's no choice to show). */}
+      {showLibrary && fits && (
+        <ViewSection id="layout" icon={<LayoutGrid size={15} aria-hidden="true" />} title={t({ message: "Layout", comment: "Library View options: heading over Grid or List" })}>
+          <div className="view-choice layout-group" data-tip={t({ message: "Grid shows your apps as cards, List as names down the side with the app picked open beside them.", comment: "Tooltip in the library's View options: Layout" })}>
+            <Choice bare label={t({ message: "Layout", comment: "Library view option" })} options={LAYOUTS} icons={LAYOUT_ICONS} value={layout} onChange={(layout) => (inSettings || keepViewOpen(), set({ layout }))} />
+          </div>
+        </ViewSection>
       )}
-      {/*
-        Layout, and under it in the same box the cards' picture (no label of its own) and their size: Grid or List
-        (where the sidebar doesn't fit, the grid is the only layout), then how a grid's cards look. The sidebar has no cards.
-      */}
-      {(fits || cards) && (
-        <div className="view-choice layout-group" data-tip={t({ message: "Grid shows your apps as cards, List as names down the side with the app picked open beside them. The card picture and card size are for the grid: List has no cards.", comment: "Tooltip in the library's View options: the Layout box" })}>
-          {fits && (
-            <>
-              <span className="view-label">{t({ message: "Layout", comment: "Library view option" })}</span>
-              <Choice bare label={t({ message: "Layout", comment: "Library view option" })} options={LAYOUTS} icons={LAYOUT_ICONS} value={layout} onChange={(layout) => set({ layout })} />
-            </>
-          )}
-          {cards && !inSettings && <Choice bare label={t`Card image`} options={CARD_IMAGES} icons={IMAGE_ICONS} value={view.image} onChange={(image) => set({ image })} />}
-          {cards && <CardSizeSlider value={view.cardScale} onChange={(cardScale) => set({ cardScale })} />}
-        </div>
+      {/* Then the banners, off, on or tall, what they show and how many. The sidebar has none. */}
+      {showLibrary && cards && (
+        <ViewSection id="banners" icon={<GalleryHorizontal size={15} aria-hidden="true" />} title={t({ message: "Banners", comment: "Library view option: Continue playing's banner above the library (Off, On or Tall)" })}>
+          <Choice
+            bare
+            label={t({ message: "Banners", comment: "Library view option: Continue playing's banner above the library (Off, On or Tall)" })}
+            options={BANNER_SIZES}
+            icons={BANNER_ICONS}
+            value={!view.continuePlaying ? "off" : view.tallBanner ? "tall" : "on"}
+            onChange={(size) => set({ continuePlaying: size !== "off", tallBanner: size === "tall" })}
+            tip={t({ message: "Banners above the library, sliding from one app to the next, to start it again in one press. Tall makes them taller.", comment: "Tooltip in the library's View options: Banners" })}
+          />
+          <fieldset className="view-fieldset" disabled={!view.continuePlaying}>
+            <Choice
+              bare
+              label={t({ message: "Banners place", comment: "Library view option: where the banners go (Top or Middle)" })}
+              options={BANNER_PLACES}
+              value={view.bannerPlace}
+              onChange={(bannerPlace) => set({ bannerPlace })}
+              tip={t({ message: "Top: the banners over the search. Middle: under the search, over the library, as Discover has its featured apps. It needs Banners.", comment: "Tooltip in the library's View options: where the banners go" })}
+            />
+            <Choice
+              bare
+              label={t({ message: "Banners show", comment: "Library view option: which apps the banners show (Playing, Updates or All)" })}
+              options={BANNER_SHOWS}
+              value={view.bannerShows}
+              onChange={(bannerShows) => set({ bannerShows })}
+              tip={t({ message: "Playing: the apps you played last. Updates: apps updated lately or with an update waiting. All: both. It needs Banners.", comment: "Tooltip in the library's View options: Banners show" })}
+            />
+            <Choice
+              bare
+              label={t({ message: "Slides", comment: "Library view option: how many banners slide by (3, 5 or 10)" })}
+              options={BANNER_SLIDES}
+              value={view.bannerSlides}
+              onChange={(bannerSlides) => set({ bannerSlides })}
+              tip={t({ message: "How many banners slide by. With the pointer on them, the mouse wheel goes to the next or previous one. It needs Banners.", comment: "Tooltip in the library's View options: Slides" })}
+            />
+            <Choice
+              bare
+              label={t({ message: "Banners scroll", comment: "Library view option: what the mouse wheel does over the banners (Scroll down or Scroll tabs)" })}
+              options={BANNER_SCROLLS}
+              value={view.bannerScroll}
+              onChange={(bannerScroll) => set({ bannerScroll })}
+              tip={t({ message: "Scroll down: the mouse wheel over the banners scrolls the page down, as anywhere else. Scroll tabs: it goes to the next or previous banner. It needs Banners.", comment: "Tooltip in the library's View options: Banners scroll" })}
+            />
+          </fieldset>
+        </ViewSection>
       )}
-      {/* What the library does, each with its icon, apart from how a card looks (under the line after). */}
-      {cards && <hr className="view-divider" />}
-      {cards && (
-        <label className="toggle" data-tip={t({ message: "Apps that play the same game share one card, which lists them. While it's on, those cards show the game's name, so Large name can't be changed.", comment: "Tooltip in the library's View options: Combine same game" })}>
-          <input type="checkbox" checked={view.byGame} onChange={(e) => set({ byGame: e.target.checked })} />
+      {/* The search bar: whether it stays on screen as the library scrolls. The List layout has its own, in its list. */}
+      {showLibrary && cards && (
+      <ViewSection id="search-bar" icon={<Search size={15} aria-hidden="true" />} title={t({ message: "Search bar", comment: "Library View options: heading over the options for the library's search bar" })}>
+        <label className="toggle" data-tip={t({ message: "The search bar and its filters stay at the top as you scroll down the library, over a dark shade.", comment: "Tooltip in the library's View options: Sticky search bar" })}>
+          <input type="checkbox" checked={view.stickySearch} onChange={(e) => set({ stickySearch: e.target.checked })} />
           <span className="toggle-text">
-            <Layers size={15} aria-hidden="true" />
-            <Trans comment="Library view option: a game's ports (apps that play it) share one card, which lists them">Combine same game</Trans>
+            <Pin size={15} aria-hidden="true" />
+            <Trans comment="Library View options: the search bar and filters stay at the top while scrolling">Sticky search bar</Trans>
           </span>
         </label>
+        <Choice bare label={t({ message: "Search bar place", comment: "Library view option: the search bar in the middle or at the left" })} options={SEARCH_ALIGNS} value={view.searchAlign} onChange={(searchAlign) => set({ searchAlign })} tip={t({ message: "Middle: the search bar in the middle. Left: at the left, with the playlists in the middle beside it.", comment: "Tooltip in the library's View options: Search bar place" })} />
+        <Choice bare label={t({ message: "Search bar size", comment: "Library view option: the search bar small, medium or large" })} options={SEARCH_SIZES} value={String(view.searchSize) as "0" | "1" | "2"} onChange={(size) => set({ searchSize: Number(size) })} tip={t({ message: "The search bar small, medium or large, with a little less or more room above and below it.", comment: "Tooltip in the library's View options: Search bar size" })} />
+      </ViewSection>
       )}
-      {/* The sidebar has none. */}
-      {cards && (
-        <label className="toggle" data-tip={t({ message: "The app you played last, in a strip above the library, to start it again in one press.", comment: "Tooltip in the library's View options: Show Continue playing" })}>
-          <input type="checkbox" checked={view.continuePlaying} onChange={(e) => set({ continuePlaying: e.target.checked })} />
-          <span className="toggle-text">
-            <Play size={15} aria-hidden="true" />
-            <Trans>Show Continue playing</Trans>
-          </span>
-        </label>
+      {/* Then where the playlists go, along the top, down a panel beside the grid, or nowhere. The List layout has them in its Show menu. */}
+      {showLibrary && cards && (
+        <ViewSection id="playlists" icon={<ListVideo size={15} aria-hidden="true" />} title={t({ message: "Playlists", comment: "Library view option: where the library's playlists go (Top, Side or None)" })}>
+          <Choice
+            bare
+            label={t({ message: "Playlists", comment: "Library view option: where the library's playlists go (Top, Side or None)" })}
+            options={PLAYLISTS_PLACES}
+            icons={PLAYLISTS_ICONS}
+            value={view.playlists}
+            onChange={(playlists) => set({ playlists })}
+            tip={t({ message: "Where your playlists show: as tabs along the top, in a panel at the side, or nowhere. Hide hides the tabs, All included, and the library shows all your apps.", comment: "Tooltip in the library's View options: Playlists" })}
+          />
+        </ViewSection>
       )}
-      {cards && (
-        <label className="toggle" data-tip={t({ message: "Apps in your library that aren't installed on this computer get a greyed picture, so the ones ready to play stand out.", comment: "Tooltip in the library's View options: Grey out apps that aren't installed" })}>
-          <input type="checkbox" checked={view.greyUninstalled} onChange={(e) => set({ greyUninstalled: e.target.checked })} />
-          <span className="toggle-text">
-            <Ghost size={15} aria-hidden="true" />
-            <Trans comment="Library view option: the cards of apps in the library but not installed on this computer have a greyed picture">Grey out apps that aren't installed</Trans>
-          </span>
-        </label>
+      {/* Card shape: the cards' picture and their size, for the grid (the sidebar has no cards). */}
+      {showCards && cards && (
+        <ViewSection id="card-shape" icon={<RectangleVertical size={15} aria-hidden="true" />} title={t({ message: "Card shape", comment: "Library View options: heading over the card picture (Cover, Box art, Icon) and the card size" })}>
+          <div className="view-choice layout-group" data-tip={t({ message: "The picture the cards show, and how big they are.", comment: "Tooltip in the library's View options: the Card shape box" })}>
+            <Choice bare label={t`Card image`} options={CARD_IMAGES} icons={IMAGE_ICONS} value={view.image} onChange={(image) => set({ image })} />
+            <CardSizeSlider value={view.cardScale} onChange={(cardScale) => set({ cardScale })} />
+          </div>
+        </ViewSection>
+      )}
+      {showCards && cards && (
+        <ViewSection id="card-names" icon={<Type size={15} aria-hidden="true" />} title={t({ message: "Card names", comment: "Library View options: heading over where cards show their names and how" })}>
+          {largeName}
+          {showNames}
+          {nameOptions}
+          {fontChoice}
+        </ViewSection>
+      )}
+      {showCards && cards && (
+        <ViewSection id="card-details" icon={<ListChecks size={15} aria-hidden="true" />} title={t({ message: "Card details", comment: "Library View options: heading over what cards show with their names, and their marks" })}>
+          {details}
+          {marks}
+        </ViewSection>
+      )}
+      {showCards && cards && (
+        <ViewSection id="card-hover" icon={<MousePointer2 size={15} aria-hidden="true" />} title={t({ message: "Card hover", comment: "Library View options: heading over how a card looks while the pointer is over it" })}>
+          <Choice bare label={t({ message: "Main button", comment: "Library view option: the look of a card's Play or Install button" })} options={CARD_BUTTONS} value={view.cardButton} onChange={(cardButton) => set({ cardButton })} tip={t({ message: "The look of a card's Play or Install button: dark and frosted, or blue.", comment: "Tooltip in the library's View options: Main button" })} />
+          <LevelSlider label={t({ message: "Darken on hover", comment: "Library view option: how much a card's picture darkens when the pointer is over it (4 steps)" })} icon={<SunDim size={14} aria-hidden="true" />} value={view.hoverDarken} onChange={(hoverDarken) => set({ hoverDarken })} />
+          <LevelSlider label={t({ message: "Blur on hover", comment: "Library view option: how much a card's picture blurs when the pointer is over it (4 steps)" })} icon={<Droplets size={14} aria-hidden="true" />} value={view.hoverBlur} onChange={(hoverBlur) => set({ hoverBlur })} />
+        </ViewSection>
+      )}
+      {/* Everything below is about the cards. */}
+      {showCards && cards && (
+        <ViewSection id="cards" icon={<SquareStack size={15} aria-hidden="true" />} title={t({ message: "Card options", comment: "Library View options: heading over the options for the library's cards" })}>
+          <Choice
+            label={t({ message: "Clicking a card", comment: "Library view option: what a mouse click on a library card does (open the app's page, or Play / Install)" })}
+            labelIcon={<MousePointerClick size={15} aria-hidden="true" />}
+            options={CARD_CLICKS}
+            value={view.cardClick}
+            onChange={(cardClick) => set({ cardClick })}
+            tip={t({ message: "What a click on a card does: open its app page, press its Play or Install button, or nothing. The buttons that show on hover work whichever you pick.", comment: "Tooltip in the library's View options: Clicking a card" })}
+          />
+          <label className="toggle" data-tip={t({ message: "Apps that play the same game share one card, which lists them. While it's on, those cards show the game's name, so Large name can't be changed.", comment: "Tooltip in the library's View options: Combine same game" })}>
+            <input type="checkbox" checked={view.byGame} onChange={(e) => set({ byGame: e.target.checked })} />
+            <span className="toggle-text">
+              <Layers size={15} aria-hidden="true" />
+              <Trans comment="Library view option: a game's ports (apps that play it) share one card, which lists them">Combine same game</Trans>
+            </span>
+          </label>
+          <label className="toggle" data-tip={t({ message: "Apps in your library that aren't installed on this computer get a greyed picture, so the ones ready to play stand out.", comment: "Tooltip in the library's View options: Grey out apps that aren't installed" })}>
+            <input type="checkbox" checked={view.greyUninstalled} onChange={(e) => set({ greyUninstalled: e.target.checked })} />
+            <span className="toggle-text">
+              <Ghost size={15} aria-hidden="true" />
+              <Trans comment="Library view option: the cards of apps in the library but not installed on this computer have a greyed picture">Grey out apps that aren't installed</Trans>
+            </span>
+          </label>
+          {!inSettings && sectionsPicker}
+        </ViewSection>
       )}
       {/* The same choice as a card's Large name, for the sidebar's names: the one shown, or the one on top of both. */}
-      {layout === "sidebar" && <Choice label={view.bothNames ? t`Name on top` : t({ message: "Name", comment: "Library view option: which name the sidebar shows, the game's or the app's" })} options={NAME_ORDERS} value={view.nameOrder} onChange={(nameOrder) => set({ nameOrder })} />}
-      {layout === "sidebar" && (
+      {showCards && layout === "sidebar" && <Choice label={view.bothNames ? t`Name on top` : t({ message: "Name", comment: "Library view option: which name the sidebar shows, the game's or the app's" })} options={NAME_ORDERS} value={view.nameOrder} onChange={(nameOrder) => set({ nameOrder })} />}
+      {showCards && layout === "sidebar" && (
         <label className="toggle">
           <input type="checkbox" checked={view.bothNames} onChange={(e) => set({ bothNames: e.target.checked })} />
           <Trans>Show both names</Trans>
         </label>
       )}
-      {layout === "sidebar" && <SidebarWidth />}
-      {/* How a card looks: in Settings here (its picture, long names and details are at the top, by the preview); in the View menu, a side menu. */}
-      {cards && <hr className="view-divider" />}
-      {cards && inSettings && (
-        <>
-          {showNames}
-          {largeName}
-          {marks}
-        </>
-      )}
-      {cards && !inSettings && (
-        <button type="button" className={`view-submenu${cardMenu ? " open" : ""}`} aria-expanded={cardMenu} onClick={() => setCardMenu(!cardMenu)} data-tip={t({ message: "Names, marks and what each card shows, in a menu beside this one.", comment: "Tooltip in the library's View options: Card customisation options" })}>
-          <span className="toggle-text">
-            <Palette size={15} aria-hidden="true" />
-            <Trans comment="Library View menu: opens a side menu of options for how the library's cards look">Card customisation options</Trans>
-          </span>
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      )}
-      {groups && (
-        <div className="view-choice">
-          <span className="view-label">
-            <Trans comment="Library view option: how the library is split into sections">Sections</Trans>
-          </span>
-          <GroupBySelect grid={cards} />
-        </div>
-      )}
+      {showCards && layout === "sidebar" && <SidebarWidth />}
+      {showCards && !cards && sectionsPicker}
     </div>
   );
-  if (inSettings) return list;
-  return (
-    <div className="view-options-split">
-      {list}
-      {cardMenu && cards && (
-        <div className="view-options view-side" role="group" aria-label={t`Card customisation options`}>
-          {showNames}
-          {largeName}
-          {marks}
-          {wrapNames}
-          {details}
-        </div>
-      )}
-    </div>
-  );
+  return <OneOpen.Provider value={{ open: openSection, setOpen: setOpenSection, remember: !inSettings, ...(inSettings ? { hover: hoverSection, setHover: setHoverSection } : {}) }}>{list}</OneOpen.Provider>;
 }
 
 /** The platforms whose apps the library shows on this device (platforms.ts), and a way to change them. */
@@ -350,6 +486,24 @@ export function PlatformChoice({ onChange, hidden }: { onChange?: () => void; hi
 }
 
 /** A picture of each layout and card image, for players who don't know the words yet. */
+const SEARCH_ALIGNS: ["center" | "left", MessageDescriptor][] = [
+  ["left", msg({ message: "Left", comment: "Library view option, Search bar place: at the left, the playlists in the middle" })],
+  ["center", msg({ message: "Middle", comment: "Library view option, Search bar place: in the middle" })],
+];
+const SEARCH_SIZES: ["0" | "1" | "2", MessageDescriptor][] = [
+  ["0", msg({ message: "Small", comment: "Library view option, Search bar size" })],
+  ["1", msg({ message: "Medium", comment: "Library view option, Search bar size" })],
+  ["2", msg({ message: "Large", comment: "Library view option, Search bar size" })],
+];
+const CARD_BUTTONS: ["dark" | "blue", MessageDescriptor][] = [
+  ["dark", msg({ message: "Dark button", comment: "Library view option, Main button: dark and frosted" })],
+  ["blue", msg({ message: "Blue button", comment: "Library view option, Main button: blue, as before" })],
+];
+const CARD_CLICKS: [CardClick, MessageDescriptor][] = [
+  ["page", msg({ message: "App page", comment: "Library view option, Clicking a card: opens the app's page" })],
+  ["play", msg({ message: "Play / Install", comment: "Library view option, Clicking a card: plays the app, or installs it when it isn't installed" })],
+  ["none", msg({ message: "Nothing", comment: "Library view option, Clicking a card: a click on the card does nothing, only the buttons on it do" })],
+];
 const LAYOUT_ICONS: Record<LibraryView["layout"], ReactNode> = { grid: <LayoutGrid size={15} aria-hidden="true" />, sidebar: <List size={15} aria-hidden="true" /> };
 const PLAYLISTS_ICONS: Record<PlaylistsPlace, ReactNode> = { top: <PanelTop size={15} aria-hidden="true" />, side: <PanelLeft size={15} aria-hidden="true" />, none: <EyeOff size={15} aria-hidden="true" /> };
 const IMAGE_ICONS: Record<CardImage, ReactNode> = {
@@ -374,6 +528,28 @@ function SidebarWidth() {
 
 /** The library grids' card size (app.css's --card-scale), on the page itself, so a change shows without drawing them again. */
 export const showCardScale = (scale: number) => document.documentElement.style.setProperty("--card-scale", String(scale));
+
+/** A slider of four steps (none, a little, some, a lot), a tick under each: the cards' hover look. */
+function LevelSlider({ label, icon, value, onChange }: { label: string; icon: ReactNode; value: number; onChange: (level: number) => void }) {
+  const steps = 4;
+  const max = steps - 1;
+  return (
+    <div className="view-choice slider-choice">
+      <span className="view-label">{label}</span>
+      <div className="card-size level-slider" data-arrows="x" data-off={value === 0 || undefined}>
+        {icon}
+        <span className="level-track">
+          <input type="range" aria-label={label} min={0} max={max} step={1} value={value} style={{ "--fill": `${(value / max) * 100}%` } as CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />
+          <span className="level-ticks" aria-hidden="true">
+            {Array.from({ length: steps }, (_, n) => (
+              <span key={n} data-on={n <= value || undefined} />
+            ))}
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /**
  * The cards' size, on a slider between a 3x3 grid (more, smaller cards) and a 2x2 one (fewer, larger). A controller's
@@ -404,7 +580,7 @@ function CardSizeSlider({ value, onChange }: { value: number; onChange: (scale: 
   };
   const step = (by: number) => move(Math.min(CARD_SCALE.max, Math.max(CARD_SCALE.min, Number((shown + by * CARD_SCALE.step).toFixed(2)))));
   return (
-    <div className="view-choice">
+    <div className="view-choice slider-choice">
       <span className="view-label">{label}</span>
       <div className="card-size" data-arrows="x">
         <Grid3x3 size={14} aria-hidden="true" />
@@ -416,6 +592,8 @@ function CardSizeSlider({ value, onChange }: { value: number; onChange: (scale: 
           max={CARD_SCALE.max}
           step={CARD_SCALE.step}
           value={shown}
+          // How far along it is, for its filled part (app.css).
+          style={{ "--fill": `${((shown - CARD_SCALE.min) / (CARD_SCALE.max - CARD_SCALE.min)) * 100}%` } as CSSProperties}
           onChange={(e) => move(Number(e.target.value))}
           onKeyDown={(e) => {
             // The arrow keys, and a controller's left and right (sent as them): a step each, the same either way.
@@ -432,7 +610,80 @@ function CardSizeSlider({ value, onChange }: { value: number; onChange: (scale: 
 
 /** A few choices side by side, one picked, each with its picture when it has one. */
 /** `bare`: its buttons alone, its label for a screen reader only, in a group of choices that has its own (View options' Layout). */
-function Choice<T extends string>({ label, options, icons, value, onChange, bare, tip }: { label: string; options: [T, MessageDescriptor][]; icons?: Record<T, ReactNode>; value: T | null; onChange: (value: T) => void; bare?: boolean; tip?: string }) {
+/**
+ * A View options section: its title with an icon, the whole row a button that folds it and what's under it (the
+ * chevron). In the View menu, each opens folded; in Settings, open.
+ */
+const SectionsOpen = createContext(false);
+
+/**
+ * Layout's Grid or List puts the library in another page, View options' button with it, so its menu would close: the
+ * button that comes opens it again (library.tsx's Popover `reopen`), focus in it if a key or a controller picked.
+ */
+export const viewReopen = { at: -Infinity, keys: false };
+const keepViewOpen = () => {
+  const now = document.activeElement;
+  viewReopen.at = performance.now();
+  viewReopen.keys = Boolean(now?.closest(".view-panel") && now.matches(":focus-visible"));
+};
+
+/** Which of View options' sections the player left open, kept on this computer, so the menu opens as they left it. */
+const OPEN_SECTIONS_KEY = "quiver.viewSectionsOpen";
+/** The next time View options opens, this section is the one open (a banner's right-click menu: Customise banners). */
+export const openViewSection = (id: string) => {
+  try {
+    localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify([id]));
+  } catch {
+    // Not kept: it opens as it was.
+  }
+};
+const openSections = (): string[] => {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(OPEN_SECTIONS_KEY) ?? "[]");
+    return Array.isArray(kept) ? kept.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+/** The menu's one open section, which opening another replaces. */
+const OneOpen = createContext<{ open: string | null; setOpen: (id: string | null) => void; remember: boolean; hover?: string | null; setHover?: (id: string | null) => void } | null>(null);
+
+function ViewSection({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
+  const inSettings = useContext(SectionsOpen);
+  const one = useContext(OneOpen);
+  const [ownOpen, setOwnOpen] = useState(inSettings);
+  const open = one ? one.open === id : ownOpen;
+  const toggle = () => {
+    if (!one) {
+      setOwnOpen(!open);
+      return;
+    }
+    one.setOpen(open ? null : id);
+    // In the menu, remembered: it opens that way next time.
+    if (!one.remember) return;
+    try {
+      localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify(open ? [] : [id]));
+    } catch {
+      // Not kept: it still opens and folds.
+    }
+  };
+  return (
+    <div className="view-section" data-section={id} data-open={open || undefined}>
+      <button type="button" className="view-section-head" aria-expanded={open} onClick={toggle} onPointerEnter={one?.setHover && (() => one.setHover?.(id))} onPointerLeave={one?.setHover && (() => one.setHover?.(null))}>
+        {icon}
+        <span className="view-section-title">{title}</span>
+        <ChevronDown size={16} className="view-section-chevron" aria-hidden="true" />
+      </button>
+      {/* Folded, it's still there, hidden, so the menu keeps its width. */}
+      <div className="view-section-body" data-hidden={!open || undefined} inert={!open}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Choice<T extends string>({ label, labelIcon, options, icons, value, onChange, bare, tip }: { label: string; labelIcon?: ReactNode; options: [T, MessageDescriptor][]; icons?: Record<T, ReactNode>; value: T | null; onChange: (value: T) => void; bare?: boolean; tip?: string }) {
   const buttons = (
     <div className="segmented" role="group" aria-label={label} data-tip={bare ? tip : undefined}>
       {options.map(([option, text]) => (
@@ -446,11 +697,38 @@ function Choice<T extends string>({ label, options, icons, value, onChange, bare
   if (bare) return buttons;
   return (
     <div className="view-choice" data-tip={tip}>
-      <span className="view-label">{label}</span>
+      <span className={`view-label${labelIcon ? " with-icon" : ""}`}>
+        {labelIcon}
+        {label}
+      </span>
       {buttons}
     </div>
   );
 }
+
+/** Continue playing's banner (View options' Banners). */
+const BANNER_SIZES: ["off" | "on" | "tall", MessageDescriptor][] = [
+  ["off", msg({ message: "Off", comment: "Banners: no Continue playing banner" })],
+  ["on", msg({ message: "Short", comment: "Banners: the banners at their usual height" })],
+  ["tall", msg({ message: "Tall", comment: "Banners: the Continue playing banner, taller" })],
+];
+const BANNER_ICONS: Record<"off" | "on" | "tall", ReactNode> = {
+  off: <EyeOff size={15} aria-hidden="true" />,
+  on: <RectangleHorizontal size={15} aria-hidden="true" />,
+  tall: <Square size={15} aria-hidden="true" />,
+};
+
+/** Where cards show their names (View options' Show names). */
+const NAME_PLACES: ["off" | "inside" | "below", MessageDescriptor][] = [
+  ["off", msg({ message: "Off", comment: "Show names: cards show no name" })],
+  ["inside", msg({ message: "Inside", comment: "Show names: in a band on the card's picture" })],
+  ["below", msg({ message: "Below", comment: "Show names: under the card's picture" })],
+];
+const NAME_PLACE_ICONS: Record<"off" | "inside" | "below", ReactNode> = {
+  off: <EyeOff size={15} aria-hidden="true" />,
+  inside: <PanelBottom size={15} aria-hidden="true" />,
+  below: <ArrowDownToLine size={15} aria-hidden="true" />,
+};
 
 /** About how wide a card's picture shows (app.css's grids), for the size of copy to load: a catalog card's cover is a medium cover's. */
 const ART_WIDTHS: Record<CardImage, Record<CardSize, number>> = {
@@ -506,26 +784,140 @@ export function BrowseCardOptions() {
 }
 
 /**
- * A library card as the View options have it (Settings → Library cards), as CardSample is Discover's, and of the same
- * app (useSampleEntry), in a grid of one with the library grid's look. Only to look at, with nothing to focus or press.
+ * Settings' Library look: a small drawing of the library's top as its options have it: the banners (none, or short or
+ * tall, at the top or under the search), the search bar (at the left or in the middle, small to large), the playlists'
+ * tabs (along the top, or a panel at the side) and a row of cards.
  */
-function LibraryCardSample() {
+function LibraryLookPreview() {
   const { view } = useLibraryView();
-  const entry = useSampleEntry();
-  if (!entry) return null;
-  const grid = `catalog-grid library-grid layout-grid image-${view.image} size-${view.size}${view.names ? "" : " no-names"}${view.greyUninstalled ? " grey-uninstalled" : ""}${view.names && view.wrapNames ? " wrap-names" : ""}`;
-  const lines = view.details.filter((d) => d === "subtitle" || d === "rating" || d === "updated" || d === "version" || d === "update").length + (view.details.some((d) => d === "kinds" || d === "ai" || d === "platforms") ? 1 : 0);
+  // Blue: only what the open box changes (Banners, Search bar or Playlists); the rest grey.
+  // While none is open, the one under the pointer.
+  const one = useContext(OneOpen);
+  const lit = one?.open ?? one?.hover;
+  // Its slide dots down its right side, as the banners have them: the one showing in the middle, a tall one, and the
+  // rest after it, the next fainter and the others faded away.
+  const banner = view.continuePlaying && (
+    <span className={`look-banner${view.tallBanner ? " tall" : ""}`}>
+      <span className="look-dots">
+        {Array.from({ length: Number(view.bannerSlides) }, (_, i) => (
+          <span key={i} data-current={i === 0 || undefined} data-far={Math.min(3, i)} style={{ "--y": `${i * 5 + (i ? 2 : 0)}px` } as CSSProperties} />
+        ))}
+      </span>
+    </span>
+  );
+  const tabs = view.playlists === "top" && (
+    <span className="look-tabs">
+      <span className="on" />
+      <span />
+      <span />
+    </span>
+  );
+  const search = <span className="look-search" />;
+  const tools = (
+    <span className="look-tools">
+      <span />
+      <span />
+    </span>
+  );
   return (
-    <div className="view-choice card-sample library-card-sample" aria-hidden="true">
+    <div className="view-choice look-sample" aria-hidden="true">
       <span className="view-label">
         <Trans comment="Above a sample card, showing how the options picked look">Preview</Trans>
       </span>
-      <div className={grid} style={{ "--tile-lines": lines } as CSSProperties} inert>
-        <LibraryTile entry={entry} image={view.image} size={view.size} names={view.names} nameOrder={view.nameOrder} marks={view.marks} details={view.details} inLibrary action={() => null} onOpen={() => {}} />
+      <div className="look-preview" data-lit={lit ?? undefined} data-size={view.searchSize} data-side={view.playlists === "side" || undefined}>
+        {view.playlists === "side" && <span className="look-panel" />}
+        <span className="look-page">
+          {view.bannerPlace === "top" && banner}
+          {view.searchAlign === "left" ? (
+            <span className="look-bar">
+              {search}
+              {tabs || <span className="look-gap" />}
+              {tools}
+            </span>
+          ) : (
+            <span className="look-bar centred">
+              <span className="look-start">{tabs}</span>
+              {search}
+              {tools}
+            </span>
+          )}
+          {view.bannerPlace === "middle" && banner}
+          <span className="look-cards">
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <span key={n} />
+            ))}
+          </span>
+        </span>
       </div>
     </div>
   );
 }
+
+/**
+ * Settings' Library cards look preview: the library's own cards (LibraryTile, GameTile) in a grid with the library's own
+ * class and style (libraryGridClass), at the library's size. Only to look at, with nothing to focus or press.
+ */
+function LibraryCardSample() {
+  const { view } = useLibraryView();
+  const launcher = useLauncher();
+  const entries = useSampleEntries();
+  // The library's own cards at the library's own size: as many as fit across the preview, the rest left out.
+  const box = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(4);
+  useEffect(() => {
+    const area = box.current;
+    const grid = area?.querySelector<HTMLElement>(".library-grid");
+    if (!area || !grid) return;
+    const measure = () => {
+      const style = getComputedStyle(grid);
+      const card = parseFloat(style.getPropertyValue("--card-min")) * (parseFloat(style.getPropertyValue("--card-scale")) || 1);
+      const gap = parseFloat(style.columnGap) || 0;
+      if (card > 0) setFits(Math.max(1, Math.floor((area.clientWidth + gap) / (card + gap))));
+    };
+    measure();
+    // The preview's width, and the cards' (Card size's slider sets --card-scale without drawing them again).
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(area);
+    sizes.observe(grid);
+    return () => sizes.disconnect();
+  }, [entries, view.image]);
+  if (!entries?.length) return null;
+  // Cards side by side: one installed (made up, for this card alone), one not installed, and a real game with two of its
+  // real ports, installed or not as they are here: one card with Combine same game on, else each port's own.
+  const [installed, updating, port, other] = entries;
+  const now = Date.now();
+  const installs: Record<string, Install> = { [installed.id]: { version: installed.verified?.version ?? "1.0.0", releasedAt: installed.verified?.releasedAt ?? now, folder: "", executables: [] } };
+  const catalog: Record<string, CatalogEntry> = { ...launcher.catalog, [installed.id]: installed };
+  const game = port?.games[0];
+  // The second card shows as not installed, even where this computer has it; the game's ports, as they are here.
+  const shown = { ...launcher.installs, ...installs };
+  if (updating) delete shown[updating.id];
+  const combined = !!(view.byGame && game && other && other.games[0]?.id === game.id);
+  const card = { image: view.image, size: view.size, names: view.names, marks: view.marks, installedMarks: view.installedMarks, details: view.details, action: () => null, onOpen: () => {} };
+  const tiles = [
+    <LibraryTile key="installed" entry={installed} nameOrder={view.nameOrder} inLibrary {...card} />,
+    updating && <LibraryTile key="updating" entry={updating} nameOrder={view.nameOrder} inLibrary {...card} />,
+    ...(combined && port && other && game
+      ? [<GameTile key="game" stack={{ game, ports: [port, other] }} inLibrary={() => true} {...card} />]
+      : [port, other].map((e) => e && <LibraryTile key={e.id} entry={e} nameOrder={view.nameOrder} inLibrary {...card} />)),
+  ].filter(Boolean);
+  const count = Math.min(tiles.length, fits);
+  return (
+    <div ref={box} className="view-choice card-sample library-card-sample" aria-hidden="true">
+      <span className="view-label">
+        <Trans comment="Above a sample card, showing how the options picked look">Preview</Trans>
+      </span>
+      <LauncherOverride value={{ ...launcher, installs: shown, jobs: {}, catalog }}>
+        <div className={libraryGridClass(view)} style={{ ...libraryGridStyle(view), "--sample-cards": count } as CSSProperties} inert>
+          {tiles.slice(0, count)}
+        </div>
+      </LauncherOverride>
+    </div>
+  );
+}
+
+// Library cards an earlier copy of this file marked as under the pointer (for Card hover) go back to normal.
+if (typeof document !== "undefined") document.querySelectorAll('.library-tile[data-focus="show"]').forEach((tile) => tile.removeAttribute("data-focus"));
 
 /** The catalog's app for the sample card, kept while the launcher runs so it stays the same one each time the menu opens. */
 let sampled: Entry | undefined;
@@ -534,6 +926,58 @@ let sampled: Entry | undefined;
  * The app the sample cards show, Discover's and the library's the same one: the catalog's best rated, or offline, one
  * the launcher has. Undefined while it's asked for; null with none.
  */
+/**
+ * Four of the catalog's apps for Settings' sample cards: the one sampleEntry picks, one more with art, then two real ports
+ * of one real game (the page's first game with two, else one asked for), or, with none found, one app with art.
+ */
+let sampledList: Entry[] | undefined;
+function useSampleEntries() {
+  const { client, config, catalog } = useLauncher();
+  const [entries, setEntries] = useState<Entry[] | null | undefined>(sampledList);
+  useEffect(() => {
+    if (sampledList) return;
+    let live = true;
+    const hasArt = (e: Entry) => !!(e.libraryArt?.capsule || e.libraryArt?.header || e.artwork);
+    const pick = (items: readonly Entry[], ports: Entry[]) => {
+      const first = sampleEntry(items);
+      if (!first) return [];
+      const rest = items.filter((e) => e !== first && !ports.includes(e) && hasArt(e));
+      return [first, ...rest.slice(0, 1), ...(ports.length >= 2 ? ports.slice(0, 2) : rest.slice(1, 2))];
+    };
+    // Two ports of one game: from the apps at hand, else asked for, game by game, of the first few games they play.
+    const portsOf = (items: readonly Entry[]) => {
+      const byGame = new Map<string, Entry[]>();
+      for (const e of items) if (e.games[0] && hasArt(e)) byGame.set(e.games[0].id, [...(byGame.get(e.games[0].id) ?? []), e]);
+      return [...byGame.values()].find((ports) => ports.length >= 2) ?? [];
+    };
+    const findPorts = async (items: readonly Entry[]) => {
+      const found = portsOf(items);
+      if (found.length) return found;
+      const slugs = [...new Set(items.flatMap((e) => (e.games[0] ? [e.games[0].slug] : [])))].slice(0, 5);
+      for (const slug of slugs) {
+        const ports = await client.game(slug).then((d) => (d ? portsOf(d.entries) : []), () => []);
+        if (ports.length) return ports;
+      }
+      return [];
+    };
+    const choose = async (items: readonly Entry[]) => pick(items, await findPorts(items));
+    client.apps({ sort: "rating", os: catalogOs(config.os) }).then(
+      async (page) => {
+        sampledList = await choose(page.items);
+        if (live) setEntries(sampledList);
+      },
+      async () => {
+        const list = await choose(Object.values(catalog));
+        if (live) setEntries(list);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return entries;
+}
+
 function useSampleEntry() {
   const { client, config, catalog } = useLauncher();
   const [entry, setEntry] = useState<Entry | null | undefined>(sampled);
@@ -593,12 +1037,15 @@ function WrapNamesToggle({ value, onChange }: { value: boolean; onChange: (wrap:
 }
 
 /** A box for each detail cards can show, in the library's View menu and Browse's; `names` in place of Browse's words for some. */
-function DetailChoice<D extends string>({ options, value, onChange, names }: { options: readonly D[]; value: readonly D[]; onChange: (details: D[]) => void; names?: Partial<Record<D, MessageDescriptor>> }) {
+function DetailChoice<D extends string>({ options, value, onChange, names, title, titleIcon, noTitle }: { options: readonly D[]; value: readonly D[]; onChange: (details: D[]) => void; names?: Partial<Record<D, MessageDescriptor>>; title?: string; titleIcon?: ReactNode; noTitle?: boolean }) {
   return (
     <div className="view-choice">
-      <span className="view-label">
-        <Trans comment="Above a box for each detail the cards can show">Show on cards</Trans>
-      </span>
+      {!noTitle && (
+        <span className={`view-label${titleIcon ? " with-icon" : ""}`}>
+          {titleIcon}
+          {title ?? <Trans comment="Above a box for each detail the cards can show">Show on cards</Trans>}
+        </span>
+      )}
       {options.map((detail) => (
         <label key={detail} className="toggle">
           <input type="checkbox" checked={value.includes(detail)} onChange={(e) => onChange(e.target.checked ? [...value, detail] : value.filter((d) => d !== detail))} />

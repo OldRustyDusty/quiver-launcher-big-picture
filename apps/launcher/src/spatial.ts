@@ -179,6 +179,44 @@ const finish = (binding: string | null) => {
   capture = null;
 };
 
+/**
+ * A lookup over the whole document, kept from one step to the next while the page is as it was. Each step asked the
+ * document anew for every control on it, every dialog and every page: in a large library, about half of what a step
+ * took, for lists that had rarely changed (docs/ui-performance.md).
+ *
+ * Kept only while nothing that could change an answer has changed: an element added or taken away anywhere, or one of
+ * the attributes the lookups go by. The observer's records are read here as they stand (takeRecords), not when the
+ * browser gets round to its callback, so a lookup right after a change is never a stale one. Only for the selectors
+ * that go by tags, those attributes and WATCHED_CLASSES: one that goes by anything else must ask the document itself.
+ */
+const WATCHED_ATTRIBUTES = ["class", "disabled", "tabindex", "href", "role"];
+const WATCHED_CLASSES = /(^|\s)(clip-fold|page-layer)(\s|$)/;
+const kept = new Map<string, HTMLElement[]>();
+/** The card whose overlay a control is in (hiddenOnCard), or null: where an element is doesn't change while the page is as it was, either. */
+let overlayCards = new WeakMap<Element, Element | null>();
+const forget = () => (kept.clear(), (overlayCards = new WeakMap()));
+let watching: MutationObserver | null = null;
+const changes = (records: MutationRecord[]) =>
+  records.some(
+    (r) =>
+      r.type !== "attributes" ||
+      r.attributeName !== "class" ||
+      WATCHED_CLASSES.test(r.oldValue ?? "") ||
+      WATCHED_CLASSES.test((r.target as Element).getAttribute("class") ?? ""),
+  );
+export function everywhere(selector: string): HTMLElement[] {
+  if (typeof MutationObserver === "undefined") return [...document.querySelectorAll<HTMLElement>(selector)];
+  if (!watching) {
+    watching = new MutationObserver((records) => changes(records) && forget());
+    watching.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: WATCHED_ATTRIBUTES, attributeOldValue: true });
+  }
+  if (changes(watching.takeRecords())) forget();
+  let found = kept.get(selector);
+  if (!found) kept.set(selector, (found = [...document.querySelectorAll<HTMLElement>(selector)]));
+  return found;
+}
+const DIALOGS = '[role="dialog"]';
+
 // Not one that's disabled, which can't take the focus: the d-pad stopped at a platform's box that must stay ticked.
 // A fold's summary too (Settings' lists of system folders and of apps that stay), which Confirm opens and closes.
 const FOCUSABLE = ":is(button, input, select, textarea):not(:disabled), a[href], [tabindex]:not([tabindex='-1']), .clip-fold, details > summary";
@@ -235,15 +273,16 @@ function pressedByCard(el: HTMLElement) {
  * dialog when one is open, else on the page. Not the
  * sidebar's edge (unless it has the focus): a stop on the way from the sidebar
  * to the page, it's for a mouse or Tab, and the View menu has its widths. Nor
- * a card's only button, which the card's Confirm presses.
+ * a card's only button, which the card's Confirm presses. Only those `near`
+ * passes, if given, which is asked first: the rest is the costly part.
  */
-function candidates() {
-  const dialogs = document.querySelectorAll('[role="dialog"]');
-  const scope = pickerPanel() ?? dialogs[dialogs.length - 1] ?? document;
+function candidates(near?: (el: HTMLElement) => boolean) {
+  const scope = pickerPanel() ?? everywhere(DIALOGS).at(-1);
   // Not a mouse's helper either, kept out of the keys' order (tabindex -1): a shelf's arrows, the letters beside a
   // library, a download's name; the d-pad has its own way to each.
-  return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+  return (scope ? [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)] : everywhere(FOCUSABLE)).filter(
     (el) =>
+      (!near || near(el)) &&
       !hiddenOnCard(el) &&
       shown(el) &&
       !foldedAway(el) &&
@@ -262,7 +301,8 @@ function foldedAway(el: Element) {
  * without measuring them, which for a large library was most of the time a step took to find where to go.
  */
 function hiddenOnCard(el: Element) {
-  const card = el.closest(".tile-overlay")?.parentElement;
+  let card = overlayCards.get(el);
+  if (card === undefined) overlayCards.set(el, (card = el.closest(".tile-overlay")?.parentElement ?? null));
   return !!card && !card.matches(":hover, [data-focus], [data-busy]");
 }
 
@@ -283,8 +323,7 @@ const topBar = () => document.querySelector<HTMLElement>(".topbar");
 export const pageArea = () => document.querySelector<HTMLElement>(".shell > main") ?? document.documentElement;
 
 /** The control in that direction from `current`, of `among`. */
-function ahead(direction: Direction, current: HTMLElement, among: HTMLElement[]) {
-  const from = current.getBoundingClientRect();
+function ahead(direction: Direction, current: HTMLElement, among: HTMLElement[], from = current.getBoundingClientRect()) {
   let best: HTMLElement | undefined;
   let bestScore = Infinity;
   for (const el of among) {
@@ -362,7 +401,8 @@ function landing(direction: Direction, current: HTMLElement, best: HTMLElement, 
   if (!vertical) return best;
   // Up from the library's search, on its row under the tabs and tools: the sort, the tools' first, rather than
   // whichever tab is over the search. Not while a search orders by relevance, when the sort waits.
-  if (direction === "up" && current.closest(".library-bar .search-row")) {
+  // From the sort itself, now on the search's row too: on up, past it.
+  if (direction === "up" && current.closest(".library-bar .search-row") && !current.closest(".library-sort")) {
     const sort = among(document.querySelector<HTMLElement>(".library-sort select"));
     if (sort) return sort;
   }
@@ -416,7 +456,25 @@ export function move(direction: Direction) {
   // control above, still scrolled away.
   const bar = topBar();
   const inBar = !!bar && bar.contains(current);
-  const allowed = !bar || inBar ? all : all.filter((el) => !bar.contains(el));
+  let allowed = !bar || inBar ? all : all.filter((el) => !bar.contains(el));
+  // The library's search bar while it's stuck at the top over the cards: not a stop on the way up the library, which
+  // goes on to the cards scrolled under it (Ctrl+F reaches the bar, or Back to top and Up). From it, its own controls,
+  // down to the cards that show below it, or up to the top bar; not the cards hidden under it.
+  const stuck = inBar ? undefined : stuckBar();
+  const inStuck = !!stuck?.bar.contains(current);
+  if (stuck)
+    allowed = !inStuck
+      ? allowed.filter((el) => !stuck.bar.contains(el))
+      : direction === "down"
+        ? allowed.filter((el) => {
+            if (stuck.bar.contains(el)) return true;
+            // Most of it below the bar: the row half under it too, which the step then brings out.
+            const r = el.getBoundingClientRect();
+            return r.top + r.height / 2 >= stuck.bottom;
+          })
+        : direction === "up"
+          ? allowed.filter((el) => stuck.bar.contains(el) && el.getBoundingClientRect().bottom <= current.getBoundingClientRect().top + 1)
+          : allowed.filter((el) => stuck.bar.contains(el));
   const area = current.closest(AREAS);
   const vertical = direction === "up" || direction === "down";
   // Sideways, what's level with it, or no more than a line or so above or below (a link's Evidence under its line): not
@@ -437,12 +495,17 @@ export function move(direction: Direction) {
     const r = el.getBoundingClientRect();
     return r.bottom > from.top && r.top < from.bottom;
   });
-  let best = land((level.length ? ahead(direction, current, level) : undefined) ?? ahead(direction, current, among));
+  // Down from the stuck search bar: the cards that show under it, from their top row, as if from above them all (the
+  // row half under the bar starts above the bar's foot, so isn't "down" from it).
+  // Within the bar first, where it has a row below (the search under the playlists): wholly below, not a button a few
+  // pixels lower on the same row (Group by, in the search).
+  const fromBar = stuck && inStuck && direction === "down" ? (ahead(direction, current, among.filter((el) => stuck.bar.contains(el) && el.getBoundingClientRect().top >= from.bottom - 1)) ?? ahead(direction, current, among.filter((el) => !stuck.bar.contains(el)), new DOMRect(from.left, -1e5, from.width, 1))) : undefined;
+  let best = land(fromBar ?? (level.length ? ahead(direction, current, level) : undefined) ?? ahead(direction, current, among));
   // Past more than a step of what's between (a README's text, a release's notes), a step's
   // scroll instead, until the next control is near: so the d-pad reads through it. Not past a dropdown's
   // list's last option, which would scroll the page from under it.
-  if (vertical && !inBar && !pickerPanel() && step(current, direction === "down" ? 1 : -1, best)) return;
-  if (!best && vertical) best = land(ahead(direction, current, all));
+  if (vertical && !inBar && !inStuck && !pickerPanel() && step(current, direction === "down" ? 1 : -1, best)) return;
+  if (!best && vertical) best = land(ahead(direction, current, inStuck ? all.filter((el) => bar?.contains(el)) : all));
   const intoBar = !inBar && best !== undefined && !!bar?.contains(best);
   if (best) {
     // Not with the focus's own scroll, which jumps it into view: eased there instead. Measured for that before the
@@ -576,10 +639,13 @@ function reveal(el: HTMLElement) {
   if (area === undefined || el.closest(".changelog-foot")) return;
   const zoom = boxZoom();
   const r = el.getBoundingClientRect();
+  // The library's search bar stuck at the top hides what's under it: below it, unless it's the bar's own.
+  const stuck = el.closest(".library-sticky") ? undefined : stuckBarBottom();
   for (const scroller of new Set([scrolling(area), pageArea()])) {
     const style = getComputedStyle(scroller);
-    const top = scroller.getBoundingClientRect().top + (scroller.clientTop + (parseFloat(style.scrollPaddingTop) || 0)) * zoom;
-    const bottom = top + (scroller.clientHeight - (parseFloat(style.scrollPaddingTop) || 0) - (parseFloat(style.scrollPaddingBottom) || 0)) * zoom;
+    const edge = scroller.getBoundingClientRect().top + (scroller.clientTop + (parseFloat(style.scrollPaddingTop) || 0)) * zoom;
+    const bottom = edge + (scroller.clientHeight - (parseFloat(style.scrollPaddingTop) || 0) - (parseFloat(style.scrollPaddingBottom) || 0)) * zoom;
+    const top = scroller === pageArea() && stuck !== undefined ? Math.max(edge, stuck) : edge;
     // Taller than what shows: its top.
     const by = r.top < top || r.height > bottom - top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
     // From where it is, which its place on the screen is of, though an eased scroll be on its way elsewhere.
@@ -616,7 +682,7 @@ function scrollArea(el: Element | null): Element | null | undefined {
   for (let p = el?.parentElement; p && p !== document.body && p !== page; p = p.parentElement) {
     if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) return p;
   }
-  return document.querySelector('[role="dialog"]') ? undefined : null;
+  return everywhere(DIALOGS).length ? undefined : null;
 }
 
 /** The controller's hints along the bottom (pad-hints.tsx), when they show: over the page, as the top bar is. */
@@ -627,7 +693,7 @@ const hintsBar = () => document.querySelector<HTMLElement>(".pad-hints");
  * the hints, for what's under them (`r`, when it's given: the hints are only
  * beside the library's sidebar, which runs on under them).
  */
-function viewOf(area: Element | null, r?: DOMRect) {
+function viewOf(area: Element | null, r?: DOMRect, el?: Element) {
   const zoom = boxZoom();
   if (area) {
     const top = area.getBoundingClientRect().top + area.clientTop * zoom;
@@ -635,8 +701,32 @@ function viewOf(area: Element | null, r?: DOMRect) {
   }
   const hints = hintsBar()?.getBoundingClientRect();
   const over = hints && (!r || (r.right > hints.left && r.left < hints.right));
-  return { top: topBar()?.getBoundingClientRect().bottom ?? 0, bottom: over ? hints.top : document.documentElement.clientHeight * zoom };
+  // Below the library's search bar too, while it's stuck at the top over the cards (but not for the bar's own controls).
+  const stuck = el?.closest(".library-sticky") ? undefined : stuckBarBottom();
+  return { top: Math.max(topBar()?.getBoundingClientRect().bottom ?? 0, stuck ?? 0), bottom: over ? hints.top : document.documentElement.clientHeight * zoom };
 }
+
+/**
+ * The bottom on the screen of the library's search bar while it's stuck at the page's top (View options' Sticky
+ * search bar, app.css's .library-sticky), with the backing it has there: the cards scrolled under it don't show.
+ * Undefined while it's in its place, under what's above it, or not on the page.
+ */
+function stuckBar() {
+  const bar = everywhere(".library-sticky")[0];
+  if (!bar) return undefined;
+  const r = bar.getBoundingClientRect();
+  // Not drawn: the library is kept behind another page.
+  if (!r.height) return undefined;
+  const page = pageArea().getBoundingClientRect();
+  // Held at the page's top (a bar that doesn't stick, on a short screen, app.css, scrolls on past it).
+  if (Math.abs(r.top - page.top) > 1) return undefined;
+  // Its backing's edge, which what's under it is cut off at; and a little room past that for what's brought into view.
+  const edge = r.bottom + STUCK_BACKING * boxZoom();
+  return { bar, edge, bottom: edge + 8 * boxZoom() };
+}
+const stuckBarBottom = () => stuckBar()?.bottom;
+/** How far the stuck bar's backing reaches below it (app.css, .library-sticky-shade's inset). */
+const STUCK_BACKING = 10;
 
 const scrolling = (area: Element | null) => area ?? pageArea();
 const canScroll = (area: Element | null, way: number) => {
@@ -653,25 +743,34 @@ const scrollBy = (area: Element | null, top: number, behavior: ScrollBehavior) =
 function keepInView(area: Element | null, delta = 0) {
   const current = document.activeElement as HTMLElement | null;
   if (!current || current === document.body) return;
-  const shows = (r: DOMRect) => {
-    const box = viewOf(area, r);
+  const shows = (r: DOMRect, el: Element) => {
+    const box = viewOf(area, r, el);
     return r.bottom - delta > box.top && r.top - delta < box.bottom;
   };
   const from = current.getBoundingClientRect();
-  if (shows(from)) return;
+  if (shows(from, current)) return;
   const bar = topBar();
   // Nearest in its column, and all of it showing if one is: not one about to go too, a frame or two of the stick on.
-  const whole = (r: DOMRect) => {
-    const box = viewOf(area, r);
+  const whole = (r: DOMRect, el: Element) => {
+    const box = viewOf(area, r, el);
     return r.top - delta >= box.top && r.bottom - delta <= box.bottom;
   };
   let to: HTMLElement | undefined;
   let rank = Infinity;
-  for (const el of candidates()) {
-    if (el === current || bar?.contains(el) || takesText(el)) continue;
+  // Where it is asked first, and the rest of what makes a candidate only of the few in its column on the screen: asked
+  // of every control on Browse's front page, each time the stick moved the focus on, it held the scrolling still. Not
+  // what content-visibility leaves undrawn (its shelves away from the screen), which a box asked of would lay out.
+  const boxes = new Map<HTMLElement, DOMRect>();
+  const near = (el: HTMLElement) => {
+    if (el === current || el.checkVisibility?.({ contentVisibilityAuto: true }) === false) return false;
     const r = el.getBoundingClientRect();
-    if (!shows(r) || r.right <= from.left || r.left >= from.right) continue;
-    const score = Math.abs(r.top - from.top) + (whole(r) ? 0 : 1e6);
+    boxes.set(el, r);
+    return shows(r, el) && r.right > from.left && r.left < from.right;
+  };
+  for (const el of candidates(near)) {
+    if (bar?.contains(el) || takesText(el)) continue;
+    const r = boxes.get(el)!;
+    const score = Math.abs(r.top - from.top) + (whole(r, el) ? 0 : 1e6);
     if (score >= rank) continue;
     // Last, for the few left: what it's in, which takes asking each of its ancestors' styles (each frame of the stick).
     if (scrollArea(el) !== area) continue;
@@ -690,7 +789,7 @@ function step(current: HTMLElement, way: 1 | -1, target: HTMLElement | undefined
   // press that only scrolls with the focus left where it is.
   if (!target && way < 0 && !area && topBar() && scrolling(area).scrollTop * boxZoom() <= by) return false;
   const r = target?.getBoundingClientRect();
-  const there = r && viewOf(area, r);
+  const there = r && viewOf(area, r, target);
   const past = !r || !there ? Infinity : way > 0 ? r.top - there.bottom : there.top - r.bottom;
   if (past <= by) return false;
   // Before the scroll moves what it measures.
@@ -766,11 +865,13 @@ function showing(el: Element) {
   const area = scrollArea(el);
   if (area === undefined || topBar()?.contains(el)) return true;
   const r = el.getBoundingClientRect();
-  const box = viewOf(area, r);
+  const box = viewOf(area, r, el);
   return r.bottom > box.top && r.top < box.bottom;
 }
 
 let gliding = 0;
+/** How long a held stick waits at the end of what it scrolls for more to come, in ms. */
+const GLIDE_WAITS = 3000;
 /**
  * The right stick: a smooth scroll of what the focus is in for as long as it's
  * held, faster the longer it is (about 10 to 33 pixels a frame), with the focus
@@ -784,12 +885,18 @@ function glide(way: -1 | 0 | 1) {
   stopEasing(scrolling(area));
   const since = performance.now();
   let last = since;
+  let moved = since;
   const frame = (now: number) => {
     const speed = Math.min(2000, 600 + (now - since) * 1.4);
-    scrollBy(area, (way * speed * (now - last)) / 1000, "instant");
+    if (canScroll(area, way)) {
+      scrollBy(area, (way * speed * (now - last)) / 1000, "instant");
+      keepInView(area);
+      moved = now;
+    }
     last = now;
-    keepInView(area);
-    gliding = canScroll(area, way) ? requestAnimationFrame(frame) : 0;
+    // At the end, on while it's held for a while: a page that's still coming (Browse's next) goes on from there, rather
+    // than leaving the stick still until it's let go of and pushed again.
+    gliding = now - moved < GLIDE_WAITS ? requestAnimationFrame(frame) : 0;
   };
   gliding = requestAnimationFrame(frame);
 }
@@ -799,25 +906,32 @@ function glide(way: -1 | 0 | 1) {
  * closing, a page opening, a button swapped for another), rather than left
  * nowhere, which sends the next press to the first control of all.
  */
-let last: { el: HTMLElement; dialog: Element | null; page: Element | null; x: number; y: number } | null = null;
+let last: { el: HTMLElement; dialog: Element | null; page: Element | null; x: number; y: number; menu?: string | null } | null = null;
 /** What had the focus before each dialog took it. */
 const openers = new WeakMap<Element, HTMLElement>();
 /** The page showing: the top one in App.tsx's stack, or none (the library or the catalog). */
-const pageShowing = () => [...document.querySelectorAll<HTMLElement>(".page-layer")].find((l) => !l.hidden) ?? null;
+const pageShowing = () => everywhere(".page-layer").find((l) => !l.hidden) ?? null;
 const usable = (el: Element) => shown(el) && !(el as HTMLButtonElement).disabled;
 
 /**
- * The card the focus is in, marked [data-focus] for app.css in place of :focus-within, which WebKit clears and sets
- * on every ancestor of what has the focus as it moves: a rule with it ahead of a card's parts had it restyle the
- * whole page with each step, most of a tenth of a second a step on a Steam Deck in a large library.
+ * The card (or the library's banner) the focus is in, marked [data-focus] for app.css in place of :focus-within, which
+ * WebKit clears and sets on every ancestor of what has the focus as it moves: a rule with it ahead of a card's parts
+ * had it restyle the whole page with each step, most of a tenth of a second a step on a Steam Deck in a large library.
+ * Marked "keys" while the focus shows its ring (a controller's or the keys', not a click's), in place of
+ * :has(:focus-visible): a :has() with a focus state in it has Chromium and WebView2 restyle everything under each
+ * ancestor that has a :has() rule of its own, the shell and so the whole page, with each step
+ * (docs/ui-performance.md).
  */
 let focusCard: Element | null = null;
+let focusKeys = false;
 function markCard(el: EventTarget | null) {
-  const card = el instanceof Element ? el.closest(".entry-card") : null;
-  if (card === focusCard) return;
-  focusCard?.removeAttribute("data-focus");
-  card?.setAttribute("data-focus", "");
+  const card = el instanceof Element ? el.closest(".entry-card, .continue") : null;
+  const keys = !!card && (el as Element).matches(":focus-visible");
+  if (card === focusCard && keys === focusKeys) return;
+  if (card !== focusCard) focusCard?.removeAttribute("data-focus");
+  card?.setAttribute("data-focus", keys ? "keys" : "");
   focusCard = card;
+  focusKeys = keys;
 }
 
 /**
@@ -895,6 +1009,8 @@ function placeHalo() {
   if (!halo) return;
   const el = haloFor;
   const rect = el?.isConnected && !pointing && el !== document.body ? el.getBoundingClientRect() : null;
+  haloSeen = rect ? seenAt(rect) : "";
+  keepWatching();
   const on = Boolean(rect && rect.width && rect.height);
   ringUnder(on);
   showHalo(on);
@@ -921,6 +1037,9 @@ function placeHalo() {
     low = Math.min(low, r.top / zoom + clip.clientTop + clip.clientHeight);
     far = Math.min(far, r.left / zoom + clip.clientLeft + clip.clientWidth);
   }
+  // A card scrolled partly under the library's search bar stuck at the top: cut off at the bar, as the card is.
+  const stuck = el.closest(".library-sticky") ? undefined : stuckBar();
+  if (stuck) top = Math.max(top, stuck.edge / zoom);
   // Its control showing whole, close to what clips it (a pill in a row that scrolls): the box drawn in to fit there,
   // rather than its rounded frame cut square across.
   if (rect.top / zoom >= top && rect.left / zoom >= left && rect.bottom / zoom <= low && rect.right / zoom <= far) {
@@ -990,30 +1109,59 @@ function ringUnder(on: boolean) {
   ringed = el;
 }
 const glideBox = (a: HaloBox, b: HaloBox, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t });
-const queueHalo = () => void (suspended || (haloFrame ||= requestAnimationFrame(placeHalo)));
-/** What has the focus moved with no scroll or transition to say so (a panel placed again under its button): the box with it. */
+const queueHalo = () => void (suspended || (wakeHalo(), (haloFrame ||= requestAnimationFrame(placeHalo))));
+/** What has the focus moved (a panel placed again under its button): the box with it, this frame rather than at the watch's next look. */
 export const haloMoved = queueHalo;
 /**
- * What it's over changing size or place as it animates (a search widening as it takes the focus): followed each frame
- * till it's done. Each transition by its element and property, let go of as it ends wherever the focus is by then: a
- * count let go only of those ending on what the focus was still on, and one that ended after the focus moved on (a
- * dropdown's option's fill) left it followed every frame for good. And at most a second: one on something taken off
- * the page as it ran (a dropdown's list closing) never says it ended.
+ * The box kept on what it's over wherever that goes, with nothing to say it moved: a page's parts sliding up as it
+ * comes in (app.css's app-part-in, an animation, where only transitions were followed, and the box stayed where the
+ * part started), a picture above it loading, a list above it growing. While it shows, where its control is gets looked
+ * at again and the box put there if that changed: each frame for a second after anything that may move the page (the
+ * focus going somewhere, a scroll, an animation or transition starting anywhere, the last change seen), so it rides
+ * along with what moves, and four times a second otherwise, so a launcher left alone with the box showing isn't kept
+ * busy. One measure of one element a frame, on a page already laid out, and no change to the page unless it moved.
+ * Not while the mouse is in use: there's no box then.
  */
-const moving = new Map<string, number>();
-const transitionIds = new WeakMap<EventTarget, number>();
-let transitionCount = 0;
-const transitionKey = (e: TransitionEvent) => {
-  let n = transitionIds.get(e.target!);
-  if (n === undefined) transitionIds.set(e.target!, (n = ++transitionCount));
-  return `${n} ${e.propertyName}`;
-};
-const follow = (now: number) => {
-  placeHalo();
-  for (const [key, since] of moving) if (now - since > 1000) moving.delete(key);
-  if (moving.size > 0) requestAnimationFrame(follow);
-};
-const moves = (e: Event) => e.target instanceof Element && e.target !== halo && !halo?.contains(e.target) && Boolean(haloFor && (e.target === haloFor || e.target.contains(haloFor)));
+const HALO_BUSY = 1000;
+const HALO_IDLE = 250;
+/** Where its control was when the box was last placed. */
+let haloSeen = "";
+let haloBusyTill = 0;
+let haloWatch: "frame" | "idle" | null = null;
+let haloIdleTimer: ReturnType<typeof setTimeout> | undefined;
+const seenAt = (r: DOMRect) => `${r.left} ${r.top} ${r.width} ${r.height}`;
+// Nothing while TV mode has the controls (suspendSpatialNavigation): the desktop under it is out of sight.
+const watched = () => (haloFor?.isConnected && !pointing && !suspended ? haloFor : null);
+function watchHalo() {
+  haloWatch = null;
+  const el = watched();
+  if (!el) return;
+  // A placing already due this frame measures for itself.
+  if (!haloFrame && seenAt(el.getBoundingClientRect()) !== haloSeen) {
+    haloBusyTill = performance.now() + HALO_BUSY;
+    placeHalo();
+  }
+  keepWatching();
+}
+function keepWatching() {
+  if (haloWatch || !watched()) return;
+  if (performance.now() < haloBusyTill) {
+    haloWatch = "frame";
+    requestAnimationFrame(watchHalo);
+  } else {
+    haloWatch = "idle";
+    haloIdleTimer = setTimeout(() => requestAnimationFrame(watchHalo), HALO_IDLE);
+  }
+}
+/** Something that may move the page: each frame looked at for the next second, from now rather than from the idle look's turn. */
+function wakeHalo() {
+  haloBusyTill = performance.now() + HALO_BUSY;
+  if (haloWatch === "idle") {
+    clearTimeout(haloIdleTimer);
+    haloWatch = null;
+  }
+  keepWatching();
+}
 function startHalo() {
   halo = document.createElement("div");
   halo.className = "pad-halo off";
@@ -1025,15 +1173,9 @@ function startHalo() {
   // Along with the page as it scrolls (a held d-pad's eased scroll too) and the window as it changes size.
   window.addEventListener("scroll", queueHalo, { capture: true, passive: true });
   window.addEventListener("resize", queueHalo);
-  document.addEventListener("transitionrun", (e) => {
-    if (suspended || !moves(e)) return;
-    const was = moving.size;
-    moving.set(transitionKey(e), performance.now());
-    if (was === 0) requestAnimationFrame(follow);
-  }, true);
-  const settled = (e: TransitionEvent) => moving.delete(transitionKey(e)) && queueHalo();
-  document.addEventListener("transitionend", settled, true);
-  document.addEventListener("transitioncancel", settled, true);
+  // Anything starting to move, anywhere: what it moves may be above the box's control, not around it.
+  document.addEventListener("transitionrun", wakeHalo, true);
+  document.addEventListener("animationstart", wakeHalo, true);
 }
 
 function noteFocus(e: FocusEvent) {
@@ -1044,7 +1186,7 @@ function noteFocus(e: FocusEvent) {
   const r = el.getBoundingClientRect();
   const { scrollLeft, scrollTop } = pageArea();
   const zoom = boxZoom();
-  last = { el, dialog, page: pageShowing(), x: (r.left + r.width / 2) / zoom + scrollLeft, y: (r.top + r.height / 2) / zoom + scrollTop };
+  last = { el, dialog, page: pageShowing(), x: (r.left + r.width / 2) / zoom + scrollLeft, y: (r.top + r.height / 2) / zoom + scrollTop, menu: el.closest(".menu.floating")?.getAttribute("aria-label") };
 }
 
 /**
@@ -1072,6 +1214,9 @@ function refocus() {
   const page = pageShowing();
   const start = page?.querySelector("[data-autofocus]");
   if (!to && page !== last.page) to = (start && others.find((el) => start.contains(el))) || others.find((el) => (page ? page.contains(el) : !bar?.contains(el)));
+  // A menu's (library.tsx's Popover) gone with what it was over, drawn again (View options' List, picked, redraws the
+  // library): the button that opens it now, rather than whatever is nearest where the menu floated, perhaps off the screen.
+  if (!to && last.menu) to = others.find((el) => el.hasAttribute("aria-expanded") && el.getAttribute("aria-label") === last!.menu);
   // Else the control now nearest where it was.
   if (!to) {
     const { scrollLeft, scrollTop } = pageArea();
@@ -1111,7 +1256,9 @@ export function toTop(from: Element | null) {
   if (at) {
     const page = area === pageArea();
     const within = page ? document.querySelector("main") : area;
-    const all = candidates().filter((el) => within?.contains(el));
+    // Not the library's search bar stuck at the top, which doesn't move with the rest.
+    const stuck = page && stuckBarBottom() !== undefined;
+    const all = candidates().filter((el) => within?.contains(el) && !(stuck && el.closest(".library-sticky")));
     const was = within?.contains(at) ? at.getBoundingClientRect() : null;
     const column = was ? all.filter((el) => { const r = el.getBoundingClientRect(); return r.left < was.right && r.right > was.left; }) : [];
     // Scrolling moves every control in the area by as much, so the top one now is the top one then.
@@ -1379,6 +1526,8 @@ export function startSpatialNavigation() {
   // (not just the window left, which keeps it where it was), no card has it.
   document.addEventListener("focusin", (e) => (markCard(e.target), markSide(e.target)), true);
   document.addEventListener("focusout", (e) => e.relatedTarget === null && document.activeElement !== e.target && markCard(null), true);
+  // A key pressed with the focus where a click left it: its ring shows from then on, without the focus moving.
+  document.addEventListener("keyup", () => focusCard && markCard(document.activeElement), true);
   // The focus put back when what had it goes, once the page has changed.
   document.addEventListener("focusin", noteFocus, true);
   let pending = 0;

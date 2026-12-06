@@ -621,7 +621,7 @@ fn tarball(name: &str) -> Option<Tarball> {
 fn has_known_extension(name: &str) -> bool {
     let lower = name.to_lowercase();
     tarball(&lower).is_some()
-        || [".zip", ".7z", ".rar", ".msi", ".exe", ".bat", ".cmd", ".appimage", ".flatpak", ".apk", ".x86_64", ".sh"].iter().any(|end| lower.ends_with(end))
+        || [".zip", ".7z", ".rar", ".dmg", ".msi", ".exe", ".bat", ".cmd", ".appimage", ".flatpak", ".apk", ".x86_64", ".sh"].iter().any(|end| lower.ends_with(end))
 }
 
 /// The name a file with no known extension should have, from its first bytes;
@@ -823,6 +823,8 @@ fn unpack(file: &Path, name: &str, out: &Path) -> Result<(), String> {
         .map_err(text)
     } else if lower.ends_with(".rar") {
         unrar_into(file, out)
+    } else if lower.ends_with(".dmg") {
+        undmg(file, out)
     } else {
         // A single program: an .exe, an AppImage or a bare binary.
         let path = out.join(name);
@@ -954,7 +956,7 @@ fn drop_records(out: &Path) {
 /// Whether `extract` unpacks a file of this name, rather than keeping it as it is: a single program.
 fn is_archive(name: &str) -> bool {
     let lower = name.to_lowercase();
-    tarball(&lower).is_some() || [".zip", ".7z", ".rar"].iter().any(|end| lower.ends_with(end))
+    tarball(&lower).is_some() || [".zip", ".7z", ".rar", ".dmg"].iter().any(|end| lower.ends_with(end))
 }
 
 /// Where in a name `start..end` stands as a word of its own: a separator or the name's edge on either side, and not
@@ -1095,8 +1097,7 @@ pub(crate) const HELPERS: [&str; 10] = ["unins", "crashpad", "crashreport", "cra
 /// The program to start: the first file matching the catalog's preferred
 /// executables, else the likeliest program, shallowest first.
 pub fn find_executable(dir: &Path, preferred: &[String], os: &str) -> Option<PathBuf> {
-    let mut files = Vec::new();
-    walk(dir, 0, &mut files);
+    let mut files = walk(dir);
     files.sort_by_key(|p| (p.components().count(), p.to_string_lossy().to_lowercase()));
     let name = |p: &PathBuf| p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     if let Some(hit) = preferred_in(dir, &files, preferred) {
@@ -1190,8 +1191,7 @@ pub fn preferred_missed(dir: &Path, preferred: &[String], os: &str) -> Option<Ve
     if preferred.is_empty() || !dir.is_dir() {
         return None;
     }
-    let mut files = Vec::new();
-    walk(dir, 0, &mut files);
+    let mut files = walk(dir);
     files.sort_by_key(|p| (p.components().count(), p.to_string_lossy().to_lowercase()));
     if preferred_in(dir, &files, preferred).is_some() {
         return None;
@@ -1297,8 +1297,7 @@ fn likeliest<'a>(dir: &Path, programs: Vec<&'a PathBuf>) -> Option<&'a PathBuf> 
 /// The kinds of file in an app's folder (their extensions, never their names), for an error report to say what was
 /// there when no program was found.
 pub fn file_kinds(dir: &Path) -> Vec<String> {
-    let mut files = Vec::new();
-    walk(dir, 0, &mut files);
+    let files = walk(dir);
     let kinds: std::collections::BTreeSet<String> = files
         .iter()
         .filter_map(|p| p.extension())
@@ -1314,8 +1313,7 @@ pub fn file_kinds(dir: &Path) -> Vec<String> {
 /// a Windows build's too on Linux, where Wine runs it.
 pub fn programs(dir: &Path, os: &str) -> Vec<PathBuf> {
     const NOT_PROGRAMS: [&str; 8] = ["unins", "crashpad", "crashreport", "crashhandler", "crashsender", "crash_", "vc_redist", "dxsetup"];
-    let mut files = Vec::new();
-    walk(dir, 0, &mut files);
+    let mut files = walk(dir);
     files.sort_by_key(|p| (p.components().count(), p.to_string_lossy().to_lowercase()));
     files
         .into_iter()
@@ -1333,19 +1331,48 @@ pub fn programs(dir: &Path, os: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-fn walk(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = fs::read_dir(dir) else { return };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let is_app_bundle = path.extension().is_some_and(|e| e == "app");
-        if path.is_dir() && !is_app_bundle {
-            if depth < 3 {
-                walk(&path, depth + 1, out);
+/// Folders `walk` goes into below an app's folder.
+const WALK_DEPTH: usize = 3;
+/// Entries `walk` looks at in one folder at most: past that it's a game's data (a RomFS dump or a shader cache can be
+/// tens of thousands of files), not where its programs are.
+const WALK_FOLDER: usize = if cfg!(test) { 500 } else { 5_000 };
+/// Entries `walk` looks at in all at most. A folder of 246,000 files took Play 20 s to look through (issue 634).
+const WALK_ALL: usize = if cfg!(test) { 3_000 } else { 30_000 };
+
+/// The files in an app's folder, a few folders down: level by level, so the shallowest, where its programs are, are
+/// looked at first, and within the limits above, so a huge folder of data can't hold Play up. A folder is told by
+/// its entry, without opening each file (which on Windows is what made it slow); only a link is followed to see.
+fn walk(dir: &Path) -> Vec<PathBuf> {
+    let (mut out, mut looked) = (Vec::new(), 0usize);
+    let mut level = vec![dir.to_path_buf()];
+    for depth in 0..=WALK_DEPTH {
+        let mut next = Vec::new();
+        for dir in &level {
+            let Ok(entries) = fs::read_dir(dir) else { continue };
+            for entry in entries.flatten().take(WALK_FOLDER) {
+                looked += 1;
+                if looked > WALK_ALL {
+                    return out;
+                }
+                let path = entry.path();
+                let folder = match entry.file_type() {
+                    Ok(kind) if !kind.is_symlink() => kind.is_dir(),
+                    _ => path.is_dir(),
+                };
+                if folder && path.extension().is_none_or(|e| e != "app") {
+                    if depth < WALK_DEPTH {
+                        next.push(path);
+                    }
+                } else if path.file_name().is_some_and(|n| n != VERSION_FILE) {
+                    out.push(path);
+                }
             }
-        } else if path.file_name().is_some_and(|n| n != VERSION_FILE) {
-            out.push(path);
         }
+        // In the same order every time, whichever order the disk lists them in.
+        next.sort();
+        level = next;
     }
+    out
 }
 
 #[cfg(unix)]
@@ -1363,6 +1390,86 @@ fn text(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
+/// Copies what a Mac disk image holds into `out`: opened without showing in Finder, then closed again. The image is
+/// only read, never run.
+#[cfg(target_os = "macos")]
+fn undmg(file: &Path, out: &Path) -> Result<(), String> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or_default();
+    let mount = std::env::temp_dir().join(format!("quiver-dmg-{}-{stamp}", std::process::id()));
+    fs::create_dir_all(&mount).map_err(text)?;
+    // An image with a license asks to agree to it before it opens, as Finder would: "Y" answers, and `cat` shows the
+    // license without stopping at each page.
+    let mut attach = Command::new("/usr/bin/hdiutil")
+        .args(["attach", "-nobrowse", "-readonly", "-noautoopen", "-noverify", "-mountpoint"])
+        .arg(&mount)
+        .arg(file)
+        .env("PAGER", "cat")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(text)?;
+    if let Some(mut stdin) = attach.stdin.take() {
+        let _ = stdin.write_all(b"Y\nY\n");
+    }
+    let done = attach.wait_with_output().map_err(text)?;
+    if !done.status.success() {
+        let why = String::from_utf8_lossy(&done.stderr).trim().to_string();
+        let _ = fs::remove_dir(&mount);
+        return Err(if why.is_empty() { "This disk image couldn't be opened.".to_string() } else { format!("This disk image couldn't be opened: {why}") });
+    }
+    let copied = copy_volume(&mount, out);
+    let _ = Command::new("/usr/bin/hdiutil").arg("detach").arg(&mount).arg("-force").stdout(Stdio::null()).stderr(Stdio::null()).status();
+    // Only when it's empty, so never an image that's still open.
+    let _ = fs::remove_dir(&mount);
+    copied.map_err(text)
+}
+
+/// Only a Mac opens a disk image.
+#[cfg(not(target_os = "macos"))]
+fn undmg(_file: &Path, _out: &Path) -> Result<(), String> {
+    Err("Disk images (.dmg) only install on a Mac.".into())
+}
+
+/// Copies an opened disk image's files into `out`. Not what's there for Finder at its top: the shortcut to
+/// Applications to drag the app onto, the window's background picture and the like, all links or hidden. Inside
+/// folders, links are kept as a zip's are: only ones that point down from their own folder, as an app's frameworks do.
+#[cfg(unix)]
+#[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
+fn copy_volume(volume: &Path, out: &Path) -> io::Result<()> {
+    fn copy(from: &Path, to: &Path) -> io::Result<()> {
+        let meta = fs::symlink_metadata(from)?;
+        if meta.file_type().is_symlink() {
+            let target = fs::read_link(from)?;
+            let down = !target.as_os_str().is_empty() && target.components().all(|c| matches!(c, std::path::Component::Normal(_)));
+            if down {
+                std::os::unix::fs::symlink(target, to)?;
+            }
+        } else if meta.is_dir() {
+            fs::create_dir_all(to)?;
+            for entry in fs::read_dir(from)? {
+                let entry = entry?;
+                copy(&entry.path(), &to.join(entry.file_name()))?;
+            }
+        } else if meta.is_file() {
+            fs::copy(from, to)?;
+        }
+        Ok(())
+    }
+    fs::create_dir_all(out)?;
+    for entry in fs::read_dir(volume)? {
+        let entry = entry?;
+        let hidden = entry.file_name().to_string_lossy().starts_with('.');
+        if hidden || entry.file_type()?.is_symlink() {
+            continue;
+        }
+        copy(&entry.path(), &out.join(entry.file_name()))?;
+    }
+    Ok(())
+}
+
 #[cfg(not(target_os = "android"))]
 fn unrar_into(file: &Path, out: &Path) -> Result<(), String> {
     let mut archive = unrar::Archive::new(file).open_for_processing().map_err(text)?;
@@ -1371,7 +1478,12 @@ fn unrar_into(file: &Path, out: &Path) -> Result<(), String> {
         // Same rule as enclosed: nothing outside `out`. unrar already reads RAR 4's `\` as a folder.
         let inside = entry.filename.components().all(|c| matches!(c, std::path::Component::Normal(_)));
         archive = if entry.is_file() && inside {
-            header.extract_with_base(out).map_err(text)?
+            let path = out.join(&entry.filename);
+            let next = header.extract_with_base(out).map_err(text)?;
+            // unrar keeps a file's read-only flag from the archive, which then can't be replaced by an update or
+            // cleared away (an unpacked copy) on Windows: what Quiver unpacks is the player's to change.
+            writable(&path);
+            next
         } else {
             header.skip().map_err(text)?
         };
@@ -1388,6 +1500,98 @@ fn unrar_into(_file: &Path, _out: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn a_disk_images_app_is_copied_without_what_finder_shows_beside_it() {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+        let dir = tempfile::tempdir().unwrap();
+        let volume = dir.path().join("volume");
+        let program = volume.join("Game.app/Contents/MacOS/game");
+        fs::create_dir_all(program.parent().unwrap()).unwrap();
+        fs::write(&program, "#!/bin/sh\n").unwrap();
+        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+        let versions = volume.join("Game.app/Contents/Frameworks/Engine.framework/Versions");
+        fs::create_dir_all(versions.join("A")).unwrap();
+        fs::write(versions.join("A/Engine"), "engine").unwrap();
+        symlink("A", versions.join("Current")).unwrap();
+        // Links that lead out of the app aren't kept.
+        symlink("/etc", volume.join("Game.app/etc")).unwrap();
+        symlink("../../..", volume.join("Game.app/Contents/out")).unwrap();
+        // For Finder: where to drag the app, and how the window looks.
+        symlink("/Applications", volume.join("Applications")).unwrap();
+        fs::create_dir(volume.join(".background")).unwrap();
+        fs::write(volume.join(".background/arrow.png"), "png").unwrap();
+        fs::write(volume.join(".DS_Store"), "").unwrap();
+        fs::write(volume.join(".VolumeIcon.icns"), "").unwrap();
+
+        let out = dir.path().join("out");
+        copy_volume(&volume, &out).unwrap();
+        let names: Vec<_> = fs::read_dir(&out).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        assert_eq!(names, ["Game.app"]);
+        let copied = out.join("Game.app/Contents/MacOS/game");
+        assert_eq!(fs::metadata(&copied).unwrap().permissions().mode() & 0o777, 0o755);
+        let current = out.join("Game.app/Contents/Frameworks/Engine.framework/Versions/Current");
+        assert_eq!(fs::read_link(&current).unwrap(), Path::new("A"));
+        assert_eq!(fs::read_to_string(current.join("Engine")).unwrap(), "engine");
+        assert!(fs::symlink_metadata(out.join("Game.app/etc")).is_err());
+        assert!(fs::symlink_metadata(out.join("Game.app/Contents/out")).is_err());
+        // The app stays a folder of its own, which Play starts.
+        flatten(&out).unwrap();
+        assert_eq!(find_executable(&out, &[], "macos"), Some(out.join("Game.app")));
+        assert!(is_archive("Game-macOS-arm64.DMG") && named_for_contents("Game.dmg", &copied).is_none());
+    }
+
+    /// A real disk image, made and opened by the Mac's own hdiutil.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn installs_the_app_in_a_real_disk_image() {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("source");
+        let program = source.join("Game.app/Contents/MacOS/game");
+        fs::create_dir_all(program.parent().unwrap()).unwrap();
+        fs::write(&program, "#!/bin/sh\n").unwrap();
+        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::write(source.join("Game.app/Contents/Info.plist"), "<plist/>").unwrap();
+        symlink("/Applications", source.join("Applications")).unwrap();
+        let file = dir.path().join("Game-macOS-arm64.dmg");
+        let made = std::process::Command::new("/usr/bin/hdiutil")
+            .args(["create", "-volname", "Game", "-format", "UDZO", "-srcfolder"])
+            .arg(&source)
+            .arg(&file)
+            .output()
+            .unwrap();
+        assert!(made.status.success(), "{}", String::from_utf8_lossy(&made.stderr));
+
+        let mounted = || fs::read_dir(std::env::temp_dir()).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("quiver-dmg-")).count();
+        let before = mounted();
+        let out = dir.path().join("out");
+        extract(&file, "Game-macOS-arm64.dmg", &out).unwrap();
+        flatten(&out).unwrap();
+        let names: Vec<_> = fs::read_dir(&out).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        assert_eq!(names, ["Game.app"]);
+        let copied = out.join("Game.app/Contents/MacOS/game");
+        assert_eq!(fs::metadata(&copied).unwrap().permissions().mode() & 0o111, 0o111);
+        assert_eq!(find_executable(&out, &[], "macos"), Some(out.join("Game.app")));
+        // Closed again, with nothing left behind.
+        assert_eq!(mounted(), before);
+        // Not a disk image: said so, rather than an empty app.
+        let broken = dir.path().join("Broken.dmg");
+        fs::write(&broken, "not an image").unwrap();
+        let refused = extract(&broken, "Broken.dmg", &dir.path().join("none")).unwrap_err();
+        assert!(refused.starts_with("This disk image couldn't be opened"), "{refused}");
+        assert_eq!(mounted(), before);
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn a_disk_image_only_installs_on_a_mac() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("Game.dmg");
+        fs::write(&file, "image").unwrap();
+        assert_eq!(extract(&file, "Game.dmg", &dir.path().join("out")), Err("Disk images (.dmg) only install on a Mac.".to_string()));
+    }
 
     #[test]
     fn progress_goes_out_a_few_times_a_second_and_always_at_the_end() {
@@ -2017,6 +2221,38 @@ mod tests {
     }
 
     #[test]
+    fn a_huge_folder_of_data_doesnt_hold_play_up() {
+        // As Mario Kart World Recomp's (issue 634): the game at the top, a RomFS dump and a shader cache beside it.
+        let dir = tempfile::tempdir().unwrap();
+        let at = |p: &str| {
+            let p = dir.path().join(p);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, "").unwrap();
+        };
+        at("mkw.exe");
+        for i in 0..(WALK_FOLDER + 500) {
+            at(&format!("recompdata/spirv/{i}.spv"));
+        }
+        for i in 0..40 {
+            for j in 0..WALK_FOLDER / 5 {
+                at(&format!("recompdata/romfs/d{i}/{j}.bin"));
+            }
+        }
+        // A program under a folder that comes after the big ones, and one deeper than the walk goes.
+        at("tools/zz/Updater.exe");
+        at("a/b/c/d/deep.exe");
+        let start = std::time::Instant::now();
+        let files = walk(dir.path());
+        assert!(files.len() <= WALK_ALL, "{}", files.len());
+        assert!(files.contains(&dir.path().join("tools/zz/Updater.exe")), "a folder beside a huge one is still looked in");
+        assert!(!files.contains(&dir.path().join("a/b/c/d/deep.exe")));
+        assert_eq!(find_executable(dir.path(), &[], "windows"), Some(dir.path().join("mkw.exe")));
+        assert_eq!(find_executable(dir.path(), &["mkw.exe".into()], "windows"), Some(dir.path().join("mkw.exe")));
+        assert_eq!(programs(dir.path(), "windows").first(), Some(&dir.path().join("mkw.exe")));
+        eprintln!("walked {} files in {:?}", files.len(), start.elapsed());
+    }
+
+    #[test]
     fn picks_the_game_over_the_helpers_beside_it() {
         let pick = |folder: &str, files: &[&str]| {
             let root = tempfile::tempdir().unwrap();
@@ -2370,6 +2606,23 @@ mod tests {
         assert_eq!(fs::read(out.join("Game/Game.exe")).unwrap(), b"Game\\Game.exe");
         assert_eq!(fs::read(out.join("Game/data/level.bin")).unwrap(), b"Game\\data\\level.bin");
         assert!(!dir.path().join("escaped.txt").exists());
+    }
+
+    #[test]
+    #[cfg(not(target_os = "android"))]
+    fn a_rar_unpacks_its_files_writable() {
+        // A RAR 4 holding game.z64 ("a rom") stored with Windows' read-only attribute, as some RARs keep it.
+        let rar = "526172211a0700cf907300000d0000000000000038d774008028000500000005000000026dd051440000005a143008002100000067616d652e7a36346120726f6dc43d7b00400700";
+        let bytes: Vec<u8> = (0..rar.len()).step_by(2).map(|i| u8::from_str_radix(&rar[i..i + 2], 16).unwrap()).collect();
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("game.rar");
+        fs::write(&file, bytes).unwrap();
+        let out = dir.path().join("out");
+        extract(&file, "game.rar", &out).unwrap();
+        let unpacked = out.join("game.z64");
+        assert_eq!(fs::read(&unpacked).unwrap(), b"a rom");
+        assert!(!fs::metadata(&unpacked).unwrap().permissions().readonly());
+        fs::remove_dir_all(&out).unwrap();
     }
 
     #[test]

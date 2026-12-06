@@ -25,7 +25,8 @@ test("Play finding no program in an app's folder lets the player choose it, and 
         return invoke(cmd, args);
       };
     });
-    await own.page.locator('article[data-slug="test-port"] .card-open').first().click();
+    await own.page.locator('article[data-slug="test-port"]').first().hover();
+    await own.page.locator('article[data-slug="test-port"] .tile-info').first().click();
     await own.page.getByRole("button", { name: "Play", exact: true }).first().click();
     const choose = own.page.locator(".job-error").getByRole("button", { name: "Choose its executable…" });
     await choose.click();
@@ -49,11 +50,14 @@ test("an app's page and its dialogs", async () => {
   await everything("Mods");
   assert.equal(await back(), "page: Test Port");
   await section("Overview");
-  assert.equal(await open("button", { text: "Uninstall" }), "dialog: Uninstall Test Port");
+  // Its name shows only under the pointer: its label has it.
+  assert.equal(await open('.app-actions button[aria-label="Uninstall"]'), "dialog: Uninstall Test Port");
   assert.match(await reach.focused(app), /Cancel/, "Uninstall opens on Cancel");
   await everything("Uninstall");
   assert.equal(await back(), "page: Test Port");
-  assert.equal(await open("button", { text: "Test Port (original)" }), "page: Test Port (original)");
+  // The game's name, on the path at the top, lists the ways to play it; the first opens the game's page.
+  await reach.pressOn(app, ".app-path-games .ways-chip", "South");
+  assert.equal(await open(".ways-all .port-open"), "page: Test Port (original)");
   await everything("the game's page");
   assert.equal(await back(), "page: Test Port");
   assert.equal(await back(), "main");
@@ -71,7 +75,8 @@ test("Up goes through a long page to its top before the top bar", async () => {
     ups.push(await reach.focused(app));
     if (await app.execute(() => Boolean(document.activeElement?.closest(".topbar")))) break;
   }
-  assert.ok(ups.includes('button "Library" in Test Port'), `up gets to the page's Library link: ${ups.join(", ")}`);
+  // The page's top line: the way back to the Library, and beside it the game's name.
+  assert.ok(ups.some((u) => /^button "(LIBRARY|[0-9]+ ways to play)" in Test Port$/.test(u)), `up gets to the page's top line: ${ups.join(", ")}`);
   assert.ok(await app.execute(() => Boolean(document.activeElement?.closest(".topbar"))), "and then the top bar");
   await s.until(async () => (await app.execute(() => document.querySelector(".shell > main").scrollTop)) === 0);
   await section("Releases");
@@ -80,7 +85,7 @@ test("Up goes through a long page to its top before the top bar", async () => {
 
 test("a page opened with A has the focus in it, and a button that changes as it's pressed keeps it near", async () => {
   assert.equal(await appPage(), "page: Test Port");
-  assert.equal(await reach.focused(app), 'button "Library" in Test Port');
+  assert.equal(await reach.focused(app), 'button "LIBRARY" in Test Port');
   // The app's setup is on its Manage tab.
   await page.locator("[aria-label=\"App sections\"] button", { hasText: "Manage" }).click();
   await open("button", { text: "Change version" });
@@ -90,7 +95,9 @@ test("a page opened with A has the focus in it, and a button that changes as it'
 /** A on the page's More (⋯), then on its Report a problem…: the screen that leads to. */
 const report = async () => {
   await reach.pressOn(app, "button.more-actions", "South");
-  // The menu opens with the focus on its first item, which for an app in the library is this one.
+  // The menu opens with the focus on its first item, which for an app installed here is Share your setup…, with this one below.
+  await s.until(async () => /^button "Share your setup…"/.test(await reach.focused(app)));
+  await reach.press(app, "DPadDown");
   await s.until(async () => /^button "Report a problem…"/.test(await reach.focused(app)));
   const from = await where();
   await reach.press(app, "South");
@@ -111,6 +118,9 @@ test("Report a problem, in the app's More menu: signing in opens its dialog, B c
   await dialog.locator("button.primary").click();
   const form = page.locator(".correction-dialog .correction-form");
   await form.waitFor();
+  // Over the whole window, not squeezed into the page's buttons it's opened from (issue 668: Chromium, WebView2).
+  const box = await page.locator(".correction-dialog").boundingBox();
+  assert.ok(box.height > 200, `the dialog is ${box.height}px tall`);
   // The focus in it, on its first control: the topic.
   await s.until(async () => /^select .* in Report a problem$/.test(await reach.focused(app)));
   await everything("the Report a problem dialog");

@@ -60,7 +60,14 @@ test("the player's picture shows behind the library's grid and nowhere else, and
     await behind.waitFor({ state: "detached" });
     await p.locator(".topbar nav button", { hasText: "Library" }).click();
     await behind.waitFor({ state: "attached" });
-    await p.locator(".library-tile").first().click();
+    // The cards in full sight, and the mouse moved, as a player's is, for their hover looks (not while the keys were
+    // last used): hovered, the card shows its App page button.
+    await scroller.evaluate((m) => m.scrollTo(0, 0));
+    // A real mouse's move takes the keys' flag off (spatial.ts); WebKit's driven moves carry no movement to do it.
+    await p.evaluate(() => document.documentElement.removeAttribute("data-navigating"));
+    await p.mouse.move(1, 1);
+    await p.locator(".library-tile").first().hover();
+    await p.locator(".library-tile .tile-info").first().click();
     await p.locator(".app-page").first().waitFor();
     assert.equal(await behind.isVisible(), false, "not behind an app's page");
     await reach.press(a, "East");
@@ -118,6 +125,53 @@ test("Settings' list stays on the screen as the page scrolls, in a window with j
       assert.ok(over[1] >= 0, "the window has room for all of it");
       assert.ok(over[0] >= 0, `${section}: ${over[0]}px from the top`);
     }
+  } finally {
+    await s2.close();
+  }
+});
+
+test("beside Settings' parts list, a long line in its column wraps, and the open part stays in the window", async () => {
+  // 4.1.0's "Send usage data" sat loose under General's list, and its one-line description stretched the list's column
+  // so far that the open part went off a 1460px window (a 4K screen at 150%).
+  const s2 = await openApp({ state: installed, width: 1460, height: 900 });
+  try {
+    await s2.page.locator(".topbar button[aria-label='Settings']").click();
+    await s2.page.locator('.settings-nav [data-section="general"]').click();
+    await s2.page.locator(".settings-pane[data-side-mode] .settings-side-item").first().hover();
+    await s2.page.locator(".settings-section[data-side-open]").waitFor();
+    const [list, right] = await s2.app.execute(() => {
+      const loose = document.createElement("p");
+      loose.textContent = "A setting left loose in the pane, with a description far longer than the list is wide. ".repeat(4);
+      document.querySelector(".settings-pane").append(loose);
+      return [document.querySelector(".settings-side-list").getBoundingClientRect().width, document.querySelector(".settings-section[data-side-open]").getBoundingClientRect().right];
+    });
+    assert.ok(list <= 380, `the list ${list}px wide`);
+    assert.ok(right <= 1460, `the open part ends at ${right}px`);
+  } finally {
+    await s2.close();
+  }
+});
+
+test("beside Settings' parts list, the parts inside a part open and fold by their headings", async () => {
+  // Quiver #564: in 4.1 and 4.2, Apps' Saves opened beside the list with its Cloud saves and Sync folder folded shut,
+  // and clicking their headings changed nothing.
+  const s2 = await openApp({ state: installed, width: 1460, height: 900 });
+  try {
+    await s2.page.locator(".topbar button[aria-label='Settings']").click();
+    await s2.page.locator('.settings-nav [data-section="apps"]').click();
+    await s2.page.locator(".settings-pane[data-side-mode] .settings-side-item", { hasText: "Saves" }).hover();
+    const open = s2.page.locator(".settings-section[data-side-open]");
+    await open.waitFor();
+    const sync = open.locator('.settings-section[aria-label="Sync folder"]');
+    const choose = sync.getByRole("button", { name: "Choose folder" });
+    assert.equal(await open.locator('.settings-section[aria-label="Cloud saves"]').getAttribute("data-folded"), "false");
+    assert.ok(await choose.isVisible(), "Sync folder's Choose folder shows");
+    await sync.locator(":scope > h3").click();
+    assert.equal(await sync.getAttribute("data-folded"), "true");
+    assert.ok(await choose.isHidden(), "folded, Choose folder hides");
+    await sync.locator(":scope > h3").click();
+    assert.ok(await choose.isVisible(), "open again, Choose folder shows");
+    assert.ok(await open.isVisible(), "Saves stays open beside the list");
   } finally {
     await s2.close();
   }
@@ -258,5 +312,48 @@ test("the Quiver Launcher 3 banner is a line, and its button opens Settings on b
     assert.deepEqual(s2.errors, []);
   } finally {
     await s2.close();
+  }
+});
+
+test("nothing in a section spills past its box's right edge, in a narrow window, a mid-size one and on a phone", async () => {
+  // Below the width where a part's settings open beside the list: Library look's and Library cards look's options were
+  // the box's whole width plus the settings' indent, so they reached past its edge; a dropdown, as wide as its longest
+  // choice, did on a phone.
+  for (const width of [360, 900, 1280]) {
+    const s2 = await openApp({ width, height: 800 });
+    const { page: p } = s2;
+    try {
+      await p.locator(".topbar button[aria-label='Settings']").click();
+      await p.locator(".settings-nav").waitFor();
+      const sections = await p.locator(".settings-nav [data-section]").evaluateAll((bs) => bs.map((b) => b.getAttribute("data-section")));
+      for (const key of sections) {
+        const backLink = p.locator(".settings-page > .back-link");
+        if (await backLink.count()) await backLink.click();
+        await p.locator(`.settings-nav [data-section="${key}"]`).click();
+        await p.locator(".settings-pane").waitFor();
+        // Every part open.
+        await p.evaluate(() => { for (const h of document.querySelectorAll('.settings-section[data-folded="true"] > h3[role="button"]')) h.click(); });
+        await pause(400);
+        const spilled = await p.evaluate(() => {
+          const out = [];
+          for (const box of document.querySelectorAll(".settings-pane > .settings-section")) {
+            const edge = box.getBoundingClientRect().right;
+            for (const el of box.querySelectorAll("*")) {
+              const r = el.getBoundingClientRect();
+              if (!r.width || r.right <= edge + 1) continue;
+              // Not what something it's in cuts off (a scrolling row of cards).
+              let cut = false;
+              for (let a = el.parentElement; a && a !== box; a = a.parentElement) if (getComputedStyle(a).overflowX !== "visible" && a.getBoundingClientRect().right <= edge + 1) cut = true;
+              if (!cut) out.push(`${box.getAttribute("aria-label")}: ${el.tagName.toLowerCase()}.${[...el.classList].join(".")} by ${Math.round(r.right - edge)}px`);
+            }
+          }
+          return out;
+        });
+        assert.deepEqual(spilled, [], `${key} at ${width}px`);
+      }
+      assert.deepEqual(s2.errors, []);
+    } finally {
+      await s2.close();
+    }
   }
 });

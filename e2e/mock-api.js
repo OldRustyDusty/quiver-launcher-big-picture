@@ -146,6 +146,10 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
   ];
   const brands = Object.fromEntries(CONSOLES.map((c) => [c.id, c.brand]));
   const catalogQueries = [];
+  /** Every catalog API request's path and query, oldest first. */
+  const apiRequests = [];
+  /** What a test adds to an app's details (catalog:detail), by slug. */
+  const detailExtras = {};
   const downloads = [];
   const downloadProblems = [];
   const saveReports = [];
@@ -278,6 +282,7 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
               },
             }
           : {}),
+        ...detailExtras[slug],
       };
     },
     "catalog:readme": ({ slug }) =>
@@ -689,6 +694,7 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     }
     // The site's catalog API: each route runs the query the site's does, with the same arguments.
     if (url.pathname.startsWith("/api/v1/") && url.pathname !== "/api/v1/release-status") {
+      apiRequests.push(url.pathname + url.search);
       const p = url.searchParams;
       const [resource, slug, child] = url.pathname.slice("/api/v1/".length).split("/").filter(Boolean).map(decodeURIComponent);
       const paginationOpts = { numItems: Number(p.get("limit") ?? 24), cursor: p.get("cursor") };
@@ -804,12 +810,18 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     corrections: account.corrections,
     /** Marks a correction done or dismissed, with a reply, as a maintainer would; its author is told. */
     resolveCorrection: account.resolveCorrection,
+    /** Setups players shared, oldest first; a test decides one by setting its `status` (and `reason`). */
+    setups: account.setups,
     /** Shared lists by slug. */
     lists: account.lists,
     /** The filters of the last catalog page asked for. */
     lastQuery: () => lastQuery,
     /** The site's query each catalog API request ran, oldest first: { path, args }. */
     catalogQueries: () => catalogQueries,
+    /** Every catalog API request's path and query, oldest first, whether or not the site has that route. */
+    apiRequests: () => apiRequests,
+    /** Adds to an app's details: what a newer site sends with them (`developerBadges`, `discussionCount`). */
+    setDetail: (slug, more) => (detailExtras[slug] = more),
     /** Every release file downloaded, by name, oldest first. */
     downloads: () => downloads,
     /** Failed downloads the launcher told the site of, oldest first: { slug, version, file, problem }. */
@@ -828,6 +840,11 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     setReleases: (slug, list) => (listedReleases[slug] = list),
     /** Changes a catalog app as the site has it (its tags, say). */
     setEntry: (slug, changes) => Object.assign(entries.find((e) => e.slug === slug), changes),
+    /** Adds apps to the catalog: `count` of them, named "App 1" on (after those added before), each with `overrides(i)`. */
+    addApps(count, overrides = () => ({})) {
+      const from = entries.filter((e) => e.slug.startsWith("app-")).length;
+      entries.push(...Array.from({ length: count }, (_, i) => entry(`app-${from + i + 1}`, `App ${from + i + 1}`, overrides(i))));
+    },
     /** Publishes a new verified release of every app. */
     release: (next) => (version = next),
     /** Quiver Launcher's releases, for updates, and the key they're signed with. */
@@ -871,16 +888,20 @@ function mockAccount(entries) {
   const reviews = [];
   // Corrections sent, oldest first, as corrections.submit keeps them: { user, entryId, topic, body, source, client }.
   const corrections = [];
+  // Setups players shared, oldest first, as playerSetups.send takes them: { user, slug, os, version, files, note, credit, status }.
+  const setups = [];
   const analyticsCalls = [];
-  // One review per player and app, as reviews.list shows it; Test Port starts with two.
+  // One review per player, app and platform, as reviews.list shows it; Test Port starts with two.
   const saved = new Map();
-  const seed = (name, result, body, at) =>
-    saved.set(`${name}:entry_test-port`, {
-      id: `review_${name}_entry_test-port`, userId: `user_${name}`, author: name, entryId: "entry_test-port",
-      entryReleaseId: "release_test-port_1.0.0", version: "v1.0.0", result, body, platform: "linux", createdAt: at, updatedAt: at,
+  const seed = (name, tier, body, at) =>
+    saved.set(`${name}:entry_test-port:linux`, {
+      id: `review_${name}_entry_test-port_linux`, userId: `user_${name}`, author: name, entryId: "entry_test-port",
+      entryReleaseId: "release_test-port_1.0.0", version: "v1.0.0", result: tier === "runs" || tier === "broken" ? tier : "issues", tier, body, platform: "linux", createdAt: at, updatedAt: at,
     });
   seed("ada", "runs", "Smooth on my Steam Deck.", Date.UTC(2026, 8, 20));
-  seed("lin", "issues", "", Date.UTC(2026, 8, 18));
+  seed("lin", "major", "", Date.UTC(2026, 8, 18));
+  /** A player's feedback on an app, one for each platform, newest first (reviews.ownAll). */
+  const theirs = (name, entryId) => [...saved.values()].filter((r) => r.author === name && r.entryId === entryId).sort((a, b) => b.updatedAt - a.updatedAt);
   const flows = new Map(); // OAuth state -> redirectTo, then code -> state
   const read = (req) =>
     new Promise((resolve) => {
@@ -1110,31 +1131,56 @@ function mockAccount(entries) {
       for (const c of corrections) if (c.user === name && body.ids.includes(c.id)) c.unseen = undefined;
       return send(res, null);
     }
-    if (path === "/reviews/own") return send(res, saved.get(`${name}:${body.entryId}`) ?? null);
+    if (path === "/reviews/own") return send(res, theirs(name, body.entryId)[0] ?? null);
+    if (path === "/reviews/mine") return send(res, theirs(name, body.entryId));
+    if (path === "/setups") {
+      // As playerSetups.send on the site checks it.
+      const files = Array.isArray(body.files) ? body.files : [];
+      const refused = !entries.some((e) => e.slug === body.slug)
+        ? "App not found"
+        : files.length < 1 || files.length > 8
+          ? "A setup has 1 to 8 files"
+          : files.some((f) => f.kind !== "folder" && !/^[0-9a-f]{40}$/.test(f.sha1 ?? ""))
+            ? "A file needs its SHA-1"
+            : files.some((f) => f.destination !== undefined && /(^|\/)\.\.(\/|$)|^\//.test(f.destination))
+              ? "A place in the app's folder can't lead out of it"
+              : null;
+      if (refused) return send(res, { error: refused }, 400);
+      setups.push({ ...body, user: name, status: "new", sentAt: Date.now() });
+      return send(res, "shared");
+    }
+    // As playerSetups.mine.
+    if (path === "/setups/own") {
+      const latest = setups.filter((s) => s.user === name && s.slug === body.slug).at(-1);
+      return send(res, latest ? { status: latest.status, ...(latest.reason ? { reason: latest.reason } : {}), sentAt: latest.sentAt } : null);
+    }
     if (path === "/reviews") {
       // As reviews.save on the site checks it.
       const entry = entries.find((e) => e.id === body.entryId);
       const note = (body.body ?? "").trim();
       const refused = !entry
         ? "Published entry required"
-        : !["runs", "issues", "broken"].includes(body.result) || !["windows", "linux", "macos", "android", "ios"].includes(body.platform)
+        : !["runs", "minor", "major", "issues", "broken"].includes(body.result) || !["windows", "linux", "macos", "android", "ios"].includes(body.platform)
           ? "Invalid review"
-          : note.length > 500
-            ? "Note must be 500 characters or fewer"
+          : note.length > 1024
+            ? "Note must be 1024 characters or fewer"
             : body.entryReleaseId && !body.entryReleaseId.startsWith(`release_${entry.slug}_`)
               ? "Published release required"
               : null;
       if (refused) return send(res, { error: refused }, 400);
-      const key = `${name}:${body.entryId}`;
+      // One for each platform: saving replaces the player's for this one.
+      const key = `${name}:${body.entryId}:${body.platform}`;
       const now = Date.now();
       // As the site keeps PC specs: sent ones replace the earlier, and so does a choice of who sees them.
       const before = saved.get(key);
       const specs = body.specs ?? before?.specs;
       const specsPublic = body.specsPublic ?? before?.specsPublic ?? true;
+      // An older launcher's "issues" is major issues; older launchers read both kinds of issues as "issues".
+      const tier = body.result === "issues" ? "major" : body.result;
       saved.set(key, {
-        id: `review_${name}_${body.entryId}`, userId: user.id, author: name, entryId: body.entryId,
+        id: `review_${name}_${body.entryId}_${body.platform}`, userId: user.id, author: name, entryId: body.entryId,
         ...(body.entryReleaseId ? { entryReleaseId: body.entryReleaseId, version: `v${body.entryReleaseId.split("_").pop()}` } : {}),
-        result: body.result, body: note, platform: body.platform, createdAt: before?.createdAt ?? now, updatedAt: now,
+        result: tier === "minor" || tier === "major" ? "issues" : tier, tier, body: note, platform: body.platform, createdAt: before?.createdAt ?? now, updatedAt: now,
         ...(specs ? { specs, specsPublic } : {}),
       });
       reviews.push({ ...body, user: name });
@@ -1175,5 +1221,5 @@ function mockAccount(entries) {
     if (user) user.role = role;
   };
   const collections = (name) => [...(users.get(name)?.collections.values() ?? [])];
-  return { handle, reviews, corrections, resolveCorrection, feedback, lists, analyticsCalls, setAnalytics, setCatalogDefaults, setRole, collections, cloud };
+  return { handle, reviews, corrections, setups, resolveCorrection, feedback, lists, analyticsCalls, setAnalytics, setCatalogDefaults, setRole, collections, cloud };
 }

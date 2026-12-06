@@ -119,8 +119,8 @@ test("with a controller, Down from the search goes into what it found, and B emp
     assert.deepEqual(await nav(page), ["Library + Discover", "Apps", "Quiver App"]);
     await reach.press(app, "DPadDown");
     await pause(100);
-    // Library cards look's first match: the options both cards share come first there.
-    assert.equal(await focus(), "Last updated");
+    // The library's View options first, which Updates (in Banners) keeps whole: the head of its first section, Layout.
+    assert.equal(await app.execute(() => document.activeElement?.matches(".settings-results .view-section-head") && document.activeElement.textContent.trim()), "Layout");
     await reach.press(app, "East");
     await pause(200);
     assert.equal(await page.locator(".settings-search input").inputValue(), "");

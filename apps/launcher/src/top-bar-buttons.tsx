@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { EyeOff, Square, RectangleHorizontal, SunMoon, Home, ArrowLeftRight, CaseSensitive, AppWindow, Check, CircleUser, Download, LayoutGrid, Megaphone, MessagesSquare, PanelTop, Plus, Settings as SettingsIcon, Trash2, Tv } from "lucide-react";
+import { EyeOff, Square, RectangleHorizontal, SunMoon, Home, ArrowLeftRight, Palette, Pipette, Blend, CaseSensitive, AppWindow, Check, CircleUser, Download, LayoutGrid, Megaphone, MessagesSquare, PanelTop, Plus, Settings as SettingsIcon, Trash2, Tv } from "lucide-react";
 import { menuArrows } from "./card-menu";
 import { Field } from "@quiverlauncher/ui/controls";
 import { zoom } from "./zoom";
@@ -39,6 +39,14 @@ export function topBarOrder(saved: string[] | undefined): TopBarItem[] {
   for (const b of TOP_BAR_BUTTONS) if (!order.includes(b)) order.splice(TOP_BAR_BUTTONS.indexOf(b), 0, b);
   return order;
 }
+
+/**
+ * The buttons and dividers the player hid. Until they choose, none on a computer; on Android, TV mode, which a phone
+ * rarely wants and whose room the top bar is short of (it can be shown again in Settings → Top Bar).
+ */
+export const topBarHidden = (saved: string[] | undefined, os: string): string[] => saved ?? (os === "android" ? ["tv"] : []);
+/** What to save as the hidden buttons: none hidden is kept as an empty list on Android, so TV mode stays shown there. */
+const savedHidden = (list: string[], os: string) => (list.length || os === "android" ? list : undefined);
 
 /** Whether a button or divider shows in the top bar. */
 export const topBarShows = (hidden: string[] | undefined, b: TopBarItem) => b === "settings" || !hidden?.includes(b);
@@ -91,6 +99,20 @@ const HOME_ICONS: Record<"full" | "icon" | "none", ReactNode> = {
   none: <EyeOff size={15} aria-hidden="true" />,
 };
 
+/** The top bar's colours: flat (the usual), the page's own background, or the usual fading out downwards. Named when shown. */
+const COLOR_CHOICES: ["flat" | "match" | "gradient", () => string][] = [
+  ["flat", () => t({ message: "Flat", comment: "Top bar colour setting: its usual solid colour" })],
+  ["match", () => t({ message: "Match", comment: "Top bar colour setting: the same colour as the page behind it, with no line under it" })],
+  ["gradient", () => t({ message: "Gradient", comment: "Top bar colour setting: its usual colour, fading out towards its bottom" })],
+];
+
+/** Each colour choice's picture: a solid bar, the page's colour picked up, a blend. */
+const COLOR_ICONS: Record<"flat" | "match" | "gradient", ReactNode> = {
+  flat: <PanelTop size={15} aria-hidden="true" />,
+  match: <Pipette size={15} aria-hidden="true" />,
+  gradient: <Blend size={15} aria-hidden="true" />,
+};
+
 /** How far a press moves before it's a drag (a mouse), or a scroll that isn't one (a finger, before its hold is up). */
 const DRAG_START = 5;
 const TOUCH_SLOP = 10;
@@ -110,7 +132,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
     if (shown) section.current?.scrollIntoView({ block: "start" });
   }, [shown]);
   const saved = topBarOrder(settings.topBarOrder);
-  const hidden = settings.topBarHidden ?? [];
+  const hidden = topBarHidden(settings.topBarHidden, config.os);
   // The order while a button is held, saved when it's put down.
   const [draft, setDraft] = useState<TopBarItem[] | null>(null);
   const order = draft ?? saved;
@@ -132,7 +154,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
   const toggle = (b: TopBarItem) => {
     setToggled(b);
     const next = hidden.includes(b) ? hidden.filter((h) => h !== b) : [...hidden, b];
-    setSettings({ ...settings, topBarHidden: next.length ? next : undefined });
+    setSettings({ ...settings, topBarHidden: savedHidden(next, config.os) });
   };
   // A new divider, last of the buttons (before Settings), shown.
   // Few enough that the row stays one line: four dividers at most.
@@ -149,7 +171,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
   const closeDividerMenu = useCallback(() => setDividerMenu(null), []);
   const removeDivider = (id: TopBarDivider) => {
     const left = hidden.filter((h) => h !== id);
-    setSettings({ ...settings, topBarOrder: order.filter((o) => o !== id), topBarHidden: left.length ? left : undefined });
+    setSettings({ ...settings, topBarOrder: order.filter((o) => o !== id), topBarHidden: savedHidden(left, config.os) });
   };
   // The order as moved so far, ahead of the next draw: a drop can come before it.
   const live = useRef<TopBarItem[] | null>(null);
@@ -202,8 +224,8 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
     setHeld(null);
     setDraft(null);
     if (gone) {
-      const hidden = (settings.topBarHidden ?? []).filter((h) => h !== gone);
-      setSettings({ ...settings, topBarOrder: order.filter((o) => o !== gone), topBarHidden: hidden.length ? hidden : undefined });
+      const hidden = topBarHidden(settings.topBarHidden, config.os).filter((h) => h !== gone);
+      setSettings({ ...settings, topBarOrder: order.filter((o) => o !== gone), topBarHidden: savedHidden(hidden, config.os) });
     } else if (order.join() !== topBarOrder(settings.topBarOrder).join()) setSettings({ ...settings, topBarOrder: order });
   };
 
@@ -267,7 +289,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
         summary={t({ message: "Customise the main window bar", comment: "Settings: short description under the Top Bar heading" })}
         details={t({ message: "Choose which buttons the top bar shows and in what order, add dividers, show names beside the icons, pick the home button, and use the system's title bar.", comment: "Settings: description under the Top Bar heading, while it's open" })}
       />
-      <SettingsGroup icon={<Home size={16} aria-hidden="true" />} title={<Trans comment="Settings → Top Bar: the group of the home button, Quiver's logo">Home</Trans>} />
+      <SettingsGroup icon={<Palette size={16} aria-hidden="true" />} title={<Trans comment="Settings → Top Bar: the group of how the top bar looks, its home button (Quiver's logo) and its style">Look</Trans>} />
       {/* Three side by side, each its picture and name, as the library's Card image is: the logo and name, the logo alone, none. */}
       <div className="view-options home-choice">
         <div className="view-choice">
@@ -284,7 +306,22 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
           </div>
         </div>
       </div>
-      <SettingsGroup icon={<ArrowLeftRight size={16} aria-hidden="true" />} title={<Trans comment="Settings → Top Bar: the group of which buttons show, and their order">Buttons</Trans>} />
+      <div className="view-options home-choice top-bar-colors">
+        <div className="view-choice">
+          <span className="view-label">
+            <Trans comment="Setting: the top bar's look: flat, matching the page, or fading out">Style</Trans>
+          </span>
+          <div className="segmented" role="group" aria-label={t({ message: "Style", comment: "Setting: the top bar's look: flat, matching the page, or fading out" })}>
+            {COLOR_CHOICES.map(([value, name]) => (
+              <button key={value} type="button" aria-pressed={(settings.topBarColor ?? "flat") === value} onClick={() => setSettings({ ...settings, topBarColor: value === "flat" ? undefined : value })}>
+                {COLOR_ICONS[value]}
+                {name()}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <SettingsGroup icon={<ArrowLeftRight size={16} aria-hidden="true" />} title={<Trans comment="Settings → Top Bar: the group of which buttons show, and their order">Buttons - reorder and hide</Trans>} />
       <p className="muted">
         <TopBarHelp />
       </p>
@@ -314,7 +351,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
                 key={b}
                 ref={(el) => void (el ? chips.current.set(b, el) : chips.current.delete(b))}
                 type="button"
-                className={`top-bar-chip${isDivider(b) ? " divider-chip" : ""}${on ? " on" : ""}${isHeld ? " held" : ""}${toggled === b ? " toggled" : ""}`}
+                className={`top-bar-chip${isDivider(b) ? " divider-chip" : ""}${!isDivider(b) && isPageButton(b as TopBarButton) ? " page-chip" : ""}${on ? " on" : ""}${isHeld ? " held" : ""}${toggled === b ? " toggled" : ""}`}
                 aria-pressed={on}
                 // Its icon alone: its name on hover, in a tooltip (app.css), and for a screen reader.
                 aria-label={isDivider(b) ? t({ message: "Divider", comment: "Settings → Top Bar: a thin line between the top bar's buttons" }) : label(b)}
@@ -354,7 +391,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
                   <>
                     {ICONS[b]}
                     {/* With its names on in the top bar (Show button or page names), its name's first letter here, cut short. */}
-                    {(isPageButton(b) ? settings.topBarPageNames : settings.topBarNames) && <span className="chip-initial">{label(b).charAt(0)}…</span>}
+                    {(isPageButton(b) ? settings.topBarPageNames : settings.topBarNames) && <span className="chip-initial">{label(b).charAt(0)}</span>}
                   </>
                 )}
               </button>
@@ -411,6 +448,9 @@ export function TopBarMenu({ x, y, active, onAct, onSettings, onClose }: { x: nu
     <FloatingMenu x={x} y={y} className="top-bar-menu" label={t`Top Bar`} onClose={onClose}>
       {(pick) => (
         <>
+          {/* Its name, over a line. */}
+          <div className="menu-title" aria-hidden="true">{t({ message: "Top bar menu", comment: "Title at the top of the top bar's right-click menu" })}</div>
+          <hr role="separator" />
           {/* The buttons that act, then under a line those that open a page. */}
           {(["account", "layout", "tv", "theme", "announcements", null, "community", "downloads"] as const).map((b) =>
             b === null ? (

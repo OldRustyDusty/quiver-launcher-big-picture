@@ -5,15 +5,21 @@
  * The window itself doesn't scroll: the page does, in main, under the top bar, so its scrollbar starts below the bar
  * and the window's buttons are in its corner. It ends above the controller's hints, when they show (pad-hints.tsx).
  */
+/* The window itself never scrolls: the page does, in its own area (.shell > main). Something reaching past the window's foot (a panel on Player feedback) gave it a second, unstyled scrollbar. */
+html, body { overflow: hidden; }
 .shell {
   --gutter: clamp(24px, 3.5vw, 56px); position: fixed; inset: 0; display: flex; flex-direction: column;
   padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--pad-hints, 0px));
+  /* A phone on its side has its navigation bar (or its camera's cutout) at a side of the window: the top bar and the page stay clear of it. */
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
   /* A top bar too wide for the window, even compacted (top-bar-fit.ts), scrolls sideways to its last buttons. */
-  overflow-x: auto;
+  /* Never up and down: the page does that, in its own area, with its own scrollbar. */
+  overflow-x: auto; overflow-y: hidden;
   /* Behind the page, which scrolls over it: drawn once, not with each step of a scroll. */
   background: var(--bg);
 }
 /* A control moved to (spatial.ts) keeps room for its focus ring at the page's top and bottom. */
+/* Its scrollbar's room kept whether or not the page is long enough to scroll, so nothing shifts sideways from tab to tab. */
 .shell > main { flex: 1; min-height: 0; overflow-y: auto; scroll-padding-block: 8px; }
 /* The page's scrollbar: no track or arrows, the slider in a dark blue, lighter under the pointer and a brighter blue while it's held. */
 .shell > main::-webkit-scrollbar { width: 12px; background: transparent; }
@@ -130,7 +136,8 @@ main { padding: 28px var(--gutter) 48px; }
 .search input::placeholder { color: var(--text-2); opacity: 0.8; }
 .toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 /* Not the shared controls (@quiverlauncher/ui's controls.css), which bring their own look. */
-button.primary, .row button:where(:not(.ql-button)), .more button, .choices button, .choose button, .settings-pane button:where(:not(.ql-button)) {
+/* Nor a filter pill's (a playlist's filters, in its dialog), which keep the pill's; nor the preview's cards in Settings, which keep the library's. */
+button.primary, .row button:where(:not(.ql-button)), .more button, .choices button, .choose button:where(:not(.pill button)), .settings-pane button:where(:not(.ql-button, .card-sample button)) {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 36px; padding: 7px 16px; border-radius: 8px; background: var(--field); font-weight: 600; font-size: 13px;
 }
@@ -197,6 +204,14 @@ button.danger { color: var(--danger); }
 .shelf-all:hover { text-decoration: underline; text-underline-offset: 3px; }
 .shelf-arrows button { color: var(--text-2); }
 .shelf-arrows button:not(:disabled):hover { color: var(--strong); border-color: var(--line-strong); }
+/* The list Discover's rows are hidden and reordered in (discover-rows-ui.tsx), in its View menu and Settings. */
+.discover-row-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.discover-row-list li { display: flex; align-items: center; gap: 4px; }
+.discover-row-list .toggle { flex: 1; min-width: 0; padding: 4px 0; }
+.discover-row-list .tool { flex: none; width: 26px; height: 26px; padding: 0; }
+.discover-row-list .tool:disabled { opacity: 0.3; }
+.discover-rows-reset { justify-self: start; }
+.settings-section > .discover-rows { max-width: 460px; }
 .discover-all { margin: 8px 0 16px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; scroll-margin-top: 12px; }
 /* A phone: two cards a rowful, not one across the screen (176px and its gap left room for just one). */
 @media (max-width: 520px) { .shelf-row { --shelf-card: 130px; gap: 14px; } }
@@ -217,6 +232,9 @@ button.danger { color: var(--danger); }
   background: var(--raised); color: var(--strong); font-size: 14px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.45); cursor: pointer;
 }
 .toast.has-action { display: flex; align-items: center; gap: 16px; padding-block: 8px; }
+/* How far work a toast counts has got (Add selected to Steam). */
+.toast-progress { width: min(320px, calc(100vw - 84px)); height: 4px; margin-top: 8px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.toast-progress span { display: block; height: 100%; background: var(--accent); transition: width 0.2s; }
 .toast-action { flex: none; padding: 6px 12px; border-radius: 8px; color: var(--accent); font-weight: 600; }
 .toast-action:hover, .toast-action:focus-visible { background: var(--button-hover); }
 .notice-prompt { display: grid; gap: 16px; }
@@ -238,6 +256,22 @@ button.danger { color: var(--danger); }
 .port-prepare-step { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .port-prepare-lines { max-height: 220px; margin: 0; padding: 12px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--field); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .port-prepare-body .row { flex-wrap: wrap; }
+/* Five buttons once the step failed: each keeps its words on one line, and they wrap to a second row instead. */
+.port-prepare-body .row > button { flex: 1 0 auto; white-space: nowrap; }
+/* Put aside while it runs: a strip in the bottom corner, clear of the toast in the middle, that opens it again. */
+.port-prepare-aside {
+  position: fixed; right: 24px; bottom: calc(24px + var(--pad-hints, env(safe-area-inset-bottom, 0px))); z-index: 24;
+  display: flex; align-items: center; gap: 10px; width: min(320px, calc(100vw - 48px)); padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--raised); color: var(--strong); font-size: 13px; text-align: left; box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+}
+.port-prepare-aside:hover { background: var(--button-hover); }
+.port-prepare-aside > svg { flex: none; color: var(--accent); }
+.port-prepare-aside-text { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.port-prepare-aside-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.port-prepare-aside-bar { position: relative; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.port-prepare-aside-bar > span { position: absolute; inset: 0 auto 0 0; background: var(--accent); transition: width 0.2s; }
+.port-prepare-aside-bar.waiting > span { width: 30%; animation: progress-sweep 1.4s ease-in-out infinite; }
+.port-prepare-aside-percent { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* On a narrow screen the buttons go under the text rather than squeezing it to a word a line. */
 .banner { flex-wrap: wrap; }
 .banner p { flex: 1 1 220px; }
@@ -294,7 +328,7 @@ p.job-error { color: var(--danger); font-size: 13px; }
 .loose-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .loose-heading button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; font-size: 13px; }
 .launch-options > * { min-width: 0; } .launch-options label { display: grid; gap: 4px; } .launch-options select { width: 100%; min-width: 0; }
-.launch-program { display: grid; gap: 6px; } .launch-options .launch-program p { margin-bottom: 2px; }
+.launch-program, .launch-prefix { display: grid; gap: 6px; } .launch-options .launch-program p { margin-bottom: 2px; }
 .launch-options h4 { margin: 0; } .launch-options p { margin: 0; } .launch-options .small { font-size: 12px; } .launch-options code { overflow-wrap: anywhere; }
 .topbar button.icon { background: none; border: 0; padding: 8px; border-radius: 50%; color: inherit; display: grid; place-items: center; }
 /* As the downloads button beside it. */
@@ -399,16 +433,29 @@ main.app-main { padding: 0 0 40px; }
 /* Not clipped (its art and shade fill it exactly): the rating box's drop-down hangs out of it, over the tabs. */
 .app-backdrop { position: relative; z-index: 2; isolation: isolate; background: radial-gradient(120% 90% at 20% 0%, var(--backdrop-1) 0%, var(--backdrop-2) 55%, var(--bg) 100%); }
 .app-backdrop .backdrop-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: var(--backdrop-art); }
-.app-backdrop::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 45%, var(--bg) 100%), linear-gradient(90deg, color-mix(in srgb, var(--bg) 75%, transparent) 0%, transparent 65%); }
+/* The picture as it is, only blended into the page at its foot (the sides' dark fades are ::before). */
+.app-backdrop::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 0%, transparent 65%, var(--bg) 100%); }
+/* Darker at the left, fading out, and a little at the right. */
+.app-backdrop::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.6) 36%, rgb(0 0 0 / 0.2) 58%, transparent 75%, transparent 75%, rgb(0 0 0 / 0.22) 100%); }
 .backdrop-inner { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: 20px var(--gutter) 32px; }
 .app-backdrop.has-art .backdrop-inner { min-height: 360px; }
+/* The way back, and beside it the app's console and kind. */
+.app-path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; align-self: flex-start; }
+.app-path .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: var(--muted); }
+/* A slash before it, as a path: Library / its console / its kind. */
+.app-path .eyebrow::before { content: "/"; margin-right: 10px; }
+.app-hero .hero-tags-icon { flex: none; color: var(--muted); }
 .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 13px; background: none; padding: 4px 0; }
 .back-link:hover, .back-link:focus-visible { color: var(--strong); }
 .app-hero { display: flex; align-items: flex-start; gap: 26px; }
-.app-hero > .artwork { flex-shrink: 0; width: 104px; height: 104px; padding: 12px; border: 1px solid var(--line-strong); border-radius: 16px; background: color-mix(in srgb, var(--panel) 85%, transparent); box-shadow: 0 10px 30px var(--shadow); }
+.app-hero > .artwork { flex-shrink: 0; width: 72px; height: 72px; padding: 9px; border: 1px solid var(--line-strong); border-radius: 16px; background: color-mix(in srgb, var(--panel) 85%, transparent); box-shadow: 0 10px 30px var(--shadow); }
 .app-hero .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: var(--muted); }
 .app-hero h1 { font-size: 38px; font-weight: 600; margin: 6px 0 8px; text-shadow: var(--hero-shadow); }
 .app-tagline { max-width: 720px; color: var(--text-2); font-size: 14px; line-height: 1.6; margin: 0 0 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* A click opens the rest of it, downward, and folds it again. */
+.app-tagline { cursor: pointer; }
+.app-tagline[data-open] { display: block; -webkit-line-clamp: unset; overflow: hidden; animation: tagline-open 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes tagline-open { from { max-height: 3.2em; } to { max-height: 40em; } }
 /* Room inside its clipping for a chip's focus ring (3px out, 2px wide). */
 .app-hero .based-on { flex-wrap: wrap; overflow: hidden; padding: 5px; margin: -5px -5px 5px; }
 .app-hero .based-on > * { flex-shrink: 0; }
@@ -450,16 +497,27 @@ main.app-main { padding: 0 0 40px; }
     padding: 14px var(--gutter) 22px;
   }
   .page-layer > .app-page:not(.game-page) .app-backdrop.has-art .backdrop-inner { min-height: 0; }
-  .page-layer > .app-page:not(.game-page) .back-link { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+  .page-layer > .app-page:not(.game-page) .app-path { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
   .page-layer > .app-page:not(.game-page) .app-hero { display: contents; }
-  .page-layer > .app-page:not(.game-page) .app-hero > .artwork { grid-column: 1; grid-row: 2 / span 2; width: 92px; height: 92px; }
+  .page-layer > .app-page:not(.game-page) .app-hero > .artwork { grid-column: 1; grid-row: 2; align-self: center; width: 64px; height: 64px; padding: 8px; }
   .page-layer > .app-page:not(.game-page) .app-heading { grid-column: 2; grid-row: 2; }
   .page-layer > .app-page:not(.game-page) .app-hero h1 { font-size: 38px; margin: 4px 0 6px; }
   .page-layer > .app-page:not(.game-page) .app-heading > :last-child { margin-bottom: 0; }
   .page-layer > .app-page:not(.game-page) .app-heading > .based-on:last-child { margin-bottom: 3px; }
-  .page-layer > .app-page:not(.game-page) .app-version { grid-column: 3; grid-row: 2; justify-self: end; max-width: none; }
-  .page-layer > .app-page:not(.game-page) .app-main-actions { grid-column: 2; grid-row: 3; gap: 12px; }
-  .page-layer > .app-page:not(.game-page) .app-feedback-spot { position: static; grid-column: 3; grid-row: 3; justify-self: end; }
+  .page-layer > .app-page:not(.game-page) .app-version { grid-column: 3; grid-row: 2 / span 3; align-self: start; justify-self: end; max-width: 320px; }
+  .page-layer > .app-page:not(.game-page) .app-main-actions { grid-column: 1 / 3; grid-row: 6; gap: 12px; }
+  .page-layer > .app-page:not(.game-page) .app-feedback-spot { position: static; grid-column: 3; grid-row: 6; justify-self: end; }
+  /* What it is: under the icon, from its left edge. */
+  .page-layer > .app-page:not(.game-page) .backdrop-inner > .app-tagline { grid-column: 1 / -1; grid-row: 5; max-width: 560px; margin: 0 0 88px; }
+  /* The buttons on one line, under the rest. */
+  .page-layer > .app-page:not(.game-page) .app-main-actions .app-actions { flex-wrap: nowrap; }
+  /* The name beside the icon, level with it; under the icon, from its left edge: what it's based on, then its console. */
+  .page-layer > .app-page:not(.game-page) .app-heading { display: contents; }
+  .page-layer > .app-page:not(.game-page) .app-heading > .app-title { grid-column: 2; grid-row: 2; align-self: center; }
+  .page-layer > .app-page:not(.game-page) .app-heading > .app-title h1 { margin: 0; }
+  .page-layer > .app-page:not(.game-page) .app-heading > .based-on { grid-column: 1 / 3; grid-row: 3; margin: -10px -5px -5px; }
+  .page-layer > .app-page:not(.game-page) .app-heading > .based-on.hero-tags { grid-row: 4; margin: -10px -5px -5px; }
+  .page-layer > .app-page:not(.game-page) .app-heading > .based-on.hero-tags:first-child, .page-layer > .app-page:not(.game-page) .app-heading > .app-title + .based-on.hero-tags { grid-row: 3; }
   .page-layer > .app-page:not(.game-page) .feedback-box { padding: 7px 7px 7px 14px; }
 }
 @media (min-width: 1400px) {
@@ -468,16 +526,26 @@ main.app-main { padding: 0 0 40px; }
     padding: 14px var(--gutter) 22px;
   }
   .library-pane .app-page:not(.game-page) .app-backdrop.has-art .backdrop-inner { min-height: 0; }
-  .library-pane .app-page:not(.game-page) .back-link { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+  .library-pane .app-page:not(.game-page) .app-path { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
   .library-pane .app-page:not(.game-page) .app-hero { display: contents; }
-  .library-pane .app-page:not(.game-page) .app-hero > .artwork { grid-column: 1; grid-row: 2 / span 2; width: 92px; height: 92px; }
+  .library-pane .app-page:not(.game-page) .app-hero > .artwork { grid-column: 1; grid-row: 2; align-self: center; width: 64px; height: 64px; padding: 8px; }
   .library-pane .app-page:not(.game-page) .app-heading { grid-column: 2; grid-row: 2; }
   .library-pane .app-page:not(.game-page) .app-hero h1 { font-size: 38px; margin: 4px 0 6px; }
   .library-pane .app-page:not(.game-page) .app-heading > :last-child { margin-bottom: 0; }
   .library-pane .app-page:not(.game-page) .app-heading > .based-on:last-child { margin-bottom: 3px; }
-  .library-pane .app-page:not(.game-page) .app-version { grid-column: 3; grid-row: 2; justify-self: end; max-width: none; }
-  .library-pane .app-page:not(.game-page) .app-main-actions { grid-column: 2; grid-row: 3; gap: 12px; }
-  .library-pane .app-page:not(.game-page) .app-feedback-spot { position: static; grid-column: 3; grid-row: 3; justify-self: end; }
+  .library-pane .app-page:not(.game-page) .app-version { grid-column: 3; grid-row: 2 / span 3; align-self: start; justify-self: end; max-width: 320px; }
+  .library-pane .app-page:not(.game-page) .app-main-actions { grid-column: 1 / 3; grid-row: 6; gap: 12px; }
+  .library-pane .app-page:not(.game-page) .app-feedback-spot { position: static; grid-column: 3; grid-row: 6; justify-self: end; }
+  .library-pane .app-page:not(.game-page) .backdrop-inner > .app-tagline { grid-column: 1 / -1; grid-row: 5; max-width: 560px; margin: 0 0 88px; }
+  /* The buttons on one line, under the rest. */
+  .library-pane .app-page:not(.game-page) .app-main-actions .app-actions { flex-wrap: nowrap; }
+  /* The name beside the icon, level with it; under the icon, from its left edge: what it's based on, then its console. */
+  .library-pane .app-page:not(.game-page) .app-heading { display: contents; }
+  .library-pane .app-page:not(.game-page) .app-heading > .app-title { grid-column: 2; grid-row: 2; align-self: center; }
+  .library-pane .app-page:not(.game-page) .app-heading > .app-title h1 { margin: 0; }
+  .library-pane .app-page:not(.game-page) .app-heading > .based-on { grid-column: 1 / 3; grid-row: 3; margin: -10px -5px -5px; }
+  .library-pane .app-page:not(.game-page) .app-heading > .based-on.hero-tags { grid-row: 4; margin: -10px -5px -5px; }
+  .library-pane .app-page:not(.game-page) .app-heading > .based-on.hero-tags:first-child, .library-pane .app-page:not(.game-page) .app-heading > .app-title + .based-on.hero-tags { grid-row: 3; }
   .library-pane .app-page:not(.game-page) .feedback-box { padding: 7px 7px 7px 14px; }
 }
 .feedback-box { padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); }
@@ -512,8 +580,20 @@ main.app-main { padding: 0 0 40px; }
 .app-actions > button.more-actions { display: inline-flex; align-items: center; justify-content: center; width: 46px; padding: 0; }
 .app-actions > button.danger { color: var(--danger); }
 .app-actions > button.danger:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--red-strong); }
+/* The buttons on one line each, side by side. */
+.app-actions button { white-space: nowrap; }
+/* Open folder and Uninstall: a square with the icon; the name opens out under the pointer. */
+.app-actions > button.grow-label { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; padding: 0 14px; gap: 0; overflow: hidden; }
+.app-actions > button.grow-label .grow-text { display: inline-block; max-width: 0; overflow: hidden; opacity: 0; transition: max-width 0.25s ease, margin-left 0.25s ease, opacity 0.2s ease; }
+.app-actions > button.grow-label:is(:hover, :focus-visible) .grow-text { max-width: 180px; margin-left: 8px; opacity: 1; }
+/* Bigger: the squares and their icons. */
+.app-actions > :is(button.grow-label, button.more-actions) { min-width: 54px; min-height: 54px; }
+.app-actions > button.grow-label { padding: 0 17px; }
+.app-actions > :is(button.grow-label, button.more-actions) svg { width: 21px; height: 21px; }
 .app-actions .row { gap: 12px; flex-wrap: nowrap; }
 .app-actions .row > button { flex: none; }
+/* On an app's page, the shield (and pin) before Play rather than after it. */
+.app-actions .pinned-action > :is(.blocked-mark, .unverified-mark, .pin-mark) { order: -1; }
 .app-actions .primary, .app-actions .wide { width: auto; min-width: 200px; }
 .app-actions .get-split { width: auto; }
 .app-actions .get-split > .get-more { width: 46px; min-width: 0; padding: 0; }
@@ -592,6 +672,7 @@ main.app-main { padding: 0 0 40px; }
 .runs-bar { display: flex; gap: 2px; height: 6px; margin-top: 10px; border-radius: 3px; overflow: hidden; }
 .runs-bar > span { min-width: 6px; }
 .runs-bar > .runs-positive { background: var(--green); }
+.runs-bar > .runs-minor { background: var(--minor); }
 .runs-bar > .runs-caution { background: var(--caution); }
 .runs-bar > .runs-negative { background: var(--danger); }
 /* More like this (discover.tsx), across the page's foot under both columns. */
@@ -632,13 +713,21 @@ main.app-main { padding: 0 0 40px; }
 /* The Saves tab: a place or a backup to a row, its buttons at the end. */
 .save-row { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 8px 12px; border-radius: 8px; background: var(--field); font-size: 13px; }
 .save-main { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+/* At a phone's width a row that's asking (Restore, Cancel) puts its buttons under the words, which would otherwise be squeezed to a word or two a line. */
+@media (max-width: 520px) {
+  .save-row:has(.save-button.primary) { flex-wrap: wrap; }
+  .save-row:has(.save-button.primary) .save-main { flex-basis: 100%; }
+}
 .save-path { overflow-wrap: anywhere; }
 .save-note { color: var(--muted); font-size: 12px; }
 .save-button { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 8px; background: var(--field-hover); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .save-button:hover:not(:disabled) { background: var(--line); }
+/* The one that confirms (Restore) stays the accent's colour under the pointer, and after a tap, which leaves a touchscreen's hover on it. */
+.save-button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .save-source, .save-said { margin: 0; }
 .save-said { font-size: 13px; }
 .save-said.error { color: var(--red-text); }
+.save-steps { padding-left: 20px; margin-top: 6px; display: grid; gap: 2px; }
 /* A backup that looks like more than saves: what it is and what to do, above Choose folder. */
 .save-look { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 8px; background: var(--field); }
 /* Settings, Cache (cache-page.tsx): a mode's storage warning, the room used, the folder and what's under way. */
@@ -689,6 +778,8 @@ main.app-main { padding: 0 0 40px; }
 .cloud-app-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .settings-pane button.save-button { padding: 4px 10px; border-radius: 8px; background: var(--field-hover); font-size: 12px; font-weight: 500; }
 .settings-pane button.save-button:hover:not(:disabled) { background: var(--line); }
+.settings-pane button.save-button.primary { background: var(--accent); }
+.settings-pane button.save-button.primary:hover:not(:disabled) { background: var(--accent-hover); }
 .settings-pane button.save-button.danger { color: var(--red-text); }
 /* Settings, Sync folder (sync-folder-page.tsx): the folder to a row, then an app to a row. */
 .sync-folder > :is(p, .save-row, .cloud-app-actions) { max-width: 760px; }
@@ -759,6 +850,45 @@ main.app-main { padding: 0 0 40px; }
   .app-columns { grid-template-columns: minmax(0, 1fr); }
   .app-hero { flex-direction: column; align-items: flex-start; gap: 14px; }
   .app-hero h1 { font-size: 28px; }
+}
+/*
+ * An app's page on a phone, where its top took most of the first screen: the icon small beside the name, not over it;
+ * what it is and what it's based on across the screen under them; its version one quiet line, not a box; and its
+ * buttons one row, the main one as wide as the room left, so More doesn't take a row to itself.
+ */
+@media (max-width: 600px) {
+  .app-page:not(.game-page) .backdrop-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 8px; align-items: center; padding-top: 10px; padding-bottom: 14px; }
+  .app-page:not(.game-page) .backdrop-inner > * { grid-column: 1 / -1; }
+  .app-page:not(.game-page) .back-link { justify-self: start; }
+  .app-page:not(.game-page) :is(.app-hero, .app-heading) { display: contents; }
+  .app-page:not(.game-page) .app-hero > .artwork { grid-column: 1; grid-row: 2; width: 60px; height: 60px; padding: 6px; border-radius: 12px; }
+  .app-page:not(.game-page) .app-heading > .eyebrow { grid-column: 2; grid-row: 2; align-self: end; font-size: 10px; letter-spacing: 1.4px; }
+  .app-page:not(.game-page) .app-heading > .app-title { grid-column: 2; grid-row: 2; align-self: center; }
+  .app-page:not(.game-page) .app-hero h1 { font-size: 24px; line-height: 1.2; margin: 0; }
+  .app-page:not(.game-page) .app-heading > :is(.app-tagline, .based-on) { grid-column: 1 / -1; }
+  .app-page:not(.game-page) .app-tagline { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; }
+  .app-page:not(.game-page) .app-hero .based-on { margin: -3px -5px; }
+  .app-page:not(.game-page) .app-version { grid-column: 1 / -1; gap: 4px 14px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; font-size: 13px; }
+  .app-page:not(.game-page) .app-version .muted { font-size: 13px; }
+  .app-page:not(.game-page) .app-main-actions { align-items: stretch; gap: 10px; margin-top: 4px; }
+  .app-page:not(.game-page) .app-actions { gap: 8px; }
+  .app-page:not(.game-page) .app-actions button, .app-page:not(.game-page) .app-actions .row > button { min-height: 44px; font-size: 15px; }
+  .app-page:not(.game-page) .app-actions > :is(.primary, .wide, .get-split, .row, .progress-row) { flex: 1 1 150px; min-width: 0; }
+  .app-page:not(.game-page) .app-actions > button:not(.primary, .own-copy-chip, .more-actions) { padding: 0 12px; }
+  .app-page:not(.game-page) .app-actions > button.more-actions { width: 44px; }
+  .app-page:not(.game-page) .app-actions .progress { flex: 1; width: auto; min-width: 0; height: 44px; }
+  .app-page:not(.game-page) .app-feedback-spot { margin-top: 2px; }
+  /* The top line in two rows at most: the way back, then the console and the game, whose name is cut short ("…") when it's long. */
+  .app-page:not(.game-page) .app-path { align-self: stretch; gap: 4px 12px; min-width: 0; }
+  .app-page:not(.game-page) .app-path .back-link { flex: 0 0 100%; min-width: 0; letter-spacing: 1.2px; text-align: left; }
+  .app-page:not(.game-page) .app-path .eyebrow { flex: none; }
+  .app-page:not(.game-page) .app-path-games { flex: 1 1 0; flex-wrap: nowrap; }
+  .app-page:not(.game-page) .app-path-games .game-chip { min-width: 0; max-width: 100%; }
+  .app-page:not(.game-page) .app-path-games :is(.ways-game, .game-chip:not(.ways-chip)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-page:not(.game-page) .app-path-games .ways-count { flex: none; }
+  /* What it is, under the name and over the version and the buttons (it comes last in the page's markup). */
+  .app-page:not(.game-page) :is(.app-version, .app-main-actions, .app-feedback-spot) { order: 1; }
+  .app-page:not(.game-page) .backdrop-inner > .app-tagline { margin: 0; }
 }
 
 /* Search: the results line, and the games that match above the apps (the website's CatalogPage). */
@@ -971,6 +1101,7 @@ main.app-main { padding: 0 0 40px; }
 .app-page .button.small { padding: 7px 12px; gap: 7px; }
 .app-page .text-button { padding: 8px 0; color: var(--link); font-size: 12px; }
 .app-page .positive { color: var(--green); }
+.app-page .minor { color: var(--minor); }
 .app-page .caution { color: var(--caution); }
 .app-page .negative { color: var(--danger); }
 .app-page textarea { font: inherit; }
@@ -1092,7 +1223,8 @@ main.app-main { padding: 0 0 40px; }
 .release-said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 24px; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 500; background: color-mix(in srgb, var(--field) 70%, var(--raised)); box-shadow: inset 0 0 0 1px var(--button); }
 .release-said > span { display: inline-flex; align-items: center; gap: 5px; }
 .release-said .said-runs { color: var(--green); }
-.release-said .said-issues { color: var(--caution); }
+.release-said .said-minor { color: var(--minor); }
+.release-said .said-major { color: var(--caution); }
 .release-said .said-broken { color: var(--danger); }
 .release-tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .release-tag.withdrawn { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent); }
@@ -1165,6 +1297,8 @@ button.download { width: 100%; text-align: left; }
 .share-prompt.compact { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px 16px; padding: 14px 18px; }
 .share-prompt.compact p { display: flex; align-items: center; gap: 8px; margin: 0; }
 .share-prompt.compact p svg { color: var(--green); flex-shrink: 0; }
+/* Update your notes, and Add another platform. */
+.share-prompt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .share-prompt > svg { color: var(--accent); margin-bottom: 4px; }
 .share-prompt h3 { font-size: 16px; }
 .share-prompt p { color: var(--text-3); font-size: 13px; margin: 0 0 8px; }
@@ -1265,6 +1399,34 @@ button.download { width: 100%; text-align: left; }
 .correction-reply { margin: 0; padding-left: 10px; border-left: 2px solid var(--line); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .correction-notice > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .correction-notice > div p { margin: 0; }
+/* Share your setup (share-setup-ui.tsx): the correction dialog's form, with a list of the player's files. */
+.share-setup-dialog { width: min(620px, 100%); }
+.share-setup-intro { margin: 0; }
+.share-setup-files { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.share-setup-file { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.share-setup-file-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.share-setup-file-head strong { min-width: 0; overflow-wrap: anywhere; }
+.share-setup-file-head .muted { flex: none; font-size: 13px; }
+.share-setup-dialog .share-setup-file-head .panel-close { display: grid; flex: none; width: 28px; height: 28px; min-height: 0; margin-left: auto; padding: 0; background: none; }
+.share-setup-dialog .share-setup-file-head .panel-close:hover { background: var(--field-hover); }
+.share-setup-ways { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.share-setup-ways label, .share-setup-credit { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+/* Its own sizes: opened from the Play row or the side panel, whose buttons are sized for them. */
+.share-setup-adds { display: flex; flex-wrap: wrap; gap: 10px; }
+.share-setup-dialog .share-setup-adds .button { display: inline-flex; flex: 1 1 180px; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 7px 12px; font-size: 13px; }
+.share-setup-reading { margin: 0; }
+/* Laid out as the correction panel it sits under, under its own name: that one is only there once the player has reported something. */
+.share-setup-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-block: 14px; }
+.share-setup-panel p { margin: 0; }
+.share-setup-panel .link-button { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.share-setup-prompt .row { align-items: center; gap: 14px; }
+.share-setup-prompt .button { display: inline-flex; flex: none; align-items: center; gap: 6px; white-space: nowrap; }
+.share-setup-prompt .link-button { flex: none; width: auto; padding: 0; background: none; }
+/* The apps with a Linux version now (linux-build-ui.tsx): each with its two answers beside its name, under it when narrow. */
+.linux-build-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.linux-build-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.linux-build-list strong { flex: 1 1 100%; overflow-wrap: anywhere; }
+.linux-build-list button { flex: 1 1 auto; }
 .correction-form .field { display: grid; gap: 6px; }
 .correction-form textarea { resize: vertical; }
 .correction-form .character-count { margin: -6px 0 0; }
@@ -1302,6 +1464,8 @@ button.download { width: 100%; text-align: left; }
 .release-pinned-line.differs svg { color: var(--unverified); }
 .release-pinned-line.blocked { color: var(--red-text); }
 .release-pinned-line.blocked svg { color: var(--danger); }
+/* In the version box at the top right: its own line there, at the right. */
+.app-version .release-pinned-line.early-line { flex-basis: 100%; justify-content: flex-end; margin: 0; font-size: 12px; text-align: right; }
 
 /* Library: playlist tabs with a menu, the Filters panel and its chips, and adding apps to playlists. */
 .playlist-tab { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
@@ -1441,13 +1605,15 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .game-copy-folder span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .game-copy-folder button.icon { flex: none; display: grid; place-items: center; padding: 4px; border: 0; background: none; color: var(--muted); }
 .game-copy-folder button.icon:hover, .game-copy-folder button.icon:focus-visible { color: var(--strong); }
-.game-copy-add { display: grid; gap: 6px; max-width: 360px; }
+/* Its one column no wider than the box: a long console name in the dropdown would otherwise widen it past the box's edge on a phone. */
+.game-copy-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 360px; }
 .own-copy-prompt .choices button { flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 14px; text-align: left; }
 .own-copy-prompt .choices button .muted { font-size: 12px; overflow-wrap: anywhere; }
 .own-copy-prompt .progress { margin: 10px 0; }
 .own-copy-problem { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--danger); border-radius: 8px; }
 .own-copy-problem p { margin: 0 0 4px; }
 .own-copy-path { overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+.own-copy-prompt .own-copy-picks { margin: -4px 0 14px; padding-left: 20px; overflow-wrap: anywhere; }
 .game-menu-new { margin: 2px 0 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; outline: 0; }
 .game-menu-new:focus { border-color: var(--accent); }
 .playlists { flex-wrap: nowrap; }
@@ -1532,6 +1698,7 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
  */
 .library-panelled { display: grid; grid-template-columns: clamp(200px, 18vw, 260px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
 .library-main { min-width: 0; }
+.library-unpanelled { display: contents; }
 .playlist-panel {
   position: sticky; top: -12px; display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 96px); margin-top: -12px; padding: 12px 6px 12px 0;
   overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent;
@@ -1712,23 +1879,31 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .card-preview { display: grid; grid-template-columns: max-content minmax(170px, 1fr); align-items: start; gap: 16px; }
 .card-preview > :only-child { grid-column: 1 / -1; }
 .card-sample { pointer-events: none; }
-.card-sample .entry-card { zoom: 0.8; }
-.card-sample .entry-card.box { width: 200px; }
-.card-sample .entry-card.wide { width: 300px; }
+.card-sample > .entry-card { zoom: 0.8; }
+.card-sample > .entry-card.box { width: 200px; }
+.card-sample > .entry-card.wide { width: 300px; }
 .settings-section > .card-options { max-width: 460px; }
 /* A phone: smaller still, which leaves the boxes room in the panel; a phone's wide cards are narrower too. */
 @media (max-width: 520px) {
   .card-preview { grid-template-columns: max-content minmax(150px, 1fr); gap: 10px; }
-  .card-sample .entry-card { zoom: 0.62; }
-  .card-sample .entry-card.wide { width: 250px; }
+  .card-sample > .entry-card { zoom: 0.62; }
+  .card-sample > .entry-card.wide { width: 250px; }
+}
+/* A phone 360px wide, Wide art: the card at 250px left its boxes less than their 150px, and the panel scrolled sideways with its switches cut off. */
+@media (max-width: 400px) {
+  .card-sample > .entry-card.wide { width: 200px; }
+}
+/* The narrowest phones (320px): no room for the card beside its boxes, so the boxes go under it. */
+@media (max-width: 359px) {
+  .card-preview { grid-template-columns: minmax(0, 1fr); }
 }
 /* A short window: as much of the card in sight as there's room for. */
 @media (max-height: 720px) {
-  .card-sample .entry-card { zoom: 0.62; }
+  .card-sample > .entry-card { zoom: 0.62; }
 }
 .view-choice { display: grid; gap: 6px; }
 /* The card size slider, between a small card's picture and a large one's. */
-.card-size { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--field); color: var(--muted); }
+.card-size { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: var(--muted); }
 .card-size input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .view-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
 .segmented { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--field); }
@@ -1741,7 +1916,9 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .view-options .segmented button[aria-pressed="true"] { background: var(--segment-on); color: var(--strong); box-shadow: 0 1px 3px var(--card-shadow), inset 0 0 0 1px var(--line-strong); }
 .view-options .toggle { color: var(--text-2); }
 .view-options .toggle:has(input:disabled) { opacity: 0.55; }
-.settings-section { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.settings-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+/* Nothing in Settings wider than the box it's in, however narrow the window: a dropdown as wide as its longest choice or a field shrinks rather than spilling past the box's right edge. */
+.settings-pane :is(select, input:not([type="checkbox"], [type="radio"])) { min-width: 0; max-width: 100%; }
 .settings-section h3 { font-size: 16px; }
 /*
  * The settings themselves, set in a little from their headings and in a darker grey, the headings staying white:
@@ -1925,9 +2102,14 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 /* A library card's line about this computer's copy; an app that isn't installed is greyed until pointed at. */
 .card-status [data-state="update"] { color: var(--link); font-weight: 600; }
 .card-status [data-state="ready"] { color: var(--green); }
-/* Another card in the library (one installed here but not in it) that isn't installed: dimmed. A library card's picture stays as it is. */
-.library-grid .entry-card:not(.library-tile):has([data-state="missing"]) .card-cover > :first-child { filter: grayscale(0.7); opacity: 0.6; transition: filter 0.2s, opacity 0.2s; }
-:where(:root:not([data-navigating])) .library-grid .entry-card:not(.library-tile):has([data-state="missing"]):hover .card-cover > :is(.artwork, .box-fallback):first-child, .library-grid .entry-card:not(.library-tile):has([data-state="missing"])[data-focus] .card-cover > :first-child { filter: none; opacity: 1; }
+/*
+ * Another card in the library (one installed here but not in it) that isn't installed: dimmed. A library card's picture stays as it is.
+ * The picture by its class, not a bare :first-child: after a :has(), a rule ending on anything (no class or tag) had
+ * the webview restyle the whole page whenever anything was added or taken away, or :has() matched anew
+ * (docs/ui-performance.md).
+ */
+.library-grid .entry-card:not(.library-tile):has([data-state="missing"]) .card-cover > :is(.artwork, .box-fallback, .card-art):first-child { filter: grayscale(0.7); opacity: 0.6; transition: filter 0.2s, opacity 0.2s; }
+:where(:root:not([data-navigating])) .library-grid .entry-card:not(.library-tile):has([data-state="missing"]):hover .card-cover > :is(.artwork, .box-fallback):first-child, .library-grid .entry-card:not(.library-tile):has([data-state="missing"])[data-focus] .card-cover > :is(.artwork, .box-fallback, .card-art):first-child { filter: none; opacity: 1; }
 
 /* Continue playing: the app played last, on its art, at the top of the library. */
 .continue { margin-bottom: 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
@@ -1996,7 +2178,7 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
  * filter faded in on the picture, which redrew two cards with each step of a d-pad held down a long library.
  */
 .library-tile .card-cover::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
-:where(:root:not([data-navigating])) .library-tile:hover .card-cover::after, .library-tile[data-focus] .card-cover::after { opacity: 0.58; }
+:where(:root:not([data-navigating])) .library-tile:hover .card-cover::after, .library-tile[data-focus] .card-cover::after { opacity: var(--hover-shade, 0.58); }
 .library-tile .card-body {
   position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 1px; padding: 9px 12px 10px;
   /* A band behind the names: enough to read them over busy box art and covers, with the art still showing through. A
@@ -2007,12 +2189,12 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .layout-grid.no-names .library-tile .card-body { display: block; padding: 24px 10px 10px; background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.45)); backdrop-filter: none; border: 0; }
 .layout-grid:is(.image-box, .image-icon) .library-tile .card-body { padding: 9px 12px 10px; }
 /* Icon cards: the icon whole above the names, which have their own space under it, rather than over its foot. */
-.layout-grid.image-icon:not(.no-names) .library-tile .card-open { display: flex; flex-direction: column; flex: 1; background: var(--field); transition: background 0.15s; }
-.layout-grid.image-icon:not(.no-names) .library-tile .card-cover { aspect-ratio: 4 / 3; }
-.layout-grid.image-icon:not(.no-names) .library-tile .card-art.icon img { width: 76%; height: 76%; min-height: 0; }
-.layout-grid.image-icon:not(.no-names) .library-tile .card-body { position: static; flex: 1; align-content: start; }
+.layout-grid.image-icon:not(.no-names, .names-inside) .library-tile .card-open { display: flex; flex-direction: column; flex: 1; background: var(--field); transition: background 0.15s; }
+/* The icon fills its square, edge to edge, rather than sitting small in a frame of the card's colour (issue 593). */
+.layout-grid.image-icon .library-tile .card-art.icon img { width: 100%; height: 100%; min-height: 0; filter: none; }
+.layout-grid.image-icon:not(.no-names, .names-inside) .library-tile .card-body { position: static; flex: 1; align-content: start; }
 /* Dims with the icon on hover, as brightness(0.42) does to it. */
-:where(:root:not([data-navigating])) .layout-grid.image-icon:not(.no-names) .library-tile:hover .card-open, .layout-grid.image-icon:not(.no-names) .library-tile[data-focus] .card-open { background: color-mix(in srgb, var(--field) 42%, #000); }
+:where(:root:not([data-navigating])) .layout-grid.image-icon:not(.no-names, .names-inside) .library-tile:hover .card-open, .layout-grid.image-icon:not(.no-names, .names-inside) .library-tile[data-focus] .card-open { background: color-mix(in srgb, var(--field) 42%, #000); }
 .layout-grid .library-tile .card-body > .tile-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
 /* The details picked (view.ts): tags, AI label and platforms in small capitals over the name; a line each under it. */
 .layout-grid .library-tile .card-body > .tile-tags { display: flex; align-items: center; gap: 6px; min-width: 0; height: 16px; color: rgb(255 255 255 / 0.7); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -2030,9 +2212,8 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
  * Unless the player turned it off (the View menu's Grey out apps that aren't installed).
  */
 .grey-uninstalled .library-tile[data-installed="false"] :is(.card-art, .artwork) { opacity: 0.55; filter: grayscale(0.7); }
-.layout-grid.grey-uninstalled.image-icon:not(.no-names) .library-tile[data-installed="false"]:not(:hover) .card-open { background: color-mix(in srgb, var(--field) 60%, var(--bg)); }
-/* A pointer on it shows it in its colours again, ready to Get. */
-:where(:root:not([data-navigating])) .grey-uninstalled .library-tile[data-installed="false"]:hover :is(.card-art, .artwork) { opacity: 1; filter: none; }
+.layout-grid.grey-uninstalled.image-icon:not(.no-names, .names-inside) .library-tile[data-installed="false"]:not(:hover) .card-open { background: color-mix(in srgb, var(--field) 60%, var(--bg)); }
+/* Hover keeps an uninstalled app greyed: its shade darkens the grey picture, with no colour at any point. */
 .tile-mark { flex-shrink: 0; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)); }
 span.tile-mark { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / 0.4); }
 .tile-mark[data-copy="update"] { color: #6fd0ff; }
@@ -2092,33 +2273,39 @@ span.tile-mark[data-copy="failed"] { background: #ff6b6b; }
 /* The names make room for Play beside them. */
 :where(:root:not([data-navigating])) .library-tile[data-round]:hover .card-body, .library-tile[data-round][data-focus] .card-body { padding-right: 76px; }
 :where(:root:not([data-navigating])) .size-small .library-tile[data-round]:hover .card-body, .size-small .library-tile[data-round][data-focus] .card-body { padding-right: 62px; }
-/* An icon card's round Play says its word to a screen reader only; Update is with the small buttons at its top. */
+/*
+ * Icon cards with their names under the icon: what hover shows (Play as a bar at its foot, as on box art and cover
+ * cards) on the icon alone, which is square, as tall as the card is wide; so the names keep their width, and a cut
+ * name scrolls in it.
+ */
+.layout-grid.image-icon:not(.no-names, .names-inside) .library-tile .tile-overlay { bottom: auto; height: 100cqi; }
+/* A round Play says its word to a screen reader only; Update is with the small buttons at its top. */
 .tile-play .tile-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tile-main .tile-update { display: none; }
 /*
- * Box art and Cover cards: Play (or Get) as a bar along the foot of the art, with its word, and Update to its version
+ * Box art, Cover and Icon cards: Play (or Get) as a bar along the foot of the art, with its word, and Update to its version
  * under it when there's one, as TV mode's cards have them, in place of the small Update button at the top. On a narrow
  * card, Update's word alone.
  */
-.layout-grid:not(.image-icon) .library-tile .tile-icon-update { display: none; }
-.layout-grid:not(.image-icon) .library-tile:not([data-busy], [data-withdrawn]) .tile-main { left: 10px; display: grid; gap: 8px; }
-.layout-grid:not(.image-icon) .library-tile :is(.tile-play, .tile-main .tile-update) {
+.layout-grid .library-tile .tile-icon-update { display: none; }
+.layout-grid .library-tile:not([data-busy], [data-withdrawn]) .tile-main { left: 10px; display: grid; gap: 8px; }
+.layout-grid .library-tile :is(.tile-play, .tile-main .tile-update) {
   display: flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-width: 0; height: 40px; padding: 0 12px; border-radius: 8px;
   box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font-size: 14px; font-weight: 600;
 }
-.layout-grid:not(.image-icon) .library-tile .tile-play svg { width: 16px; height: 16px; margin: 0; flex-shrink: 0; fill: none; }
-.layout-grid:not(.image-icon) .library-tile :is(.tile-play, .tile-update) .tile-label { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; white-space: nowrap; text-overflow: ellipsis; }
-.layout-grid:not(.image-icon) .library-tile .tile-main .tile-update { padding: 0 10px; color: var(--strong); background: var(--field); font-size: 13px; }
-.layout-grid:not(.image-icon) .library-tile .tile-main .tile-update:is(:hover, :focus-visible) { background: var(--field-hover); }
+.layout-grid .library-tile .tile-play svg { width: 16px; height: 16px; margin: 0; flex-shrink: 0; fill: none; }
+.layout-grid .library-tile :is(.tile-play, .tile-update) .tile-label { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; white-space: nowrap; text-overflow: ellipsis; }
+.layout-grid .library-tile .tile-main .tile-update { padding: 0 10px; color: var(--strong); background: var(--field); font-size: 13px; }
+.layout-grid .library-tile .tile-main .tile-update:is(:hover, :focus-visible) { background: var(--field-hover); }
 .tile-update .tile-label-short { display: none; }
-.layout-grid.size-small:not(.image-icon) .library-tile :is(.tile-play, .tile-update) { height: 36px; font-size: 13px; }
+.layout-grid.size-small .library-tile :is(.tile-play, .tile-update) { height: 36px; font-size: 13px; }
 @container library-tile (max-width: 160px) {
-  .layout-grid:not(.image-icon) .library-tile .tile-update .tile-label-long { display: none; }
-  .layout-grid:not(.image-icon) .library-tile .tile-update .tile-label-short { display: inline; }
+  .layout-grid .library-tile .tile-update .tile-label-long { display: none; }
+  .layout-grid .library-tile .tile-update .tile-label-short { display: inline; }
 }
 /* What's installed and verified stops above both. */
-.layout-grid:not(.image-icon) .library-tile[data-copy="update"] .tile-overlay { padding-bottom: 106px; }
-:where(:root:not([data-navigating])) .layout-grid:not(.image-icon) .library-tile[data-round]:hover .card-body, .layout-grid:not(.image-icon) .library-tile[data-round][data-focus] .card-body { padding-right: 12px; }
+.layout-grid .library-tile[data-copy="update"] .tile-overlay { padding-bottom: 106px; }
+:where(:root:not([data-navigating])) .layout-grid .library-tile[data-round]:hover .card-body, .layout-grid .library-tile[data-round][data-focus] .card-body { padding-right: 12px; }
 /* A withdrawn release: hover or focus says why, with the way off it and Play anyway in place of Play. */
 .tile-mark[data-copy="withdrawn"] { color: #ff8a80; }
 /* Withdrawn: the badge has the top left, so why goes under the buttons, and the way off it fills the foot in place of the names. */
@@ -2152,9 +2339,9 @@ span.tile-mark[data-copy="failed"] { background: #ff6b6b; }
  */
 .tile-get-split { position: relative; display: block; }
 .tile-get-split > .tile-get-more { position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--raised); }
-.layout-grid:not(.image-icon) .tile-get-split { display: flex; min-width: 0; border-radius: 8px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); }
-.layout-grid:not(.image-icon) .library-tile .tile-get-split > .tile-get { flex: 1; border-radius: 8px 0 0 8px; box-shadow: none; }
-.layout-grid:not(.image-icon) .tile-get-split > .tile-get-more { position: static; width: 34px; height: auto; border: 0; border-left: 1px solid rgb(0 0 0 / 0.25); border-radius: 0 8px 8px 0; }
+.layout-grid .tile-get-split { display: flex; min-width: 0; border-radius: 8px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); }
+.layout-grid .library-tile .tile-get-split > .tile-get { flex: 1; border-radius: 8px 0 0 8px; box-shadow: none; }
+.layout-grid .tile-get-split > .tile-get-more { position: static; width: 34px; height: auto; border: 0; border-left: 1px solid rgb(0 0 0 / 0.25); border-radius: 0 8px 8px 0; }
 /* Get's own choices, over the other versions: which build, and Get's button for the newest verified of it. */
 .get-choices { display: grid; gap: 12px; margin-bottom: 16px; }
 .get-choices .segmented button {
@@ -2187,42 +2374,41 @@ body:has(.overlay) .shell > main { overflow: hidden; scrollbar-gutter: stable; }
  * in a band over it; and what hover or focus shows (the facts, the buttons, Play) on the art alone, so nothing covers
  * the names. The names keep a set height, two lines, so the art ends at the same place on every card.
  */
-.layout-grid:not(.no-names, .image-icon) .library-tile { --tile-names: calc(36px + 18px * var(--tile-lines, 1)); overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
-:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon) .library-tile:hover, .layout-grid:not(.no-names, .image-icon) .library-tile:is(:focus-within, [data-focus]) { border-color: transparent; box-shadow: none; }
-.layout-grid:not(.no-names, .image-icon) .library-tile .card-cover { border: 1px solid var(--ql-card-line); border-radius: var(--radius-8); box-shadow: 0 10px 24px var(--ql-card-shadow); }
-:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon) .library-tile:hover .card-cover, .layout-grid:not(.no-names, .image-icon) .library-tile[data-focus] .card-cover { border-color: var(--ql-accent); box-shadow: 0 18px 36px var(--ql-card-shadow), 0 0 0 1px var(--ql-accent); }
-.layout-grid:not(.no-names, .image-icon) .library-tile .card-body { position: static; height: var(--tile-names); padding: 10px 2px 0; align-content: start; background: none; border: 0; }
-.layout-grid:not(.no-names, .image-icon) .library-tile .card-title { color: var(--strong); font-size: var(--size-14); font-weight: 600; text-shadow: none; }
-.layout-grid:not(.no-names, .image-icon) .library-tile .card-body > .card-subtitle { color: var(--muted); font-size: var(--size-12); text-shadow: none; }
-.layout-grid:not(.no-names, .image-icon) .library-tile .card-body > .tile-line { color: var(--muted); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile { --tile-names: calc(36px + 18px * var(--tile-lines, 1)); overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile:hover, .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile:is(:focus-within, [data-focus]) { border-color: transparent; box-shadow: none; }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .card-cover { border: 1px solid var(--ql-card-line); border-radius: var(--radius-8); box-shadow: 0 10px 24px var(--ql-card-shadow); }
+:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile:hover .card-cover, .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-focus] .card-cover { border-color: var(--ql-accent); box-shadow: 0 18px 36px var(--ql-card-shadow), 0 0 0 1px var(--ql-accent); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .card-body { position: static; height: var(--tile-names); padding: 10px 2px 0; align-content: start; background: none; border: 0; }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .card-title { color: var(--strong); font-size: var(--size-14); font-weight: 600; text-shadow: none; }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .card-body > .card-subtitle { color: var(--muted); font-size: var(--size-12); text-shadow: none; }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .card-body > .tile-line { color: var(--muted); }
 /* The update there is to the version under the name, in the update mark's colour. */
-.layout-grid .library-tile .card-body > .tile-line.tile-version-update, .layout-grid:not(.no-names, .image-icon) .library-tile .card-body > .tile-line.tile-version-update { color: var(--accent); font-weight: 600; }
-.layout-grid:not(.no-names, .image-icon) .library-tile .tile-tags { color: var(--ql-card-kind); }
-.layout-grid:not(.no-names, .image-icon) .library-tile .tile-mark { filter: none; }
-.layout-grid:not(.no-names, .image-icon) .library-tile .tile-mark[data-copy="missing"] { color: var(--muted); }
-.layout-grid:not(.no-names, .image-icon) .library-tile .tile-mark[data-copy="update"] { color: var(--accent); }
-.layout-grid:not(.no-names, .image-icon) .library-tile .tile-mark[data-copy="pinned"] { color: var(--muted); }
-.layout-grid:not(.no-names, .image-icon) .library-tile .tile-mark[data-copy="listed"] { color: var(--accent); }
-.layout-grid:not(.no-names, .image-icon) .library-tile .tile-overlay { bottom: var(--tile-names); }
+.layout-grid .library-tile .card-body > .tile-line.tile-version-update, .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .card-body > .tile-line.tile-version-update { color: var(--accent); font-weight: 600; }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .tile-tags { color: var(--ql-card-kind); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .tile-mark { filter: none; }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .tile-mark[data-copy="missing"] { color: var(--muted); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .tile-mark[data-copy="update"] { color: var(--accent); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .tile-mark[data-copy="pinned"] { color: var(--muted); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .tile-mark[data-copy="listed"] { color: var(--accent); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile .tile-overlay { bottom: var(--tile-names); }
 /*
  * Long names on more lines (view.ts's wrapNames): the names take the room they need, at least the set height, and a
  * row's art still starts level, its names under it. The lines picked under the names (what players said, the version)
- * go to the card's foot, which is the row's, so they line up across it as Browse's do. What hover shows sits on the
+ * follow straight on from the name, so a short name leaves no gap above them. What hover shows sits on the
  * art alone, as tall as the art is, not up from the foot of names of a height of their own.
  */
-.layout-grid.wrap-names:not(.no-names, .image-icon) .library-tile { display: flex; flex-direction: column; }
-.layout-grid.wrap-names:not(.no-names, .image-icon) .library-tile .card-open { flex: 1; display: flex; flex-direction: column; }
-.layout-grid.wrap-names:not(.no-names, .image-icon) .library-tile .card-body { flex: 1; display: flex; flex-direction: column; gap: 1px; height: auto; min-height: var(--tile-names); padding-bottom: 6px; }
-.layout-grid.wrap-names:not(.no-names, .image-icon) .library-tile .card-body > :not(.tile-line) + .tile-line { margin-top: auto; padding-top: 3px; }
-/* A blank line (no update, say) still a line's height, so the ones over it line up with a card that has it. */
-.layout-grid.wrap-names:not(.no-names, .image-icon) .library-tile .card-body > .tile-line:empty::before { content: "\a0"; }
+.layout-grid.wrap-names:not(.no-names, .image-icon, .names-inside) .library-tile { display: flex; flex-direction: column; }
+.layout-grid.wrap-names:not(.no-names, .image-icon, .names-inside) .library-tile .card-open { flex: 1; display: flex; flex-direction: column; }
+.layout-grid.wrap-names:not(.no-names, .image-icon, .names-inside) .library-tile .card-body { flex: 1; display: flex; flex-direction: column; gap: 1px; height: auto; min-height: var(--tile-names); padding-bottom: 6px; }
+/* The lines under the name (Installed, say) straight after it, not pushed to the foot: no gap under a short name. */
+.layout-grid.wrap-names:not(.no-names, .image-icon, .names-inside) .library-tile .card-body > :not(.tile-line) + .tile-line { padding-top: 3px; }
 .layout-grid.wrap-names.image-box:not(.no-names) .library-tile .tile-overlay { bottom: auto; aspect-ratio: 2 / 3; }
 .layout-grid.wrap-names.image-cover:not(.no-names) .library-tile .tile-overlay { bottom: auto; height: calc(var(--cover-h) * var(--card-scale, 1)); }
 .layout-grid.wrap-names .library-tile .tile-name { align-items: flex-start; }
-.layout-grid.size-small:not(.no-names, .image-icon) .library-tile .card-title { font-size: var(--size-13); }
-.layout-grid.size-large:not(.no-names, .image-icon) .library-tile .card-title { font-size: 16px; }
-:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon) .library-tile[data-round]:hover .card-body, .layout-grid:not(.no-names, .image-icon) .library-tile[data-round][data-focus] .card-body { padding-right: 2px; }
-:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon) .library-tile[data-withdrawn]:hover .card-body, .layout-grid:not(.no-names, .image-icon) .library-tile[data-withdrawn][data-focus] .card-body { visibility: visible; }
+.layout-grid.size-small:not(.no-names, .image-icon, .names-inside) .library-tile .card-title { font-size: var(--size-13); }
+.layout-grid.size-large:not(.no-names, .image-icon, .names-inside) .library-tile .card-title { font-size: 16px; }
+:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-round]:hover .card-body, .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-round][data-focus] .card-body { padding-right: 2px; }
+:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-withdrawn]:hover .card-body, .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-withdrawn][data-focus] .card-body { visibility: visible; }
 /* A game's card: how many ports it has, in the art's corner, over the shade hover puts on the art. */
 .tile-count {
   position: absolute; top: 8px; right: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 7px; border-radius: 999px;
@@ -2256,6 +2442,18 @@ body:has(.overlay) .shell > main { overflow: hidden; scrollbar-gutter: stable; }
 .app-hero .ways-pill:hover, .app-hero .ways-pill:focus-visible { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--strong); }
 .app-hero .ways-pill[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
 .app-hero .ways-pill[aria-expanded="true"] .ways-chevron { transform: rotate(180deg); }
+/* Short: its icon and how many. Under the pointer (or open), the whole of it, opening out. */
+.app-hero .ways-pill .ways-full { display: inline-block; max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; transition: max-width 0.25s ease, opacity 0.2s ease; }
+.app-hero .ways-pill:is(:hover, :focus-visible, [aria-expanded="true"]) .ways-short { display: none; }
+.app-hero .ways-pill:is(:hover, :focus-visible, [aria-expanded="true"]) .ways-full { max-width: 200px; opacity: 1; }
+/* Dark and frosted, as a library card's ports button. */
+/* The game's name and, after it, the stack's icon and how many ways to play it, in one button. */
+.app-hero .ways-chip { display: inline-flex; align-items: center; gap: 8px; }
+.app-hero .ways-chip .ways-count { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 700; }
+.app-hero .ways-chip:is(:hover, :focus-visible, [aria-expanded="true"]) .ways-count { color: inherit; }
+.ways-panel .ways-all .port-open { justify-content: space-between; }
+.app-hero .ways-pill { height: 30px; padding: 0 9px; gap: 5px; border: 0; border-radius: 8px; color: #fff; background: rgb(0 0 0 / 0.38); backdrop-filter: blur(5px); font-size: 13px; font-weight: 700; }
+.app-hero .ways-pill:is(:hover, :focus-visible), .app-hero .ways-pill[aria-expanded="true"] { color: #fff; background: rgb(0 0 0 / 0.65); }
 .menu.ways-panel { width: 560px; padding: 8px; }
 .way-row[data-current] { background: var(--field); }
 .way-row[data-top] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
@@ -2371,6 +2569,7 @@ body:has(.overlay) .shell > main { overflow: hidden; scrollbar-gutter: stable; }
 .playlist-icon .card-art img, .icon-choice .card-art img { width: 100%; height: 100%; object-fit: contain; filter: none; }
 .playlist-icon .card-art-blur, .icon-choice .card-art-blur { display: none; }
 .playlist-icon svg { width: 14px; height: 14px; margin: auto; }
+.playlist-filters { margin: 0; }
 .playlist-words { min-width: 200px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .icon-choice { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
 .icon-choice [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -2556,6 +2755,12 @@ main:has(> div:not([hidden]) > .kept-screen > .kept-box > .library-split) > div 
 .play-stats dt { color: var(--text-3); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .play-stats dd { margin: 0; color: var(--text-2); font-size: 14px; }
 .sidebar-filters-foot { gap: 10px; }
+/* Group by in the List layout's filters: a button the height of the Sort select beside it. Its 100% height (made to fill the
+   grid's search row) took the whole wrapped row here, so its hover covered the line under it and pushed Expand/Collapse groups
+   down onto Save as playlist. */
+.sidebar-filters button.group-by-button { height: 30px; min-height: 30px; padding: 0 8px; }
+/* Sections and Expand/Collapse groups over their own row, Group by under them, however long the grouping's name or narrow the list. */
+.sidebar-sections-head { display: flex; flex-basis: 100%; align-items: center; justify-content: space-between; margin: -6px -4px -4px 0; }
 /* Back to top: over the bottom corner of a long page, under any dialog. */
 .back-to-top {
   position: fixed; right: var(--gutter); bottom: calc(24px + var(--pad-hints, env(safe-area-inset-bottom, 0px))); z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
@@ -2746,6 +2951,7 @@ main:has(> div:not([hidden]) > .kept-screen > .kept-box > .library-split) > div 
   margin: 0; padding: 10px 14px; border-width: 0 0 1px; border-radius: 0;
 }
 
+
 /*
  * Beside a grid sorted by name (letter-index.tsx): its letters down its right, staying in sight as it scrolls, the
  * focused app's in the accent; and the letter the triggers came to, large for a moment in the middle of the screen.
@@ -2850,6 +3056,7 @@ main:has(> div:not([hidden]) > .kept-screen > .kept-box > .library-split) > div 
   border: 1px solid var(--line-strong); border-radius: 12px; background: var(--raised); color: var(--strong); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
 }
 body:has(.tick-bar) .toast { bottom: calc(92px + var(--pad-hints, env(safe-area-inset-bottom, 0px))); }
+body:has(.tick-bar) .port-prepare-aside { bottom: calc(92px + var(--pad-hints, env(safe-area-inset-bottom, 0px))); }
 /* Room under the last row of cards, so the bar doesn't cover them; the Sidebar layout's list scrolls in its own box. */
 main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 .tick-space { height: 84px; }
@@ -3054,7 +3261,7 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 .settings-section[data-folded="true"] > h3[role="button"]::after { margin-top: 0; transform: rotate(-45deg); }
 .settings-section > h3[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 .settings-section[data-folded] > :not(h3) { transition: opacity 0.18s ease, display 0.18s allow-discrete; }
-.settings-section[data-folded="true"] > :not(h3) { opacity: 0; display: none; }
+.settings-section[data-folded="true"]:not([data-side-open]) > :not(h3) { opacity: 0; display: none; }
 @starting-style { .settings-section[data-folded="false"] > :not(h3) { opacity: 0; } }
 /* A part's heading lit the dark blue the settings' rows are under the pointer, rounded, out past its sides as they are. */
 .settings-section > h3[role="button"] { position: relative; isolation: isolate; }
@@ -3065,8 +3272,6 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 /* A folded part: no line under its heading, nothing being under it. */
 .settings-pane .settings-section[data-folded="true"] > h3 { border-bottom-color: transparent; }
 .settings-pane .settings-section > h3 { transition: border-color 0.18s ease; }
-/* Library cards' preview (library-view.tsx): one card, as wide as the library's are at this card size. */
-.library-card-sample .library-grid { width: calc(var(--card-min) * var(--card-scale, 1)); max-width: 100%; margin: 0; padding: 0; }
 /*
  * An open part (with a heading) in Settings: a very faint grey rounded box round all of it, heading and settings, out
  * past its sides by as much as it's padded, so nothing in it moves; none while it's folded.
@@ -3211,33 +3416,33 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
  * View options (the library's and Discover's View menus), as Settings' rows: each option lit a dark blue under the
  * pointer, rounded; a tickbox a switch at the row's right end, its knob white; an option that's off a little dimmer.
  */
-.menu.view-panel .view-options { gap: 6px; }
-.menu.view-panel .view-options :is(.toggle, .view-choice) { margin: 0 -8px; padding: 8px; border-radius: 8px; transition: background-color 0.06s, color 0.15s; }
-.menu.view-panel .view-options :is(.toggle, .view-choice):hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.menu.view-panel .view-options .toggle { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; color: var(--strong); }
-.menu.view-panel .view-options .toggle:has(> input[type="checkbox"]:not(:checked)) { color: color-mix(in srgb, var(--text-2) 55%, transparent); }
-.menu.view-panel .view-options .toggle > input[type="checkbox"] {
+:is(.menu.view-panel, .settings-pane) .view-options { gap: 6px; }
+:is(.menu.view-panel, .settings-pane) .view-options :is(.toggle, .view-choice) { margin: 0 -8px; padding: 8px; border-radius: 8px; transition: background-color 0.06s, color 0.15s; }
+:is(.menu.view-panel, .settings-pane) .view-options :is(.toggle, .view-choice):hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is(.menu.view-panel, .settings-pane) .view-options .toggle { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; color: var(--strong); }
+:is(.menu.view-panel, .settings-pane) .view-options .toggle:has(> input[type="checkbox"]:not(:checked)) { color: color-mix(in srgb, var(--text-2) 55%, transparent); }
+:is(.menu.view-panel, .settings-pane) .view-options .toggle > input[type="checkbox"] {
   appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px; cursor: pointer;
   background: radial-gradient(circle, #fff 6px, transparent 6.5px) no-repeat left center / 20px 20px, var(--line-strong);
   transition: background-position 0.15s ease, background-color 0.15s ease;
 }
-.menu.view-panel .view-options .toggle > input[type="checkbox"]:checked { background-position: right center; background-color: color-mix(in srgb, var(--accent) 85%, #000); }
-.menu.view-panel .view-options .toggle > input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.menu.view-panel, .settings-pane) .view-options .toggle > input[type="checkbox"]:checked { background-position: right center; background-color: color-mix(in srgb, var(--accent) 85%, #000); }
+:is(.menu.view-panel, .settings-pane) .view-options .toggle > input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* A group of switches (what the cards show) isn't lit as a whole: each switch in it is. */
-.menu.view-panel .view-options .view-choice:has(.toggle):hover { background: none; }
-.menu.view-panel .view-options .view-choice .toggle { margin: 0 -8px; }
+:is(.menu.view-panel, .settings-pane) .view-options .view-choice:has(.toggle):hover { background: none; }
+:is(.menu.view-panel, .settings-pane) .view-options .view-choice .toggle { margin: 0 -8px; }
 
 /*
  * View options' Layout box (library-view.tsx): Grid or List, under it the cards' picture, then their size, all in one
  * box that lights as one; what's inside isn't a box of its own.
  */
 .view-choice.layout-group { gap: 8px; }
-.menu.view-panel .view-options .layout-group .view-choice, .view-choice.layout-group .view-choice { margin: 0; padding: 0; background: none !important; }
+:is(.menu.view-panel, .settings-pane) .view-options .layout-group .view-choice, .view-choice.layout-group .view-choice { margin: 0; padding: 0; background: none !important; }
 /* Its card size slider without its "Card size" label (still named for a screen reader by the slider's own). */
 .view-choice.layout-group .view-choice > .view-label { display: none; }
 
 /* View options: a line between its groups, and an option's icon before its name. */
-.view-options > hr.view-divider { margin: 2px 0; border: 0; border-top: 1px solid var(--line); }
+.view-options > hr.view-divider, .view-section-body > hr.view-divider { margin: 2px 0; border: 0; border-top: 1px solid var(--line); }
 .view-options .toggle-text { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
 .view-options .toggle-text > svg { flex: none; color: var(--muted); }
 
@@ -3250,14 +3455,14 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 .view-options-split > .view-options { min-width: 0; }
 .view-options-split > .view-side { width: 280px; padding-left: 14px; border-left: 1px solid var(--line); animation: view-side-in 0.14s ease-out; }
 @keyframes view-side-in { from { opacity: 0; transform: translateX(-6px); } }
-.menu.view-panel .view-options button.view-submenu {
+:is(.menu.view-panel, .settings-pane) .view-options button.view-submenu {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 8px;
   border: 0; border-radius: 8px; background: none; color: var(--strong); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
   transition: background-color 0.06s;
 }
-.menu.view-panel .view-options button.view-submenu:hover, .menu.view-panel .view-options button.view-submenu.open { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.menu.view-panel .view-options button.view-submenu > svg { color: var(--muted); transition: transform 0.15s ease; }
-.menu.view-panel .view-options button.view-submenu.open > svg { transform: translateX(2px); color: var(--accent); }
+:is(.menu.view-panel, .settings-pane) .view-options button.view-submenu:hover, :is(.menu.view-panel, .settings-pane) .view-options button.view-submenu.open { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+:is(.menu.view-panel, .settings-pane) .view-options button.view-submenu > svg { color: var(--muted); transition: transform 0.15s ease; }
+:is(.menu.view-panel, .settings-pane) .view-options button.view-submenu.open > svg { transform: translateX(2px); color: var(--accent); }
 .view-options fieldset.view-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 6px; transition: opacity 0.15s ease; }
 .view-options fieldset.view-fieldset:disabled { opacity: 0.4; }
 
@@ -3312,7 +3517,7 @@ button.group-by-button.on, button.group-by-button.on > svg { color: var(--link);
  * rows, larger names and icons.
  */
 .settings-page[data-side-by-side] .settings-columns { margin-left: calc(16px - var(--gutter)); }
-.settings-page[data-side-by-side] .settings-side { flex-basis: 300px; }
+.settings-page[data-side-by-side] .settings-side { flex-basis: 240px; }
 .settings-page[data-side-by-side] .settings-nav { gap: 4px; }
 .settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all) { gap: 14px; padding: 13px 16px; border-radius: 10px; font-size: 15px; }
 .settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all) > svg:first-child { width: 20px; height: 20px; }
@@ -3352,9 +3557,9 @@ button.group-by-button.on, button.group-by-button.on > svg { color: var(--link);
 /* Light theme: a setting under the pointer (its row or its description) gets its darkest name, as dark mode's lightens. */
 :root[data-theme="light"] .settings-page .settings-pane :is(.toggle, .ql-field):not(:has(> input:disabled)):is(:hover, :has(+ p.muted:hover)) { color: var(--strong); }
 /* A folded part's group titles fold away with its settings (their own display was keeping them showing). */
-.settings-pane .settings-section[data-folded="true"] > .settings-group-title { display: none; }
+.settings-pane .settings-section[data-folded="true"]:not([data-side-open]) > .settings-group-title { display: none; }
 /* Folding, its group titles fade with everything else in it: out to nothing as it folds, in from nothing as it opens. */
-.settings-pane .settings-section[data-folded="true"] > .settings-group-title { opacity: 0; }
+.settings-pane .settings-section[data-folded="true"]:not([data-side-open]) > .settings-group-title { opacity: 0; }
 @starting-style { .settings-pane .settings-section[data-folded="false"] > .settings-group-title { opacity: 0; } }
 
 /*
@@ -3425,7 +3630,7 @@ button.group-by-button.on, button.group-by-button.on > svg { color: var(--link);
 .settings-pane:not(.settings-results) > .settings-section[data-folded="true"] > h3[role="button"]::before { inset: -25px -18px -25px; }
 .settings-pane:not(.settings-results) > .settings-section[data-folded="true"] > h3 { padding-bottom: 0; }
 
-/* A reorder button whose name shows in the top bar: its icon, then its name's first letter and "…", the button wide enough for both. */
+/* A reorder button whose name shows in the top bar: its icon, then its name's first letter, the button wide enough for both. */
 .settings-pane .top-bar-chips .top-bar-chip:has(> .chip-initial) { width: auto; gap: 4px; padding: 0 10px; }
 .top-bar-chips .chip-initial { font-size: 12.5px; font-weight: 600; }
 
@@ -3496,6 +3701,12 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
  */
 .settings-pane .settings-section > .home-choice { padding: 0 12px; }
 .settings-pane .home-choice .view-choice { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+/* On a phone the box is as wide as the room it has: full width and set in, it ran off the side of the screen. And where
+   the name and the choices don't fit side by side, the choices go under the name. */
+@media (max-width: 520px) {
+  .settings-pane .settings-section > .view-options.home-choice { width: auto; }
+  .settings-pane .home-choice .view-choice { flex-wrap: wrap; row-gap: 6px; }
+}
 .settings-pane .home-choice .view-label { font-size: 14px; font-weight: 550; letter-spacing: 0; text-transform: none; color: inherit; }
 .settings-pane .home-choice .segmented { display: inline-flex; grid-template-columns: none; flex: none; }
 .settings-pane .home-choice .segmented button { padding: 5px 10px; font-size: 12.5px; gap: 6px; }
@@ -3525,3 +3736,787 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .topbar[data-compact="3"] .topbar-divider { display: none; }
 .topbar[data-compact="3"] button.icon.named { padding: 6px; }
 .topbar[data-compact="3"] button.icon.page-button { min-width: 32px; padding: 0 6px; }
+
+/*
+ * Library's and Discover's search: Filters as an icon at its end, inside it (light grey under the pointer, blue while
+ * open or filtering, its count beside it); Sort just after the search, on its right.
+ */
+.search-row { align-items: center; gap: 10px; }
+.search-row .search button.search-filters {
+  position: relative; flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: -4px; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: var(--text-3); cursor: pointer; transition: background-color 0.15s, color 0.15s;
+}
+.search-row .search button.search-filters:hover { background: var(--field-hover); color: var(--strong); }
+.search-row .search button.search-filters.on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--strong); }
+.search-row .search button.search-filters > .tool-count { position: absolute; top: -4px; right: -4px; }
+.search-row > .search-sort { flex: none; display: inline-flex; align-items: center; height: 44px; }
+.search-row > .search-sort .quiet-select { height: 100%; }
+
+/*
+ * A group on its background box (Group backgrounds): its whole heading band is the button that folds and opens it,
+ * across the box's width and up to its top; folded, that's the whole box. Under the pointer the band lights a little.
+ */
+.console-section.boxed > h2 > .section-fold {
+  display: flex; width: calc(100% + 32px); margin: -12px -16px 0; padding: 12px 16px; border-radius: 14px 14px 0 0;
+  background: transparent; transition: background-color 0.18s ease, color 0.18s ease;
+}
+.console-section.boxed > h2 > .section-fold[aria-expanded="false"] { margin-bottom: -12px; border-radius: 14px; }
+.console-section.boxed > h2 > .section-fold:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--strong) 4%, transparent); }
+.console-section.boxed > h2 { margin-bottom: 0; }
+.console-section.boxed:has(> h2 > [aria-expanded="true"]) > h2 { margin-bottom: 4px; }
+
+/*
+ * The search row as the filter row under it: three columns, the search in the middle one, so it's centred on the page
+ * whatever's beside it, and Sort at the start of the right one, next to it; the filters' pills centred under it.
+ */
+.search-row:has(> .search-sort) { display: grid; grid-template-columns: 1fr minmax(0, 720px) 1fr; align-items: center; column-gap: 10px; }
+/* The library's: room on the right for the sort and the tools beside it (View options, Add an app), which share its line; the search gives way first. */
+.library-bar:not(.stacked, .with-panel) > .search-row:has(> .search-sort) { grid-template-columns: 1fr minmax(0, 720px) minmax(360px, 1fr); }
+.search-row:has(> .search-sort) > .search { grid-column: 2; width: 100%; max-width: none; }
+.search-row:has(> .search-sort) > .search-sort { grid-column: 3; justify-self: start; }
+:is(#library-filters, #browse-filters):not(.sidebar-filters) > .filter-pills { justify-self: center; }
+
+/* Banners: Tall, Continue playing even taller. */
+.continue.tall .continue-inner { min-height: 320px; }
+@media (max-width: 600px) { .continue.tall .continue-inner { min-height: 240px; } }
+
+/* Banners: one at a time, fading from one to the next as Browse's featured slides, its arrows and dots at the right of its foot. */
+.banner-slides { position: relative; display: grid; margin-bottom: 20px; }
+.banner-slide { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+.banner-slide[data-current] { opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0s; }
+.banner-slide > .continue { height: 100%; margin-bottom: 0; }
+.banner-slide > .continue > .continue-inner { height: 100%; box-sizing: border-box; }
+.banner-slides > .featured-controls { right: 18px; bottom: 18px; }
+
+/* View options: an icon before a heading (Banners, Playlists, Layout, Cards). */
+.view-label.with-icon { display: inline-flex; align-items: center; gap: 6px; }
+.view-label.with-icon > svg { flex: none; }
+
+/* View options sections: a bigger title with its icon, the whole row folding it and what's under it. */
+.view-section { display: grid; gap: 10px; }
+.view-section-body { display: grid; gap: 8px; }
+.view-section-head { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 4px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; text-align: left; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.view-section-head:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--strong); }
+.view-section-head > svg { flex: none; }
+.view-section-title { flex: 1; min-width: 0; }
+.view-section-chevron { color: var(--text-3); transition: transform 0.18s ease; }
+.view-section-head[aria-expanded="false"] > .view-section-chevron { transform: rotate(-90deg); }
+
+/* View options: what's folded or swapped out stays, with no height and unseen, so the menu keeps its width. */
+.view-section-body[data-hidden], .view-options-page[data-hidden] { height: 0; margin-top: -10px; overflow: hidden; visibility: hidden; }
+.view-options-page[data-hidden] { margin-top: 0; }
+.view-options-swap { display: grid; }
+/* Card customisation's title, at its top: back to the rest of View options. */
+:is(.menu.view-panel, .settings-pane) .view-options button.view-back { display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); margin: 0 -8px 4px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--strong); font-size: 13px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; text-align: left; cursor: pointer; transition: background-color 0.15s; }
+:is(.menu.view-panel, .settings-pane) .view-options button.view-back:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--strong) 6%, transparent); }
+:is(.menu.view-panel, .settings-pane) .view-options button.view-back > svg { flex: none; color: var(--text-3); }
+/* Group by and Filters in a search, filled in blue while on. */
+.search-row .search button.search-filters.filled > svg { color: var(--link); fill: currentColor; }
+.search-row .search button.search-filters[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--strong); }
+.search-row .search button.search-groups { margin-right: 0; }
+
+/* A group's colour, from its right-click menu: its box tinted. */
+.console-section.boxed.colored { background: color-mix(in srgb, var(--group-color) 16%, transparent); }
+.console-section.boxed.colored > h2 > .section-fold:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--group-color) 10%, transparent); }
+.group-color-menu button { display: flex; align-items: center; gap: 10px; }
+.group-color-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2); }
+.group-color-menu .group-color-on { margin-left: auto; color: var(--link); }
+
+/*
+ * The search and the tools (View options, Add an app) on one row, the search in its middle and the tools at its right,
+ * under the tabs when they show; as much room over it (from the banners) as under it (to the library).
+ */
+.library-bar:not(.stacked, .with-panel) { display: grid; grid-template-columns: 1fr minmax(0, 720px) 1fr; align-items: center; row-gap: 16px; margin-bottom: 40px; }
+.library-bar:not(.stacked, .with-panel) > .playlists { grid-column: 1 / -1; grid-row: 1; }
+.library-bar:not(.stacked, .with-panel) > .search-row { grid-column: 1 / -1; grid-row: 1; margin-top: 0; pointer-events: none; }
+.library-bar:not(.stacked, .with-panel) > .search-row > * { pointer-events: auto; }
+.library-bar:not(.stacked, .with-panel) > .library-tools { position: relative; z-index: 1; grid-column: 3; grid-row: 1; justify-self: end; margin-left: 0; }
+.library-bar:not(.stacked, .with-panel):has(> .playlists) > :is(.search-row, .library-tools) { grid-row: 2; }
+.banner-slides { margin-bottom: 40px; }
+
+/* Name lines: Two lines, a card's name (and the line under it) wrapping, but cut short with … after its second. */
+.layout-grid.two-lines .card-body :is(.card-title, .card-subtitle) .scrolling-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* With the app's icon, the name and its icon are cut together, so the icon stays at the start of the first line (as in Full), not on a line of its own. */
+.layout-grid.two-lines .card-body .card-title.with-icon { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.layout-grid.two-lines .card-body .card-title.with-icon .scrolling-text { display: inline; }
+
+.card-preview-details { display: grid; gap: 6px; min-width: 0; }
+
+/* A section's single options (its switches) indented under its title, past its icon; its rows of buttons not. */
+.view-section-body .toggle { margin-left: 24px; }
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body .toggle { margin-left: 16px; }
+
+/* An open View options section: a mid-grey rounded box from its title round all its options. */
+.view-section { margin-inline: -6px; padding: 0 6px; border-radius: 10px; transition: background-color 0.18s ease; }
+.view-section:has(> .view-section-head[aria-expanded="true"]) { padding-block: 4px 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+/* Hovered anywhere, the open box lights up a little. */
+.view-section[data-open]:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+/* Its options: no blue band on hover. */
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body :is(.toggle, .view-choice):hover { background: none; }
+
+/* Hover: no blue border round a library card (the picture's, with names under it); the focus keeps its. */
+:where(:root:not([data-navigating])) .library-grid .library-tile:hover:not(:focus-within, [data-focus]) { border-color: var(--ql-card-line); }
+:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile:hover:not(:focus-within, [data-focus]) { border-color: transparent; }
+:where(:root:not([data-navigating])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile:hover:not([data-focus]) .card-cover { border-color: var(--ql-card-line); box-shadow: 0 18px 36px var(--ql-card-shadow); }
+
+/* Library cards: no hover animation (no lift, nothing easing); what hover shows comes at once. */
+.library-grid .library-tile, .library-grid .library-tile *, .library-grid .library-tile *::after { transition: none !important; }
+:where(:root:not([data-navigating])) .library-grid .library-tile:hover, .library-grid .library-tile:is(:focus-within, [data-focus]) { transform: none; }
+
+/* Hover: the icons at a card's top fall into place, and its Play or Install slides up into place. Not with a d-pad's focus, nor less motion. */
+@keyframes tile-fall { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes tile-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+:where(:root:not([data-navigating])) .library-grid .library-tile:hover:not([data-focus]) .tile-overlay > :is(.tile-icon, .tile-icons, .tile-facts) { animation: tile-fall 0.22s ease-out both; }
+/* Named on the overlay and run by the button: a rule here that ended on the button would have every card's restyled
+   as the player goes between the mouse and the keys (docs/ui-performance.md). */
+:where(:root:not([data-navigating])) .library-grid .library-tile:hover:not([data-focus], [data-busy]) .tile-overlay { --tile-rise: tile-rise; }
+.library-grid .library-tile .tile-overlay > .tile-main { animation: 0.2s ease both; animation-name: var(--tile-rise, none); }
+@media (prefers-reduced-motion: reduce) { .library-grid .library-tile .tile-overlay > * { animation: none !important; } }
+/* And the shade that darkens its picture fades in. */
+@keyframes tile-shade-in { from { opacity: 0; } }
+:where(:root:not([data-navigating])) .library-grid .library-tile:hover:not([data-focus]) .card-cover::after { animation: tile-shade-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .library-grid .library-tile .card-cover::after { animation: none !important; } }
+
+/* A combined card's ways to play: Choose… until one is chosen; then its Play with an arrow beside it, to choose again. */
+.tile-split { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tile-split > :first-child { flex: 1; min-width: 0; }
+.tile-port-arrow { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; color: var(--strong); background: var(--field); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); cursor: pointer; }
+.tile-port-arrow:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--field-hover); }
+.layout-grid.size-small .tile-port-arrow { height: 36px; width: 36px; }
+.port-choice-panel { min-width: 240px; padding: 6px; }
+.port-choice-panel button.port-choice { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border-radius: 8px; text-align: left; }
+.port-choice-panel .port-choice > :first-child { flex: none; width: 32px; height: 32px; border-radius: 6px; overflow: hidden; }
+.port-choice-names { display: grid; min-width: 0; flex: 1; }
+.port-choice-names strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+.port-choice-names small { font-size: 12px; }
+.port-choice-on { flex: none; color: var(--link); }
+
+/* Names: Inside, over a dark gradient rising from the card's foot rather than a band. */
+.layout-grid.names-inside .library-tile .card-body { padding-top: 28px; background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.55) 45%, rgb(0 0 0 / 0.85)); border-top: 0; }
+/* Hovered (or focused), the name and its gradient go, leaving the picture to what hover shows. */
+:where(:root:not([data-navigating])) .layout-grid.names-inside .library-tile:hover .card-body, .layout-grid.names-inside .library-tile[data-focus] .card-body { visibility: hidden; }
+
+/*
+ * Clicked (its ⋯ menu, a button on it): no blue border, which is for a controller's or the keys' focus alone.
+ * By [data-focus="keys"] (spatial.ts's markCard), not :has(:focus-visible): a :has() with a focus state in it has the
+ * webview restyle the whole page each time the focus moves (docs/ui-performance.md).
+ */
+.library-grid .library-tile:is(:focus-within, [data-focus]):not([data-focus="keys"]) { border-color: var(--ql-card-line); box-shadow: 0 10px 24px var(--ql-card-shadow); }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile:is(:focus-within, [data-focus]):not([data-focus="keys"]) { border-color: transparent; box-shadow: none; }
+.layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-focus]:not([data-focus="keys"]) .card-cover { border-color: var(--ql-card-line); box-shadow: 0 10px 24px var(--ql-card-shadow); }
+
+/* Hover: App page, Open folder and the menu, the same size side by side, a little larger; the facts not (a withdrawn release's why still). */
+.library-tile:not([data-withdrawn]) .tile-facts { display: none; }
+.library-tile .tile-icons { gap: 6px; }
+.library-tile :is(.tile-icon, .tile-icons .menu-button) { width: 36px; height: 36px; border-radius: 9px; }
+.library-tile .tile-icons .menu-button svg { width: 19px; height: 19px; }
+.size-small .library-tile :is(.tile-icon, .tile-icons .menu-button) { width: 30px; height: 30px; }
+
+/* An app's ⋯ menu fades in as it opens. */
+@keyframes card-menu-in { from { opacity: 0; } }
+.menu.card-menu-panel { animation: card-menu-in 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .menu.card-menu-panel { animation: none; } }
+
+/* A combined card's chosen port: the stack button short and wide above its Play or Install. */
+.tile-split { flex-direction: column; align-items: stretch; }
+.tile-split > .tile-port-arrow { width: 100%; height: 30px; flex: none; }
+.layout-grid.size-small .tile-split > .tile-port-arrow { width: 100%; height: 26px; border-radius: 8px; }
+
+/* Hovered, a game card's port count leaves its corner (the stack button says it). The stack button: its icon and how many. */
+:where(:root:not([data-navigating])) .library-tile:hover .tile-count, .library-tile[data-focus] .tile-count { visibility: hidden; }
+.tile-split > .tile-port-arrow { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; }
+
+/* The buttons on every card (the library's and Discover's) ease to their hover colours, rather than changing at once. */
+:is(.library-grid .library-tile, .catalog-grid .entry-card) :is(button, a[href], .menu-button):not(.card-open) { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.14s, transform 0.16s !important; }
+@media (prefers-reduced-motion: reduce) { :is(.library-grid .library-tile, .catalog-grid .entry-card) :is(button, a[href], .menu-button) { transition: none !important; } }
+/* An app page's main buttons the same: easing to their hover colours; Open folder's and Uninstall's names opening out on the same curve. */
+.app-page .app-actions :is(button, .menu-button) { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.14s, transform 0.16s; }
+.app-page .app-actions > button.grow-label .grow-text { transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+@media (prefers-reduced-motion: reduce) { .app-page .app-actions :is(button, .menu-button), .app-page .app-actions > button.grow-label .grow-text { transition: none; } }
+
+/* A combined card's ports list fades in, centred on the card. */
+@keyframes port-choice-in { from { opacity: 0; } }
+.menu.port-choice-panel { animation: port-choice-in 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .menu.port-choice-panel { animation: none; } }
+
+/* Ports panel: "X Ports:" over the list; the tick before the chosen one; App page and ⋯ on each row's right. */
+.port-choice-head { padding: 6px 8px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.port-choice-row { display: flex; align-items: center; gap: 2px; }
+.port-choice-panel .port-choice-row button.port-choice { flex: 1; min-width: 0; }
+.port-choice-panel .port-choice > .port-choice-on { flex: none; width: 15px; height: 15px; display: grid; place-items: center; color: var(--link); }
+.port-choice-panel .port-choice > .port-choice-on + * { flex: none; width: 32px; height: 32px; border-radius: 6px; overflow: hidden; }
+.port-choice-panel .port-choice > :first-child:not(.port-choice-on) { width: auto; height: auto; }
+.port-choice-row .port-choice-info, .port-choice-row .card-menu button { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; padding: 0; }
+
+/* Active Groups and Filters in the search bar: just the blue filled icon, no background. */
+.search-row .search button.search-filters.filled, .search-row .search button.search-filters.filled[aria-expanded="true"] { background: transparent; }
+.search-row .search button.search-filters.filled > svg { color: var(--link); fill: currentColor; }
+
+/* The chosen port in the ports list: a blueish background. */
+.port-choice-panel .port-choice-row:has(.port-choice[aria-checked="true"]) { background: color-mix(in srgb, var(--accent) 18%, transparent); border-radius: 8px; }
+
+/* Library filters: the dropdowns stay plain with their names; what's chosen is a light blue pill after each, no blue border. */
+.filter-chip { display: inline-flex; align-items: center; gap: 2px; height: 30px; max-width: 260px; padding-left: 12px; border-radius: 999px; background: var(--accent-soft); color: var(--strong); font-size: 13px; font-weight: 500; }
+#library-filters .pill:not(.on):hover, #library-filters .pill:not(.on):focus-within { border-color: var(--line); background: var(--field-hover); }
+.filter-chip { box-sizing: border-box; height: 32px; border: 1px solid transparent; font-weight: 400; line-height: 1; }
+.filter-chip .pill-clear { width: 20px; height: 20px; }
+
+/* A group's pin, at its heading's right end: faint, brighter under the pointer, filled while pinned. */
+.console-section > h2 { position: relative; }
+.section-pin { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--text-2); opacity: 0.5; transition: opacity 0.15s, color 0.15s; }
+.section-pin:hover, .section-pin:focus-visible { opacity: 1; color: var(--strong); }
+.section-pin.on { opacity: 1; color: var(--strong); }
+.console-section.boxed > h2 > .section-pin { right: 4px; top: calc(50% - 6px); }
+.console-section.boxed:has(> h2 > [aria-expanded="false"]) > h2 > .section-pin { top: 50%; }
+/* The pin lines up with its heading's name and chevron: centred on the heading's button, wherever that sits. */
+.console-section > h2 { anchor-scope: --fold; }
+.console-section > h2 > .section-fold { anchor-name: --fold; }
+.console-section > h2 > .section-pin, .console-section.boxed > h2 > .section-pin, .console-section.boxed:has(> h2 > [aria-expanded="false"]) > h2 > .section-pin { position-anchor: --fold; top: anchor(center); }
+
+/* Search bar icons: no background ever; under the pointer they fade to a lighter colour. Collapse all sits close to Groups. */
+.search-row .search button.search-filters, .search-row .search button.search-filters:is(:hover, .on, [aria-expanded="true"], .filled) { background: transparent; }
+.search-row .search button.search-filters { transition: color 0.2s ease; }
+.search-row .search button.search-filters > svg { transition: color 0.2s ease; }
+.search-row .search button.search-filters:hover { color: var(--strong); }
+.search-row .search button.search-filters.filled:hover > svg { color: color-mix(in srgb, var(--link) 65%, white); }
+.search-row .search button.search-filters.fold-all { margin-right: -10px; }
+
+/* Banners: what it is (CONTINUE PLAYING) and its details (Played today) in the top left corner; the type in white capitals, the details fainter. */
+.continue-inner { position: relative; }
+/* In the title's colour, over the same shade: white in dark, dark in light, where white was lost on the light wash. */
+.continue-inner > .continue-label { position: absolute; top: 22px; left: 26px; right: 26px; margin: 0; color: var(--strong); text-shadow: var(--hero-shadow); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.continue-inner > .continue-label .continue-meta { color: var(--strong); opacity: 0.6; font-size: 13px; font-weight: 500; letter-spacing: normal; text-transform: none; }
+@media (max-width: 600px) { .continue-inner > .continue-label { top: 16px; left: 18px; right: 18px; } }
+/* A banner's buttons all one height: Play (or Install, Update) and the catalog one beside it. */
+.continue-action > button, .continue-action > * > button, .continue-action .wide { box-sizing: border-box; height: 42px; min-height: 42px; padding-block: 0; }
+/* A banner darkens a little under the pointer. */
+.continue::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.continue:hover::before { opacity: 0.18; }
+.banner-slides:hover > .banner-slide[data-current] > .continue::before { opacity: 0.18; }
+/* Banners: the type, then the name and version just under it, at the top; the buttons at the bottom, only while it's hovered (or focused into). */
+.continue-inner { justify-content: flex-start; }
+.continue-inner > .continue-label { position: static; order: -1; margin: 0 0 6px; }
+.continue-inner > .continue-title { font-size: 32px; }
+.continue-inner > .continue-title .continue-version { font-size: 18px; }
+.continue-inner > .continue-action { margin-top: auto; padding-top: 16px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.2s ease; }
+.continue:is(:hover, [data-focus="keys"]) .continue-action { opacity: 1; transform: none; }
+.banner-slides:hover > .banner-slide[data-current] > .continue .continue-action { opacity: 1; transform: none; }
+@media (max-width: 600px) { .continue-inner > .continue-title { font-size: 25px; } }
+/* A banner's buttons, one height and one shape: Play (or Install, Update) and the catalog button beside it, no outline on either. */
+.continue .continue-action { align-items: stretch; }
+.continue .continue-action button { box-sizing: border-box; height: 42px; min-height: 42px; margin: 0; padding-block: 0; border: 0; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1; }
+.continue .continue-action button.continue-page, .continue .continue-action button.continue-update { background: color-mix(in srgb, #fff 16%, transparent); color: #fff; backdrop-filter: blur(8px); }
+.continue .continue-action button.continue-page { width: 42px; }
+.continue .continue-action button.continue-page:is(:hover, :focus-visible), .continue .continue-action button.continue-update:is(:hover, :focus-visible) { background: color-mix(in srgb, #fff 26%, transparent); }
+/* A banner's name and version, much bigger. */
+.continue-inner > .continue-title { font-size: 44px; line-height: 1.1; }
+.continue-inner > .continue-title .continue-version { font-size: 24px; }
+@media (max-width: 600px) { .continue-inner > .continue-title { font-size: 32px; } .continue-inner > .continue-title .continue-version { font-size: 18px; } }
+/* A banner's slide dots: down its right side, centred, no arrows (the wheel and the dots move it). */
+.banner-slides > .featured-controls { top: 50%; right: 14px; bottom: auto; flex-direction: column; gap: 8px; transform: translateY(-50%); }
+.banner-slides .featured-dot { width: 24px; min-width: 24px; height: auto; min-height: 24px; margin: -4px 0; padding: 4px 0; }
+.banner-slides .featured-dot[aria-current]::before { width: 8px; height: 22px; }
+.banner-slides .featured-dot::before { transition: height 0.2s, background 0.2s, transform 0.2s; }
+/* Each dot placed from the banner's middle, the one showing there: three in full, the next fainter, the rest faded off. */
+.banner-slides > .featured-controls { height: 0; gap: 0; transform: none; }
+.banner-slides > .featured-controls > .featured-dot { position: absolute; top: 0; right: 0; margin: 0; transform: translateY(calc(var(--y, 0px) - 50%)); transition: transform 0.3s ease, opacity 0.3s ease; }
+.banner-slides > .featured-controls > .featured-dot[data-far="2"] { opacity: 0.35; }
+.banner-slides > .featured-controls > .featured-dot[data-far="3"] { opacity: 0; pointer-events: none; }
+/* The library's Sort: no outline round it once its list closes (keys still see it by its lit background). */
+.library-sort select, .library-sort select:focus, .library-sort select:focus-visible { outline: none; border-color: transparent; box-shadow: none; }
+/* A dropdown list's options with icons (the library's Sort): the icon before each name. */
+.select-picker > button.with-icon { display: flex; align-items: center; gap: 10px; }
+.select-picker > button.with-icon > svg { flex: none; color: var(--muted); }
+.select-picker > button.with-icon[aria-selected="true"] > svg { color: var(--link); }
+/* Under the pointer, a card's name (and what shows with it) fades out quickly. */
+@keyframes tile-name-out { to { opacity: 0; } }
+:where(:root:not([data-navigating])) .library-grid.names-inside .library-tile:hover:not([data-focus]) .card-body { animation: tile-name-out 0.05s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { :where(:root:not([data-navigating])) .library-grid .library-tile:hover:not([data-focus]) .card-body { animation-duration: 0s; } }
+/*
+ * Sticky search bar (View options): the search bar and its filters stay at the top of the library as it scrolls, on a
+ * backing of the top bar's colour, a line and a soft shadow under it, so its see-through playlist tabs and Sort read
+ * over any art and the cards go under it. spatial.ts (stuckBarBottom) keeps the focus's card below it: keep its
+ * STUCK_BACKING to the backing's reach below the bar (10px).
+ */
+/* main has 28px of padding at its top, which sticky counts from: -28px is the window's own top edge. */
+.library-unstuck { display: contents; }
+.library-sticky { position: sticky; top: -28px; z-index: 6; container-type: scroll-state; margin-top: -16px; padding-top: 16px; }
+.library-sticky-shade { position: absolute; inset: -60px calc(-1 * var(--gutter)) -10px; z-index: -1; pointer-events: none; background: linear-gradient(var(--topbar), var(--topbar)), var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.45); opacity: 0; transition: opacity 0.2s ease; }
+@container scroll-state(stuck: top) { .library-sticky-shade { opacity: 1; } }
+/* Beside the playlists down the left: from halfway across the gap to them (.library-panelled's 28px), not over them. */
+.library-main .library-sticky-shade { left: -14px; }
+/* A short screen (a phone on its side): the bar and the top bar together would cover half of it, so it doesn't stick. */
+@media (max-height: 520px) { .library-sticky { position: relative; top: auto; } }
+/* Stuck at the top, the bar lets View options and Add an app fade away (back as it comes down to the top again). */
+.library-sticky .library-tools > :is(.view-options-button, .add-app) { transition: opacity 0.2s ease, visibility 0.2s; }
+@container scroll-state(stuck: top) { .library-tools > :is(.view-options-button, .add-app) { opacity: 0; visibility: hidden; } }
+/*
+ * The search row, in the usual layout: the search and Sort together, always centred across the window (the scroll
+ * bar's width counted in it), with room kept on both sides for the tools; View options and Add an app on the right.
+ */
+.shell > main { container: page-scroll / scroll-state; }
+.library-bar:not(.stacked, .with-panel) > .search-row, .library-bar:not(.stacked, .with-panel) > .search-row:has(> .search-sort) { display: flex; justify-content: center; box-sizing: border-box; padding-inline: 100px; }
+.library-bar:not(.stacked, .with-panel) > .search-row > .search { flex: 0 1 720px; width: auto; }
+.library-bar:not(.stacked, .with-panel) > .library-tools { grid-column: 1 / -1; justify-self: end; flex-wrap: nowrap; }
+@container page-scroll scroll-state(scrollable: y) { .library-bar:not(.stacked, .with-panel) > .search-row { translate: 6px 0; } }
+/* Add an app: a square with its plus, that opens out to show its name under the pointer, while there's room for it. */
+.library-tools .add-app { min-width: 36px; height: 36px; padding: 0 10px; justify-content: center; gap: 0; overflow: hidden; }
+.library-tools .add-app .tool-label { display: inline-block; max-width: 0; margin-left: 0; overflow: hidden; opacity: 0; white-space: nowrap; transition: max-width 0.25s ease, margin-left 0.25s ease, opacity 0.2s ease; }
+@container library-bar (min-width: 1320px) {
+  .library-tools .add-app:is(:hover, :focus-visible) .tool-label { max-width: 160px; margin-left: 6px; opacity: 1; }
+}
+/* View options (Customise library): the same, its name opening out from its icon. */
+.library-tools .tool.icon-only.view-options-button { width: auto; min-width: 36px; height: 36px; padding: 0 9px; overflow: hidden; }
+.library-tools .view-options-button .tool-label { display: inline-block; max-width: 0; margin-left: 0; overflow: hidden; opacity: 0; white-space: nowrap; transition: max-width 0.25s ease, margin-left 0.25s ease, opacity 0.2s ease; }
+@container library-bar (min-width: 1320px) {
+  .library-tools .view-options-button:is(:hover, :focus-visible) .tool-label { max-width: 180px; margin-left: 6px; opacity: 1; }
+}
+/* View options' panel: its right edge on Add an app's (library.tsx, alignWith); the page's scroll bar; its options centred, the scroll bar's room kept on both sides. */
+.menu.view-panel { scrollbar-gutter: stable both-edges; }
+.menu.view-panel::-webkit-scrollbar { width: 12px; background: transparent; }
+.menu.view-panel::-webkit-scrollbar-track { background: transparent; }
+.menu.view-panel::-webkit-scrollbar-thumb { background: var(--line-strong); border: 3px solid transparent; border-radius: 999px; background-clip: padding-box; }
+.menu.view-panel::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+.menu.view-panel::-webkit-scrollbar-thumb:active { background-color: var(--accent); }
+.menu.view-panel::-webkit-scrollbar-button { display: none; }
+/* Collapse all groups, in the search bar beside the blue Groups folder: blue too, a little smaller, closer to it. */
+.search-row .search button.search-filters.fold-all { width: 26px; margin-right: -12px; color: var(--link); }
+.search-row .search button.search-filters.fold-all > svg { width: 14px; height: 14px; }
+.search-row .search button.search-filters.fold-all:hover { color: color-mix(in srgb, var(--link) 65%, white); }
+/* View options: a section's single options sit evenly in its box, about as far from its left edge as their switch is from its right. */
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body .toggle { margin-left: 4px; margin-right: 0; }
+/* Opening a section leaves its title where it was: the box's room above it goes up, not the title down. */
+.view-section:has(> .view-section-head[aria-expanded="true"]) { margin-top: -4px; }
+/* The card size slider: no outline; its filled part a light blue, the rest a little darker than its box; the handle lights up under the pointer. */
+.card-size input[type="range"] { appearance: none; height: 6px; margin: 0; border: 0; border-radius: 999px; background: linear-gradient(to right, color-mix(in srgb, var(--accent) 45%, white) var(--fill, 50%), color-mix(in srgb, var(--strong) 16%, transparent) var(--fill, 50%)); cursor: pointer; }
+.card-size input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent) 45%, white); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+.card-size input[type="range"]::-webkit-slider-thumb:hover, .card-size input[type="range"]:active::-webkit-slider-thumb { background: color-mix(in srgb, var(--accent) 20%, white); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent), 0 1px 3px rgb(0 0 0 / 0.3); }
+.card-size input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* Multi-choice toggles (segmented.ts): the chosen tile's white box glides from one choice to the next. */
+.segmented { position: relative; isolation: isolate; }
+.segmented[data-glide]::before { content: ""; position: absolute; top: 0; left: 0; z-index: -1; width: var(--seg-w); height: var(--seg-h); transform: translate(var(--seg-x), var(--seg-y)); border-radius: 8px; background: var(--segment-on); box-shadow: 0 1px 3px var(--card-shadow), inset 0 0 0 1px var(--line-strong); pointer-events: none; }
+.segmented[data-glide-ready]::before { transition: transform 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.24s ease; }
+.segmented[data-glide] > button[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { .segmented[data-glide-ready]::before { transition: none; } }
+/* Collapse all groups: a little further right, nearer the Groups folder, its lines bolder. */
+.search-row .search button.search-filters.fold-all { margin-left: 6px; margin-right: -18px; }
+.search-row .search button.search-filters.fold-all > svg { stroke-width: 2.75; }
+/* Groups and Filters, off: a light fill inside their outline; on, the full blue fill (above). */
+.search-row .search button.search-filters:not(.filled, .fold-all) > svg { fill: color-mix(in srgb, var(--text-3) 22%, transparent); transition: color 0.2s ease, fill 0.2s ease; }
+.search-row .search button.search-filters.filled > svg { transition: color 0.2s ease, fill 0.2s ease; }
+.search-row .search button.search-filters:not(.filled, .fold-all, :hover) > svg { color: color-mix(in srgb, var(--text-3) 60%, transparent); }
+/* The search shortens as the window narrows, not only once it runs out of room; never under about one and a half times its "Search your library". */
+.library-bar:not(.stacked, .with-panel) > .search-row > .search { flex: 0 1 clamp(210px, 60cqw - 120px, 720px); min-width: 210px; }
+/* A search bar with text in it stays tinted blue, typed in or not. (A click on one of its buttons doesn't take the focus: library.tsx.) */
+.search:has(input[placeholder]:not(:placeholder-shown)), .search:has(input[placeholder]:not(:placeholder-shown)):hover { background: color-mix(in srgb, var(--accent) 12%, var(--field)); }
+/* Two rows too (the tools on a row of their own, in a narrower window): the search and Sort stay centred together, and the search keeps shortening as the window narrows rather than growing back. */
+.library-bar:not(.with-panel) > .search-row, .library-bar:not(.with-panel) > .search-row:has(> .search-sort) { display: flex; justify-content: center; }
+.library-bar:not(.with-panel) > .search-row > .search { flex: 0 1 clamp(210px, 60cqw - 120px, 720px); width: auto; min-width: 210px; max-width: 720px; }
+/* On a phone it gives way to Sort beside it, rather than push the row off the side of a narrow screen. */
+@container library-bar (max-width: 520px) { .library-bar:not(.with-panel) > .search-row, .library-bar:not(.with-panel) > .search-row > .search { min-width: 0; } }
+/*
+ * An open part's heading: its name, and under it its longer description, from the left and as wide as the box, so a
+ * long one takes a line or two with the box's room around it rather than a narrow column squeezed by the chevron.
+ */
+.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-text { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-details { margin: 0 0 4px; text-align: left; line-height: 1.45; text-wrap: pretty; }
+/*
+ * Opening a part moves nothing: its box's top is where its folded box's top was (25px over its heading, not 18px),
+ * the heading, its icon, name and chevron staying where they were.
+ */
+.settings-pane:not(.settings-results) > .settings-section:not([data-folded="true"]):has(> h3) { margin-top: -7px; padding-top: 25px; }
+.settings-pane:not(.settings-results) > .settings-section:not([data-folded="true"]) > h3[role="button"]::before { inset: -25px -18px 0; }
+/* Open or folded, a heading's icon and chevron sit at the very same height, level with its name (as set above: flex-start, 3px and 8px). */
+.settings-pane .settings-section > h3[role="button"]::after, .settings-pane .settings-section[data-folded="true"] > h3[role="button"]::after { align-self: flex-start; margin-top: 8px; margin-left: 14px; }
+.settings-pane .settings-section > h3[role="button"]::after { translate: 0 0; }
+.settings-pane .settings-section[data-folded="true"] > h3[role="button"]::after { translate: 0 2px; }
+.settings-pane .settings-section > h3[role="button"] > svg { margin-top: 3px; }
+.settings-pane .settings-section > h3 .heading-title { line-height: 26px; }
+/* More room between an open part's heading box and its first group's title. */
+.settings-pane .settings-section:not([data-folded="true"]) > h3 + :is(.settings-group-title, *) { margin-top: 12px; }
+/*
+ * Settings, where the window has room beside the pane (settings-page.tsx's useFolding, data-side-mode): the parts'
+ * headings a plain list on the left, each the same whether open or not (its icon and name, its short description
+ * under them, a chevron by its name), lit under the pointer; the open one's settings in the room on the right, from
+ * the pane's top. No movement: nothing fades, turns or changes size.
+ */
+.settings-pane[data-side-mode] { position: relative; max-width: none; grid-template-columns: minmax(0, 680px) minmax(320px, 1fr); column-gap: 56px; align-items: start; }
+.settings-pane[data-side-mode] > * { grid-column: 1; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) + .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) { margin: 0 0 0 -18px; padding: 12px 18px; border-top: 0; background: transparent; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; overflow: visible; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 { display: grid; grid-template-columns: 20px auto auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center; grid-column: 1; grid-row: 1; margin: 0; padding: 0; border-bottom: 0; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) > svg, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 > svg { grid-column: 1; grid-row: 1; margin: 0; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-text, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-text { display: contents; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-title, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-title { grid-column: 2; grid-row: 1; line-height: 26px; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-summary, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-summary { display: block; grid-column: 1 / -1; grid-row: 2; margin: 0; overflow: visible; white-space: normal; text-align: left; text-overflow: clip; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-details, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-details { display: none; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3)[role="button"]::after, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]::after { grid-column: 3; grid-row: 1; align-self: center; margin: 0 0 0 2px; translate: none; transform: rotate(-45deg); transition: none; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3)[role="button"]::before, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]::before { inset: -12px -18px; border-radius: 10px; background: transparent; transition: none; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3)[role="button"]:hover::before { background: color-mix(in srgb, var(--strong) 5%, transparent); }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]::before, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]:hover::before { background: color-mix(in srgb, var(--strong) 8%, transparent); }
+.settings-pane[data-side-mode] .settings-section > :not(h3), .settings-pane[data-side-mode] .settings-section > h3 { transition: none; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { grid-column: 2; position: relative; top: var(--side-shift, 0px); }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 + * { margin-top: 0; }
+/* The list only as wide as its headings' names and chevrons (a description wraps under them, not widening it); every heading the same width, lit or not, so nothing in it moves. */
+.settings-pane[data-side-mode] { grid-template-columns: max-content minmax(320px, 1fr); }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) + .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) { margin: 0 -18px; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-summary, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-summary { width: 0; min-width: 100%; }
+.settings-pane[data-side-mode] { grid-template-columns: minmax(max-content, 300px) minmax(320px, 1fr); }
+/* Beside the list: the open part's settings on one rounded grey box, as in one column, and at most twice the list's width. */
+.settings-pane:not(.settings-results)[data-side-mode] { grid-template-columns: minmax(max-content, 300px) minmax(320px, var(--side-max, 600px)); justify-content: start; }
+/* The list column as wide as its widest thing, so nothing in it may be wider than 380px: a long translation, or a setting left loose in the pane, wraps rather than pushing the open part off the window (4.1.0's "Send usage data"). */
+.settings-pane:not(.settings-results)[data-side-mode] > :not(.settings-section) { max-width: 380px; }
+.settings-pane:not(.settings-results)[data-side-mode][data-side-box]::before { content: ""; position: absolute; top: calc(var(--side-box-top) - 14px); left: calc(var(--side-box-left) - 12px); width: calc(var(--side-box-width) + 24px); height: calc(var(--side-box-height) + 26px); border-radius: 12px; background: color-mix(in srgb, var(--strong) 4%, transparent); pointer-events: none; }
+/*
+ * Beside the pane (data-side-mode), the parts' list is useFolding's own buttons, at the left of the open part: each its
+ * icon, name and chevron, the short description under them, lit under the pointer and while open. The parts' headings
+ * hide, as do the parts not open; the open one sits at the right, level with the list's top.
+ */
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]) > h3 { display: none; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]):not([data-side-open]) { display: none; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { grid-column: 2; grid-row: 1; display: block; }
+.settings-pane .settings-side-list { grid-column: 1; grid-row: 1; display: grid; align-content: start; gap: 14px; }
+.settings-pane .settings-side-list > button.settings-side-item {
+  display: grid; grid-template-columns: 20px auto auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center;
+  margin: 0 -18px; padding: 12px 18px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--text-2); font: inherit; font-size: 19px; font-weight: 700; text-align: left; justify-content: stretch; min-height: 0; cursor: pointer;
+}
+.settings-pane .settings-side-list > button.settings-side-item > svg { display: block; grid-column: 1; width: 20px; height: 20px; min-width: 20px; }
+.settings-side-name { grid-column: 2; line-height: 26px; }
+.settings-side-chevron { grid-column: 3; width: 7px; height: 7px; margin-left: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: 0.6; transform: rotate(-45deg); }
+.settings-side-about { grid-column: 1 / -1; width: 0; min-width: 100%; color: color-mix(in srgb, var(--muted) 80%, transparent); font-size: 13px; font-weight: 400; line-height: 1.45; }
+.settings-pane .settings-side-list > button.settings-side-item:hover { color: var(--strong); background: color-mix(in srgb, var(--strong) 5%, transparent); }
+.settings-pane .settings-side-list > button.settings-side-item[data-open] { color: var(--strong); background: color-mix(in srgb, var(--strong) 8%, transparent); }
+.settings-pane .settings-side-list > button.settings-side-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+:root[data-theme="light"] .settings-pane .settings-side-list > button.settings-side-item:not(:hover, [data-open]) { color: #536175; }
+:root[data-theme="light"] .settings-pane .settings-side-list > button.settings-side-item:is(:hover, [data-open]) { color: #334155; }
+/* In the three-column Settings (a pane with its parts' list beside it), no "Collapse all" button: nothing there folds. */
+.settings-page:has(.settings-pane[data-side-mode]) .settings-fold-all { display: none; }
+/* The open part's button square on its right, and the grey box of its settings starting at that edge, the same colour: the two joined. */
+.settings-pane .settings-side-list > button.settings-side-item { border-radius: 10px 0 0 10px; }
+.settings-pane:not(.settings-results)[data-side-mode][data-side-box]::before { left: var(--side-join, calc(var(--side-box-left) - 12px)); width: calc(var(--side-box-left) + var(--side-box-width) + 12px - var(--side-join, calc(var(--side-box-left) - 12px))); background: color-mix(in srgb, var(--strong) 8%, transparent); }
+/* The settings column closer: its grey box (12px out past them) starting where the open button (18px out past the list) ends. */
+.settings-pane:not(.settings-results)[data-side-mode] { column-gap: 30px; }
+/* The grey box is the open part itself, from the list's top: its left side (18px out past its settings' column) where the open button (18px out past the list) ends, 36px apart. No measuring. */
+.settings-pane:not(.settings-results)[data-side-mode] { column-gap: 36px; }
+.settings-pane:not(.settings-results)[data-side-mode][data-side-box]::before { content: none; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { border-radius: 12px; background: color-mix(in srgb, var(--strong) 8%, transparent); }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { top: 0; left: calc(-1 * var(--side-pull, 0px)); }
+/* The grey box ending level with its open button: its bottom left corner square, the two's bottom one line. */
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open][data-side-flush]:has(> h3) { border-bottom-left-radius: 0; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open][data-side-flush-top]:has(> h3) { border-top-left-radius: 0; }
+/* The open part's settings spaced as in one column (its 12px gaps, which their -12px margins count on): no option's light over the one above. */
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { grid-column: 1; }
+/* The list's grey and the open part's grey box fade in and out together (0.18s): every part in the settings column's one place, so one fading out as the next fades in. */
+.settings-pane .settings-side-list > button.settings-side-item { transition: background-color 0.18s ease, color 0.18s ease; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]) { grid-column: 2; grid-row: 1; transition: background-color 0.18s ease; }
+@starting-style { .settings-pane:not(.settings-results)[data-side-mode]:not([data-side-steady]) > .settings-section[data-side-open]:has(> h3) { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .settings-pane .settings-side-list > button.settings-side-item, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]) { transition: none; } }
+/* Put away by a click: the grey box and its settings fade out, its button to the pointer's lighter grey, before it closes. Moving from one part to another, the box stays. */
+.settings-pane:not(.settings-results)[data-side-mode][data-side-closing] > .settings-section[data-side-open]:has(> h3) { background-color: transparent; }
+.settings-pane:not(.settings-results)[data-side-mode][data-side-closing] > .settings-section[data-side-open]:is(section) > :not(h3) { opacity: 0; transition: opacity 0.18s ease; }
+.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open] { background: color-mix(in srgb, var(--strong) 5%, transparent); }
+/* The open part's settings fade in as it opens (and out as it closes, above), with the grey. */
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { transition: opacity 0.18s ease 0.08s; }
+@starting-style { .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { transition: none; } }
+/* The list's buttons apart from the grey box (18px), each rounded all round; the box rounded all round too. */
+.settings-pane .settings-side-list > button.settings-side-item { margin-right: 0; border-radius: 10px; }
+.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is([data-side-flush], [data-side-flush-top]):has(> h3) { border-radius: 12px; }
+/*
+ * The top bar's colour (Settings → Top Bar → Colour; App.tsx's data-color): the page's own background with no line
+ * under it (match), or its usual colour fading out downwards into the page, no line either (gradient).
+ */
+.shell > .topbar[data-color="match"] { background: var(--bg); border-top-color: var(--bg); border-bottom-color: transparent; }
+.shell > .topbar[data-color="gradient"] { background: linear-gradient(var(--topbar), transparent); border-bottom-color: transparent; }
+.shell > .topbar[data-color="match"][data-overflows] .window-controls { background: var(--bg); }
+/* The open part's button as the picked section is in the first column: a blue line at its left edge, growing from its middle, and its icon blue. */
+.settings-pane .settings-side-list > button.settings-side-item { position: relative; }
+.settings-pane .settings-side-list > button.settings-side-item::after { content: ""; position: absolute; left: 5px; top: 50%; width: 3px; height: 22px; border-radius: 3px; background: var(--accent); transform: translateY(-50%) scaleY(0); opacity: 0; transition: transform 0.18s ease, opacity 0.18s ease; }
+.settings-pane .settings-side-list > button.settings-side-item[data-open]::after { transform: translateY(-50%) scaleY(1); opacity: 1; }
+.settings-pane .settings-side-list > button.settings-side-item > svg { transition: color 0.18s ease; }
+.settings-pane .settings-side-list > button.settings-side-item[data-open] > svg { color: var(--accent); }
+.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open]::after { transform: translateY(-50%) scaleY(0); opacity: 0; }
+.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open] > svg { color: inherit; }
+/* A switch that's off: its setting's name a little fainter still (its own colour back under the pointer). */
+:root:not([data-theme="light"]) .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) { color: color-mix(in srgb, var(--text-2) 44%, transparent); }
+:root[data-theme="light"] .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) { color: color-mix(in srgb, var(--text-2) 47%, transparent); }
+:root:not([data-theme="light"]) :is(.settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) .option-description, .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) + p.muted) { color: color-mix(in srgb, var(--muted) 52%, transparent); }
+:root[data-theme="light"] :is(.settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) .option-description, .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) + p.muted) { color: color-mix(in srgb, var(--muted) 65%, transparent); }
+/* The parts' list stays put as the page scrolls, as the sections' list does (top 20px): only the open part's settings scroll. */
+.settings-pane .settings-side-list { position: sticky; top: 20px; align-self: start; }
+/* The chevron only on the open part's button, at its right, in its middle, sliding in as it opens. */
+.settings-pane .settings-side-list > button.settings-side-item .settings-side-chevron { position: absolute; right: 16px; top: 50%; margin: 0; opacity: 0; transform: translate(-6px, -50%) rotate(-45deg); transition: opacity 0.18s ease, transform 0.18s ease; }
+.settings-pane .settings-side-list > button.settings-side-item[data-open] .settings-side-chevron { opacity: 0.6; transform: translate(0, -50%) rotate(-45deg); }
+.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open] .settings-side-chevron { opacity: 0; transform: translate(-6px, -50%) rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .settings-pane .settings-side-list > button.settings-side-item .settings-side-chevron { transition: none; } }
+/* Light mode: the banners' slide dots dark, not white (the chosen one still blue). */
+:root[data-theme="light"] .banner-slides .featured-dot:not([aria-current])::before { background: rgb(15 23 42 / 0.4); }
+:root[data-theme="light"] .continue::before { background: #fff; }
+:root[data-theme="light"] .continue:hover::before { opacity: 0.3; }
+:root[data-theme="light"] .banner-slides:hover > .banner-slide[data-current] > .continue::before { opacity: 0.3; }
+:root[data-theme="light"] .continue .continue-action button.continue-page { background: rgb(255 255 255 / 0.6); color: rgb(15 23 42 / 0.8); }
+:root[data-theme="light"] .continue .continue-action button.continue-page:is(:hover, :focus-visible) { background: rgb(255 255 255 / 0.85); color: rgb(15 23 42); }
+:root[data-theme="light"] .banner-slides .featured-dot:not([aria-current]):hover::before { background: rgb(15 23 42 / 0.6); }
+/* A button that opens a page: a small blue pill under it, as the top bar's page buttons have their line. */
+.settings-pane .top-bar-chips .top-bar-chip.page-chip::before { content: ""; position: absolute; left: 50%; bottom: 3px; width: 12px; height: 3px; border-radius: 3px; background: var(--accent); transform: translateX(-50%); pointer-events: none; }
+/* On a button that's on (blue), its pill white, as its icon and name are. */
+.settings-pane .top-bar-chips .top-bar-chip.page-chip.on::before { background: currentColor; }
+/* View options, pinned at the window's right edge, centred: a title bar with an X, staying put as it scrolls. */
+.menu.floating.sheet { padding-top: 0; }
+.menu.floating.sheet > .sheet-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -14px 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.sheet-title { color: var(--strong); font-size: 14px; font-weight: 650; }
+.menu.floating.sheet > .sheet-bar > button.sheet-close { display: grid; place-items: center; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); }
+.menu.floating.sheet > .sheet-bar > button.sheet-close:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--strong) 8%, transparent); color: var(--strong); }
+/* A group's number of titles, in a circle after its name. */
+.section-fold > .section-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--strong) 10%, transparent); color: var(--text-2); font-size: 12px; font-weight: 650; line-height: 1; }
+/* A group as it opens: its box fades in, then its cards one after another from the left. */
+@keyframes group-box-in { from { background-color: transparent; } }
+@keyframes group-card-in { from { opacity: 0; transform: translateY(6px); } }
+.console-section.boxed[data-opening] { animation: group-box-in 0.3s ease-out; }
+.console-section[data-opening] > .library-grid > * { animation: group-card-in 0.3s ease-out backwards; animation-delay: 640ms; }
+.console-section[data-opening] > .library-grid > :nth-child(1) { animation-delay: 0ms; }
+.console-section[data-opening] > .library-grid > :nth-child(2) { animation-delay: 40ms; }
+.console-section[data-opening] > .library-grid > :nth-child(3) { animation-delay: 80ms; }
+.console-section[data-opening] > .library-grid > :nth-child(4) { animation-delay: 120ms; }
+.console-section[data-opening] > .library-grid > :nth-child(5) { animation-delay: 160ms; }
+.console-section[data-opening] > .library-grid > :nth-child(6) { animation-delay: 200ms; }
+.console-section[data-opening] > .library-grid > :nth-child(7) { animation-delay: 240ms; }
+.console-section[data-opening] > .library-grid > :nth-child(8) { animation-delay: 280ms; }
+.console-section[data-opening] > .library-grid > :nth-child(9) { animation-delay: 320ms; }
+.console-section[data-opening] > .library-grid > :nth-child(10) { animation-delay: 360ms; }
+.console-section[data-opening] > .library-grid > :nth-child(11) { animation-delay: 400ms; }
+.console-section[data-opening] > .library-grid > :nth-child(12) { animation-delay: 440ms; }
+.console-section[data-opening] > .library-grid > :nth-child(13) { animation-delay: 480ms; }
+.console-section[data-opening] > .library-grid > :nth-child(14) { animation-delay: 520ms; }
+.console-section[data-opening] > .library-grid > :nth-child(15) { animation-delay: 560ms; }
+.console-section[data-opening] > .library-grid > :nth-child(16) { animation-delay: 600ms; }
+.console-section[data-closing] > .library-grid { opacity: 0; transition: opacity 0.18s ease-out; }
+/* Card options: on hover, no shade over the picture (Darken on hover off), or the picture blurred under it (Blur on hover). */
+/* The picture itself blurred (and a little larger, so its edges stay filled), easing in. */
+@keyframes tile-blur-in { from { filter: blur(0); transform: scale(1); } }
+:where(:root:not([data-navigating])) .library-grid.hover-blur .library-tile:hover .card-cover > :is(.artwork, .card-art), .library-grid.hover-blur .library-tile[data-focus] .card-cover > :is(.artwork, .card-art) { filter: blur(var(--hover-blur, 10px)); transform: scale(1.08); }
+:where(:root:not([data-navigating])) .library-grid.hover-blur .library-tile:hover:not([data-focus]) .card-cover > :is(.artwork, .card-art) { animation: tile-blur-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* A library card's main button (Play, Install) and its version chevron: dark and frosted like the small buttons above them, white words. */
+.library-grid:not(.blue-buttons) .library-tile :is(.tile-play, .tile-versions, .tile-get-more, .tile-fix, .tile-main .primary) { color: #fff; background: rgb(0 0 0 / 0.38); backdrop-filter: blur(5px); }
+.library-grid:not(.blue-buttons) .library-tile :is(.tile-play, .tile-versions, .tile-get-more, .tile-fix, .tile-main .primary):is(:hover, :focus-visible) { color: #fff; background: rgb(0 0 0 / 0.65); }
+.library-grid:not(.blue-buttons) .library-tile :is(.tile-versions, .tile-get-more) { border-left-color: rgb(255 255 255 / 0.18); }
+/* Blue, also in Settings' card preview, whose own button look would otherwise grey them. */
+.library-grid.blue-buttons .library-tile :is(.tile-play, .tile-versions, .tile-get-more, .tile-fix, .tile-main .primary) { color: var(--on-accent); background: var(--accent); }
+.library-grid.blue-buttons .library-tile :is(.tile-play, .tile-versions, .tile-get-more, .tile-fix, .tile-main .primary):is(:hover, :focus-visible) { background: var(--accent-hover); }
+/* A combined card's ports, once one is chosen: a small dark frosted button at its top left, the stack and how many. */
+.tile-overlay > .tile-ports { position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 5px; height: 30px; margin: 0; padding: 0 9px; border: 0; border-radius: 8px; color: #fff; background: rgb(0 0 0 / 0.38); backdrop-filter: blur(5px); font-size: 13px; font-weight: 700; }
+.tile-overlay > .tile-ports:is(:hover, :focus-visible, [aria-expanded="true"]) { color: #fff; background: rgb(0 0 0 / 0.65); }
+.tile-overlay.has-ports > .tile-facts { margin-top: 38px; }
+/* Show installed: a small tick beside the name of one installed. */
+.tile-mark[data-copy="installed"] { color: #5fd38d; }
+/* The hover sliders: four steps, a tick under each (lit up to the one picked). */
+.level-slider > .level-track { position: relative; display: grid; flex: 1; min-width: 0; }
+.level-slider > .level-track > input { width: 100%; }
+.level-slider .level-ticks { display: flex; justify-content: space-between; margin-top: 5px; padding: 0 6px; pointer-events: none; }
+.level-slider .level-ticks > span { width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--strong) 25%, transparent); }
+.level-slider .level-ticks > span[data-on] { background: color-mix(in srgb, var(--accent) 60%, white); }
+/* A hover slider at 0 is off: the bar greyed out, all but its handle (grey too, darker in light mode). */
+.level-slider[data-off] { color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.level-slider[data-off] input[type="range"] { background: color-mix(in srgb, var(--strong) 8%, transparent); }
+.level-slider[data-off] .level-ticks > span { background: color-mix(in srgb, var(--strong) 12%, transparent); }
+.level-slider[data-off] input[type="range"]::-webkit-slider-thumb { background: color-mix(in srgb, var(--strong) 55%, var(--bg)); }
+:root[data-theme="light"] .level-slider[data-off] input[type="range"]::-webkit-slider-thumb { background: rgb(15 23 42 / 0.6); }
+/* Card names' Font: the names (and the lines under them) in the font picked; the choices wrap where the menu is narrow. */
+/* On what's in the name's box, not the box: it has hover looks, so going between the mouse and the keys restyles it, and
+   a font it hands down would take everything in it along, on every card (docs/ui-performance.md). */
+.library-grid .library-tile .card-body > * { font-family: var(--card-font, inherit); }
+.segmented.card-fonts { flex-wrap: wrap; }
+/* The View options' sliders (Card size, Darken and Blur on hover): shorter, centred under their names. */
+.view-options .card-size { box-sizing: border-box; width: 260px; max-width: 100%; margin-inline: auto; align-self: center; justify-self: center; }
+/* Every option's name in a section in line with the switches, and its control (choices, sliders) centred under it. */
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice { margin-left: 4px; margin-right: 0; }
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice > :not(.view-label) { justify-self: center; }
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice > .view-choice { justify-self: stretch; }
+/* Card layout's choices: full width, as Banners' are. */
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice.layout-group { margin: 0; padding: 0; }
+:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice.layout-group > .segmented { justify-self: stretch; }
+/* Customise library and Add an app: after 2 seconds without the pointer on the tools, both fade to 30% together; the pointer there, or one open, brings both back at once. */
+@keyframes tools-wake { from { opacity: 1; } }
+.library-tools > :is(.view-options-button, .add-app) { opacity: 0.3; transition: opacity 0.4s ease 2s, visibility 0.2s; animation: tools-wake 0.4s ease 2s backwards; }
+.library-sticky .library-tools > :is(.view-options-button, .add-app) { transition: opacity 0.4s ease 2s, visibility 0.2s; }
+.library-tools:is(:hover, :focus-within) > :is(.view-options-button, .add-app), .library-tools:has(> [aria-expanded="true"]) > :is(.view-options-button, .add-app) { opacity: 1; transition-delay: 0s; }
+@container scroll-state(stuck: top) { .library-sticky .library-tools > :is(.view-options-button, .add-app) { opacity: 0; transition-delay: 0s; } }
+/* Sort, the same: 30% after 2 seconds without the pointer on it, whole again under it. */
+.search-row > .search-sort > .library-sort { opacity: 0.3; transition: opacity 0.4s ease 2s; animation: tools-wake 0.4s ease 2s backwards; }
+.search-row > .search-sort:is(:hover, :focus-within) > .library-sort { opacity: 1; transition-delay: 0s; }
+/* Search bar size: small and large beside the medium above, with a little less or more room above and below. */
+.library-bar.search-size-0 > .search-row .search { height: 38px; }
+.library-bar.search-size-0 > .search-row .search input { font-size: 13px; }
+.library-bar.search-size-0 > .search-row { margin-bottom: -4px; }
+.library-bar.search-size-2 > .search-row .search { height: 52px; }
+.library-bar.search-size-2 > .search-row .search input { font-size: 16px; }
+.library-bar.search-size-2 > .search-row { padding-block: 6px; }
+/* Search at the left: one row, the search (and Sort) at the left, the playlists in the middle, the tools at the right. */
+.library-bar.search-left:not(.stacked, .with-panel) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 20px; }
+.library-bar.search-left:not(.stacked, .with-panel) > .search-row { grid-column: 1; grid-row: 1; justify-content: flex-start; padding-inline: 0; translate: none; }
+.library-bar.search-left:not(.stacked, .with-panel) > .search-row > .search { flex: 0 1 360px; min-width: 200px; }
+.library-bar.search-left:not(.stacked, .with-panel) > .playlists { grid-column: 2; grid-row: 1; justify-self: center; max-width: 100%; }
+.library-bar.search-left:not(.stacked, .with-panel) > .library-tools { grid-column: 3; grid-row: 1; }
+/* A line between a right-click menu's parts. */
+.menu > hr.menu-divider { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
+/* A right-click menu's name, at its top over a line. */
+.menu-title { padding: 6px 10px 4px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+/* Settings' Library look: a small drawing of the library's top (library-view.tsx, LibraryLookPreview). */
+.look-preview { display: flex; gap: 8px; height: 190px; padding: 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.look-panel { flex: none; width: 56px; border-radius: 6px; background: color-mix(in srgb, var(--strong) 8%, transparent); }
+.look-page { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
+.look-banner { position: relative; flex: none; height: 36px; border-radius: 6px; background: color-mix(in srgb, var(--strong) 12%, transparent); }
+.look-banner.tall { height: 56px; }
+.look-bar { display: flex; flex: none; align-items: center; gap: 8px; }
+.look-bar.centred > .look-start { display: flex; flex: 1; min-width: 0; overflow: hidden; }
+.look-gap { flex: 1; }
+.look-search { flex: none; width: 38%; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--strong) 14%, transparent); }
+.look-preview[data-size="0"] .look-search { height: 9px; }
+.look-preview[data-size="2"] .look-search { height: 16px; }
+.look-bar:not(.centred) > .look-tabs { flex: 1; justify-content: center; }
+.look-tabs { display: flex; gap: 5px; }
+.look-tabs > span { width: 26px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--strong) 12%, transparent); }
+.look-tabs > span.on { background: color-mix(in srgb, var(--strong) 24%, transparent); }
+.look-tools { display: flex; flex: none; gap: 4px; }
+.look-bar.centred > .look-tools { flex: 1; justify-content: flex-end; }
+.look-tools > span { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--strong) 14%, transparent); }
+.look-cards { display: grid; flex: 1; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; min-height: 0; }
+.look-cards > span { border-radius: 5px; background: color-mix(in srgb, var(--strong) 10%, transparent); }
+/* Search in the middle: the playlists on its row, at its left; those that don't fit are in More (library.tsx). */
+.library-bar:not(.stacked, .with-panel, .search-left) { grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr); }
+.library-bar:not(.stacked, .with-panel, .search-left) > .playlists { grid-column: 1; grid-row: 1; justify-self: start; min-width: 0; max-width: 100%; }
+.library-bar:not(.stacked, .with-panel, .search-left):has(> .playlists) > :is(.search-row, .library-tools) { grid-row: 1; }
+/* The part the open box changes, in blue. */
+.look-preview[data-lit="banners"] .look-banner { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.look-preview[data-lit="search-bar"] .look-search { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.look-preview[data-lit="playlists"] :is(.look-tabs > span, .look-panel) { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.look-preview[data-lit="playlists"] .look-tabs > span.on { background: var(--accent); }
+/* The preview banner's slide dots: dark, down its right side from the middle, three whole, the next fainter, the rest gone. */
+.look-dots { position: absolute; top: 50%; right: 5px; }
+.look-dots > span { position: absolute; top: 0; right: 0; width: 3px; height: 3px; border-radius: 999px; background: rgb(15 23 42 / 0.75); transform: translateY(calc(var(--y) - 50%)); }
+.look-dots > span[data-current] { height: 7px; }
+.look-dots > span[data-far="2"] { opacity: 0.35; }
+.look-dots > span[data-far="3"] { opacity: 0; }
+.menu-title { display: flex; align-items: center; gap: 6px; }
+/* The playlists' side panel: less room at its left. */
+.library-panelled > .playlist-panel { margin-left: -12px; }
+/* In Settings (Library look, Library cards look): the closed sections' grey bars a little lighter. */
+.settings-pane .view-section-head[aria-expanded="false"]:not(:hover, :focus-visible) { background: color-mix(in srgb, var(--field), white 4%); }
+/* An open one: its box a brighter blue, its bar clear on it. */
+.settings-pane .view-section[data-open] { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.settings-pane .view-section[data-open]:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.settings-pane .view-section[data-open] > .view-section-head:not(:hover, :focus-visible) { background: transparent; }
+/* The preview's parts light up and go grey again gently. */
+.look-preview :is(.look-banner, .look-search, .look-tabs > span, .look-panel) { transition: background 0.25s ease, background-color 0.25s ease; }
+/*
+ * Settings' Library cards look (library-view.tsx): the library's own cards, as wide as the library's are at this card
+ * size and with its gap, as many as fit side by side, centred. The text as the library has it, not Settings' greyer, smaller
+ * text.
+ */
+.library-card-sample { container-type: inline-size; display: grid; justify-items: center; overflow: hidden; }
+.library-card-sample .library-grid {
+  display: grid; grid-template-columns: repeat(var(--sample-cards, 3), min(100cqw, calc(var(--card-min) * var(--card-scale, 1))));
+  justify-content: center; width: max-content; max-width: 100%; margin: 0; padding: 0;
+  color: var(--fg); font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: start;
+}
+/*
+ * Settings' Library look and Library cards look: the whole width of the section's box, the preview centred in it.
+ * Stretched by the section's grid, not width: 100%, which added the box's left margin (32px, the settings' indent) on
+ * top and pushed the options past the box's right edge.
+ */
+.settings-pane .settings-section > .view-options { width: auto; min-width: 0; max-width: none; }
+.settings-pane .settings-section > .view-options > :is(.look-sample, .library-card-sample) { justify-self: stretch; }
+.settings-pane .settings-section > .view-options > :is(.look-sample, .library-card-sample) > .view-label { justify-self: center; }
+
+/* App page tabs: unselected ones fainter, the selected line grows in (like the Settings side list) */
+.detail-tabs > button { padding-top: 22px; transition: opacity 0.18s ease, color 0.18s ease; }
+.detail-tabs > button:not([aria-selected="true"]) { opacity: 0.55; }
+.detail-tabs > button:not([aria-selected="true"]):hover { opacity: 1; }
+.detail-tabs > button::after { background: var(--accent); transform: scaleX(0); opacity: 0; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+.detail-tabs > button[aria-selected="true"]::after { transform: scaleX(1); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .detail-tabs > button, .detail-tabs > button::after { transition: none; } }
+
+/* The games an app is based on, at the end of its path line in place of its kind */
+.app-path-games { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.app-path-games::before { content: "/"; margin-right: 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+
+/* Game name pills on the path line: no border, a soft fill that brightens on hover, with the cards' easing */
+.app-path-games .game-chip { border: 0; padding: 4px 11px; background: color-mix(in srgb, var(--strong) 9%, transparent); color: var(--fg); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: color-mix(in srgb, var(--strong) 17%, transparent); color: var(--strong); }
+.app-path-games .ways-chip { display: inline-flex; align-items: center; gap: 8px; }
+.app-path-games .ways-chip .ways-count { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 700; transition: color 0.15s ease; }
+.app-path-games .ways-chip:is(:hover, :focus-visible, [aria-expanded="true"]) .ways-count { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .app-path-games .game-chip, .app-path-games .ways-chip .ways-count { transition: none; } }
+/* Over a cover picture, which may be bright or busy behind them: the pill frosted, dark with white text (in light, the page's white with dark text), and in dark the path's words lighter with a shadow under them. */
+.app-backdrop.has-art .app-path-games .game-chip { background: rgb(0 0 0 / 0.55); color: #fff; backdrop-filter: blur(6px); }
+.app-backdrop.has-art .app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: rgb(0 0 0 / 0.78); color: #fff; }
+.app-backdrop.has-art .app-path-games .ways-chip .ways-count { color: rgb(255 255 255 / 0.8); }
+:root:not([data-theme="light"]) .app-backdrop.has-art .app-path :is(.eyebrow, .back-link:not(:hover, :focus-visible)), :root:not([data-theme="light"]) .app-backdrop.has-art .app-path-games::before { color: rgb(255 255 255 / 0.82); text-shadow: 0 1px 6px rgb(0 0 0 / 0.75); }
+:root[data-theme="light"] .app-backdrop.has-art .app-path-games .game-chip { background: color-mix(in srgb, var(--bg) 78%, transparent); color: var(--text-2); }
+:root[data-theme="light"] .app-backdrop.has-art .app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--bg); color: var(--strong); }
+:root[data-theme="light"] .app-backdrop.has-art .app-path-games .ways-chip .ways-count { color: var(--text-3); }
+/* Light: the picture at full colour, as in dark, and the same fades at its sides in the page's white, not black, which the name and the description (dark there) couldn't be read on. Nothing lies over the whole picture: that washed it out. */
+:root[data-theme="light"] .app-backdrop::before { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 36%, color-mix(in srgb, var(--bg) 20%, transparent) 58%, transparent 75%, transparent 75%, color-mix(in srgb, var(--bg) 22%, transparent) 100%); }
+
+/* An app page coming in: the big cover fades in, then the path, then the icon and what it is, then the buttons.
+   backwards, not both: an animation held on at its end (translate) makes its part the box of anything position: fixed in it, in Chromium (WebView2) — Report a problem's dialog, in the buttons, came out a few pixels tall inside them (issue 668). */
+@keyframes app-cover-in { from { opacity: 0; } }
+@keyframes app-part-in { from { opacity: 0; translate: 0 12px; } }
+/* Quick: each part starts 40 ms after the one before, and the last (the tab's content) is whole half a second after the page opens. Slower, the page's buttons and its README kept the player waiting each time. */
+.app-page .app-backdrop .backdrop-art { animation: app-cover-in 0.35s ease backwards; }
+.app-page .backdrop-inner > .app-path { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.app-page .backdrop-inner > .app-hero > .artwork,
+.app-page .backdrop-inner > .app-hero > .app-heading > *,
+.app-page .backdrop-inner > .app-hero > .app-version { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards; }
+.app-page .backdrop-inner > .app-tagline { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards; }
+.app-page .backdrop-inner > :is(.app-main-actions, .app-feedback-spot) { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .app-page .app-backdrop .backdrop-art,
+  .app-page .backdrop-inner > :is(.app-path, .app-tagline, .app-main-actions, .app-feedback-spot),
+  .app-page .backdrop-inner > .app-hero > :is(.artwork, .app-version),
+  .app-page .backdrop-inner > .app-hero > .app-heading > * { animation: none; }
+}
+.app-page .backdrop-inner > .app-tagline[data-open] { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards, tagline-open 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+/* After the cover area: the tabs, then what the tab shows (backwards, as above: held on, the tab's dialogs in it would come out inside it) */
+.app-page .detail-bar { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards; }
+.app-page .app-columns { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+@media (prefers-reduced-motion: reduce) { .app-page :is(.detail-bar, .app-columns) { animation: none; } }
+/* The app icon on its own: no box behind it, just a soft shadow under its shape */
+.app-page:not(.game-page) .app-hero > .artwork { border: 0; background: none; box-shadow: none; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45)); }
+/* Library banners: the app icon before its name, the size of the name, with a soft shadow */
+.continue-title > .continue-icon { flex-shrink: 0; align-self: center; width: 1.15em; height: 1.15em; overflow: visible; filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.45)); }
+.continue-title > .continue-icon :is(.artwork, img) { width: 100%; height: 100%; object-fit: contain; }
+.continue-title > .continue-icon[data-square] img { border-radius: 22%; }
+/* The way back on an app page: small capitals like the console beside it */
+.app-path .back-link { gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; }
+/* Its hover: the colour brightens smoothly and the arrow nudges left */
+.app-path .back-link { transition: color 0.15s ease; }
+.app-path .back-link > .lucide-arrow-left { transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.app-path .back-link:is(:hover, :focus-visible) > .lucide-arrow-left { translate: -4px 0; }
+@media (prefers-reduced-motion: reduce) { .app-path .back-link, .app-path .back-link > .lucide-arrow-left { transition: none; } }
+/* The description: brightens smoothly on hover, like the way back */
+.app-tagline { transition: color 0.15s ease; }
+.app-tagline:hover { color: var(--strong); }
+@media (prefers-reduced-motion: reduce) { .app-tagline { transition: none; } }
+/* Its scrollbar's room kept only where there's a mouse: a phone's scrollbar is drawn over the page and takes none. */
+@media (hover: hover) and (pointer: fine) { .shell > main { scrollbar-gutter: stable; } }
+/* Light: the app icon's shadow fainter, which showed as a grey box around it on the pale cover. */
+:root[data-theme="light"] .app-page:not(.game-page) .app-hero > .artwork { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.18)); }
+/* Light, over a cover picture at full colour: no shadow under the words on it (only the icon has one). */
+/* On a phone the name and the description run right across the picture, past where the side's fade ends: there the white reaches across, thinning, so the dark words still read. */
+@media (max-width: 600px) {
+  :root[data-theme="light"] .app-backdrop.has-art::before { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 74%, transparent) 50%, color-mix(in srgb, var(--bg) 52%, transparent) 100%); }
+}
+:root[data-theme="light"] .app-backdrop.has-art .app-tagline { color: var(--text); }
+/* Light: the game's pill on the top line has a soft shadow under it, as the icon has. */
+:root[data-theme="light"] .app-backdrop.has-art .app-path-games .game-chip { box-shadow: 0 3px 10px rgb(0 0 0 / 0.2); }
+/*
+ * A phone: the library's search on a row of its own, the whole width, and the sort under it at the right. Beside the
+ * sort it was squeezed to a few letters, too narrow to see what you typed.
+ */
+@container library-bar (max-width: 520px) {
+  .library-bar.library-bar > .search-row.search-row { display: flex; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; padding-inline: 0; translate: none; }
+  .library-bar.library-bar > .search-row.search-row > .search { flex: 1 1 100%; width: 100%; min-width: 0; max-width: none; }
+}
