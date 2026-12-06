@@ -3108,6 +3108,11 @@ msgstr "Customise library"
 msgid "Customise Quiver's sounds"
 msgstr "Customise Quiver's sounds"
 
+#. Heading in Discover's View menu, over the list where the player hides and reorders Discover's rows
+#: ../../apps/launcher/src/App.tsx
+msgid "Customise rows"
+msgstr "Customise rows"
+
 #. Menu from a right-click on the library's search bar: opens View options at Search bar
 #: ../../apps/launcher/src/library.tsx
 msgid "Customise search bar"
@@ -3269,6 +3274,12 @@ msgstr "Discover apps"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Discover cards look"
 msgstr "Discover cards look"
+
+#. Settings section: which rows Discover shows, and in what order
+#. Settings section: which rows Discover shows, and in what order
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Discover rows"
+msgstr "Discover rows"
 
 #. Heading over a discussion's facts, in the column beside it
 #: ../../apps/launcher/src/discussions.tsx
@@ -3624,6 +3635,11 @@ msgstr "Extra wide"
 #: ../ui/src/discover.tsx
 msgid "Featured"
 msgstr "Featured"
+
+#. The name of the row of large slides at the top of Discover, in the list where the player hides and reorders Discover's rows
+#: ../../apps/launcher/src/discover.tsx
+msgid "Featured apps"
+msgstr "Featured apps"
 
 #. Heading over a port's features, as Widescreen or Controller support
 #: ../../apps/launcher/src/detail.tsx
@@ -4090,6 +4106,11 @@ msgstr "Hide advanced options"
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Hide all"
 msgstr "Hide all"
+
+#. Settings: short description under the Discover rows heading
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "Hide and reorder Discover's rows"
+msgstr "Hide and reorder Discover's rows"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Hide any AI use"
@@ -5475,6 +5496,16 @@ msgstr "Move"
 msgid "Move {app}"
 msgstr "Move {app}"
 
+#. Button beside a row's name in the list of Discover's rows: puts the row one place lower on Discover
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Move {name} down"
+msgstr "Move {name} down"
+
+#. Button beside a row's name in the list of Discover's rows: puts the row one place higher on Discover
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Move {name} up"
+msgstr "Move {name} up"
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Move apps"
 msgstr "Move apps"
@@ -5484,6 +5515,8 @@ msgid "Move apps into the default folder"
 msgstr "Move apps into the default folder"
 
 #. Moves a playlist one place down the library's side panel
+#. Tooltip of the button that puts a row of Discover one place lower
+#: ../../apps/launcher/src/discover-rows-ui.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Move down"
 msgstr "Move down"
@@ -5512,6 +5545,8 @@ msgid "Move to…"
 msgstr "Move to…"
 
 #. Moves a playlist one place up the library's side panel
+#. Tooltip of the button that puts a row of Discover one place higher
+#: ../../apps/launcher/src/discover-rows-ui.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Move up"
 msgstr "Move up"
@@ -7485,6 +7520,11 @@ msgstr "Reset everything to default?"
 msgid "Reset everything to default…"
 msgstr "Reset everything to default…"
 
+#. Button under the list of Discover's rows: shows every row again, in the usual order
+#: ../../apps/launcher/src/discover-rows-ui.tsx
+msgid "Reset to default"
+msgstr "Reset to default"
+
 #. Window button: un-maximize
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cloud-saves-page.tsx
@@ -9126,6 +9166,11 @@ msgstr "The release's other files. They may not run on your computer."
 #: ../../apps/launcher/src/App.tsx
 msgid "The release's other files. They may not run on your device."
 msgstr "The release's other files. They may not run on your device."
+
+#. Settings: description under the Discover rows heading, while it's open
+#: ../../apps/launcher/src/settings-page.tsx
+msgid "The same list as Discover's View menu: untick a row to hide it, and move rows up or down. With every row hidden, Discover shows all apps straight away."
+msgstr "The same list as Discover's View menu: untick a row to hide it, and move rows up or down. With every row hidden, Discover shows all apps straight away."
 
 #. Settings: description under the Discover cards look heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx

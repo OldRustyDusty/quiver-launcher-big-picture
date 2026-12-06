@@ -27,6 +27,7 @@ import { useWiderThan } from "./wide";
 import { CorrectionStatusPanel, useReportProblem } from "./correction";
 import { GamePage, GamesSection, type GameLink } from "./game";
 import { WaysToPlay, prefetchWaysToPlay } from "./ways-to-play";
+import { DiscoverRowOptions } from "./discover-rows-ui";
 import { Discover, MoreLikeThis, launcherHero, prefetchBrowse, prefetchMoreLikeThis, type SeeAll } from "./discover";
 import { prefetchApp, prefetchGame, prefetchReviews } from "./app-memory";
 import { KeptScreen } from "./kept-screen";
@@ -262,7 +263,7 @@ export function App() {
     if (prefetched.current || tab !== "library" || !consoles.length || tvModeOn(settings, config)) return;
     const later = window.setTimeout(() => {
       prefetched.current = true;
-      void prefetchBrowse({ client, os: config.os, consoles, remember, cardSource: (entry) => browseCardSource(settings.browseCards, entry) });
+      void prefetchBrowse({ client, os: config.os, consoles, remember, cardSource: (entry) => browseCardSource(settings.browseCards, entry), rows: settings.discoverRows });
     }, 1500);
     return () => window.clearTimeout(later);
   }, [tab, consoles.length, client]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -980,7 +981,18 @@ function BrowsePage({
             <RefreshCw size={16} className={(only ? waiting : refreshing) ? "spinning" : undefined} aria-hidden="true" />
           </button>
           <Popover label={t`View options`} icon={<Palette size={17} />} role="group" className="tool icon-only" panel="view-panel" align="end">
-            {() => <BrowseCardOptions />}
+            {() => (
+              <>
+                <BrowseCardOptions />
+                {/* Which of the front page's rows show, and in what order (discover-rows.ts). */}
+                <div className="view-choice discover-rows-choice">
+                  <span className="view-label">
+                    <Trans comment="Heading in Discover's View menu, over the list where the player hides and reorders Discover's rows">Customise rows</Trans>
+                  </span>
+                  <DiscoverRowOptions />
+                </div>
+              </>
+            )}
           </Popover>
           {/* New apps come to the catalog through the website's form; adding one to the library is the library's. */}
           <button

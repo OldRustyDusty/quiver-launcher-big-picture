@@ -9,6 +9,7 @@ import { createContext, startTransition, useCallback, useContext, useEffect, use
 import { msg, plural, t } from "@lingui/core/macro";
 import { ApiError, createClient, createGithub, createGitlab, createProviders, githubAsset, githubProvider, githubRepository, parseRepository, toRef, type Asset, type Client, type Console, type Entry, type Github, type Gitlab, type Os, type HistoryRelease, type Release, type SetupFile, type ReleaseScan, type ReleaseStatus, type UnverifiedRelease, type Verified, type Withdrawn, type Providers, type RepositoryRef } from "@quiverlauncher/api";
 import type { HiddenApp } from "./browse-hidden";
+import type { DiscoverRows } from "./discover-rows";
 import { hideOnApp, shownTags, type HiddenTags } from "./catalog-tags";
 import type { GameFailure } from "./game-report";
 import { native, type Config, type Installed, type PrepareFailed, type PrepareProgress, type SaveBackup, type ShortcutPlay, type LaunchOptions, type MovingApp, type OldApp, type OldFilter, type Progress, type StateProblem, type V3Library, type WindowsRunner } from "./native";
@@ -1706,6 +1707,8 @@ export type Settings = {
   browseCards?: { look?: string; details?: string[]; wrap?: boolean };
   /** Apps hidden from Browse here (browse-hidden.ts); apart from `hidden`, the library's. */
   browseHidden?: HiddenApp[];
+  /** Discover's rows in the player's order, some hidden (discover-rows.ts); unset is the usual ones. */
+  discoverRows?: DiscoverRows;
   /** How the library is sorted (sort.ts); unset is recently played. */
   librarySort?: string;
   /** The library's tab, when it's one kept (library.tsx keepsTab); unset is All. */

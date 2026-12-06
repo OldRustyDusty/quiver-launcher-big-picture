@@ -202,6 +202,14 @@ button.danger { color: var(--danger); }
 .shelf-all:hover { text-decoration: underline; text-underline-offset: 3px; }
 .shelf-arrows button { color: var(--text-2); }
 .shelf-arrows button:not(:disabled):hover { color: var(--strong); border-color: var(--line-strong); }
+/* The list Discover's rows are hidden and reordered in (discover-rows-ui.tsx), in its View menu and Settings. */
+.discover-row-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.discover-row-list li { display: flex; align-items: center; gap: 4px; }
+.discover-row-list .toggle { flex: 1; min-width: 0; padding: 4px 0; }
+.discover-row-list .tool { flex: none; width: 26px; height: 26px; padding: 0; }
+.discover-row-list .tool:disabled { opacity: 0.3; }
+.discover-rows-reset { justify-self: start; }
+.settings-section > .discover-rows { max-width: 460px; }
 .discover-all { margin: 8px 0 16px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; scroll-margin-top: 12px; }
 /* A phone: two cards a rowful, not one across the screen (176px and its gap left room for just one). */
 @media (max-width: 520px) { .shelf-row { --shelf-card: 130px; gap: 14px; } }

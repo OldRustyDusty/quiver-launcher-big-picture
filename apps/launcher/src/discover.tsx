@@ -1,8 +1,9 @@
 /**
  * Browse's front page, above the whole catalog while the player isn't searching or filtering: a few featured apps,
- * then shelves of what players say runs well, what's just been updated, what's new, each console maker's and the
+ * then shelves of what's new, what players say runs well, what's just been updated, each console maker's and the
  * handhelds' (console-shelves.ts). Each shelf is one request to the catalog, for this computer's apps, and See all
- * shows the same in the grid, its consoles on the console filter.
+ * shows the same in the grid, its consoles on the console filter. The player can hide rows and put them in another
+ * order (discover-rows.ts): a hidden shelf isn't asked for, unless the featured apps are picked from it.
  */
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { t } from "@lingui/core/macro";
@@ -17,6 +18,7 @@ import { useBrowseCards } from "./library-view";
 import { consoleShelves, type ConsoleShelf } from "./console-shelves";
 import { keepShelf, keptShelf, shownShelf } from "./browse-memory";
 import { answer, appKey, keptAnswer } from "./app-memory";
+import { FEATURED, shownRows, type DiscoverRows } from "./discover-rows";
 
 export type ShelfKey = "rating" | "updated" | "added" | `consoles:${string}`;
 /** A shelf's See all: its order, or its consoles as Browse's console filter takes them. */
@@ -80,8 +82,39 @@ async function fetchShelf(client: ApiClient, key: ShelfKey, os: Os): Promise<Ent
   return entries;
 }
 
-/** Browse's front page's shelves: the three orders, then each maker's consoles. */
-export const frontShelves = (consoles: Parameters<typeof consoleShelves>[0]): ShelfKey[] => ["rating", "updated", "added", ...consoleShelves(consoles).map(consolesKey)];
+/** The shelves the featured apps are picked from. */
+const FEATURED_FROM: ShelfKey[] = ["rating", "updated", "added"];
+
+/** Browse's front page's rows in their usual order: the featured apps, the three orders (the newest first), then each maker's consoles. */
+export const frontRows = (consoles: Parameters<typeof consoleShelves>[0]): string[] => [FEATURED, "added", "rating", "updated", ...consoleShelves(consoles).map(consolesKey)];
+
+/**
+ * The shelves Browse's front page asks for: those the player's rows show (settings.discoverRows), in their order, and
+ * the three the featured apps are picked from while those show.
+ */
+export function frontShelves(consoles: Parameters<typeof consoleShelves>[0], saved?: DiscoverRows): ShelfKey[] {
+  const rows = shownRows(frontRows(consoles), saved);
+  const shelves = rows.filter((key) => key !== FEATURED) as ShelfKey[];
+  return rows.includes(FEATURED) ? [...shelves, ...FEATURED_FROM.filter((key) => !shelves.includes(key))] : shelves;
+}
+
+/** A console shelf's name: its maker's, or the handhelds'. */
+function consoleShelfTitle(id: string) {
+  if (id === "portable") return t({ message: "Portable systems", comment: "A shelf on Browse's front page: apps for handhelds (PSP, Vita, DS, 3DS, Game Boy)" });
+  const brand = id.slice(6);
+  return brand === "OtherPlatforms" ? t({ message: "Other platforms", comment: "A shelf on Browse's front page: apps for consoles no other shelf's maker made" }) : brand;
+}
+
+/** Each of Browse's front page's rows by its key, with its name: for the list the player arranges them in. */
+export function frontRowNames(consoles: Parameters<typeof consoleShelves>[0]): Record<string, string> {
+  return {
+    [FEATURED]: t({ message: "Featured apps", comment: "The name of the row of large slides at the top of Discover, in the list where the player hides and reorders Discover's rows" }),
+    rating: i18n._(SHELF_TITLES.rating),
+    updated: i18n._(SHELF_TITLES.updated),
+    added: i18n._(SHELF_TITLES.added),
+    ...Object.fromEntries(consoleShelves(consoles).map((shelf) => [consolesKey(shelf), consoleShelfTitle(shelf.id)])),
+  };
+}
 
 /**
  * Browse's front page, brought ahead while the player is in the library: its shelves into browse-memory.ts, and the
@@ -93,6 +126,7 @@ export async function prefetchBrowse({
   consoles,
   remember,
   cardSource,
+  rows,
 }: {
   client: ApiClient;
   os: Os;
@@ -100,18 +134,23 @@ export async function prefetchBrowse({
   remember: (entries: Entry[]) => void;
   /** The picture a Browse card of an app loads (useBrowseCards), to load it ahead. */
   cardSource: (entry: Entry) => ImageSource | undefined;
+  /** The player's rows (settings.discoverRows): only what they show is brought. */
+  rows?: DiscoverRows;
 }) {
-  const keys = frontShelves(consoles);
+  const keys = frontShelves(consoles, rows);
   const lists = await Promise.all(keys.map((key) => keptShelf(shelfMemoryKey(key, os)) ?? fetchShelf(client, key, os).catch(() => [] as Entry[])));
   const got = Object.fromEntries(keys.map((key, i) => [key, lists[i]])) as Partial<Record<ShelfKey, Entry[]>>;
   lists.forEach((entries) => remember(entries));
   // The featured slides first, the first one's above all; then each shelf's first cards, as far as a wide window shows.
   const { rating = [], updated = [], added = [] } = got;
-  for (const { entry } of featuredMix({ rating, updated, added }, featuredDay())) {
-    if (entry.libraryArt?.hero) warmImage(launcherHero(entry.libraryArt.hero)[0]);
-    if (entry.libraryArt?.logo) warmImage(logoSources(entry.libraryArt.logo)[0]);
-  }
-  for (const entries of lists)
+  const shown = shownRows(frontRows(consoles), rows);
+  if (shown.includes(FEATURED))
+    for (const { entry } of featuredMix({ rating, updated, added }, featuredDay())) {
+      if (entry.libraryArt?.hero) warmImage(launcherHero(entry.libraryArt.hero)[0]);
+      if (entry.libraryArt?.logo) warmImage(logoSources(entry.libraryArt.logo)[0]);
+    }
+  // Not a shelf asked for only to pick the featured apps from, whose cards don't show.
+  for (const entries of keys.flatMap((key, i) => (shown.includes(key) ? [lists[i]] : [])))
     for (const entry of entries.slice(0, 8)) {
       const source = cardSource(entry);
       if (source) warmImage(source);
@@ -137,12 +176,13 @@ export const Discover = memo(function Discover({
   /** The apps hidden from Browse (browse-hidden.ts), out of it as the grid has them. */
   hidden: ReadonlySet<string>;
 }) {
-  const { consoles, consoleNames, library, jobs, withShownTags } = useLauncher();
+  const { consoles, consoleNames, library, jobs, withShownTags, settings } = useLauncher();
   // As in the grid: the apps in the library when the page came stay out; one added since stays, with its badge.
   const [owned] = useState(() => new Set(library.map((i) => i.id)));
   const showing = (entries: Entry[]) => browseShown(entries, { owned, showOwned, hidden, view: "hide" });
   const systems = consoleShelves(consoles);
-  const shelves = useShelves(frontShelves(consoles));
+  const rows = shownRows(frontRows(consoles), settings.discoverRows);
+  const shelves = useShelves(frontShelves(consoles, settings.discoverRows));
   const inLibrary = new Set(library.map((i) => i.id));
   // The room a shelf out of sight keeps until it comes near and is drawn (app.css): the first shelf's, which is in sight,
   // as tall as the rest, and taller or shorter with the window as its cards are. A guess would move the page by the
@@ -169,11 +209,6 @@ export const Discover = memo(function Discover({
     () => (rating && updated && added ? featuredMix({ rating: showing(rating), updated: showing(updated), added: showing(added) }, day) : null),
     [rating, updated, added, day, showOwned, [...hidden].join()], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const shelfTitle = (shelf: ConsoleShelf) => {
-    if (shelf.id === "portable") return t({ message: "Portable systems", comment: "A shelf on Browse's front page: apps for handhelds (PSP, Vita, DS, 3DS, Game Boy)" });
-    const brand = shelf.id.slice(6);
-    return brand === "OtherPlatforms" ? t({ message: "Other platforms", comment: "A shelf on Browse's front page: apps for consoles no other shelf's maker made" }) : brand;
-  };
   const consoleName = (tag: string) => (Object.hasOwn(consoleNames, tag) ? consoleNames[tag] : undefined);
   const looks = useBrowseCards();
   const card = (entry: Entry) => (
@@ -208,12 +243,13 @@ export const Discover = memo(function Discover({
       </Shelf>
     );
   };
-  return (
-    <div ref={page} className={looks.look === "wide" ? "discover wide-cards" : "discover"}>
-      {!featured ? (
-        <div className="featured-placeholder" aria-hidden="true" />
+  const row = (key: string) => {
+    if (key === FEATURED)
+      return !featured ? (
+        <div key={key} className="featured-placeholder" aria-hidden="true" />
       ) : (
         <FeaturedCarousel
+          key={key}
           slides={featured}
           sources={launcherHero}
           consoleName={consoleName}
@@ -223,11 +259,16 @@ export const Discover = memo(function Discover({
             </button>
           )}
         />
-      )}
-      {shelf("rating", i18n._(SHELF_TITLES.rating), { sort: "rating" })}
-      {shelf("updated", i18n._(SHELF_TITLES.updated), { sort: "updated" })}
-      {shelf("added", i18n._(SHELF_TITLES.added), { sort: "added" })}
-      {systems.map((s) => shelf(consolesKey(s), shelfTitle(s), { consoles: s.consoles }))}
+      );
+    if (key === "rating" || key === "updated" || key === "added") return shelf(key, i18n._(SHELF_TITLES[key]), { sort: key });
+    const system = systems.find((s) => consolesKey(s) === key);
+    return system && shelf(consolesKey(system), consoleShelfTitle(system.id), { consoles: system.consoles });
+  };
+  // With every row hidden, the grid alone, as it is while the player sorts or filters it.
+  if (!rows.length) return null;
+  return (
+    <div ref={page} className={looks.look === "wide" ? "discover wide-cards" : "discover"}>
+      {rows.map(row)}
       <h2 className="discover-all">{i18n._(ALL_APPS)}</h2>
     </div>
   );
