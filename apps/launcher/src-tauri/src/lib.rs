@@ -452,6 +452,16 @@ fn present_app_dir(data: &Data, folder: &str, dir: Option<String>) -> Result<Pat
     }
 }
 
+/// The catalog's preferred programs for `os`, then the ones the port's own setup file starts (port_setup.rs): where the
+/// catalog names none, the file's pick beats a guess among the folder's programs, which can be its tools.
+fn with_setup_programs(preferred: &[String], dir: &Path, setup_file: Option<&str>, os: &str) -> Vec<String> {
+    let mut all = preferred.to_vec();
+    if let Some(m) = port_setup::read(dir, setup_file) {
+        all.extend(port_setup::programs_for(&m, os));
+    }
+    all
+}
+
 /// What starts an installed app: its program, or Wine (on Linux) or `open` (a macOS .app) with it.
 /// `program` is one the player picked: exactly that file, never a guess.
 fn target(data: &Data, folder: &str, dir: Option<String>, preferred: &[String], wine: bool, program: Option<String>, options: &launch::LaunchOptions) -> Result<shortcut::Target, String> {
@@ -498,12 +508,14 @@ fn target(data: &Data, folder: &str, dir: Option<String>, preferred: &[String], 
                 let options = launch::parse(options.command.as_deref().unwrap_or_default())?;
                 return Ok(shortcut::Target { exe: flatpak.clone(), program: flatpak, args: vec!["run".into(), id], env: vec![], dir, extract_appimage: false, steam_proton: false, options });
             }
-            match install::find_executable(&dir, preferred, if wine { "windows" } else { OS }) {
+            let preferred_for = |os: &str| with_setup_programs(preferred, &dir, options.setup_file.as_deref(), os);
+            let os = if wine { "windows" } else { OS };
+            match install::find_executable(&dir, &preferred_for(os), os) {
                 // A script that installs the app somewhere else: what it installed, once that's there (script.rs).
                 Some(exe) if cfg!(windows) && script::installs(&dir, &exe) => (script::installed(&dir).unwrap_or(exe), wine),
                 Some(exe) => (exe, wine),
                 // A folder with only a Windows build runs through Wine on Linux.
-                None if OS == "linux" && !wine => (install::find_executable(&dir, preferred, "windows").ok_or(NO_PROGRAM)?, true),
+                None if OS == "linux" && !wine => (install::find_executable(&dir, &preferred_for("windows"), "windows").ok_or(NO_PROGRAM)?, true),
                 None => return Err(NO_PROGRAM.into()),
             }
         }
@@ -1565,6 +1577,27 @@ mod own_launcher_tests {
         assert_eq!(args[0], "--data", "where it keeps its saves and what setup made: {args:?}");
         assert!(!env.iter().any(|(k, _)| k == "RECOMPLAUNCHER"), "{env:?}");
         assert!(env.iter().any(|(k, _)| k == "RECOMPLAUNCHER_DATA") && env.iter().any(|(k, _)| k == "SDL_HINT"), "{env:?}");
+    }
+
+    /// ActRaiser Recompiled's folder holds a command-line tool beside its program, and the catalog names neither for
+    /// Windows: its setup file's program is the one Play starts.
+    #[test]
+    fn the_setup_files_program_beats_a_guess() {
+        let data = tempfile::tempdir().unwrap();
+        let app = data.path().join("apps").join("ActRaiser");
+        std::fs::create_dir_all(&app).unwrap();
+        std::fs::write(app.join("actraiser-builder.exe"), b"").unwrap();
+        std::fs::write(app.join("ActRaiserRecompBuilder.exe"), b"").unwrap();
+        let state = Data(data.path().to_path_buf(), std::sync::Mutex::new(data.path().join("apps")));
+        // A Windows build: through Wine off Windows.
+        let wine = !cfg!(windows);
+        let picked = |state: &Data| target(state, "ActRaiser", None, &[], wine, None, &Default::default()).unwrap().exe;
+        let guessed = picked(&state);
+        std::fs::write(app.join(port_setup::FILE), r#"{"format":1,"start":{"program":"./ActRaiserRecompBuilder.exe"}}"#).unwrap();
+        assert_eq!(picked(&state), app.join("ActRaiserRecompBuilder.exe"), "guessed {guessed:?} without the file");
+        // The catalog's own pick still comes first.
+        let catalog = target(&state, "ActRaiser", None, &["actraiser-builder.exe".into()], wine, None, &Default::default()).unwrap().exe;
+        assert_eq!(catalog, app.join("actraiser-builder.exe"));
     }
 }
 
@@ -2699,7 +2732,9 @@ fn found_program(data: State<'_, Data>, folder: String, dir: Option<String>, pre
     if msi::installed(&dir) || setup::elsewhere(&dir) || flatpak::installed(&dir).is_some() {
         return Ok(None);
     }
-    let found = install::find_executable(&dir, &preferred, if wine { "windows" } else { OS }).or_else(|| (OS == "linux" && !wine).then(|| install::find_executable(&dir, &preferred, "windows")).flatten());
+    let os = if wine { "windows" } else { OS };
+    let found = install::find_executable(&dir, &with_setup_programs(&preferred, &dir, None, os), os)
+        .or_else(|| (OS == "linux" && !wine).then(|| install::find_executable(&dir, &with_setup_programs(&preferred, &dir, None, "windows"), "windows")).flatten());
     let Some(exe) = found else { return Ok(None) };
     let exe = if cfg!(windows) && script::installs(&dir, &exe) { script::installed(&dir).unwrap_or(exe) } else { exe };
     Ok(Some(exe.strip_prefix(&dir).unwrap_or(&exe).to_string_lossy().into_owned()))
