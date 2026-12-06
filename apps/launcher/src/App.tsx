@@ -1533,7 +1533,7 @@ function AppPage({
   onOpenApp: (entry: Entry, at?: PageAt) => void;
   onSignIn: () => void;
 }) {
-  const { client, config, library, installs, jobs, catalog, remove, confirmUninstall, askRename, askName, managing, askManage, consoleNames, setUpdates, declineUpdate, haveUpdate, get, switched, switchToCatalog, locateInstall, askPlace, appMoves, settings, withShownTags, play } = useLauncher();
+  const { client, config, library, installs, jobs, catalog, checkPortFiles, remove, confirmUninstall, askRename, askName, managing, askManage, consoleNames, setUpdates, declineUpdate, haveUpdate, get, switched, switchToCatalog, locateInstall, askPlace, appMoves, settings, withShownTags, play } = useLauncher();
   // An app the player added and switched to the catalog's shows the catalog's.
   const id = switched[opened.id] ?? opened.id;
   const item = library.find((i) => i.id === id);
@@ -1545,6 +1545,12 @@ function AppPage({
   // The other way to start a port that has its own launcher window, beside Play.
   const ownLauncher = useOwnLauncher(entry.slug, install);
   const ownAction = ownLauncherAction(opensOwnLauncher(settings, install));
+  // The files its own setup step needs, found as soon as it's installed and its page is open: Play says "Set up and
+  // play" and the chip asks for them then, not only once Play has been pressed.
+  const installedAs = install && !(job && !("error" in job)) ? `${install.folder}|${install.version}` : undefined;
+  useEffect(() => {
+    if (installedAs) void checkPortFiles(entry.id);
+  }, [entry.id, installedAs]); // eslint-disable-line react-hooks/exhaustive-deps
   // Apps the player added have no page on the site: no releases or feedback there.
   const site = !isOwn(entry.id);
   const { source, detail } = useAppDetail(entry);

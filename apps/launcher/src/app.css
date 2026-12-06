@@ -4210,13 +4210,11 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 /* On a phone it gives way to Sort beside it, rather than push the row off the side of a narrow screen. */
 @container library-bar (max-width: 520px) { .library-bar:not(.with-panel) > .search-row, .library-bar:not(.with-panel) > .search-row > .search { min-width: 0; } }
 /*
- * An open part's heading, as tall as when it's folded: its name on the left, its longer description at the right by
- * the chevron as the short one is, on two or three lines rather than pushing the box taller; it reaches further left
- * only when it needs the room.
+ * An open part's heading: its name, and under it its longer description, from the left and as wide as the box, so a
+ * long one takes a line or two with the box's room around it rather than a narrow column squeezed by the chevron.
  */
-.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-text { display: flex; flex: 1; align-items: flex-start; gap: 16px; }
-.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-title { flex: none; }
-.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-details { flex: 0 1 auto; min-width: 0; max-width: max(55%, 340px); align-self: center; margin: -10px 0 -10px auto; text-align: right; line-height: 1.3; text-wrap: pretty; }
+.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-text { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-details { margin: 0 0 4px; text-align: left; line-height: 1.45; text-wrap: pretty; }
 /*
  * Opening a part moves nothing: its box's top is where its folded box's top was (25px over its heading, not 18px),
  * the heading, its icon, name and chevron staying where they were.
@@ -4229,14 +4227,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .settings-pane .settings-section[data-folded="true"] > h3[role="button"]::after { translate: 0 2px; }
 .settings-pane .settings-section > h3[role="button"] > svg { margin-top: 3px; }
 .settings-pane .settings-section > h3 .heading-title { line-height: 26px; }
-/* An open heading's long description: its lines as even in width as they can be, so it reads as a neat block. */
-.settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-details { text-wrap: balance; }
-/* On a phone there's no room beside the name: the description goes under it, as it was, rather than squeezed to a
-   few letters a line or pushed off the side of the screen. */
-@media (max-width: 520px) {
-  .settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-text { display: grid; gap: 2px; min-width: 0; }
-  .settings-pane .settings-section:not([data-folded="true"], [data-no-fold]) > h3 .heading-details { max-width: none; align-self: auto; margin: 0; text-align: left; }
-}
 /* More room between an open part's heading box and its first group's title. */
 .settings-pane .settings-section:not([data-folded="true"]) > h3 + :is(.settings-group-title, *) { margin-top: 12px; }
 /*

@@ -382,6 +382,8 @@ type Launcher = {
   /** `ownLauncher`: open the app's own launcher window first (true) or go straight in (false); unset, as the app's
    * Launch options and Settings say. */
   play: (id: string, executable?: string, withoutCopy?: boolean, shortcut?: ShortcutPlay, ownLauncher?: boolean) => Promise<void>;
+  /** Finds the files an installed app's own setup step needs, as Play does, so its page says so before Play is pressed. */
+  checkPortFiles: (id: string) => Promise<void>;
   /** Runs a Windows installer's setup again, for the version installed. */
   reinstall: (id: string) => Promise<void>;
   /** Stops a download; whatever was installed before stays as it was. */
@@ -1852,6 +1854,17 @@ export const telemetryContext = (config: Config): TelemetryContext => ({
 
 /** The launcher can't go on to the point where usage data starts by itself. */
 export const startupFailed = () => native.config().then((config) => reportStartupFailure(telemetryContext(config)), () => {});
+
+/**
+ * The files an install's own setup step needs and the player hasn't given, whatever the catalog asks for: asked for with
+ * the catalog's, rather than the step run to fail without them. Nothing when there's nothing to ask or to let go.
+ */
+async function portFilesAsked(entry: Entry | undefined, saved: Install, setupFile: string | undefined): Promise<SetupFile[] | undefined> {
+  const starting = { ...saved.launch, copies: launchCopies(entry, saved), ...(setupFile ? { setupFile } : {}) };
+  const missing = (await native.portPrepareMissing(saved.folder, saved.dir, starting).catch(() => null)) ?? [];
+  const asked = portFilesFor(entry, saved, missing);
+  return asked.length || saved.portFiles?.length ? asked : undefined;
+}
 
 export function LauncherProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -3381,6 +3394,15 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       add(entry);
       await installEntry(entry, release, { pin: options?.pin, unverified: options?.unverified || Boolean(options?.blocked), blocked: options?.blocked, asset: options?.asset, platform: options?.platform, to: options?.to, early: options?.early, setups: options?.setups });
     },
+    async checkPortFiles(id) {
+      const saved = installs[id];
+      const slug = catalog[id]?.slug;
+      if (!saved || config.os === "android" || config.os === "ios" || preparingNow.current?.id === id) return;
+      const asked = await portFilesAsked(catalog[id], saved, slug ? await setupFileText(client, slug) : undefined);
+      // Only when what's asked changed: the page asks each time it opens.
+      const same = (a: SetupFile[] = [], b: SetupFile[] = []) => a.length === b.length && a.every((f, n) => f.id === b[n].id);
+      if (asked && !same(asked, saved.portFiles)) setInstalls((i) => (i[id] ? { ...i, [id]: { ...i[id], portFiles: asked } } : i));
+    },
     async play(id, executable, withoutCopy, shortcut, ownLauncher) {
       /**
        * A shortcut's app doesn't start: with what to say, which a Quiver the shortcut started shows its window for
@@ -3413,10 +3435,8 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       // the catalog's, rather than the step run to fail without them.
       let portFiles = saved.portFiles;
       if (desktop && !withoutCopy) {
-        const starting = { ...saved.launch, copies: launchCopies(catalog[id], saved), ...(setupFile ? { setupFile } : {}) };
-        const missing = (await native.portPrepareMissing(saved.folder, saved.dir, starting).catch(() => null)) ?? [];
-        const asked = portFilesFor(catalog[id], saved, missing);
-        if (asked.length || portFiles?.length) {
+        const asked = await portFilesAsked(catalog[id], saved, setupFile);
+        if (asked) {
           portFiles = asked;
           setInstalls((i) => (i[id] ? { ...i, [id]: { ...i[id], portFiles: asked } } : i));
         }

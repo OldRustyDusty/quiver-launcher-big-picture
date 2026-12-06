@@ -151,7 +151,8 @@ export function standInForRust({ api, state = {}, config: more = {}, maximized =
     copy_present: () => true,
     copy_in_place: () => files.copyInPlace ?? null,
     // The files a port's own setup step needs and the player hasn't given (port_prepare.rs): none.
-    port_prepare_missing: () => [],
+    // The files a port's own setup step still needs (port_prepare.rs): those a test gives in `files.portMissing`, by folder.
+    port_prepare_missing: ({ folder }) => files.portMissing?.[folder] ?? [],
     // Whether a port has its own setup file (port_setup.rs): the apps a test names in `files.portSetup`.
     port_setup_present: ({ folder }) => Boolean(files.portSetup?.includes(folder)),
     "plugin:event|listen": ({ event, handler }) => {

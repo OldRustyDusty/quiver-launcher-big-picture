@@ -147,7 +147,7 @@ export function OwnLauncherSetting() {
         summary={t({ message: "Skip or open an app's own launcher", comment: "Settings: short description under the When you press Play heading" })}
         details={t({ message: "Whether Play skips an app's own launcher window or opens it first. Each app's launch options can choose otherwise.", comment: "Settings: description under the When you press Play heading, while it's open" })}
       />
-      <label>
+      <label className="panel-field">
         <span className="field-label">
           <Trans>When you press Play</Trans>
         </span>
