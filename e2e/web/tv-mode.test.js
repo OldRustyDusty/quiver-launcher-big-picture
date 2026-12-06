@@ -72,6 +72,42 @@ test("a controller's shoulder buttons go between the tabs, and its triggers to D
   }
 });
 
+test("Discover asks the catalog with the account's saved filters, and their order until another is picked", async () => {
+  const s2 = await openApp({ state: installed });
+  const { page, api } = s2;
+  const asked = () => api.apiRequests().filter((r) => r.startsWith("/api/v1/apps?"));
+  try {
+    // Saved on the website ("Save as my default"): tools only, by name.
+    const made = await fetch(`${api.account}/signin`, { method: "POST", body: JSON.stringify({ username: "saver", password: "a password for the test", create: true }) });
+    assert.ok(made.ok);
+    api.setCatalogDefaults("saver", { projectTypes: ["tool"], sort: "name" });
+    await page.locator(".account button").click();
+    const dialog = page.locator('[role="dialog"]');
+    await dialog.locator('input[autocomplete="username"]').fill("saver");
+    await dialog.locator('input[autocomplete="current-password"]').fill("a password for the test");
+    await dialog.locator("button.primary").click();
+    await page.locator(".account-button").waitFor();
+
+    await page.locator(".tv-button").click();
+    await page.locator(".tv-root").waitFor();
+    await press(s2, "RightTrigger");
+    await s2.until(async () => (await selectedTab(s2)) === "All");
+    await press(s2, "RightTrigger2");
+    await s2.until(async () => (await selectedTab(s2)) === "Discover");
+    await s2.until(() => asked().some((r) => r.includes("projectTypes=tool") && r.includes("sort=name")));
+
+    // Another order picked here wins over the saved one, and the saved narrowing stays.
+    const before = asked().length;
+    await press(s2, "West");
+    await page.locator(".tv-dropdown").waitFor();
+    // Sort, first: from the saved Name A–Z back to Top rated.
+    await press(s2, "DPadLeft");
+    await s2.until(() => asked().slice(before).some((r) => r.includes("projectTypes=tool") && r.includes("sort=rating")));
+  } finally {
+    await s2.close();
+  }
+});
+
 test("on Discover the shoulder buttons step through the consoles, round to All, and Filter (X) narrows them", async () => {
   const s2 = await openApp({ state: { ...installed, settings: { tvMode: "on" } }, ready: ".tv-tab.selected" });
   const consoles = () => s2.page.locator(".tv-chip-row.consoles .tv-filter:not(.tv-filter-button)");

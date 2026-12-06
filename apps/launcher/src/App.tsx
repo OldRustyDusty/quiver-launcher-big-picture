@@ -2,7 +2,7 @@ import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo
 import { abbreviatedConsole } from "./group";
 import { isDivider, isPageButton, TopBarMenu, topBarHidden, topBarLabel, topBarOrder, topBarShows, type TopBarButton } from "./top-bar-buttons";
 import { ArrowUpDown, Filter, ArrowLeft, ArrowUp, Save, ChevronDown, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Palette, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Share2, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, SquareMenu, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun } from "lucide-react";
-import { ApiError, type AppQuery, type Asset, type Entry, type GameMatch, type Os, type Page, type ProjectType } from "@quiverlauncher/api";
+import { ApiError, type AppQuery, type Asset, type Entry, type GameMatch, type Os, type Page } from "@quiverlauncher/api";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import { i18n } from "@quiverlauncher/i18n";
@@ -66,6 +66,7 @@ import { browseShown, hiddenMatches, toggleHidden, type HiddenView } from "./bro
 import { BrowseTickArea, TickableCard } from "./browse-ticking";
 import { closesOutside } from "./overlay";
 import { OwnCopyChips } from "./own-copy-setup";
+import { savedNarrowing, savedSort } from "./catalog-defaults";
 import { LinuxBuildNotice, LinuxBuildStrip } from "./linux-build-ui";
 import { ShareSetupPrompt, useShareSetup } from "./share-setup-ui";
 import { copiesNeeded } from "./own-copy";
@@ -737,11 +738,9 @@ function BrowsePage({
   // runs ("here"), since only those apps can be installed here.
   const fromSaved = (d?: CatalogDefaults): BrowseFilters => ({
     platforms: ["here"],
-    sort: SORTS.find((s) => s === d?.sort) ?? "added",
-    projectTypes: d?.projectTypes?.filter((t): t is ProjectType => t in PROJECT_TYPES).slice(0, 4),
+    sort: savedSort(d) ?? "added",
     consoles: d?.console ? [d.console] : undefined,
-    ai: d?.ai === "no-generated" || d?.ai === "no-ai" ? d.ai : undefined,
-    setup: d?.setup === "easy" ? "easy" : undefined,
+    ...savedNarrowing(d),
   });
   const [filters, setFilters] = useState(() => kept?.filters ?? fromSaved(saved));
   // The grid as Browse last showed it for this search and these filters, a moment ago (browse-memory.ts): shown at
@@ -2228,7 +2227,6 @@ const PROJECT_TYPES: Record<string, MessageDescriptor> = {
   emulator: msg`Emulator`,
   game: msg`Standalone game`,
 };
-const SORTS = ["added", "updated", "rating", "name"] as const;
 /** Browse's catalog filters; several kinds of project come from saved filters. */
 /** The catalog's filters, with "here" for the platforms this computer runs (catalogOs). */
 type BrowseFilters = Omit<AppQuery, "search" | "cursor" | "limit" | "projectType" | "os" | "console" | "platforms"> & { platforms?: (Os | "here")[] };

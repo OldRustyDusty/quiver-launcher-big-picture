@@ -11,6 +11,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ChevronDown, Search } from "lucide-react";
 import type { Entry, Sort } from "@quiverlauncher/api";
 import { useLauncher } from "../../store";
+import { useAccount } from "../../account";
+import { savedNarrowing, savedSort } from "../../catalog-defaults";
 import { useGameYears } from "../../game-years";
 import { msg, t } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
@@ -32,6 +34,8 @@ export type DiscoverState = {
   filter: LibraryFilter;
   /** The order: the catalog's (not while searching, which is by how well games match), or by release date (here). */
   sort: DiscoverSort;
+  /** Whether the player picked it; until then it's the account's saved one (catalog-defaults.ts). */
+  sortPicked: boolean;
   /** The makers (the catalog's brands) and kinds the consoles are narrowed to; none is any. */
   makers: string[];
   forms: ConsoleForm[];
@@ -40,7 +44,7 @@ export type DiscoverState = {
   pages: Map<string, { entries: Entry[]; cursor: string | null; done: boolean; loading: boolean; error: string | null }>;
 };
 
-export const newDiscoverState = (): DiscoverState => ({ filter: "notInLibrary", sort: "added", makers: [], forms: [], consoleId: null, pages: new Map() });
+export const newDiscoverState = (): DiscoverState => ({ filter: "notInLibrary", sort: "added", sortPicked: false, makers: [], forms: [], consoleId: null, pages: new Map() });
 
 /** The catalog's orders, and by release date, which Discover does itself (the catalog can't). */
 type DiscoverSort = Sort | "released" | "released-new";
@@ -148,7 +152,12 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   // Apps the player hid from Browse (browse-hidden.ts) stay out of Discover too.
   const hiddenIds = useMemo(() => new Set((launcherSettings.browseHidden ?? []).map((h) => h.id)), [launcherSettings.browseHidden]);
   const [filter, setFilter] = useState(state.filter);
-  const [sort, setSort] = useState(state.sort);
+  // The account's saved catalog filters (as Browse has them): what they narrow to always, their order until one's picked.
+  const saved = useAccount().user?.catalogDefaults;
+  const narrowing = useMemo(() => savedNarrowing(saved), [JSON.stringify(saved)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const usual: DiscoverSort = savedSort(saved) ?? "added";
+  const [picked, setPicked] = useState<DiscoverSort | null>(state.sortPicked ? state.sort : null);
+  const sort = picked ?? usual;
   const [makers, setMakers] = useState(state.makers);
   const [forms, setForms] = useState(state.forms);
   const [consoleId, setConsoleId] = useState(state.consoleId);
@@ -171,11 +180,11 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   const onConsoles = useMemo(() => (consoleId ? new Set([consoleId]) : narrowed ? new Set(shown.map((c) => c.id)) : null), [consoleId, narrowed, shown]);
   /** What the catalog is asked: as narrow as it takes (a few consoles, or the makers'); onConsoles narrows the rest here. */
   const query = useMemo(() => {
-    if (consoleId) return { console: consoleId };
-    if (!narrowed) return {};
-    if (shown.length <= MAX_CONSOLES) return { consoles: shown.map((c) => c.id) };
-    return makers.length ? { consoles: makers.map((m) => `maker:${m}`) } : {};
-  }, [consoleId, narrowed, shown, makers]);
+    if (consoleId) return { ...narrowing, console: consoleId };
+    if (!narrowed) return narrowing;
+    if (shown.length <= MAX_CONSOLES) return { ...narrowing, consoles: shown.map((c) => c.id) };
+    return makers.length ? { ...narrowing, consoles: makers.map((m) => `maker:${m}`) } : narrowing;
+  }, [consoleId, narrowed, shown, makers, narrowing]);
   /** No console is of those makers and kinds (an Xbox handheld): nothing to ask for. */
   const none = onConsoles !== null && onConsoles.size === 0;
   /**
@@ -330,7 +339,7 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
         ))}
       </div>
       <div className={`tv-chip-row consoles${zone === "consoles" ? " active" : ""}`} role="toolbar" aria-label={t`Consoles`}>
-        <button ref={filterButton} type="button" className={`tv-filter tv-filter-button${narrowed || filter !== "notInLibrary" || sort !== "added" ? " chosen" : ""}`} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+        <button ref={filterButton} type="button" className={`tv-filter tv-filter-button${narrowed || filter !== "notInLibrary" || sort !== usual ? " chosen" : ""}`} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
           <Glyph action="secondary" size={20} />
           {filterName()}
           <ChevronDown aria-hidden="true" className="tv-filter-caret" />
@@ -351,7 +360,7 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
           filter={filter}
           setFilter={(f) => setFilter((state.filter = f))}
           sort={sort}
-          setSort={(s) => setSort((state.sort = s))}
+          setSort={(s) => ((state.sort = s), (state.sortPicked = true), setPicked(s))}
           makers={brands}
           picked={makers}
           forms={forms}
