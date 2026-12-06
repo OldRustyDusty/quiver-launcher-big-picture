@@ -23,7 +23,7 @@ import { Snapshots } from "./recovery";
 import { FindOldLibrary } from "./old-library";
 import { TagSettings } from "./tag-settings";
 import { BindingSettings, ControlSettings } from "./controls";
-import { WindowsRunnerSetting } from "./launch-options";
+import { OwnLauncherSetting, WindowsRunnerSetting } from "./launch-options";
 import { PortableDefaultSetting } from "./app-files";
 import { UpdateSettings } from "./update";
 import { AppUpdatesSetting } from "./app-updates";
@@ -710,6 +710,7 @@ function SectionBody({ section, v3, topBar, part, onRunSetup, onOpen }: { sectio
           </SubSection>
           {/* How the catalog's apps update (Quiver Launcher's own updates are in Quiver App). */}
           <AppUpdatesPart shown={part === "app-updates"} />
+          <OwnLauncherSetting />
           <WindowsRunnerSetting />
           <GameCopiesPart shown={part === "copies"} />
           <CloudSavesPart shown={part === "cloud"} />
@@ -979,7 +980,7 @@ const PREFERENCES: (keyof Settings)[] = [
   "windowsRunner", "projectDetailsClosed", "tvMode", "fullscreen", "systemTitleBar", "closeToTray", "discordPresenceOff",
   "topBarOrder", "topBarHidden", "topBarHome", "topBarColor", "topBarNames", "topBarPageNames", "scale", "scrollSpeed", "smoothScrollOff",
   "settingsStartFolded", "settingsRememberFolds", "settingsFolds", "music", "musicVolume", "libraryBackground",
-  "libraryBackgroundOpacity", "theme", "language", "portableByDefault", "runSetupPrograms", "downloadsAtOnce",
+  "libraryBackgroundOpacity", "theme", "language", "portableByDefault", "runSetupPrograms", "openOwnLauncher", "downloadsAtOnce",
   "askWhereToInstall", "groupByConsole", "systemFolderNames", "updatesBannerOff", "keys", "pad", "padOff", "padHintsOff",
   "closeComboOff", "closeCombo", "byConsole", "groupBy", "browseShowsLibrary", "browseCards", "librarySort", "libraryTab",
   "libraryFilters", "platforms", "library", "sidebarWidth", "appUpdates", "autoUpdates", "prereleases",

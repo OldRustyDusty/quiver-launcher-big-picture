@@ -3937,6 +3937,11 @@ msgstr "GitLab 權杖"
 msgid "Go back"
 msgstr "返回"
 
+#. Starts an app past its own launcher window, where Play would open that window first
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Go straight into the app"
+msgstr ""
+
 #. Where an app goes once its systems are chosen, such as Ports/Multi-system
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Goes in {to}"
@@ -4285,6 +4290,10 @@ msgstr ""
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "If the app saves somewhere else, choose that folder."
 msgstr "如果應用程式把存檔儲存在別處，請選擇那個資料夾。"
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "If this app has its own launcher window, Quiver skips it unless you choose it here."
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "If you installed it and are happy to accept the risk, you can keep using it; otherwise, remove it and install an available release instead."
@@ -6275,6 +6284,11 @@ msgstr "開啟下載快取中 {shown} 的資料夾"
 msgid "Open app"
 msgstr "開啟應用程式"
 
+#. Starts an app with its own launcher window first, where Play would go straight into the app
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Open app's launcher"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/cache-page.tsx
 #: ../../apps/launcher/src/card-menu.tsx
@@ -6313,6 +6327,10 @@ msgstr "開啟存檔資料夾"
 #: ../../apps/launcher/src/old-library.tsx
 msgid "Open Settings"
 msgstr "開啟設定"
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Open the app's own launcher first"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Open the folder to check. If the app saves somewhere else, choose that folder."
@@ -8390,6 +8408,11 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
+#. Settings: short description under the When you press Play heading
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Skip or open an app's own launcher"
+msgstr ""
+
 #: ../../apps/launcher/src/setup.tsx
 msgid "Skip setup"
 msgstr "跳過設定"
@@ -8432,6 +8455,10 @@ msgstr "以便你忘記密碼時可以重置"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Some AI assistance"
 msgstr "部分使用 AI"
+
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Some apps have their own launcher window for settings, controllers and mods."
+msgstr ""
 
 #: ../../apps/launcher/src/own-copy-settings.tsx
 msgid "Some apps need your own copy of a game, like a ROM or a disc image. Tell Quiver where you keep them for each console, and it finds them for you."
@@ -9948,6 +9975,11 @@ msgstr ""
 msgid "Use my default"
 msgstr "使用我的預設設定"
 
+#. Launch options: Play does as Settings says
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use my default (go straight into the app)"
+msgstr ""
+
 #. Which releases an app gets: whatever Settings, Updates says, which is to include pre-releases
 #: ../../apps/launcher/src/App.tsx
 msgid "Use my default (include pre-releases)"
@@ -9967,6 +9999,11 @@ msgstr "使用我的預設設定（僅正式版本）"
 #: ../../apps/launcher/src/App.tsx
 msgid "Use my default (offer them)"
 msgstr "使用我的預設設定（提供它們）"
+
+#. Launch options: Play does as Settings says
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Use my default (open the app's own launcher first)"
+msgstr ""
 
 #: ../../apps/launcher/src/account.tsx
 msgid "Use no more than 100 characters."
@@ -10291,6 +10328,10 @@ msgstr ""
 msgid "When you install or update several apps together, this many download at a time and the rest wait their turn."
 msgstr ""
 
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "When you press Play"
+msgstr ""
+
 #: ../../apps/launcher/src/setup.tsx
 msgid "Where apps install"
 msgstr "應用程式安裝位置"
@@ -10324,6 +10365,11 @@ msgstr ""
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Where your Quiver Launcher 3 apps are, and Quiver's apps folder"
 msgstr "你的 Quiver Launcher 3 應用程式所在位置，以及 Quiver 的應用程式資料夾"
+
+#. Settings: description under the When you press Play heading, while it's open
+#: ../../apps/launcher/src/launch-options.tsx
+msgid "Whether Play skips an app's own launcher window or opens it first. Each app's launch options can choose otherwise."
+msgstr ""
 
 #. Under the Sections start setting
 #: ../../apps/launcher/src/settings-page.tsx

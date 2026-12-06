@@ -35,6 +35,12 @@ pub struct LaunchOptions {
     /// game with.
     #[serde(skip)]
     pub plain: bool,
+    /// The player chose to open the app's own launcher window first: it starts as Play starts it (copies, setup step,
+    /// where it keeps its files), without what tells it to skip that window (`RECOMPLAUNCHER=1`, `--play` and the
+    /// like: port_setup.rs `with_own_launcher`). Play says which each time; saved, it's the app's
+    /// own choice, unset following Settings.
+    #[serde(default)]
+    pub own_launcher: Option<bool>,
 }
 
 /// One copy of the game, and how the game is told where it is.

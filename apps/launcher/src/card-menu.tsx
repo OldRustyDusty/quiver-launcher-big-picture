@@ -9,7 +9,7 @@
  * the same ways.
  */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as KeyEvent, type PointerEvent as PointerEv, type PointerEventHandler, type ReactNode } from "react";
-import { AppWindow, Check, ChevronRight, Clock, CloudDownload, Download, ExternalLink, Folder, FolderOpen, History, Info, ListPlus, Loader, MoreHorizontal, Play, Plus, RotateCw, SkipForward, SquareCheck, Tag, X } from "lucide-react";
+import { AppWindow, Check, ChevronRight, Clock, CloudDownload, Download, ExternalLink, Folder, FolderOpen, History, Info, ListPlus, Loader, MoreHorizontal, Play, Plus, RotateCw, SkipForward, SquareCheck, SquareMenu, Tag, X } from "lucide-react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Entry } from "@quiverlauncher/api";
@@ -26,6 +26,7 @@ import { tagLabel } from "@quiverlauncher/ui";
 import { hiddenOnApp, hideOnApp, hideableTags } from "./catalog-tags";
 import { native, type ShortcutRequest } from "./native";
 import { track } from "./telemetry";
+import { opensOwnLauncher, ownLauncherAction, useOwnLauncher } from "./launch-options";
 import { boxZoom, windowBox, zoom } from "./zoom";
 import { useTickToggle, useTicked } from "./library-ticking";
 
@@ -250,8 +251,9 @@ export const fileName = (path: string) => path.split(/[/\\]/).pop() || path;
 
 /** An app's main action, as its page has it, and what goes with it at the top of its menus. */
 function useMainItems(entry: Entry, onOpen: () => void): { main?: Item; top: Item[] } {
-  const { config, library, installs, catalog, get, play, cancel, dismiss, declineUpdate, addToLibrary } = useLauncher();
+  const { config, library, installs, catalog, settings, get, play, cancel, dismiss, declineUpdate, addToLibrary } = useLauncher();
   const install = installs[entry.id];
+  const ownLauncher = useOwnLauncher(entry.slug, install);
   const job = useJob(entry.id);
   const failed = job && "error" in job;
   const busy = job && !failed;
@@ -274,6 +276,11 @@ function useMainItems(entry: Entry, onOpen: () => void): { main?: Item; top: Ite
               : { text: t({ message: "Install", comment: "Menu item that installs an app" }), act: () => void get(entry), icon: "get" }
           : undefined;
   const top: Item[] = [];
+  // A port's own launcher window, which Play skips, or straight in when Play opens it (launch-options.tsx).
+  if (install && !busy && !failed && ownLauncher) {
+    const other = ownLauncherAction(opensOwnLauncher(settings, install));
+    top.push({ glyph: other.own ? <SquareMenu size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />, text: other.text, act: () => void play(entry.id, undefined, undefined, undefined, other.own) });
+  }
   // Once its files are going in, an install finishes: stopping then could leave the app half there.
   if (busy && job.phase !== "installing") top.push({ glyph: <X size={15} aria-hidden="true" />, text: t`Cancel download`, act: () => cancel(entry.id) });
   // Its file was gone or not the one Quiver checked: the newest other verified release, in its place.

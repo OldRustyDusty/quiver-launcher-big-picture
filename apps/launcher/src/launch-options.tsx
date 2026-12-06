@@ -5,14 +5,15 @@
  * way Steam takes them. Play, desktop shortcuts and Steam shortcuts all use them.
  */
 import { useEffect, useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, SquareMenu } from "lucide-react";
 import { FaWindows } from "react-icons/fa6";
 import { t } from "@lingui/core/macro";
 import { SettingsHeading } from "./settings-heading";
 import { Trans } from "@lingui/react/macro";
 import { PanelFormHead } from "./detail";
 import { native, type LaunchOptions, type Proton, type WindowsRunner } from "./native";
-import { useLauncher } from "./store";
+import { setupFileText } from "./port-setup";
+import { useLauncher, type Install, type Settings } from "./store";
 
 type Runner = LaunchOptions["runner"];
 
@@ -94,6 +95,74 @@ function AppRunner({ value, onChange, onError, defaultRunner }: { value: Runner;
   return <RunnerSelect value={value} onChange={onChange} onError={onError} automatic={first} direct />;
 }
 
+/** Whether a port with its own setup file was found to have one, by its folder: asked once a session. */
+const portSetups = new Map<string, Promise<boolean>>();
+
+/**
+ * Whether the app's port has its own setup file, which makes Play start it past its own launcher window: only then is
+ * there a launcher window to choose. False until known, and on a phone.
+ */
+export function useOwnLauncher(slug: string | undefined, install: Pick<Install, "folder" | "dir"> | undefined): boolean {
+  const { client, config } = useLauncher();
+  const [has, setHas] = useState(false);
+  const desktop = config.os !== "android" && config.os !== "ios";
+  const folder = install?.folder;
+  const dir = install?.dir;
+  useEffect(() => {
+    setHas(false);
+    if (!desktop || !folder) return;
+    let current = true;
+    const key = `${dir ?? ""}|${folder}`;
+    let asked = portSetups.get(key);
+    if (!asked) {
+      asked = setupFileText(client, slug).then((text) => native.portSetupPresent(folder, dir, text)).catch(() => false);
+      portSetups.set(key, asked);
+    }
+    void asked.then((found) => current && setHas(found));
+    return () => void (current = false);
+  }, [desktop, folder, dir, slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  return has;
+}
+
+/** Whether Play opens the app's own launcher window first: as the app's Launch options say, else as Settings does. */
+export const opensOwnLauncher = (settings: Pick<Settings, "openOwnLauncher">, install: Pick<Install, "launch"> | undefined) =>
+  install?.launch?.ownLauncher ?? settings.openOwnLauncher !== false;
+
+/** The other way to start it, beside Play: its own launcher window, or straight in when Play opens that window. */
+export function ownLauncherAction(opens: boolean) {
+  return opens
+    ? { text: t({ message: "Go straight into the app", comment: "Starts an app past its own launcher window, where Play would open that window first" }), own: false }
+    : { text: t({ message: "Open app's launcher", comment: "Starts an app with its own launcher window first, where Play would go straight into the app" }), own: true };
+}
+
+/** Settings' choice of what Play does for an app with its own launcher window, which Quiver otherwise skips. */
+export function OwnLauncherSetting() {
+  const { config, settings, setSettings } = useLauncher();
+  if (config.os === "android" || config.os === "ios") return null;
+  return (
+    <section className="settings-section" aria-label={t`When you press Play`}>
+      <SettingsHeading
+        icon={<SquareMenu size={16} aria-hidden="true" />}
+        title={<Trans>When you press Play</Trans>}
+        summary={t({ message: "Skip or open an app's own launcher", comment: "Settings: short description under the When you press Play heading" })}
+        details={t({ message: "Whether Play skips an app's own launcher window or opens it first. Each app's launch options can choose otherwise.", comment: "Settings: description under the When you press Play heading, while it's open" })}
+      />
+      <label>
+        <span className="field-label">
+          <Trans>When you press Play</Trans>
+        </span>
+        <select value={settings.openOwnLauncher !== false ? "own" : "straight"} onChange={(e) => setSettings({ ...settings, openOwnLauncher: e.target.value === "own" ? undefined : false })}>
+          <option value="straight">{t`Go straight into the app`}</option>
+          <option value="own">{t`Open the app's own launcher first`}</option>
+        </select>
+      </label>
+      <p className="muted">
+        <Trans>Some apps have their own launcher window for settings, controllers and mods.</Trans>
+      </p>
+    </section>
+  );
+}
+
 /** Settings' Run with for every Windows program on Linux, where an app has none of its own (Launch options). */
 export function WindowsRunnerSetting() {
   const { config, settings, setSettings } = useLauncher();
@@ -126,7 +195,7 @@ export function WindowsRunnerSetting() {
 }
 
 export function LaunchOptionsButton({ id }: { id: string }) {
-  const { installs, config, settings, setLaunch } = useLauncher();
+  const { installs, catalog, config, settings, setLaunch } = useLauncher();
   const install = installs[id];
   const [open, setOpen] = useState(false);
   const [executable, setExecutable] = useState<string | undefined>();
@@ -136,6 +205,9 @@ export function LaunchOptionsButton({ id }: { id: string }) {
   // A prefix Quiver Launcher 3 kept in the app's folder, to offer: where it is, and whether it's Wine's own.
   const [oldPrefix, setOldPrefix] = useState<[string, boolean] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Its own launcher window first, straight in, or as Settings says (unset).
+  const [ownLauncher, setOwnLauncher] = useState<boolean | undefined>();
+  const hasOwnLauncher = useOwnLauncher(catalog[id]?.slug, install);
   // The executable Quiver starts when the player chooses none, to name it: undefined until known, null when it picks no file.
   const [found, setFound] = useState<string | null>();
   const linux = config.os === "linux";
@@ -158,6 +230,7 @@ export function LaunchOptionsButton({ id }: { id: string }) {
     setRunner(install.launch?.runner);
     setCommand(install.launch?.command ?? "");
     setPrefix(install.launch?.prefix ?? "");
+    setOwnLauncher(install.launch?.ownLauncher);
     setError(null);
     // What's saved fills the form as it opens.
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -203,7 +276,7 @@ export function LaunchOptionsButton({ id }: { id: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (unclosed) return;
-        setLaunch(id, { executable, runner: runs ? runner : undefined, prefix: (prefixed && prefix.trim()) || undefined, command: command.trim() || undefined });
+        setLaunch(id, { executable, runner: runs ? runner : undefined, prefix: (prefixed && prefix.trim()) || undefined, command: command.trim() || undefined, ownLauncher });
         setOpen(false);
       }}
     >
@@ -281,6 +354,25 @@ export function LaunchOptionsButton({ id }: { id: string }) {
             )}
           </div>
         </div>
+      )}
+      {hasOwnLauncher && (
+        <label>
+          <span className="field-label">
+            <Trans>When you press Play</Trans>
+          </span>
+          <select value={ownLauncher === undefined ? "" : ownLauncher ? "own" : "straight"} onChange={(e) => setOwnLauncher(e.target.value === "" ? undefined : e.target.value === "own")}>
+            <option value="">
+              {settings.openOwnLauncher !== false
+                ? t({ message: "Use my default (open the app's own launcher first)", comment: "Launch options: Play does as Settings says" })
+                : t({ message: "Use my default (go straight into the app)", comment: "Launch options: Play does as Settings says" })}
+            </option>
+            <option value="straight">{t`Go straight into the app`}</option>
+            <option value="own">{t`Open the app's own launcher first`}</option>
+          </select>
+          <span className="muted small">
+            <Trans>If this app has its own launcher window, Quiver skips it unless you choose it here.</Trans>
+          </span>
+        </label>
       )}
       <label>
         <span className="field-label">

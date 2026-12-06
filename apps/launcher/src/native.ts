@@ -185,6 +185,12 @@ export type LaunchOptions = {
   copies?: LaunchCopy[];
   /** The port's own setup file as the catalog has it (port-setup.ts), for what it starts its program with; never saved. */
   setupFile?: string;
+  /**
+   * A port with its own setup file opens its own launcher window first: started as Play starts it, without what tells
+   * it to skip that window (port_setup.rs's `with_own_launcher`). Saved, the app's own choice (unset: Settings' `openOwnLauncher`); Play passes
+   * the one it goes by.
+   */
+  ownLauncher?: boolean;
 };
 /** One of the player's copies, and how the game is told where it is: after `flag`, on its own (`positional`), or in `env`. */
 export type LaunchCopy = { flag?: string; positional?: boolean; env?: string; portInput?: string; path: string };
@@ -436,6 +442,8 @@ export const native = {
   /** Starts an app; `id` names it in `onAppClosed` once it closes. `presence` is what Discord shows the player playing while it runs. */
   launch: (id: string | undefined, folder: string, dir: string | undefined, preferred: string[], wine: boolean, program?: string, launch?: LaunchOptions, presence?: DiscordGame) =>
     invoke<void>("launch", { id, folder, dir, preferred, wine, program, launch, presence }),
+  /** Whether the app's port has its own setup file, in its folder or as the catalog has it (port_setup.rs). */
+  portSetupPresent: (folder: string, dir: string | undefined, setupFile: string | undefined) => invoke<boolean>("port_setup_present", { folder, dir, setupFile }),
   portPrepareMissing: (folder: string, dir: string | undefined, launch: LaunchOptions) => invoke<MissingInput[]>("port_prepare_missing", { folder, dir, launch }),
   /** The port's own setup step, when Play should run it before the game (port_prepare.rs). */
   portPrepareNeeded: (folder: string, dir: string | undefined, launch: LaunchOptions) => invoke<PrepareAsk | null>("port_prepare_needed", { folder, dir, launch }),
