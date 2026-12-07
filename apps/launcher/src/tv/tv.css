@@ -272,16 +272,24 @@ html[data-navigating] .tv-picker-layer :focus {
   min-width: 0;
   padding: 0 calc(var(--u) * 48) calc(var(--u) * 8);
 }
+.tv-header-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 24);
+  min-width: 0;
+}
 .tv-header-inner {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: calc(var(--u) * 14);
   min-width: 0;
   overflow: hidden;
 }
+/* Short of room, the name gives way first (four times as fast as the chips), down to a readable stretch. */
 .tv-header-title {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 0 4 auto;
+  min-width: min(calc(var(--u) * 220), max-content);
   margin: 0;
   overflow: hidden;
   font-size: calc(var(--u) * 20);
@@ -293,8 +301,21 @@ html[data-navigating] .tv-picker-layer :focus {
   text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 12) #000a;
 }
 .tv-header .tv-chips {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   flex-wrap: nowrap;
+  min-width: 0;
+}
+.tv-header .tv-chip {
+  flex: none;
+}
+/* The last of the line, the game it's of: shortened, rather than the line running past what's beside it. */
+.tv-header .tv-chip.quiet:last-child {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tv-logo {
   display: block;
@@ -982,11 +1003,11 @@ html[data-navigating] .tv-picker-layer :focus {
   border-radius: calc(var(--u) * 10);
 }
 /* What Filter/Sort picked: at the top right, beside the focused game's name, where there's room. */
+/* At the end of the header's line (GameHeader's aside), its own room kept. */
 .tv-filter-summary {
-  position: absolute;
-  top: calc(var(--u) * 22);
-  right: calc(var(--u) * 48);
   display: flex;
+  flex: none;
+  margin-left: auto;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: calc(var(--u) * 6);

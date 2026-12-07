@@ -335,17 +335,22 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
 
   return (
     <div className="tv-discover">
-      <GameHeader app={zone === "grid" ? focused : null} consoleName={focused && zone === "grid" ? consoleName(focused) : ""} />
-      <div className="tv-filter-summary" aria-label={filterName()}>
-        {search && (
-          <span className="searched">
-            <Search aria-hidden="true" />“{search}”
-          </span>
-        )}
-        {picks.map((pick) => (
-          <span key={pick}>{pick}</span>
-        ))}
-      </div>
+      <GameHeader
+        app={zone === "grid" ? focused : null}
+        consoleName={focused && zone === "grid" ? consoleName(focused) : ""}
+        aside={
+          <div className="tv-filter-summary" aria-label={filterName()}>
+            {search && (
+              <span className="searched">
+                <Search aria-hidden="true" />“{search}”
+              </span>
+            )}
+            {picks.map((pick) => (
+              <span key={pick}>{pick}</span>
+            ))}
+          </div>
+        }
+      />
       <div className={`tv-chip-row consoles${zone === "consoles" ? " active" : ""}`} role="toolbar" aria-label={t`Consoles`}>
         <button ref={filterButton} type="button" className={`tv-filter tv-filter-button${narrowed || filter !== "all" || sort !== usual ? " chosen" : ""}`} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
           <Glyph action="secondary" size={20} />

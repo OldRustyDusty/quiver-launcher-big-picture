@@ -1,5 +1,5 @@
 /** The focused game: its name and chips for its console, version and state on one line; and its art behind everything. */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowUpCircle, Clock, Download, Gamepad2 } from "lucide-react";
 import { t } from "@lingui/core/macro";
 import { i18n } from "@quiverlauncher/i18n";
@@ -77,15 +77,22 @@ export function GameChips({ app, consoleName }: { app: TvApp; consoleName: strin
   );
 }
 
-export function GameHeader({ app, consoleName }: { app: TvApp | null; consoleName: string }) {
+/**
+ * The focused game's name and chips on one line, and at its end `aside` (Discover's Filter/Sort picks), which keeps its
+ * room: the game's line gives way, its name and last chip shortened, rather than running under it.
+ */
+export function GameHeader({ app, consoleName, aside }: { app: TvApp | null; consoleName: string; aside?: ReactNode }) {
   return (
     <header className="tv-header">
-      {app && (
-        <div className="tv-header-inner">
-          <h1 className="tv-header-title">{app.title}</h1>
-          <GameChips app={app} consoleName={consoleName} />
-        </div>
-      )}
+      <div className="tv-header-row">
+        {app && (
+          <div className="tv-header-inner">
+            <h1 className="tv-header-title">{app.title}</h1>
+            <GameChips app={app} consoleName={consoleName} />
+          </div>
+        )}
+        {aside}
+      </div>
     </header>
   );
 }
