@@ -61,3 +61,25 @@ export function glideIntoView(el: HTMLElement, child: Element | null | undefined
   if (top < heading) glideTo(el, top, instant);
   else if (top + rect.height > heading + el.clientHeight) glideTo(el, top + rect.height - el.clientHeight, instant);
 }
+
+/**
+ * Scrolls a row across just far enough that `child` shows whole, clear of the row's edge by its padding, at once. Its
+ * own reckoning rather than scrollIntoView's, which left TV mode's rows where they were in the app's WebView2
+ * (Discover's consoles stepped past the screen's edge out of sight); and in the row's own units, which a zoomed page's
+ * measures of the screen aren't.
+ */
+export function revealInRow(row: HTMLElement | null | undefined, child: Element | null | undefined) {
+  if (!row || !child) return;
+  const box = row.getBoundingClientRect();
+  const rect = child.getBoundingClientRect();
+  const scale = box.width / row.offsetWidth || 1;
+  const left = (rect.left - box.left) / scale - row.clientLeft + row.scrollLeft;
+  const right = left + rect.width / scale;
+  const style = getComputedStyle(row);
+  const [padLeft, padRight] = [parseFloat(style.paddingLeft) || 0, parseFloat(style.paddingRight) || 0];
+  let to = row.scrollLeft;
+  if (left - padLeft < to) to = left - padLeft;
+  else if (right + padRight > to + row.clientWidth) to = right + padRight - row.clientWidth;
+  to = Math.max(0, Math.min(Math.round(to), row.scrollWidth - row.clientWidth));
+  if (to !== row.scrollLeft) row.scrollLeft = to;
+}

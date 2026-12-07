@@ -11,6 +11,7 @@ import { i18n } from "@quiverlauncher/i18n";
 import { useTv } from "../context";
 import type { Tab } from "../consoles/tabs";
 import { Glyph } from "./Glyph";
+import { revealInRow } from "./glide";
 
 function TabLabel({ tab, selected, compact, pop, onSelect }: { tab: Tab; selected: boolean; compact: boolean; pop: boolean; onSelect: (id: string) => void }) {
   return (
@@ -81,7 +82,7 @@ export function TabStrip({ tabs, selected, onSelect, pop }: { tabs: Tab[]; selec
   // The underline follows the selected tab.
   useLayoutEffect(() => {
     const tab = nav.current?.querySelector<HTMLElement>(`[data-tab="${CSS.escape(selected)}"]`);
-    tab?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    revealInRow(scroller.current, tab);
     const frame = nav.current?.getBoundingClientRect();
     const box = tab?.getBoundingClientRect();
     setBar(frame && box ? { left: box.left - frame.left, width: box.width } : null);

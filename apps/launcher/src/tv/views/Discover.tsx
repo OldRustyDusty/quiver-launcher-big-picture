@@ -23,6 +23,7 @@ import { isInstalled, type TvApp } from "../bridge";
 import type { InputAction } from "../input/actions";
 import { LAYER } from "../input/router";
 import { GameHeader } from "./GameHeader";
+import { revealInRow } from "./glide";
 import { Glyph } from "./Glyph";
 import { GridTab, type Back } from "./GridTab";
 import { usesX } from "./tileActions";
@@ -257,11 +258,16 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   /** Each LB / RB, a new number: the console chip they came to pops again. */
   const [pop, setPop] = useState(0);
   const showConsole = (id: string | null) => setConsoleId((state.consoleId = id));
+  /**
+   * Where the console the last press came to is, from the shell's state, which a press changes at once: steps from the
+   * render's `at` lost every press that came before the screen had drawn the one before (a quick thumb on RB).
+   */
+  const now = () => Math.max(0, consoleChips.findIndex((c) => c.id === state.consoleId));
   /** LB / RB: the next or previous of the consoles the filter leaves, after All, round from the last to All. */
   const shoulders = (action: InputAction) => {
     if (action !== "tabPrev" && action !== "tabNext") return false;
     const by = action === "tabPrev" ? -1 : 1;
-    const next = consoleChips[(at + by + consoleChips.length) % consoleChips.length];
+    const next = consoleChips[(now() + by + consoleChips.length) % consoleChips.length];
     showConsole(next.id);
     showFlash(next.id ? consoles.get(next.id).name : next.label);
     setPop((n) => n + 1);
@@ -288,8 +294,8 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
     {
       onAction(action) {
         if (shoulders(action) || filterKey(action) || onGlobal(action)) return;
-        if (action === "left") showConsole(consoleChips[Math.max(0, at - 1)].id);
-        else if (action === "right") showConsole(consoleChips[Math.min(consoleChips.length - 1, at + 1)].id);
+        if (action === "left") showConsole(consoleChips[Math.max(0, now() - 1)].id);
+        else if (action === "right") showConsole(consoleChips[Math.min(consoleChips.length - 1, now() + 1)].id);
         else if (action === "accept" || action === "down" || action === "back") setZone("grid");
       },
       hints: () => [{ action: "accept", label: games() }, filterHint, { action: "tabNext", label: consolesHint() }],
@@ -305,7 +311,8 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
     if (choosing) setDropLeft(filterButton.current?.offsetLeft ?? 0);
   }, [choosing]);
   useEffect(() => {
-    document.querySelector(".tv-chip-row.consoles .chosen")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const row = document.querySelector<HTMLElement>(".tv-chip-row.consoles");
+    revealInRow(row, row?.querySelector(".chosen"));
   }, [zone, consoleId]);
 
   const loading = filter !== "inLibrary" && page.loading && !page.entries.length;

@@ -72,6 +72,52 @@ test("a controller's shoulder buttons go between the tabs, and its triggers to D
   }
 });
 
+test("Discover's consoles row follows the shoulder buttons past the screen's edge, and back round to All", async () => {
+  const s2 = await openApp({ state: { ...installed, settings: { tvMode: "on" } }, ready: ".tv-tab.selected", width: 900, height: 600 });
+  const { page } = s2;
+  // More consoles than fit across.
+  const MANY = ["nes", "gb", "snes", "vb", "n64", "gbc", "gc", "gba", "nds", "wii", "3ds", "wiiu", "switch", "sms", "gg", "saturn", "ps1", "ps2", "psp", "x360"].map((id) => ({ id, name: id.toUpperCase(), brand: "Nintendo" }));
+  await page.route("**/api/v1/facets*", async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ response: answer, json: { ...(await answer.json()), consoles: MANY } });
+  });
+  try {
+    await page.reload();
+    await page.locator(".tv-tab.selected").waitFor();
+    await press(s2, "RightTrigger2");
+    await s2.until(async () => (await selectedTab(s2)) === "Discover");
+    const row = page.locator(".tv-chip-row.consoles");
+    await row.waitFor();
+    const shown = () => row.evaluate((r) => {
+      const chip = r.querySelector(".chosen").getBoundingClientRect();
+      const box = r.getBoundingClientRect();
+      return chip.left >= box.left - 1 && chip.right <= box.right + 1;
+    });
+    // Step by step to the last console, which starts past the screen's edge: each one picked is on the screen.
+    const chips = row.locator(".tv-filter:not(.tv-filter-button)");
+    const last = await chips.last().innerText();
+    assert.equal(await chips.last().evaluate((c) => c.getBoundingClientRect().left >= c.parentElement.getBoundingClientRect().right), true, "the last starts out of sight");
+    const chosen = () => row.locator(".chosen").innerText();
+    /** RB, and the next console picked before the next press. */
+    const step = async () => {
+      const was = await chosen();
+      await press(s2, "RightTrigger");
+      await s2.until(async () => (await chosen()) !== was);
+    };
+    for (let i = 0; i < 40 && (await chosen()) !== last; i++) {
+      await step();
+      assert.equal(await shown(), true, `the console after ${i + 1} steps is on the screen`);
+    }
+    assert.equal(await chosen(), last);
+    // Past the last: All consoles, at the start again.
+    await step();
+    await s2.until(async () => (await row.locator(".chosen").innerText()) === "All consoles");
+    assert.equal(await shown(), true);
+  } finally {
+    await s2.close();
+  }
+});
+
 test("Discover asks the catalog with the account's saved filters, and their order until another is picked", async () => {
   const s2 = await openApp({ state: installed });
   const { page, api } = s2;
