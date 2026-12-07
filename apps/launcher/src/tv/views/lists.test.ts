@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TvApp, TvState } from "../bridge";
 import { discoverApps, downloadRows, matchesSearch } from "./lists";
+import { newDiscoverState } from "./Discover";
 
 const app = (id: string, state: TvState, over: Partial<TvApp> = {}) =>
   ({ id, title: id, state, consoles: ["n64"], basedOn: "n64", installedVersion: state === "notInstalled" ? undefined : "v1", ...over }) as TvApp;
@@ -31,6 +32,11 @@ describe("discoverApps", () => {
 
   it("shows both, library first, never an installed game", () => {
     expect(discoverApps(library, catalog, "all", null).map((a) => a.id)).toEqual(["mine", "ps", "new"]);
+  });
+
+  it("finds, where Discover starts (Not installed), a game uninstalled and kept in the library", () => {
+    const uninstalled = [app("kept", "notInstalled", { inLibrary: true })];
+    expect(discoverApps(uninstalled, [app("kept", "notInstalled"), app("new", "notInstalled")], newDiscoverState().filter, null).map((a) => a.id)).toEqual(["kept", "new"]);
   });
 
   it("keeps a game got during this visit where it was, whatever its state now", () => {

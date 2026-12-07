@@ -1532,7 +1532,6 @@ msgstr "AI 使用情況"
 msgid "AI-assisted"
 msgstr "AI 輔助"
 
-#. Discover's filter: games in the library or not
 #. Library tab: every app in the library
 #. Library tab: every app in the library
 #. Library view option, Banners: show both apps played and apps updated
@@ -1545,7 +1544,6 @@ msgstr "AI 輔助"
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
-#: ../../apps/launcher/src/tv/views/Discover.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "All"
 msgstr "全部"
@@ -4508,8 +4506,16 @@ msgid "Hold these buttons together for a second while a game runs, for games wit
 msgstr "遊戲執行時同時按住這些按鈕一秒即可關閉，適用於無法退出的遊戲"
 
 #: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Hold to uninstall. Its files go to the Recycle Bin."
-msgstr "長按以解除安裝。其檔案會移至資源回收筒。"
+msgid "Hold to take it out of your library."
+msgstr "按住以從遊戲庫中移除。"
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Hold to uninstall and take it out of your library. Its files go to the Recycle Bin."
+msgstr "按住以解除安裝並從遊戲庫中移除。其檔案會移到資源回收筒。"
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again."
+msgstr "按住以解除安裝。其檔案會移到資源回收筒，並保留在遊戲庫中以便重新安裝。"
 
 #. TV mode's first tab: recently played games, updates and recently installed
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
@@ -6556,10 +6562,12 @@ msgstr "不在遊戲庫中"
 msgid "Not in your library"
 msgstr "不在你的遊戲庫中"
 
+#. Discover's filter: games not installed, whether in the library or not
 #. Library section, Group by status: apps in the library but not on this computer
 #: ../../apps/launcher/src/group.ts
 #: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Not installed"
 msgstr "未安裝"
 
@@ -7986,6 +7994,7 @@ msgstr "從 {0} 中移除"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Remove from library"
 msgstr "從遊戲庫中移除"
 
@@ -10470,6 +10479,10 @@ msgstr "要解除安裝 {name} 嗎？"
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Uninstall and remove"
 msgstr "解除安裝並移除"
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Uninstall and remove from library"
+msgstr "解除安裝並從遊戲庫中移除"
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Uninstall and remove sends its files to the trash. Keep files leaves them where they are, and Locate existing install can add them back later."

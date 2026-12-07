@@ -1532,7 +1532,6 @@ msgstr "Uso de IA"
 msgid "AI-assisted"
 msgstr "Com ajuda de IA"
 
-#. Discover's filter: games in the library or not
 #. Library tab: every app in the library
 #. Library tab: every app in the library
 #. Library view option, Banners: show both apps played and apps updated
@@ -1545,7 +1544,6 @@ msgstr "Com ajuda de IA"
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
-#: ../../apps/launcher/src/tv/views/Discover.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "All"
 msgstr "Todos"
@@ -4508,8 +4506,16 @@ msgid "Hold these buttons together for a second while a game runs, for games wit
 msgstr "Segure estes botões juntos por um segundo enquanto um jogo roda, para jogos sem como sair"
 
 #: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Hold to uninstall. Its files go to the Recycle Bin."
-msgstr "Segure para desinstalar. Os arquivos vão para a lixeira."
+msgid "Hold to take it out of your library."
+msgstr "Segure para remover da sua biblioteca."
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Hold to uninstall and take it out of your library. Its files go to the Recycle Bin."
+msgstr "Segure para desinstalar e remover da sua biblioteca. Os arquivos vão para a Lixeira."
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again."
+msgstr "Segure para desinstalar. Os arquivos vão para a Lixeira, e o jogo continua na sua biblioteca para instalar de novo."
 
 #. TV mode's first tab: recently played games, updates and recently installed
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
@@ -6556,10 +6562,12 @@ msgstr "Fora da biblioteca"
 msgid "Not in your library"
 msgstr "Fora da sua biblioteca"
 
+#. Discover's filter: games not installed, whether in the library or not
 #. Library section, Group by status: apps in the library but not on this computer
 #: ../../apps/launcher/src/group.ts
 #: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Not installed"
 msgstr "Não instalado"
 
@@ -7986,6 +7994,7 @@ msgstr "Remover de {0}"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Remove from library"
 msgstr "Remover da biblioteca"
 
@@ -10470,6 +10479,10 @@ msgstr "Desinstalar {name}?"
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Uninstall and remove"
 msgstr "Desinstalar e remover"
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Uninstall and remove from library"
+msgstr "Desinstalar e remover da biblioteca"
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Uninstall and remove sends its files to the trash. Keep files leaves them where they are, and Locate existing install can add them back later."

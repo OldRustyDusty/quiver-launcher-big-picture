@@ -45,7 +45,7 @@ export type DiscoverState = {
   pages: Map<string, { entries: Entry[]; cursor: string | null; done: boolean; loading: boolean; error: string | null }>;
 };
 
-export const newDiscoverState = (): DiscoverState => ({ filter: "notInLibrary", sort: "added", sortPicked: false, makers: [], forms: [], consoleId: null, pages: new Map() });
+export const newDiscoverState = (): DiscoverState => ({ filter: "all", sort: "added", sortPicked: false, makers: [], forms: [], consoleId: null, pages: new Map() });
 
 /** The catalog's orders, and by release date, which Discover does itself (the catalog can't). */
 type DiscoverSort = Sort | "released" | "released-new";
@@ -54,9 +54,10 @@ type DiscoverSort = Sort | "released" | "released-new";
 const MAX_CONSOLES = 8;
 
 const LIBRARY_FILTERS: { id: LibraryFilter; label: MessageDescriptor }[] = [
+  // First, and where Discover starts: a game uninstalled and kept in the library is to be found here, as one never got is.
+  { id: "all", label: msg({ message: "Not installed", comment: "Discover's filter: games not installed, whether in the library or not" }) },
   { id: "notInLibrary", label: msg({ message: "Not in library", comment: "Discover's filter: games not in the library yet" }) },
   { id: "inLibrary", label: msg({ message: "In library", comment: "Discover's filter: games in the library but not installed" }) },
-  { id: "all", label: msg({ message: "All", comment: "Discover's filter: games in the library or not" }) },
 ];
 
 const FORM_NAMES: Record<ConsoleForm, MessageDescriptor> = {
@@ -346,7 +347,7 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
         ))}
       </div>
       <div className={`tv-chip-row consoles${zone === "consoles" ? " active" : ""}`} role="toolbar" aria-label={t`Consoles`}>
-        <button ref={filterButton} type="button" className={`tv-filter tv-filter-button${narrowed || filter !== "notInLibrary" || sort !== usual ? " chosen" : ""}`} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+        <button ref={filterButton} type="button" className={`tv-filter tv-filter-button${narrowed || filter !== "all" || sort !== usual ? " chosen" : ""}`} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
           <Glyph action="secondary" size={20} />
           {filterName()}
           <ChevronDown aria-hidden="true" className="tv-filter-caret" />

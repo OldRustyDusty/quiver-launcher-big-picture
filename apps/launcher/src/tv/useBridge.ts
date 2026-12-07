@@ -67,6 +67,8 @@ export function useBridge() {
     importOld: () => (launcher.oldLibrary ? launcher.importOld(launcher.oldLibrary) : Promise.resolve([])),
     /** Uninstalls: its files go, and it stays in the library to install again, as the desktop's Uninstall does. */
     uninstall: (id: string) => launcher.uninstall(id),
+    /** Uninstalls it, if it's installed, and takes it out of the library (and the account's), as the desktop's Remove does. */
+    remove: (id: string) => launcher.remove(id),
     releases: (slug: string, limit?: number) => launcher.client.releases(slug, limit),
     discover: (query: AppQuery) => launcher.client.apps({ os: launcher.config.os, ...query }),
   };

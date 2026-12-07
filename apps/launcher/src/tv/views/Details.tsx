@@ -4,7 +4,7 @@
  * (once one was picked: programs/usePrograms.ts), Open folder, Uninstall (held). Left/Right pick a button, A presses it.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpCircle, Download, FolderOpen, Gamepad2, History, Play, SquareTerminal, Trash2 } from "lucide-react";
+import { ArrowUpCircle, Download, FolderOpen, Gamepad2, History, ListX, Play, SquareTerminal, Trash2 } from "lucide-react";
 import type { Release } from "@quiverlauncher/api";
 import { SourcedImage, heroSources } from "@quiverlauncher/ui";
 import { t } from "@lingui/core/macro";
@@ -149,8 +149,14 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
             icon: <FolderOpen />,
             run: () => void native.openFolder(app.id).then(() => setNotice(t`The folder opened on the desktop.`), (e) => setNotice(String(e))),
           },
+          // Kept in the library to install again (Discover's Not installed has it), or out of the library as well.
           { id: "uninstall", label: t`Uninstall`, icon: <Trash2 />, hold: true, run: () => (void bridge.uninstall(app.id), onClose()) },
+          { id: "remove", label: t`Uninstall and remove from library`, icon: <ListX />, hold: true, run: () => (void bridge.remove(app.id), onClose()) },
         ]
+      : []),
+    // In the library but not installed (uninstalled and kept): it can go from the library here too.
+    ...(!installed && app.inLibrary && !isBusy(app)
+      ? [{ id: "remove", label: t`Remove from library`, icon: <ListX />, hold: true, run: () => (void bridge.remove(app.id), onClose()) }]
       : []),
   ];
   const percent = app.progress !== null ? Math.round(app.progress * 100) : null;
@@ -213,7 +219,13 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
         </div>
         {button?.hold && (
           <p className="tv-details-hint">
-            <Trans>Hold to uninstall. Its files go to the Recycle Bin.</Trans>
+            {button.id === "uninstall" ? (
+              <Trans>Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again.</Trans>
+            ) : installed ? (
+              <Trans>Hold to uninstall and take it out of your library. Its files go to the Recycle Bin.</Trans>
+            ) : (
+              <Trans>Hold to take it out of your library.</Trans>
+            )}
           </p>
         )}
         {notice && <p className="tv-details-hint">{notice}</p>}
