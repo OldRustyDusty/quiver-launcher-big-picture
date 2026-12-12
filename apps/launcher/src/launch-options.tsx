@@ -47,7 +47,7 @@ export function RunnerSelect({ value, onChange, onError, automatic, direct }: { 
   }, []);
   const pick = (choice: string) => {
     if (choice !== "other") return onChange(runnerFrom(choice));
-    native.pickProton().then(
+    native.pickProton(value?.kind === "proton" ? value.path : undefined).then(
       (path) => path && onChange({ kind: "proton", path }),
       (e) => onError(String(e)),
     );
@@ -250,7 +250,7 @@ export function LaunchOptionsButton({ id }: { id: string }) {
     );
   const choose = () => {
     setError(null);
-    native.pickExecutable(install.folder, install.dir, install.program).then(
+    native.pickExecutable(install.folder, install.dir, install.program, executable).then(
       (path) => path && setExecutable(path),
       (e) => setError(String(e)),
     );

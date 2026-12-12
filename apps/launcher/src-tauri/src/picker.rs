@@ -51,6 +51,11 @@ fn file_dialog(app: &tauri::AppHandle, window: &tauri::WebviewWindow) -> tauri_p
     dialog
 }
 
+/// `dir`, or the closest folder above it that exists (a moved game's folder, a configured file's folder).
+fn nearest_folder(dir: &Path) -> Option<PathBuf> {
+    dir.ancestors().filter(|d| !d.as_os_str().is_empty()).find(|d| d.is_dir()).map(Path::to_path_buf)
+}
+
 /// Asks for a file or a folder, opening in `dir` when it's one; files only
 /// of `filter`'s extensions, when given. None when the player cancels.
 pub async fn choose(
@@ -61,7 +66,9 @@ pub async fn choose(
     dir: Option<&Path>,
     filter: Option<(&str, &[&str])>,
 ) -> Option<PathBuf> {
-    let dir = dir.filter(|d| d.is_dir());
+    // Never the dialog's own last-used folder: the nearest folder that exists, going up from `dir`.
+    let dir = dir.and_then(nearest_folder);
+    let dir = dir.as_deref();
     let (tx, rx) = tokio::sync::oneshot::channel::<Option<PathBuf>>();
     if own() {
         let picks = app.state::<Picks>();

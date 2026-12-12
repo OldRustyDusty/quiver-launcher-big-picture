@@ -650,7 +650,7 @@ export const native = {
   /** Deletes the kept pictures other than these. */
   keepArtwork: (files: string[]) => invoke<void>("keep_artwork", { files }),
   /** Asks for a folder on this computer, opening in `dir` when given; null when the player cancels. */
-  pickFolder: (title: string, dir?: string) => invoke<string | null>("pick_folder", { title, dir }),
+  pickFolder: (title: string, dir?: string, appFolder?: [folder: string, dir: string | undefined]) => invoke<string | null>("pick_folder", { title, dir, appFolder }),
   /** In Steam's Game Mode, the pickers ask the page's own browser (file-picker.tsx) instead of the system's dialog. */
   onPick: (handler: (ask: PickAsk) => void) => listen<PickAsk>("pick", (e) => handler(e.payload)),
   /** The page's browser's answer to a pick: the path chosen, or null for Cancel. */
@@ -733,7 +733,7 @@ export const native = {
   /** True when Steam was asked: the launcher runs under Steam or Gamescope. */
   steamKeyboard: (open: boolean) => invoke<boolean>("steam_keyboard", { open }),
   /** Asks which program starts an installed app; relative to its folder, unless it's a program the player added. */
-  pickExecutable: (folder: string, dir?: string, program?: string) => invoke<string | null>("pick_executable", { folder, dir, program }),
+  pickExecutable: (folder: string, dir?: string, program?: string, current?: string) => invoke<string | null>("pick_executable", { folder, dir, program, current }),
   /** The programs in an installed app's folder, relative to it. */
   listPrograms: (folder: string, dir?: string) => invoke<string[]>("list_programs", { folder, dir }),
   /** The executable Play starts when the player hasn't chosen one (relative to the app's folder when it's inside); null when Quiver doesn't pick a file. */
@@ -749,7 +749,7 @@ export const native = {
   /** What Automatic runs Windows programs with on Linux, by name (a Proton, else Wine); null with neither. */
   automaticRunner: () => invoke<string | null>("automatic_runner"),
   /** Asks for a Proton folder the launcher didn't find. */
-  pickProton: () => invoke<string | null>("pick_proton"),
+  pickProton: (current?: string) => invoke<string | null>("pick_proton", { current }),
   /** A prefix Quiver Launcher 3 kept in an app's folder: where it is, and whether it's Wine's own and not a Proton's. */
   oldPrefix: (folder: string, dir?: string) => invoke<[string, boolean] | null>("old_prefix", { folder, dir }),
   controllers: () => invoke<string[]>("controllers"),

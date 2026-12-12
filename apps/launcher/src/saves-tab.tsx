@@ -210,7 +210,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
     });
   const choose = () =>
     run(async () => {
-      const path = await native.pickFolder(t`Choose where this app saves`, info.places.find((p) => p.exists)?.path || install?.dir);
+      const path = await native.pickFolder(t`Choose where this app saves`, info.from === "you" ? info.places.find((p) => p.exists)?.path : undefined, install ? [install.folder, install.dir] : undefined);
       if (!path) return null;
       await native.savesChoose(of, path);
       return null;

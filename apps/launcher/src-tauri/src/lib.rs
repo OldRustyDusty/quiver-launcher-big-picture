@@ -2908,15 +2908,18 @@ async fn pick_executable(
     folder: String,
     dir: Option<String>,
     program: Option<String>,
+    current: Option<String>,
 ) -> Result<Option<String>, String> {
     let data = app.state::<Data>();
     let root = match &program {
         Some(program) => Path::new(program).parent().map(Path::to_path_buf).unwrap_or_default(),
         None => app_dir(&data, &folder, dir)?,
     };
+    // Open where the executable already chosen is, when it's there; else in the app's folder.
+    let start = current.as_deref().map(|c| root.join(c)).and_then(|c| c.parent().map(Path::to_path_buf)).filter(|d| d.is_dir()).unwrap_or_else(|| root.clone());
     let picked = match std::env::var_os("QUIVER_PICK") {
         Some(path) => Some(PathBuf::from(path)),
-        None => picker::choose(&app, &window, picker::Want::File, "Choose the executable that starts the app", Some(&root), None).await,
+        None => picker::choose(&app, &window, picker::Want::File, "Choose the executable that starts the app", Some(&start), None).await,
     };
     let Some(picked) = picked else { return Ok(None) };
     if program.is_some() {
@@ -2949,10 +2952,10 @@ async fn automatic_runner() -> Option<String> {
 
 /// Asks for a Proton the launcher didn't find: its folder.
 #[tauri::command]
-async fn pick_proton(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<Option<String>, String> {
+async fn pick_proton(app: tauri::AppHandle, window: tauri::WebviewWindow, current: Option<String>) -> Result<Option<String>, String> {
     let picked = match std::env::var_os("QUIVER_PICK_FOLDER") {
         Some(path) => Some(PathBuf::from(path)),
-        None => picker::choose(&app, &window, picker::Want::Folder, "Choose a Proton folder", None, None).await,
+        None => picker::choose(&app, &window, picker::Want::Folder, "Choose a Proton folder", current.as_deref().map(Path::new), None).await,
     };
     let Some(picked) = picked else { return Ok(None) };
     launch::proton_script(&picked.to_string_lossy()).map_err(|_| "That folder isn't a Proton: it has no proton script in it.".to_string())?;
@@ -3299,11 +3302,22 @@ fn copy_in_place(data: State<'_, Data>, folder: String, dir: Option<String>, win
 /// one; null if they cancel. `QUIVER_PICK_FOLDER` answers instead in
 /// end-to-end tests.
 #[tauri::command]
-async fn pick_folder(app: tauri::AppHandle, window: tauri::WebviewWindow, title: String, dir: Option<String>) -> Option<String> {
+async fn pick_folder(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    title: String,
+    dir: Option<String>,
+    app_folder: Option<(String, Option<String>)>,
+) -> Option<String> {
     if let Some(path) = std::env::var_os("QUIVER_PICK_FOLDER") {
         return Some(path.to_string_lossy().into());
     }
-    let path = picker::choose(&app, &window, picker::Want::Folder, &title, dir.as_deref().map(Path::new), None).await?;
+    // With no folder given, open in the app's own folder, when one is named.
+    let start = dir.map(PathBuf::from).or_else(|| {
+        let (folder, adopted) = app_folder?;
+        app_dir(&app.state::<Data>(), &folder, adopted).ok()
+    });
+    let path = picker::choose(&app, &window, picker::Want::Folder, &title, start.as_deref(), None).await?;
     Some(path.to_string_lossy().into())
 }
 

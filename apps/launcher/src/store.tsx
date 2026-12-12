@@ -4074,7 +4074,7 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
     async locateInstall(entry) {
       const name = entry.projectName;
       const was = installs[entry.id];
-      const path = await native.pickFolder(t`Choose the folder ${name} is installed in`);
+      const path = await native.pickFolder(t`Choose the folder ${name} is installed in`, was?.dir);
       if (!path) return;
       const found = await native.findExistingInstall(path).catch(() => null);
       const install = found && adoptedInstall({ name, provider: "github", dir: path, version: found.version, program: found.program ?? undefined }, catalog[entry.id] ?? entry, config.os);

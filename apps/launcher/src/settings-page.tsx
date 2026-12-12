@@ -2242,7 +2242,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
   const folderLeaf = (path: string) => path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || undefined;
   const pick = async () => {
     setMessage(null);
-    const to = await native.pickFolder(t`Choose where to install apps`);
+    const to = await native.pickFolder(t`Choose where to install apps`, dir);
     if (!to) return;
     if (samePath(to, dir)) return setMessage({ text: t`Apps already install there.`, error: true });
     if ((!homeExists || homeAllMissing) && count > 0) {
@@ -2265,7 +2265,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
   };
   const locate = async (row: MissingFolderRow) => {
     setMessage(null);
-    const picked = await native.pickFolder(t`Choose where this folder moved to`);
+    const picked = await native.pickFolder(t`Choose where this folder moved to`, row.path);
     if (!picked) return;
     if (samePath(picked, row.path)) return setMessage({ text: t`That's the same folder that wasn't found. Choose where you moved it to.`, error: true });
     const appsToFind = row.missing.length ? row.missing : row.apps;
