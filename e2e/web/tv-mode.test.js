@@ -390,7 +390,7 @@ test("X in the library's tabs opens Sort: a pick sorts every tab, flashes its na
     await list.waitFor();
     assert.deepEqual(
       (await list.locator("li .tv-settings-label").allInnerTexts()).slice(0, 4),
-      ["Name", "Game", "Release date, oldest first", "Release date, newest first"],
+      ["App name", "Game name", "Release date, oldest first", "Release date, newest first"],
     );
     await watchFlashes(s2);
     await list.locator("li", { hasText: "Most played" }).click();
