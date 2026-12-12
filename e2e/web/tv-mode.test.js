@@ -72,7 +72,7 @@ test("a controller's shoulder buttons go between the tabs, and its triggers to D
   }
 });
 
-test("Discover's consoles row follows the shoulder buttons past the screen's edge, and back round to All", async () => {
+test("Discover's consoles row follows the shoulder buttons past the screen's edge, and back round to All, with a sort picked", async () => {
   const s2 = await openApp({ state: { ...installed, settings: { tvMode: "on" } }, ready: ".tv-tab.selected", width: 900, height: 600 });
   const { page } = s2;
   // More consoles than fit across.
@@ -88,16 +88,24 @@ test("Discover's consoles row follows the shoulder buttons past the screen's edg
     await s2.until(async () => (await selectedTab(s2)) === "Discover");
     const row = page.locator(".tv-chip-row.consoles");
     await row.waitFor();
-    const shown = () => row.evaluate((r) => {
-      const chip = r.querySelector(".chosen").getBoundingClientRect();
+    // A sort of the player's own: Filter is marked chosen too, and the row still follows the console, not Filter.
+    await press(s2, "West");
+    await page.locator(".tv-dropdown").waitFor();
+    await press(s2, "DPadRight");
+    await row.locator(".tv-filter-button.chosen").waitFor();
+    await press(s2, "East");
+    await page.locator(".tv-dropdown").waitFor({ state: "detached" });
+    const CHOSEN = ".tv-filter.chosen:not(.tv-filter-button)";
+    const shown = () => row.evaluate((r, chosen) => {
+      const chip = r.querySelector(chosen).getBoundingClientRect();
       const box = r.getBoundingClientRect();
       return chip.left >= box.left - 1 && chip.right <= box.right + 1;
-    });
+    }, CHOSEN);
     // Step by step to the last console, which starts past the screen's edge: each one picked is on the screen.
     const chips = row.locator(".tv-filter:not(.tv-filter-button)");
     const last = await chips.last().innerText();
     assert.equal(await chips.last().evaluate((c) => c.getBoundingClientRect().left >= c.parentElement.getBoundingClientRect().right), true, "the last starts out of sight");
-    const chosen = () => row.locator(".chosen").innerText();
+    const chosen = () => row.locator(CHOSEN).innerText();
     /** RB, and the next console picked before the next press. */
     const step = async () => {
       const was = await chosen();
@@ -111,7 +119,7 @@ test("Discover's consoles row follows the shoulder buttons past the screen's edg
     assert.equal(await chosen(), last);
     // Past the last: All consoles, at the start again.
     await step();
-    await s2.until(async () => (await row.locator(".chosen").innerText()) === "All consoles");
+    await s2.until(async () => (await chosen()) === "All consoles");
     assert.equal(await shown(), true);
   } finally {
     await s2.close();

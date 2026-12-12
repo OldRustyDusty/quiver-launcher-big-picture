@@ -312,9 +312,10 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
     if (choosing) setDropLeft(filterButton.current?.offsetLeft ?? 0);
   }, [choosing]);
   useEffect(() => {
+    // The console the d-pad is on, else the one shown: never Filter, which is "chosen" too while a pick of its is on.
     const row = document.querySelector<HTMLElement>(".tv-chip-row.consoles");
-    revealInRow(row, row?.querySelector(".chosen"));
-  }, [zone, consoleId]);
+    revealInRow(row, row?.querySelector(".tv-filter.focused") ?? row?.querySelector(".tv-filter.chosen:not(.tv-filter-button)"));
+  }, [zone, consoleId, at]);
 
   const loading = filter !== "inLibrary" && page.loading && !page.entries.length;
   /** What the grid shows: each its own place to come back to. */
