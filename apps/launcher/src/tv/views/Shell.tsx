@@ -196,7 +196,7 @@ export function Shell() {
               focused={focused}
               onFocus={setFocused}
               onGlobal={global}
-              back={backToLibrary}
+              back={search ? { label: t`Clear search`, go: () => setSearch("") } : backToLibrary}
               onDetails={openDetails}
               onDownloads={toDownloads}
               consoleName={consoleName}

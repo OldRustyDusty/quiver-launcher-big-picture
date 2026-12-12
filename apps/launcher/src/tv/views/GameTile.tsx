@@ -9,6 +9,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { SourcedImage, cardSources } from "@quiverlauncher/ui";
 import type { TvApp } from "../bridge";
+import { isBusy } from "./tileActions";
 import { useIconColors } from "../art/useIconColors";
 
 /** A steady hue per app, for tiles without art. */
@@ -33,6 +34,8 @@ export function FallbackArt({ app }: { app: TvApp }) {
 }
 
 function Badge({ app }: { app: TvApp }) {
+  // What went wrong first, over its update: an installed game's error rides along in `error` (bridge.ts).
+  if (app.error && !isBusy(app)) return <span className="tv-badge error" title={app.error}><AlertTriangle /></span>;
   switch (app.state) {
     case "notInstalled":
       return <span className="tv-badge" title={app.inLibrary ? t`In your library, not installed` : t`Not in your library`}><Download /></span>;

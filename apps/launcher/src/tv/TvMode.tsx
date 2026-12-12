@@ -53,10 +53,11 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
   /** A game TV mode started is running: input is closed and animations rest. */
   const [inGame, setInGame] = useState(false);
   const height = useWindowHeight();
-  // While the file browser is open, the keys and controllers are its (spatial.ts), not TV mode's.
+  // While the file browser or a question is open, the keys and controllers are its (spatial.ts), not TV mode's. What
+  // was held as it opened or closed is forgotten, and a hold given up: a release it took mustn't leave a direction
+  // repeating, or the next press ignored.
   const browsing = useRef(picking);
   browsing.current = picking;
-  useEffect(() => suspendSpatialNavigation(!picking), [picking]);
   const scale = Math.max(0.6, (height / 720) * (launcher.settings.scale ?? 1));
 
   const router = useMemo(() => new InputRouter(), []);
@@ -74,6 +75,11 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
     [router],
   );
   const consoles = useMemo(() => new ConsoleCatalog(launcher.consoles), [launcher.consoles]);
+  useEffect(() => {
+    suspendSpatialNavigation(!picking);
+    gate.reset();
+    router.cancelHold();
+  }, [picking, gate, router]);
 
   // Keys and controllers only reach the window in front: take it.
   useEffect(() => {
@@ -88,11 +94,12 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
 
   // TV mode takes the keyboard and controllers from the desktop's spatial navigation while it shows.
   useEffect(() => {
-    suspendSpatialNavigation(true);
+    // Not while a question is open (opened over the desktop before TV mode was): that has the controls till it closes.
+    suspendSpatialNavigation(!browsing.current);
     // A key's action is fixed when it goes down: Shift let go before Tab mustn't turn its release into another action.
     const keysDown = new Map<string, InputAction>();
     const onKey = (down: boolean) => (e: KeyboardEvent) => {
-      if (browsing.current) return;
+      if (browsing.current) return void keysDown.delete(e.code);
       // The on-screen keyboard takes typing from a physical one too.
       const typing = router.top?.onText;
       if (typing && down && gate.isOpen && !e.ctrlKey && !e.altKey && !e.metaKey) {

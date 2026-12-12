@@ -75,9 +75,15 @@ export function TabStrip({ tabs, selected, onSelect, pop }: { tabs: Tab[]; selec
 
   // Full names first whenever the tabs change; short ones if they overflow.
   useLayoutEffect(() => setCompact(false), [key]);
+  // By the tabs' own boxes, not scrollWidth: a tab's pop (scaled up) would overflow for a moment and shorten them for good.
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el && !compact && el.scrollWidth > el.clientWidth) setCompact(true);
+    const tabs = el ? ([...el.children] as HTMLElement[]) : [];
+    if (!el || compact || !tabs.length) return;
+    const style = getComputedStyle(el);
+    const room = el.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+    const last = tabs[tabs.length - 1];
+    if (last.offsetLeft + last.offsetWidth - tabs[0].offsetLeft > room + 1) setCompact(true);
   });
   // The underline follows the selected tab.
   useLayoutEffect(() => {

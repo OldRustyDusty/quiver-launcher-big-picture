@@ -7,7 +7,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, useSyncExtern
 import { useLauncher } from "../store";
 import { FilePicker } from "../file-picker";
 import { OwnCopyPrompt } from "../own-copy-setup";
-import { SavesConflictPrompt, SavesPlacesPrompt, SetupPrompt, UnverifiedPrompt } from "../App";
+import { Notice, PlaceAppPrompt, SavesConflictPrompt, SavesPlacesPrompt, SetupPrompt, UnverifiedPrompt } from "../App";
 import { PortPreparePrompt } from "../port-prepare";
 import { tvNative } from "./tvNative";
 import { useTvMode, useTvSettings } from "./mode";
@@ -24,7 +24,7 @@ const RomDialogDesktop = lazy(() => import("./programs/RomDialog").then((m) => (
 export function TvHost({ children }: { children: ReactNode }) {
   const tv = useTvMode();
   const { settings } = useTvSettings();
-  const { settings: launcherSettings, settingUpCopy, savesConflict, savesPlaces, preparing, asking: askingInstall, askingSetup } = useLauncher();
+  const { settings: launcherSettings, settingUpCopy, savesConflict, savesPlaces, preparing, asking: askingInstall, askingSetup, placing, notice } = useLauncher();
   const [debug, setDebug] = useState(false);
   /** The launcher's file browser is open (Steam's Game Mode): over TV mode, which lets it have the controls. */
   const [picking, setPicking] = useState(false);
@@ -35,10 +35,11 @@ export function TvHost({ children }: { children: ReactNode }) {
   const askingForRom = useSyncExternalStore(romNeed.subscribe, romNeed.get) !== null;
   /**
    * A question Play or an install waits for (the player's own copy of the game, the port's own setup, which saves to
-   * keep, installing a release Quiver hasn't verified, opening a setup program) is open over TV mode, which lets it have
-   * the controls too. Left under the desktop, TV mode would show the install downloading for ever.
+   * keep, installing a release Quiver hasn't verified, opening a setup program, where to install it), or a notice to
+   * read and close, is open over TV mode, which lets it have the controls too. Left under the desktop, TV mode would
+   * show the install downloading for ever, or do nothing.
    */
-  const asking = Boolean(settingUpCopy || preparing || savesConflict || savesPlaces || askingInstall || askingSetup);
+  const asking = Boolean(settingUpCopy || preparing || savesConflict || savesPlaces || askingInstall || askingSetup || placing || notice?.stays);
 
   // spatial.ts's data-navigating, copied from html onto the dialogs' layer as data-ring: its focus ring (tv.css) then
   // restyles only what's in the layer as the mouse or the keys take over, not the whole page.
@@ -73,8 +74,8 @@ export function TvHost({ children }: { children: ReactNode }) {
       {/*
         Over both modes, as large in TV mode as the desktop's would be: what Play asks before a game starts (the player's
         own copy of it, the port's own setup, which saves to keep), what an install asks (a release Quiver hasn't
-        verified, a setup program), and over those and every dialog that asks for a file or a folder in Steam's
-        Game Mode, the file browser.
+        verified, a setup program, where to install it), the launcher's notices, and over those and every dialog that
+        asks for a file or a folder in Steam's Game Mode, the file browser.
       */}
       <div ref={layer} className="tv-picker-layer" style={tv.open ? { zoom: Math.max(1, (height / 1080) * 1.15) * (launcherSettings.scale ?? 1) } : undefined}>
         <OwnCopyPrompt />
@@ -83,6 +84,8 @@ export function TvHost({ children }: { children: ReactNode }) {
         <SavesPlacesPrompt />
         <UnverifiedPrompt />
         <SetupPrompt />
+        <PlaceAppPrompt />
+        <Notice />
         <FilePicker onAsking={setPicking} />
       </div>
     </>

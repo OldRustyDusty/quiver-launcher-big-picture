@@ -5,12 +5,18 @@
  *
  * Destructive actions are held to confirm: when the top handler
  * says an action needs holding, a press starts a hold, and the action fires
- * once it's been held that long. Letting go sooner does nothing.
+ * once it's been held that long. Letting go sooner does nothing, and so does
+ * pressing anything else meanwhile, or the thing held changing under it
+ * (`holdTarget`): a hold confirms what it started on, never what's there when it ends.
  */
 import type { InputAction } from "./actions";
 import type { InputEvent } from "./repeat";
 
-export type ButtonHint = { action: InputAction; label: string; hold?: boolean };
+/**
+ * `key`: on a physical keyboard, the key that does it instead of the action's own (the on-screen keyboard's Delete is
+ * Backspace, as G only types a G there); null when a keyboard does it by itself, with no key to show (typing).
+ */
+export type ButtonHint = { action: InputAction; label: string; hold?: boolean; key?: string | null };
 
 export type InputHandler = {
   /** A press, or a held direction repeating. */
@@ -19,6 +25,8 @@ export type InputHandler = {
   onHold?(action: InputAction): void;
   /** How long this action must be held, as things are now; undefined for a plain press. */
   holdFor?(action: InputAction): number | undefined;
+  /** What a hold of this action would act on now (a game's id, a button's): the hold does nothing if it's changed by its end. */
+  holdTarget?(action: InputAction): unknown;
   hints(): readonly ButtonHint[];
   /**
    * Typing on a physical keyboard, while this handler is on top (the on-screen keyboard):
@@ -36,7 +44,7 @@ export type Layer = (typeof LAYER)[keyof typeof LAYER];
 export class InputRouter {
   private stack: InputHandler[] = [];
   private readonly layers = new Map<InputHandler, Layer>();
-  private hold: (Hold & { timer: ReturnType<typeof setTimeout> }) | null = null;
+  private hold: (Hold & { timer: ReturnType<typeof setTimeout>; target: unknown }) | null = null;
   private readonly listeners = new Set<() => void>();
   private version = 0;
 
@@ -85,6 +93,8 @@ export class InputRouter {
       if (this.hold?.action === event.action) this.cancelHold();
       return;
     }
+    // Anything else pressed while holding lets go of the hold: the focus may be moving off what it was for.
+    if (this.hold && this.hold.action !== event.action) this.cancelHold();
     const duration = event.phase === "press" ? handler.holdFor?.(event.action) : undefined;
     if (duration !== undefined) return this.startHold(handler, event.action, duration);
     // A repeat of a held action never presses it.
@@ -114,12 +124,13 @@ export class InputRouter {
 
   private startHold(handler: InputHandler, action: InputAction, duration: number) {
     this.cancelHold();
+    const target = handler.holdTarget?.(action);
     const timer = setTimeout(() => {
       this.hold = null;
       this.changed();
-      if (this.top === handler) handler.onHold?.(action);
+      if (this.top === handler && Object.is(handler.holdTarget?.(action), target)) handler.onHold?.(action);
     }, duration);
-    this.hold = { action, since: this.now(), duration, timer };
+    this.hold = { action, since: this.now(), duration, timer, target };
     this.changed();
   }
 

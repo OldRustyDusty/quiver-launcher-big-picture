@@ -56,6 +56,7 @@ export function useInputHandler(handler: InputHandler, layer: Layer = LAYER.view
         onAction: (a, repeat) => latest.current.onAction(a, repeat),
         onHold: (a) => latest.current.onHold?.(a),
         holdFor: (a) => latest.current.holdFor?.(a),
+        holdTarget: (a) => latest.current.holdTarget?.(a),
         hints: () => latest.current.hints(),
         ...(latest.current.onText ? { onText: (text: string) => latest.current.onText?.(text) } : {}),
       },

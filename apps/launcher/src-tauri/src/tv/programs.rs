@@ -5,9 +5,11 @@
 //! five programs in out\ (bb-gpu-capabilities.exe first) and starts from
 //! launch_gui.bat. Play asks the player instead (store.tsx), when it's a real choice.
 //!
-//! The candidates are the launcher's own (install::programs). On Windows the
-//! launcher is only guessing when several programs sit side by side at the
-//! shallowest level that has any; crash handlers don't count.
+//! The candidates are the launcher's own (install::programs), less the helpers it never starts (install::HELPERS:
+//! setup, updater, crash handlers). The hints are the catalog's, then the programs the port's own setup file starts,
+//! as the launcher's own pick has them (lib.rs `with_setup_programs`): a program they name is started without asking.
+//! On Windows the launcher is only guessing when several programs sit side by side at the shallowest level that has
+//! any.
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use tauri::State;
@@ -25,17 +27,23 @@ pub struct Programs {
 }
 
 #[tauri::command]
-pub fn tv_programs(data: State<Data>, folder: String, dir: Option<String>, hints: Vec<String>) -> Result<Programs, String> {
+pub fn tv_programs(data: State<Data>, folder: String, dir: Option<String>, hints: Vec<String>, setup_file: Option<String>) -> Result<Programs, String> {
     let dir = crate::app_dir(&data, &folder, dir)?;
+    let hints = crate::with_setup_programs(&hints, &dir, setup_file.as_deref(), crate::OS);
     Ok(programs(&dir, crate::install::programs(&dir, crate::OS), &hints, crate::OS))
 }
 
 fn programs(dir: &Path, found: Vec<PathBuf>, hints: &[String], os: &str) -> Programs {
-    let found: Vec<PathBuf> = found.into_iter().filter(|p| !crash_handler(p)).collect();
     let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let helper = |p: &Path| crate::install::HELPERS.iter().any(|h| name(p).to_lowercase().starts_with(h));
+    let found: Vec<PathBuf> = found.into_iter().filter(|p| !crash_handler(p) && !helper(p)).collect();
+    // A hint with a folder in it ("bin/Game.exe", as a setup file names its program) is matched against the path in the
+    // app's folder, any other against the name, as install.rs `preferred_in` does.
+    let path = |p: &Path| p.strip_prefix(dir).unwrap_or(p).to_string_lossy().replace('\\', "/").to_lowercase();
     let matched = hints.iter().find_map(|hint| {
-        let glob = glob::Pattern::new(&hint.to_lowercase()).ok()?;
-        let hit = found.iter().find(|p| glob.matches(&name(p).to_lowercase()))?;
+        let hint = hint.replace('\\', "/").to_lowercase();
+        let glob = glob::Pattern::new(&hint).ok()?;
+        let hit = found.iter().find(|p| if hint.contains('/') { glob.matches(&path(p)) } else { glob.matches(&name(p).to_lowercase()) })?;
         Some(hit.strip_prefix(dir).unwrap_or(hit).to_string_lossy().into_owned())
     });
     let relative: Vec<&Path> = found.iter().filter_map(|p| p.strip_prefix(dir).ok()).collect();
@@ -93,6 +101,15 @@ mod tests {
         let found = windows(unity.path(), &[]);
         assert!(!found.unsure);
         assert_eq!(found.choices, ["Daggerfall.exe"]);
+    }
+
+    #[test]
+    fn helpers_are_never_offered_and_a_hint_with_a_folder_is_matched_by_its_path() {
+        let dir = folder(&["setup.exe", "updater.exe", "bin/Game.exe", "bin/Tool.exe"]);
+        let found = windows(dir.path(), &[]);
+        assert!(found.choices.iter().all(|c| !c.contains("setup") && !c.contains("updater")), "{:?}", found.choices);
+        let hit = windows(dir.path(), &["bin/Game.exe".into()]).matched.unwrap().replace('\\', "/");
+        assert_eq!(hit, "bin/Game.exe");
     }
 
     #[test]

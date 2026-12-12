@@ -847,6 +847,6 @@ export const tvNative = {
   /** Opens a game's README. */
   openReadme: (path: string) => invoke<void>("tv_open_readme", { path }),
   /** The programs in a game's folder (relative paths), and the file name of the first one matching `hints` (tv/programs/programs.ts). `unsure`: Windows, where the launcher's own pick would be a guess. */
-  programs: (folder: string, dir: string | undefined, hints: string[]) =>
-    invoke<{ matched: string | null; choices: string[]; unsure: boolean }>("tv_programs", { folder, dir, hints }),
+  programs: (folder: string, dir: string | undefined, hints: string[], setupFile?: string) =>
+    invoke<{ matched: string | null; choices: string[]; unsure: boolean }>("tv_programs", { folder, dir, hints, setupFile }),
 };

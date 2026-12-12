@@ -31,7 +31,9 @@ export type LibraryFilter = "notInLibrary" | "inLibrary" | "all";
 /**
  * Discover: games to get. Games in the library's tabs (installed, or downloading
  * for the first time) aren't here, except those got during this visit (`kept`):
- * they stay where they were, so getting one doesn't move the others.
+ * they stay where they were, so getting one doesn't move the others. `keptMine`: those
+ * of them that were in the library already (uninstalled and kept), which stay among the
+ * library's games ahead of the catalog's, whether or not a catalog page lists them.
  * `library` is the library as TV mode shows it; `catalog` the catalog's pages
  * (asked for the chosen consoles where the catalog could narrow to them), seen as apps.
  * `consoles`: the console chosen, or those a maker or kind narrows to; null is any.
@@ -42,30 +44,33 @@ export function discoverApps(
   filter: LibraryFilter,
   consoles: ReadonlySet<string> | null,
   kept: ReadonlySet<string> = new Set(),
+  keptMine: ReadonlySet<string> = new Set(),
 ): TvApp[] {
   const ids = new Set(library.map((a) => a.id));
   const onConsole = (a: TvApp) => !consoles || (a.basedOn !== undefined && consoles.has(a.basedOn)) || a.consoles.some((c) => consoles.has(c));
-  const mine = library.filter((a) => onConsole(a) && (kept.has(a.id) || !inLibraryView(a)));
-  const theirs = catalog.filter((a) => onConsole(a) && (!ids.has(a.id) || kept.has(a.id)));
+  // The library's: not in its tabs, or got here from among them. The catalog's: not in the library, or got here from it.
+  const mine = library.filter((a) => onConsole(a) && (keptMine.has(a.id) || (!kept.has(a.id) && !inLibraryView(a))));
+  const theirs = catalog.filter((a) => onConsole(a) && (!ids.has(a.id) || (kept.has(a.id) && !keptMine.has(a.id))));
   if (filter === "inLibrary") return mine;
   if (filter === "notInLibrary") return theirs;
-  return [...mine.filter((a) => !kept.has(a.id)), ...theirs];
+  return [...mine, ...theirs];
 }
 
 export type DownloadRow = { kind: "updateAll"; apps: TvApp[] } | { kind: "app"; app: TvApp; status: "active" | "queued" | "failed" | "done" };
 
 /**
- * Downloads: Update all (when there are updates), then what's downloading, what's waiting, what failed,
- * and what finished since `since` (this session), newest first.
+ * Downloads: Update all (when there are updates), then what's downloading, what's waiting (in the order they'll start),
+ * what failed (a first install, or an update), and what finished since `since` (this session, installs and updates),
+ * newest first.
  */
 export function downloadRows(apps: readonly TvApp[], since: number): DownloadRow[] {
   const updates = apps.filter((a) => a.state === "updateAvailable");
   const active = apps.filter((a) => a.state === "downloading" || a.state === "updating");
-  const queued = apps.filter((a) => a.state === "queued");
-  const failed = apps.filter((a) => a.state === "error");
-  const done = apps
-    .filter((a) => isInstalled(a) && !isBusy(a) && a.state !== "error" && (a.installedAt ?? 0) >= since)
-    .sort((a, b) => (b.installedAt ?? 0) - (a.installedAt ?? 0));
+  const queued = apps.filter((a) => a.state === "queued").sort((a, b) => (a.queuePlace ?? 0) - (b.queuePlace ?? 0));
+  const downloadFailed = (a: TvApp) => a.state === "error" || (Boolean(a.error) && Boolean(a.downloadFailed));
+  const failed = apps.filter((a) => downloadFailed(a) && !isBusy(a));
+  const finished = (a: TvApp) => Math.max(a.installedAt ?? 0, a.updatedAt ?? 0);
+  const done = apps.filter((a) => isInstalled(a) && !isBusy(a) && !downloadFailed(a) && finished(a) >= since).sort((a, b) => finished(b) - finished(a));
   return [
     ...(updates.length ? [{ kind: "updateAll" as const, apps: updates }] : []),
     ...active.map((app) => ({ kind: "app" as const, app, status: "active" as const })),

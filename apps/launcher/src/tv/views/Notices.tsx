@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { AlertTriangle } from "lucide-react";
 import { useTv } from "../context";
-import type { TvState } from "../bridge";
 import { romNeed } from "../programs/romNeed";
 
 const SHOWN_FOR = 7000;
@@ -16,7 +15,7 @@ type Notice = { key: number; title: string; text: string };
 export function Notices() {
   const { bridge } = useTv();
   const [notices, setNotices] = useState<Notice[]>([]);
-  const before = useRef<Map<string, TvState> | null>(null);
+  const before = useRef<Map<string, string | undefined> | null>(null);
   const next = useRef(0);
 
   useEffect(() => {
@@ -25,14 +24,15 @@ export function Notices() {
     for (const app of bridge.apps) {
       // Errors already there when TV mode opened aren't news.
       // A game that needs its ROM has its own dialog (programs/RomDialog.tsx).
-      if (was && app.state === "error" && was.get(app.id) !== "error" && romNeed.get()?.id !== app.id) {
+      // An installed game's error rides along with its state (bridge.ts): a new error is news, whatever the state.
+      if (was && app.error && was.get(app.id) !== app.error && romNeed.get()?.id !== app.id) {
         const name = app.title;
         // A crash's message comes from the Rust side (session.rs), in English, so it's known by its start.
         const title = !app.installedVersion ? t`${name} didn't install` : app.downloadFailed ? t`${name} didn't update` : app.error?.startsWith("It crashed") ? t`${name} crashed` : t`${name} didn't start`;
         fresh.push({ key: ++next.current, title, text: app.error ?? "" });
       }
     }
-    before.current = new Map(bridge.apps.map((a) => [a.id, a.state]));
+    before.current = new Map(bridge.apps.map((a) => [a.id, a.error]));
     if (!fresh.length) return;
     setNotices((n) => [...n, ...fresh].slice(-3));
     const keys = fresh.map((f) => f.key);

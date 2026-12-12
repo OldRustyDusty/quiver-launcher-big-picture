@@ -173,6 +173,7 @@ export function GridTab({ tabId, apps, memory, onFocus, onGlobal, back, onDetail
       }
     },
     holdFor: (action) => (action === "secondary" ? actions.holdFor(app) : undefined),
+    holdTarget: () => app?.id,
     onHold: (action) => action === "secondary" && actions.cancel(app),
     hints: () => [...tileHints(app, back), ...moreHints],
   }, undefined, active);

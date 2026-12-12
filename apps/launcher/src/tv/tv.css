@@ -1007,15 +1007,25 @@
 }
 /* What Filter/Sort picked: at the top right, beside the focused game's name, where there's room. */
 /* At the end of the header's line (GameHeader's aside), its own room kept. */
+/* One line, as the header has room for one: picks that don't fit are cut short at the end, never wrapped up under the tabs. */
 .tv-filter-summary {
   display: flex;
   flex: none;
   margin-left: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
   gap: calc(var(--u) * 6);
   max-width: 44%;
+  min-width: 0;
+  overflow: hidden;
   pointer-events: none;
+}
+.tv-filter-summary > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .tv-filter-summary .searched {
   display: inline-flex;

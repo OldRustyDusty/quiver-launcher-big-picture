@@ -31,7 +31,12 @@ export function useBridge() {
     activeInstall: queue.active,
     /** An app from the catalog (Discover) as TV mode shows it. */
     view: (entry: Entry) => toTvApp(entry, input, library.find((i) => i.id === entry.id && !i.removed)),
-    play: (id: string) => launcher.play(id),
+    /** Plays it; an error it had (a launch that failed, an update that didn't install) is put away, as the desktop's Dismiss does. */
+    play: (id: string) => {
+      const job = latest.current.jobs[id];
+      if (job && "error" in job) launcher.dismiss(id);
+      return launcher.play(id);
+    },
     /** Adds the app to the library and installs it (or the given release). */
     install: (entry: Entry, release?: Release) => {
       // In the library at once, so it shows there (and in its console's tab) while it waits its turn.

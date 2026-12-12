@@ -47,6 +47,13 @@ describe("discoverApps", () => {
     expect(discoverApps(got, catalog, "notInLibrary", null).map((a) => a.id)).toEqual([]);
   });
 
+  it("keeps a library game got during this visit among the library's, listed by the catalog or not", () => {
+    const got = library.map((a) => (a.id === "mine" ? { ...a, state: "downloading" as const } : a));
+    const unlisted = catalog.filter((a) => a.id !== "mine");
+    const kept = new Set(["mine"]);
+    for (const pages of [catalog, unlisted]) expect(discoverApps(got, pages, "all", null, kept, kept).map((a) => a.id)).toEqual(["mine", "ps", "new"]);
+  });
+
   it("narrows the library's games and the catalog's to the chosen consoles", () => {
     expect(discoverApps(library, [], "inLibrary", new Set(["ps1"])).map((a) => a.id)).toEqual(["ps"]);
     const handhelds = [app("gba", "notInstalled", { consoles: ["gba"] }), app("n64", "notInstalled", { consoles: ["n64"] })];
@@ -57,6 +64,18 @@ describe("discoverApps", () => {
 });
 
 describe("downloadRows", () => {
+  it("lists what waits in the order it'll start, and an update finished this session among the finished", () => {
+    const rows = downloadRows(
+      [
+        app("second", "queued", { installedVersion: undefined, queuePlace: 1 }),
+        app("first", "queued", { installedVersion: undefined, queuePlace: 0 }),
+        app("updated", "installed", { installedAt: 50, updatedAt: 400 }),
+      ],
+      100,
+    );
+    expect(rows.map((r) => (r.kind === "app" ? `${r.status}:${r.app.id}` : r.kind))).toEqual(["queued:first", "queued:second", "done:updated"]);
+  });
+
   it("is Update all, then downloading, waiting, failed, and finished this session newest first", () => {
     const rows = downloadRows(
       [

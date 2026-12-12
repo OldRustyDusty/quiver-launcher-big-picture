@@ -95,9 +95,10 @@ describe("libraryApps", () => {
         jobs: { a: { error: "Couldn't find a program to start." }, b: { error: "Network" } },
       }),
     );
-    expect(apps.map((a) => [a.id, a.state, isInstalled(a)])).toEqual([
-      ["a", "error", true],
-      ["b", "error", false],
+    // An installed one stays as it is, to play and update, its error alongside; a failed first download is "error".
+    expect(apps.map((a) => [a.id, a.state, isInstalled(a), a.error])).toEqual([
+      ["a", "installed", true, "Couldn't find a program to start."],
+      ["b", "error", false, "Network"],
     ]);
   });
 

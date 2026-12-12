@@ -35,6 +35,11 @@ export class InputGate {
     return this.active && !this.inGame;
   }
 
+  /** Forgets what's held: input went elsewhere (a dialog over TV mode) and its releases with it. */
+  reset() {
+    this.filter.reset();
+  }
+
   input(source: string, action: InputAction, down: boolean) {
     if (this.isOpen) this.filter.input(source, action, down);
   }

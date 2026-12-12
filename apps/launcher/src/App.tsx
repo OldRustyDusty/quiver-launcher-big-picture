@@ -707,12 +707,10 @@ export function App() {
       <RenameFolderPrompt />
       <GameFailedPrompt />
       <RenamePrompt />
-      <PlaceAppPrompt />
       <AddFilesPrompt />
       <ChangeVersion />
       <ProgramPrompt />
       <SavesFullPrompt onFreeUp={() => open({ kind: "settings", section: "cloud" })} />
-      <Notice />
     </div>
     </DiscussionNavProvider>
   );
@@ -2757,7 +2755,7 @@ const NOTICE_SHOWS = 8000;
  * down the page or in TV mode never saw. One that must be read (something failed) takes the focus until OK; another
  * shows for a moment without taking it from the player, gone sooner with a click.
  */
-function Notice() {
+export function Notice() {
   const { notice, setNotice } = useLauncher();
   useEffect(() => {
     if (!notice || notice.stays || notice.busy !== undefined) return;
@@ -3313,7 +3311,7 @@ function MovingBar({ moving }: { moving: AppMove }) {
  * Where an app goes, from its menu's Install to… or Move to…: one of the apps folders, or a folder the player
  * chooses. Moving is the apps folder's safe move, for this one app, and its bar shows here and on the app's page.
  */
-function PlaceAppPrompt() {
+export function PlaceAppPrompt() {
   const { placing: asked, askPlace, installs, catalog, config, appsFolders, appMoves, get, moveApp, setNotice } = useLauncher();
   const placing = asked?.entry;
   const [to, setTo] = useState<string | null>(null);

@@ -95,11 +95,12 @@ export function Osk({ title, value: initial, onChange, onDone, onCancel }: Props
         else type(text);
       },
       hints: () => [
-        { action: "accept", label: t({ message: "Type", comment: "Controller hint: what Confirm does on a text field" }) },
-        { action: "secondary", label: t({ message: "Delete", comment: "On-screen keyboard's controller hint: deletes the letter before the caret" }) },
-        { action: "details", label: space() },
-        { action: "menu", label: done() },
-        { action: "back", label: t`Cancel` },
+        // On a physical keyboard its own keys: letters type, so G and O can't be Delete and Space there.
+        { action: "accept", label: t({ message: "Type", comment: "Controller hint: what Confirm does on a text field" }), key: null },
+        { action: "secondary", label: t({ message: "Delete", comment: "On-screen keyboard's controller hint: deletes the letter before the caret" }), key: "Backspace" },
+        { action: "details", label: space(), key: "Space" },
+        { action: "menu", label: done(), key: "Enter" },
+        { action: "back", label: t`Cancel`, key: "Escape" },
       ],
     },
     LAYER.keyboard,

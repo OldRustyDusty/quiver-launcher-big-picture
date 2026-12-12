@@ -237,6 +237,27 @@ describe("InputRouter", () => {
     expect(view.got).toEqual([]);
   });
 
+  it("lets go of a hold when anything else is pressed, or what it was for changes under it", () => {
+    const router = new InputRouter();
+    let focused = "uninstall";
+    const view = handler({ holdFor: (a) => (a === "accept" ? 1000 : undefined), holdTarget: () => focused });
+    router.push(view.h);
+    // Moved off the button while holding: nothing happens, the move does.
+    router.dispatch(press("accept"));
+    router.dispatch(press("right"));
+    vi.advanceTimersByTime(2000);
+    expect(view.got).toEqual(["right"]);
+    // The button under the hold changed (one went away, an index moved): nothing happens.
+    router.dispatch(press("accept"));
+    focused = "remove";
+    vi.advanceTimersByTime(2000);
+    expect(view.got).toEqual(["right"]);
+    // Held on the same thing to the end: it happens.
+    router.dispatch(press("accept"));
+    vi.advanceTimersByTime(2000);
+    expect(view.got).toEqual(["right", "hold:accept"]);
+  });
+
   it("keeps a dialog above a view that mounts after it", () => {
     const router = new InputRouter();
     const dialog = handler();

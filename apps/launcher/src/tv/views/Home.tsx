@@ -145,6 +145,7 @@ export function Home({ nav, onFocus, onGlobal, onDetails, onDownloads, consoleNa
       } else if (action === "details" && app) onDetails(app);
     },
     holdFor: (action) => (action === "secondary" ? actions.holdFor(app) : undefined),
+    holdTarget: () => app?.id,
     onHold: (action) => action === "secondary" && actions.cancel(app),
     hints: () => (shelf?.updateAll && !app ? [{ action: "secondary", label: t`Update all` }] : tileHints(app)),
     // With nothing to show, the empty state (below) takes the input: a child's handler is pushed

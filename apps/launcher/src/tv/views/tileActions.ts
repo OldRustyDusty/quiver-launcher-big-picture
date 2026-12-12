@@ -40,7 +40,8 @@ export function tileHints(app: TvApp | null | undefined, back?: Back): ButtonHin
     case "downloading":
     case "updating":
     case "queued":
-      hints.push({ action: "accept", label: HINT.downloads() });
+      // An installed game waiting for its update still plays until the update starts.
+      hints.push({ action: "accept", label: app.state === "queued" && app.installedVersion ? HINT.play() : HINT.downloads() });
       if (cancellable(app)) hints.push({ action: "secondary", label: HINT.cancel(), hold: true });
       break;
     case "error":
@@ -64,7 +65,7 @@ export function useTileActions(onDownloads: () => void, onGet?: (app: TvApp) => 
     /** A: play, get, retry, or see the download. */
     primary(app: TvApp | null | undefined) {
       if (!app) return;
-      if (app.state === "installed" || app.state === "updateAvailable" || (app.state === "error" && app.installedVersion)) play(app.id);
+      if (app.state === "installed" || app.state === "updateAvailable" || ((app.state === "error" || app.state === "queued") && app.installedVersion)) play(app.id);
       else if (isBusy(app)) onDownloads();
       else {
         void bridge.install(app.entry);

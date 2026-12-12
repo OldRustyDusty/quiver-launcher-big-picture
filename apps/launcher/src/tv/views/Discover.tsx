@@ -19,7 +19,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@quiverlauncher/i18n";
 import { CONSOLE_FORMS, consolesMatching, type ConsoleForm } from "../../console-forms";
 import { useTv, useInputHandler } from "../context";
-import { isInstalled, type TvApp } from "../bridge";
+import { inLibraryView, isInstalled, type TvApp } from "../bridge";
 import type { InputAction } from "../input/actions";
 import { LAYER } from "../input/router";
 import { GameHeader } from "./GameHeader";
@@ -168,6 +168,8 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   const [, setLoaded] = useState(0);
   /** Games got during this visit: they stay put, ticked once installed, until Discover is left. */
   const [kept, setKept] = useState<ReadonlySet<string>>(() => new Set());
+  /** Of those, the ones that were in the library already: they stay among its games (lists.ts discoverApps). */
+  const [keptMine, setKeptMine] = useState<ReadonlySet<string>>(() => new Set());
   // The catalog is asked once typing pauses, not at every letter.
   const [search, setSearch] = useState(typed);
   useEffect(() => {
@@ -227,10 +229,10 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   // Memoized: the grid reports the focused app up on every change of identity, so a new copy each render would loop.
   const listed = useMemo(
     () =>
-      discoverApps(bridge.apps.filter((a) => matchesSearch(a, search)), catalog, filter, onConsoles, kept).map((a) =>
+      discoverApps(bridge.apps.filter((a) => matchesSearch(a, search)), catalog, filter, onConsoles, kept, keptMine).map((a) =>
         kept.has(a.id) && isInstalled(a) ? { ...a, fresh: true } : a,
       ),
-    [bridge.apps, catalog, filter, onConsoles, kept, search],
+    [bridge.apps, catalog, filter, onConsoles, kept, keptMine, search],
   );
 
   // Pages of games already in the library leave little to show: keep loading until there's a screenful. By release
@@ -313,8 +315,11 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   }, [choosing]);
   useEffect(() => {
     // The console the d-pad is on, else the one shown: never Filter, which is "chosen" too while a pick of its is on.
+    // At the first (All consoles), the row's start, so Filter before it shows too.
     const row = document.querySelector<HTMLElement>(".tv-chip-row.consoles");
-    revealInRow(row, row?.querySelector(".tv-filter.focused") ?? row?.querySelector(".tv-filter.chosen:not(.tv-filter-button)"));
+    const chip = row?.querySelector(".tv-filter.focused") ?? row?.querySelector(".tv-filter.chosen:not(.tv-filter-button)");
+    if (row && chip && chip === row.querySelector(".tv-filter:not(.tv-filter-button)")) row.scrollLeft = 0;
+    else revealInRow(row, chip);
   }, [zone, consoleId, at]);
 
   const loading = filter !== "inLibrary" && page.loading && !page.entries.length;
@@ -397,6 +402,7 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
         onDownloads={onDownloads}
         onGet={(app) => {
           setKept((k) => new Set(k).add(app.id));
+          if (app.inLibrary && !inLibraryView(app)) setKeptMine((k) => new Set(k).add(app.id));
           onGot(app);
         }}
         active={zone === "grid" && !choosing}

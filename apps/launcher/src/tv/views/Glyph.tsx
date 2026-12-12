@@ -40,13 +40,14 @@ const FITS: Record<InputFamily, (control: string) => boolean> = {
 const XBOX: PadLabels = { kind: "xbox", south: "A", east: "B", west: "X", north: "Y" };
 const folder = (family: InputFamily) => (family === "playstation" ? "playstation" : family === "keyboard" ? "keyboard" : "xbox");
 
-export function Glyph({ action, size }: { action: InputAction; size?: number }) {
+/** `keyControl`: the key shown on a keyboard in place of the action's own (ButtonHint's `key`). */
+export function Glyph({ action, size, keyControl }: { action: InputAction; size?: number; keyControl?: string }) {
   const { family, router, bindings, labels } = useTv();
   useSyncExternalStore(router.subscribe, router.snapshot);
   const hold = router.holding;
   const holding = hold?.action === action;
   const kind = family === "keyboard" ? "keys" : "pad";
-  const control = controlFor(action, bindings[kind], kind);
+  const control = kind === "keys" && keyControl ? keyControl : controlFor(action, bindings[kind], kind);
   const picture = control && FITS[family](control) ? (kind === "keys" ? KEY_PICTURES : PAD_PICTURES)[control] : undefined;
   const url = picture && urls[`../glyphs/${folder(family)}/${picture}.svg`];
   const name = control ? label(kind, control, kind === "pad" ? (labels ?? XBOX) : null) : "";

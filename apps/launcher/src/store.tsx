@@ -2433,7 +2433,9 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       // that needs the player's own copy of the game has the ROM dialog instead (tv/programs/usePrograms.ts).
       if (!id || !installs[id] || !catalog[id] || failure.rom) return;
       track("app_failed", { ...playedRef(appRef(id, catalog[id].slug), installs[id].version), kind: failure.kind });
-      setFailed({ ...failure, at: Date.now() });
+      // TV mode says so itself (tv/views/Notices.tsx): the desktop's dialog would wait under it, to greet the player
+      // whenever they leave it.
+      if (!tvModeOn(forUsage.current.settings, config)) setFailed({ ...failure, at: Date.now() });
     });
     // Once the catalog and the account have had time to come in, so its counts are of the library as it is.
     const counted = setTimeout(() => {
@@ -3887,7 +3889,8 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       // Not for a shortcut, which starts what Play would without asking.
       if (!executable && !programs.length && ownFolder(install) && config.os !== "android" && config.os !== "ios") {
         const hints = programHints(config.os, install.executables, catalog[id]?.launcher?.preferredExecutables);
-        const found = await tvNative.programs(install.folder, install.dir, hints).catch(() => null);
+        // The port's own setup file names its program too: then it's no question (tv/programs.rs).
+        const found = await tvNative.programs(install.folder, install.dir, hints, setupFile).catch(() => null);
         if (found?.matched) executable = found.matched;
         else if (!shortcut && found && found.choices.length > 1 && (config.os !== "windows" || found.unsure)) return chooseProgram({ id, programs: found.choices, remember: true });
       }

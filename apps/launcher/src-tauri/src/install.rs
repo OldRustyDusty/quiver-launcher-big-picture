@@ -680,7 +680,7 @@ pub(crate) fn extract(file: &Path, name: &str, out: &Path) -> Result<(), String>
 }
 
 /// A build's artifact is often an archive holding just one archive (a zip with a .tar.gz in it): that one's
-/// unpacked in its place.
+/// unpacked in its place. One that won't unpack stays as it came, as it would without this.
 fn unpack_inner(out: &Path) -> Result<(), String> {
     let entries: Vec<_> = fs::read_dir(out).map_err(text)?.flatten().collect();
     let [only] = entries.as_slice() else { return Ok(()) };
@@ -690,11 +690,19 @@ fn unpack_inner(out: &Path) -> Result<(), String> {
     if !archive || !only.path().is_file() {
         return Ok(());
     }
-    let staged = out.with_extension("inner");
+    // Beside the folder, named after all of it: "Foo.v1.2" and "Foo.v1.3" mustn't share one.
+    let staged = out.with_file_name(format!("{}.inner", out.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
     fs::rename(only.path(), &staged).map_err(text)?;
-    let unpacked = unpack(&staged, &name, out);
+    if unpack(&staged, &name, out).is_err() {
+        // What it got out before failing goes, and the archive back where it was.
+        for entry in fs::read_dir(out).map_err(text)?.flatten() {
+            let path = entry.path();
+            let _ = if path.is_dir() { fs::remove_dir_all(&path) } else { fs::remove_file(&path) };
+        }
+        return fs::rename(&staged, out.join(&name)).map_err(text);
+    }
     let _ = fs::remove_file(&staged);
-    unpacked
+    Ok(())
 }
 
 /// The tar archive that's all a folder holds, if that's all it holds.
@@ -2762,6 +2770,17 @@ mod tests {
         for escape in ["..\\x", "Game\\..\\..\\x", "../x", "/etc/x", "\\x", "\\\\server\\share\\x", "C:\\x", "c:x", "a\0b", "", "."] {
             assert_eq!(enclosed(escape), None, "{escape:?}");
         }
+    }
+
+    #[test]
+    fn an_inner_archive_that_wont_unpack_stays_as_it_came() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("Foo.v1.2");
+        fs::create_dir(&out).unwrap();
+        fs::write(out.join("broken.zip"), b"not a zip").unwrap();
+        unpack_inner(&out).unwrap();
+        assert_eq!(fs::read(out.join("broken.zip")).unwrap(), b"not a zip");
+        assert!(!dir.path().join("Foo.v1.2.inner").exists());
     }
 
     #[test]

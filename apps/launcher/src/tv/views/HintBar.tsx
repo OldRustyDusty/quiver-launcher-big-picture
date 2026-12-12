@@ -25,10 +25,11 @@ function useHintPress() {
 }
 
 export function HintBar() {
-  const { router } = useTv();
+  const { router, family } = useTv();
   const press = useHintPress();
   useSyncExternalStore(router.subscribe, router.snapshot);
-  const hints = router.hints();
+  // On a keyboard, what it does by itself (typing on the on-screen keyboard) needs no hint.
+  const hints = router.hints().filter((hint) => !(family === "keyboard" && hint.key === null));
   return (
     <footer className="tv-hints">
       <span className="tv-hint tv-hint-menu" role="button" {...press("menu")}>
@@ -44,7 +45,7 @@ export function HintBar() {
       <span className="tv-hints-right">
         {hints.map((hint) => (
           <span key={hint.action} className="tv-hint" role="button" {...press(hint.action)}>
-            <Glyph action={hint.action} />
+            <Glyph action={hint.action} keyControl={hint.key ?? undefined} />
             {hint.label}
             {hint.hold && <span className="tv-hold-note">{t({ message: "hold", comment: "After a controller hint, such as Cancel: the button must be held down to do it" })}</span>}
           </span>

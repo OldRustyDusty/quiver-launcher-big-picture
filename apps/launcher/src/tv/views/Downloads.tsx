@@ -48,7 +48,11 @@ function hintsFor(row: DownloadRow | undefined, back?: Back): ButtonHint[] {
   const hints: ButtonHint[] = [];
   if (row?.kind === "updateAll") hints.push({ action: "secondary", label: t`Update all` });
   else if (row?.status === "done") hints.push({ action: "accept", label: HINT.play() });
-  else if (row?.status === "failed") hints.push({ action: "accept", label: row.app.installedVersion ? HINT.play() : HINT.retry() });
+  else if (row?.status === "failed") {
+    hints.push({ action: "accept", label: row.app.installedVersion ? HINT.play() : HINT.retry() });
+    // An update that didn't install: X tries it again.
+    if (row.app.state === "updateAvailable") hints.push({ action: "secondary", label: HINT.retry() });
+  }
   else if (row?.kind === "app" && cancellable(row.app)) hints.push({ action: "secondary", label: HINT.cancel(), hold: true });
   if (row?.kind === "app") hints.push({ action: "details", label: HINT.details() });
   if (back) hints.push({ action: "back", label: back.label });
@@ -79,6 +83,7 @@ export function Downloads({ onFocus, onGlobal, back, onDetails }: Props) {
     if (r.kind === "updateAll") {
       if (action === "secondary" || action === "accept") actions.updateAll(r.apps);
     } else if (action === "accept" && (r.status === "done" || r.status === "failed")) actions.primary(r.app);
+    else if (action === "secondary" && r.status === "failed" && r.app.state === "updateAvailable") actions.update(r.app);
     else if (action === "details") onDetails(r.app);
   };
 
@@ -91,6 +96,7 @@ export function Downloads({ onFocus, onGlobal, back, onDetails }: Props) {
       else act(row, action);
     },
     holdFor: (action) => (action === "secondary" && row?.kind === "app" && cancellable(row.app) ? CANCEL_HOLD_MS : undefined),
+    holdTarget: () => app?.id,
     onHold: (action) => action === "secondary" && actions.cancel(app),
     hints: () => hintsFor(row, back),
   });

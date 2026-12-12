@@ -149,7 +149,12 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
             icon: <FolderOpen />,
             run: () => void native.openFolder(app.id).then(() => setNotice(t`The folder opened on the desktop.`), (e) => setNotice(String(e))),
           },
-          // Kept in the library to install again (Discover's Not installed has it), or out of the library as well.
+        ]
+      : []),
+    // Kept in the library to install again (Discover's Not installed has it), or out of the library as well. Not while
+    // it updates or waits to.
+    ...(installed && !isBusy(app)
+      ? [
           { id: "uninstall", label: t`Uninstall`, icon: <Trash2 />, hold: true, run: () => (void bridge.uninstall(app.id), onClose()) },
           { id: "remove", label: t`Uninstall and remove from library`, icon: <ListX />, hold: true, run: () => (void bridge.remove(app.id), onClose()) },
         ]
@@ -172,6 +177,7 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
         else if (action === "back" || action === "details") onClose();
       },
       holdFor: (action) => (action === "accept" && button?.hold ? UNINSTALL_HOLD_MS : undefined),
+      holdTarget: () => button?.id,
       onHold: (action) => action === "accept" && button?.hold && button.run(),
       hints: (): ButtonHint[] => [
         ...(button ? [{ action: "accept" as const, label: button.label, hold: button.hold }] : []),

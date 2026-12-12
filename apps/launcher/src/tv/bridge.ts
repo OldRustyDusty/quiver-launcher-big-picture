@@ -34,6 +34,10 @@ export type TvApp = {
   lastPlayed?: number;
   /** When it was installed (the launcher's; ms). */
   installedAt?: number;
+  /** When an update to it last installed (the launcher's; ms). */
+  updatedAt?: number;
+  /** Its place in TV mode's install queue while it waits, 0 next. */
+  queuePlace?: number;
   /** Seconds played, all told (the launcher's). */
   playTime?: number;
   /** The program Play starts, when the player picked one (the launcher's launch options). */
@@ -59,9 +63,14 @@ export type BridgeInput = {
   queued?: ReadonlySet<string>;
 };
 
+/**
+ * An installed game's error (a launch that failed, an update that didn't install) rides along in `error`: the game is
+ * still there to play and to update, which "error" would hide. Only a first install that failed is "error".
+ */
 function stateOf(entry: CatalogEntry, install: Install | undefined, job: Job | undefined, queued: boolean): TvState {
-  if (job && "error" in job) return "error";
-  if (job) return install ? "updating" : "downloading";
+  if (job && "error" in job) {
+    if (!install) return "error";
+  } else if (job) return install ? "updating" : "downloading";
   if (queued) return "queued";
   if (!install) return "notInstalled";
   if (!install.local && hasUpdate(entry, install)) return "updateAvailable";
@@ -93,6 +102,8 @@ export function toTvApp(entry: CatalogEntry, input: BridgeInput, item?: LibraryI
     updates: install?.updates,
     lastPlayed: install?.lastPlayed,
     installedAt: install?.installedAt,
+    updatedAt: install?.updatedAt,
+    queuePlace: placeIn(input.queued, entry.id),
     playTime: install?.playTime,
     program: install?.launch?.executable,
     addedAt: item?.addedAt,
@@ -100,9 +111,19 @@ export function toTvApp(entry: CatalogEntry, input: BridgeInput, item?: LibraryI
     ownConsoles: item?.overrides?.consoles,
     basedOn: entry.basedOn?.console,
     projectType: entry.projectType,
-    tags: [...entry.tags, ...(item?.overrides?.tags ?? [])],
+    tags: [...(entry.tags ?? []), ...(item?.overrides?.tags ?? [])],
     art,
   };
+}
+
+/** Where `id` waits in the queue (a set keeps the order things were added), 0 next; undefined when it isn't waiting. */
+function placeIn(queued: ReadonlySet<string> | undefined, id: string): number | undefined {
+  if (!queued?.has(id)) return undefined;
+  let at = 0;
+  for (const other of queued) {
+    if (other === id) return at;
+    at++;
+  }
 }
 
 /** The library as TV mode shows it: removed apps and ones whose catalog entry hasn't loaded yet are left out. */
@@ -114,12 +135,14 @@ export function libraryApps(input: BridgeInput): TvApp[] {
 }
 
 /**
- * Installed (including updating, with an update, or one whose launch or update
- * just failed): what console tabs and All show. A failed launch must not hide
- * the game.
+ * Installed (including updating, waiting to update, with an update, or one whose launch or update just failed): what
+ * console tabs and All show. A failed launch, or an update waiting its turn, must not hide the game.
  */
 export const isInstalled = (app: TvApp) =>
-  app.state === "installed" || app.state === "updateAvailable" || app.state === "updating" || (app.state === "error" && Boolean(app.installedVersion));
+  app.state === "installed" ||
+  app.state === "updateAvailable" ||
+  app.state === "updating" ||
+  ((app.state === "queued" || app.state === "error") && Boolean(app.installedVersion));
 
 /** `done` holds everyone waiting on this install: who asked first, and anyone who asked again meanwhile. */
 /** What the library's tabs show: installed games, and ones in the library downloading for the first time (as Steam does). */

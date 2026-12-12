@@ -5,6 +5,7 @@ import { t } from "@lingui/core/macro";
 import { i18n } from "@quiverlauncher/i18n";
 import { SourcedImage, blurSource, cardSources } from "@quiverlauncher/ui";
 import type { TvApp } from "../bridge";
+import { isBusy } from "./tileActions";
 import { versionLabel } from "../../versions";
 
 /** When a game was played last, in the language shown: "today", "3 days ago", "last month". */
@@ -60,7 +61,7 @@ export function GameChips({ app, consoleName }: { app: TvApp; consoleName: strin
           {app.inLibrary ? t`In your library · not installed` : t`Not in your library`}
         </span>
       )}
-      {app.state === "error" && (
+      {app.error && (app.state === "error" || !isBusy(app)) && (
         <span className="tv-chip danger">
           <AlertTriangle aria-hidden="true" />
           {!app.installedVersion ? t`Download failed` : app.downloadFailed ? t({ message: "Update failed", comment: "A game's update didn't install; the version it had is still there" }) : t({ message: "Didn't start", comment: "A game's launch failed" })}
