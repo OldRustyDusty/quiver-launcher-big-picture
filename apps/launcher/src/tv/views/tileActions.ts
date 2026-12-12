@@ -10,6 +10,9 @@ export const CANCEL_HOLD_MS = 1000;
 
 export const isBusy = (app: TvApp) => app.state === "downloading" || app.state === "updating" || app.state === "queued";
 
+/** Waiting its turn, or downloading: not once it's installing (unpacking), as the desktop's Cancel download. */
+export const cancellable = (app: TvApp | null | undefined) => Boolean(app && isBusy(app) && app.phase !== "installing");
+
 /** A tile's and a Downloads row's hints, in the language shown when they're read. */
 export const HINT = {
   play: () => t({ message: "Play", comment: "Button that starts an app" }),
@@ -22,8 +25,8 @@ export const HINT = {
   details: () => t({ message: "Details", comment: "Controller hint: what Options does on an app card, opening its page" }),
 };
 
-/** A game whose own X is in use: its update, or holding to cancel its waiting download. Elsewhere X opens a list. */
-export const usesX = (app: TvApp | null | undefined) => app?.state === "updateAvailable" || app?.state === "queued";
+/** A game whose own X is in use: its update, or holding to cancel its download. Elsewhere X opens a list. */
+export const usesX = (app: TvApp | null | undefined) => app?.state === "updateAvailable" || cancellable(app);
 
 export function tileHints(app: TvApp | null | undefined, back?: Back): ButtonHint[] {
   const hints: ButtonHint[] = [];
@@ -36,10 +39,9 @@ export function tileHints(app: TvApp | null | undefined, back?: Back): ButtonHin
       break;
     case "downloading":
     case "updating":
-      hints.push({ action: "accept", label: HINT.downloads() });
-      break;
     case "queued":
-      hints.push({ action: "accept", label: HINT.downloads() }, { action: "secondary", label: HINT.cancel(), hold: true });
+      hints.push({ action: "accept", label: HINT.downloads() });
+      if (cancellable(app)) hints.push({ action: "secondary", label: HINT.cancel(), hold: true });
       break;
     case "error":
       // An installed game whose launch failed plays again; a failed download tries again.
@@ -76,10 +78,10 @@ export function useTileActions(onDownloads: () => void, onGet?: (app: TvApp) => 
     updateAll(apps: readonly TvApp[]) {
       for (const app of apps) if (app.state === "updateAvailable") void bridge.update(app.id);
     },
-    holdFor: (app: TvApp | null | undefined) => (app?.state === "queued" ? CANCEL_HOLD_MS : undefined),
-    /** Held X on a queued download: out of the queue. One already downloading can't be stopped (as upstream). */
+    holdFor: (app: TvApp | null | undefined) => (cancellable(app) ? CANCEL_HOLD_MS : undefined),
+    /** Held X: a waiting download comes out of the queue, one downloading stops. */
     cancel(app: TvApp | null | undefined) {
-      if (app?.state === "queued") bridge.cancelQueued(app.id);
+      if (app && cancellable(app)) bridge.cancel(app.id);
     },
   };
 }

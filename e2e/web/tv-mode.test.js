@@ -292,6 +292,60 @@ test("Play on a game that needs the player's own copy opens its setup over TV mo
   }
 });
 
+test("an install's question about a file Quiver hasn't verified opens over TV mode, and held X stops the download", async () => {
+  // As Donkey Kong 64's release reached a player: its one file changed since Quiver checked it, which asks first. Under
+  // the desktop, TV mode showed it downloading for ever, and every download after it waited behind it.
+  const changed = (api) =>
+    api.setReleases("test-port", [
+      {
+        id: "release_1.0.0",
+        version: "1.0.0",
+        releasedAt: Date.UTC(2026, 0, 1),
+        prerelease: false,
+        assets: [{ id: "a", url: "https://example.com/Port-windows-x64.zip", filename: "Port-windows-x64.zip", os: "windows", architecture: "x64", format: "zip", unverifiedChecksum: `sha256:${"a".repeat(64)}` }],
+      },
+    ]);
+  const s2 = await openApp({
+    state: { library: installed.library, installs: {}, settings: { tvMode: "on" } },
+    config: { os: "windows", arch: "x64" },
+    prepare: changed,
+    ready: ".tv-tab.selected",
+  });
+  try {
+    await press(s2, "RightTrigger2");
+    await s2.until(async () => (await selectedTab(s2)) === "Discover");
+    const focused = s2.page.locator(".tv-tile.focused");
+    await focused.waitFor();
+    for (let i = 0; i < 8 && !(await focused.getAttribute("aria-label")).startsWith("Test Port"); i++) {
+      const was = await focused.getAttribute("aria-label");
+      await press(s2, "DPadRight");
+      await s2.until(async () => (await focused.getAttribute("aria-label")) !== was);
+    }
+    assert.match(await focused.getAttribute("aria-label"), /^Test Port/);
+    await press(s2, "South");
+    const prompt = s2.page.locator(".unverified-prompt");
+    await prompt.waitFor();
+    assert.equal(await prompt.evaluate((el) => el.closest("[inert]") === null), true);
+    assert.match(await prompt.innerText(), /Install a file Quiver didn't check\?|Port-windows-x64\.zip changed/);
+    // The controller is the question's: Cancel first, then Install anyway.
+    const button = () => s2.page.evaluate(() => document.activeElement?.textContent?.trim());
+    await s2.until(async () => (await button()) === "Cancel");
+    await press(s2, "DPadRight");
+    await s2.until(async () => (await button()) === "Install anyway");
+    await press(s2, "South");
+    await prompt.waitFor({ state: "detached" });
+    await s2.until(() => s2.app.execute(() => window.__installs.has("entry_test-port")));
+    // Downloading, its tile offers Cancel on a held X, which stops it.
+    await s2.until(async () => (await s2.page.locator(".tv-hints").innerText()).includes("Cancel"));
+    await s2.pad("West", true);
+    await s2.until(() => s2.app.execute(() => !window.__installs.has("entry_test-port")));
+    await s2.pad("West", false);
+    assert.equal(await s2.app.execute(() => window.__calls.some((c) => c.cmd === "cancel_install")), true);
+  } finally {
+    await s2.close();
+  }
+});
+
 test("a game with an update waiting is on Home's Updates shelf", async () => {
   const waiting = { ...installed, installs: { "entry_test-port": { ...state.installs["entry_test-port"], version: "0.7.0" } } };
   const tv = await openApp({ state: { ...waiting, settings: { tvMode: "on" } }, ready: ".tv-tab.selected" });

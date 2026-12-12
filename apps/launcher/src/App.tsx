@@ -597,8 +597,6 @@ export function App() {
       {announcementsOpen && <AnnouncementsDialog onClose={() => setAnnouncementsOpen(false)} />}
       {adding && <AddApp onClose={() => setAdding(false)} onOpen={openApp} />}
       <ChooseFile />
-      <UnverifiedPrompt />
-      <SetupPrompt />
       <UninstallPrompt />
       <RenameFolderPrompt />
       <GameFailedPrompt />
@@ -3516,7 +3514,7 @@ function SuggestPlatform({ choice, files }: { choice: Choice; files: Asset[] }) 
  * Quiver has no checksum for. Waiting is the easy choice (Cancel, when nothing says it's verified by itself): it's
  * first, and where a controller starts.
  */
-function UnverifiedPrompt() {
+export function UnverifiedPrompt() {
   const { asking, choice, installs } = useLauncher();
   // After a file choice already open for another app (Update all), not on top of it.
   if (!asking || choice) return null;
@@ -3610,7 +3608,7 @@ function UnverifiedPrompt() {
  * updates through it, or a Windows Installer package. Asked once for apps installed or updated together, naming them
  * all (`SetupBatch`). Running it is the default, as the player just asked for the install.
  */
-function SetupPrompt() {
+export function SetupPrompt() {
   const { askingSetup, asking, choice } = useLauncher();
   // After a file choice or another question open for an app, not on top of it.
   if (!askingSetup || asking || choice) return null;

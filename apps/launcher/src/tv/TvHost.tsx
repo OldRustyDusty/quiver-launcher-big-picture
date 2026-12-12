@@ -7,7 +7,7 @@ import { Suspense, lazy, useCallback, useEffect, useState, useSyncExternalStore,
 import { useLauncher } from "../store";
 import { FilePicker } from "../file-picker";
 import { OwnCopyPrompt } from "../own-copy-setup";
-import { SavesConflictPrompt, SavesPlacesPrompt } from "../App";
+import { SavesConflictPrompt, SavesPlacesPrompt, SetupPrompt, UnverifiedPrompt } from "../App";
 import { PortPreparePrompt } from "../port-prepare";
 import { tvNative } from "./tvNative";
 import { useTvMode, useTvSettings } from "./mode";
@@ -24,7 +24,7 @@ const RomDialogDesktop = lazy(() => import("./programs/RomDialog").then((m) => (
 export function TvHost({ children }: { children: ReactNode }) {
   const tv = useTvMode();
   const { settings } = useTvSettings();
-  const { settings: launcherSettings, settingUpCopy, savesConflict, savesPlaces, preparing } = useLauncher();
+  const { settings: launcherSettings, settingUpCopy, savesConflict, savesPlaces, preparing, asking: askingInstall, askingSetup } = useLauncher();
   const [debug, setDebug] = useState(false);
   /** The launcher's file browser is open (Steam's Game Mode): over TV mode, which lets it have the controls. */
   const [picking, setPicking] = useState(false);
@@ -33,8 +33,12 @@ export function TvHost({ children }: { children: ReactNode }) {
   useFailures();
   const turnOn = useCallback(() => tv.set(true), [tv]);
   const askingForRom = useSyncExternalStore(romNeed.subscribe, romNeed.get) !== null;
-  /** A question Play waits for (the player's own copy of the game, the port's own setup, which saves to keep) is open over TV mode, which lets it have the controls too. */
-  const asking = Boolean(settingUpCopy || preparing || savesConflict || savesPlaces);
+  /**
+   * A question Play or an install waits for (the player's own copy of the game, the port's own setup, which saves to
+   * keep, installing a release Quiver hasn't verified, opening a setup program) is open over TV mode, which lets it have
+   * the controls too. Left under the desktop, TV mode would show the install downloading for ever.
+   */
+  const asking = Boolean(settingUpCopy || preparing || savesConflict || savesPlaces || askingInstall || askingSetup);
 
   // Started with --tv-mode (a Steam shortcut's), or QUIVER_TV_DEBUG=1.
   useEffect(() => {
@@ -56,7 +60,8 @@ export function TvHost({ children }: { children: ReactNode }) {
       {!tv.open && <ControllerToast enabled={settings.offerOnController} onOpen={turnOn} />}
       {/*
         Over both modes, as large in TV mode as the desktop's would be: what Play asks before a game starts (the player's
-        own copy of it, the port's own setup, which saves to keep), and over those and every dialog that asks for a file or a folder in Steam's
+        own copy of it, the port's own setup, which saves to keep), what an install asks (a release Quiver hasn't
+        verified, a setup program), and over those and every dialog that asks for a file or a folder in Steam's
         Game Mode, the file browser.
       */}
       <div className="tv-picker-layer" style={tv.open ? { zoom: Math.max(1, (height / 1080) * 1.15) * (launcherSettings.scale ?? 1) } : undefined}>
@@ -64,6 +69,8 @@ export function TvHost({ children }: { children: ReactNode }) {
         <PortPreparePrompt />
         <SavesConflictPrompt />
         <SavesPlacesPrompt />
+        <UnverifiedPrompt />
+        <SetupPrompt />
         <FilePicker onAsking={setPicking} />
       </div>
     </>

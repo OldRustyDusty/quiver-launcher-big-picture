@@ -2,7 +2,7 @@
  * Downloads: Update all (when there are updates), then what's
  * downloading, waiting, failed, and finished this session. A plays a finished
  * game or retries a failed one; X updates all, or (held) takes a waiting
- * download out of the queue. One already downloading can't be stopped (as upstream).
+ * download out of the queue or stops one downloading.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock, Download, RefreshCw } from "lucide-react";
@@ -15,7 +15,7 @@ import type { InputAction } from "../input/actions";
 import type { ButtonHint } from "../input/router";
 import { versionLabel } from "../../versions";
 import { glideIntoView } from "./glide";
-import { CANCEL_HOLD_MS, HINT, useTileActions, type Back } from "./tileActions";
+import { CANCEL_HOLD_MS, HINT, cancellable, useTileActions, type Back } from "./tileActions";
 import { downloadRows, type DownloadRow } from "./lists";
 
 /** "Finished this session" counts from when the launcher started. */
@@ -49,7 +49,7 @@ function hintsFor(row: DownloadRow | undefined, back?: Back): ButtonHint[] {
   if (row?.kind === "updateAll") hints.push({ action: "secondary", label: t`Update all` });
   else if (row?.status === "done") hints.push({ action: "accept", label: HINT.play() });
   else if (row?.status === "failed") hints.push({ action: "accept", label: row.app.installedVersion ? HINT.play() : HINT.retry() });
-  else if (row?.status === "queued") hints.push({ action: "secondary", label: HINT.cancel(), hold: true });
+  else if (row?.kind === "app" && cancellable(row.app)) hints.push({ action: "secondary", label: HINT.cancel(), hold: true });
   if (row?.kind === "app") hints.push({ action: "details", label: HINT.details() });
   if (back) hints.push({ action: "back", label: back.label });
   return hints;
@@ -90,7 +90,7 @@ export function Downloads({ onFocus, onGlobal, back, onDetails }: Props) {
       else if (action === "back") back?.go();
       else act(row, action);
     },
-    holdFor: (action) => (action === "secondary" && row?.kind === "app" && row.status === "queued" ? CANCEL_HOLD_MS : undefined),
+    holdFor: (action) => (action === "secondary" && row?.kind === "app" && cancellable(row.app) ? CANCEL_HOLD_MS : undefined),
     onHold: (action) => action === "secondary" && actions.cancel(app),
     hints: () => hintsFor(row, back),
   });

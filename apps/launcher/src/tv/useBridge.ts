@@ -60,7 +60,8 @@ export function useBridge() {
       const job = latest.current.jobs[id];
       return job && "error" in job ? job.error : null;
     },
-    cancelQueued: (id: string) => queue.cancel(id),
+    /** Takes it out of the queue, or stops its download (as the desktop's Cancel download). */
+    cancel: (id: string) => void (queue.cancel(id) || launcher.cancel(id)),
     /** The apps of a Quiver Launcher 3 library on this computer, to bring over (the launcher finds it). */
     oldApps: launcher.oldLibrary?.apps ?? [],
     /** Brings it over: installed apps stay where they are. Resolves to the names that couldn't come. */
