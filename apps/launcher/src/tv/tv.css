@@ -55,9 +55,12 @@
 }
 /*
  * The focus in the dialogs over both modes, moved by a controller or the keys (spatial.ts's data-navigating): drawn
- * whether or not the browser counts it as :focus-visible, which Chromium doesn't once the mouse has been used.
+ * whether or not the browser counts it as :focus-visible, which Chromium doesn't once the mouse has been used. The
+ * flag is the layer's own copy under a name of its own (TvHost.tsx): html's, before a bare :focus, restyled every
+ * element of the page each time the mouse or the keys took over (docs/ui-performance.md), and so would the same name
+ * anywhere, as the browser keeps what an attribute's change restyles by its name, not by the element.
  */
-html[data-navigating] .tv-picker-layer :focus {
+.tv-picker-layer[data-ring] :focus {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }

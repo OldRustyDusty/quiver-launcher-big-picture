@@ -3,7 +3,7 @@
  * stays mounted underneath, inert, so both share one store and leaving TV mode finds the desktop as it was. This is
  * what the desktop always has of it; TV mode itself (TvMode.tsx) loads when it opens.
  */
-import { Suspense, lazy, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useLauncher } from "../store";
 import { FilePicker } from "../file-picker";
 import { OwnCopyPrompt } from "../own-copy-setup";
@@ -40,6 +40,18 @@ export function TvHost({ children }: { children: ReactNode }) {
    */
   const asking = Boolean(settingUpCopy || preparing || savesConflict || savesPlaces || askingInstall || askingSetup);
 
+  // spatial.ts's data-navigating, copied from html onto the dialogs' layer as data-ring: its focus ring (tv.css) then
+  // restyles only what's in the layer as the mouse or the keys take over, not the whole page.
+  const layer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const copy = () => layer.current?.toggleAttribute("data-ring", root.hasAttribute("data-navigating"));
+    copy();
+    const watch = new MutationObserver(copy);
+    watch.observe(root, { attributes: true, attributeFilter: ["data-navigating"] });
+    return () => watch.disconnect();
+  }, []);
+
   // Started with --tv-mode (a Steam shortcut's), or QUIVER_TV_DEBUG=1.
   useEffect(() => {
     void tvNative.launchArgs().then((args) => {
@@ -64,7 +76,7 @@ export function TvHost({ children }: { children: ReactNode }) {
         verified, a setup program), and over those and every dialog that asks for a file or a folder in Steam's
         Game Mode, the file browser.
       */}
-      <div className="tv-picker-layer" style={tv.open ? { zoom: Math.max(1, (height / 1080) * 1.15) * (launcherSettings.scale ?? 1) } : undefined}>
+      <div ref={layer} className="tv-picker-layer" style={tv.open ? { zoom: Math.max(1, (height / 1080) * 1.15) * (launcherSettings.scale ?? 1) } : undefined}>
         <OwnCopyPrompt />
         <PortPreparePrompt />
         <SavesConflictPrompt />
