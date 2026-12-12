@@ -96,11 +96,7 @@ pub fn sign_in(url: &str, open: impl FnOnce(&str) -> Result<(), String>) -> Resu
 
 fn url_query(target: &str) -> Vec<(String, String)> {
     let query = target.split_once('?').map(|(_, q)| q).unwrap_or("");
-    query
-        .split('&')
-        .filter_map(|pair| pair.split_once('='))
-        .map(|(k, v)| (decode(k), decode(v)))
-        .collect()
+    query.split('&').filter_map(|pair| pair.split_once('=')).map(|(k, v)| (decode(k), decode(v))).collect()
 }
 
 fn decode(s: &str) -> String {

@@ -17,20 +17,21 @@ mod keyboard;
 mod launch;
 mod links;
 mod mods;
-mod net;
 mod move_journal;
 mod msi;
+mod net;
 mod own_copy;
+mod picker;
 mod port_config;
 mod port_inputs;
 mod port_prepare;
 mod port_setup;
-mod picker;
+mod portable_paths;
 mod provider_http;
 #[cfg_attr(target_os = "android", allow(dead_code))]
 mod sandbox;
-mod script;
 mod saves;
+mod script;
 mod secrets;
 mod session;
 mod setup;
@@ -47,11 +48,13 @@ mod update;
 mod v3;
 #[cfg(windows)]
 mod webview2_check;
+mod webview_cache;
 mod window_state;
 #[cfg(all(feature = "cef", target_os = "linux"))]
 mod x11_wheel;
 
 use serde::Serialize;
+#[cfg(not(windows))]
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -65,7 +68,7 @@ struct Data(PathBuf, std::sync::Mutex<PathBuf>);
 
 impl Data {
     fn apps(&self) -> PathBuf {
-        self.1.lock().unwrap().clone()
+        self.1.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 }
 
@@ -180,7 +183,18 @@ fn state_file(data: &Data, name: &str) -> Result<PathBuf, String> {
 #[tauri::command]
 fn read_state(data: State<Data>, name: String) -> Result<Option<serde_json::Value>, String> {
     match std::fs::read(state_file(&data, &name)?) {
-        Ok(bytes) => Ok(serde_json::from_slice(&bytes).ok()),
+        Ok(bytes) => {
+            let Some(mut value) = serde_json::from_slice::<serde_json::Value>(&bytes).ok() else {
+                return Ok(None);
+            };
+            match name.as_str() {
+                "installs" => portable_paths::resolve_installs(&mut value, &data.0, &data.apps()),
+                "library" => portable_paths::resolve_library(&mut value, &data.0),
+                "settings" => portable_paths::resolve_settings(&mut value, &data.0),
+                _ => {}
+            }
+            Ok(Some(value))
+        }
         Err(_) => Ok(None),
     }
 }
@@ -190,9 +204,22 @@ fn write_state(app: tauri::AppHandle, data: State<Data>, snapshotted: State<Snap
     let path = state_file(&data, &name)?;
     let temp = path.with_extension("json.tmp");
     std::fs::create_dir_all(&data.0).map_err(|e| e.to_string())?;
-    std::fs::write(&temp, serde_json::to_vec_pretty(&value).map_err(|e| e.to_string())?)
-        .and_then(|_| std::fs::rename(&temp, &path))
-        .map_err(|e| e.to_string())?;
+    let mut to_disk = value.clone();
+    match name.as_str() {
+        "installs" => portable_paths::relativize_installs(&mut to_disk, &data.0),
+        "library" => portable_paths::relativize_library(&mut to_disk, &data.0),
+        "settings" => portable_paths::relativize_settings(&mut to_disk, &data.0),
+        _ => {}
+    }
+    let bytes = serde_json::to_vec_pretty(&to_disk).map_err(|e| e.to_string())?;
+    (|| -> std::io::Result<()> {
+        use std::io::Write;
+        let mut file = std::fs::File::create(&temp)?;
+        file.write_all(&bytes)?;
+        file.sync_all()?;
+        std::fs::rename(&temp, &path)
+    })()
+    .map_err(|e| e.to_string())?;
     // A moved app's old copy goes only now its new place is saved.
     if name == "installs" {
         delete_moved(Some(app), &data.0, move_journal::recorded(&data.0, &value, &data.apps()));
@@ -261,12 +288,12 @@ async fn install(app: tauri::AppHandle, request: install::InstallRequest) -> Res
     let apps = app.state::<Data>().apps();
     let id = request.id.clone();
     let (cancel, cancelled) = tokio::sync::watch::channel(false);
-    app.state::<Installing>().0.lock().unwrap().insert(id.clone(), cancel);
+    app.state::<Installing>().0.lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), cancel);
     let result = install::install(&apps, request, cancelled, |p| {
         let _ = app.emit("install-progress", p);
     })
     .await;
-    app.state::<Installing>().0.lock().unwrap().remove(&id);
+    app.state::<Installing>().0.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
     result
 }
 
@@ -278,19 +305,19 @@ struct CacheFetching(std::sync::Mutex<Option<tokio::sync::watch::Sender<bool>>>)
 #[tauri::command]
 async fn cache_fetch(app: tauri::AppHandle, request: install::InstallRequest) -> Result<(), String> {
     let (cancel, cancelled) = tokio::sync::watch::channel(false);
-    *app.state::<CacheFetching>().0.lock().unwrap() = Some(cancel);
+    *app.state::<CacheFetching>().0.lock().unwrap_or_else(|e| e.into_inner()) = Some(cancel);
     let result = install::fetch_to_cache(request, cancelled, |p| {
         let _ = app.emit("cache-progress", p);
     })
     .await;
-    *app.state::<CacheFetching>().0.lock().unwrap() = None;
+    *app.state::<CacheFetching>().0.lock().unwrap_or_else(|e| e.into_inner()) = None;
     result
 }
 
 /// Stops the download cache's fetch under way; it fails with "cancelled".
 #[tauri::command]
 fn cache_fetch_cancel(fetching: State<CacheFetching>) {
-    if let Some(cancel) = fetching.0.lock().unwrap().as_ref() {
+    if let Some(cancel) = fetching.0.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         let _ = cancel.send(true);
     }
 }
@@ -299,7 +326,7 @@ fn cache_fetch_cancel(fetching: State<CacheFetching>) {
 /// under way, so one coming in is never taken from under it. How many files went.
 #[tauri::command]
 async fn cache_clean(app: tauri::AppHandle, dir: String) -> Result<usize, String> {
-    if app.state::<CacheFetching>().0.lock().unwrap().is_some() {
+    if app.state::<CacheFetching>().0.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
         return Ok(0);
     }
     tauri::async_runtime::spawn_blocking(move || cache::clean(Path::new(&dir))).await.map_err(|e| e.to_string())
@@ -318,11 +345,7 @@ async fn cache_readme_save(dir: String, app: String, slug: String, readme: cache
     if cache::readme_is(&at, &app, &slug, &cache::readme_hash(&readme)) {
         return Ok(false);
     }
-    let client = crate::net::client_builder()
-        .user_agent("QuiverLauncher/4")
-        .timeout(std::time::Duration::from_secs(30))
-        .build()
-        .map_err(|e| e.to_string())?;
+    let client = crate::net::client_builder().user_agent("QuiverLauncher/4").timeout(std::time::Duration::from_secs(30)).build().map_err(|e| e.to_string())?;
     let (mut kept, mut total) = (Vec::new(), 0usize);
     let mut seen = std::collections::HashSet::new();
     for url in images.into_iter().filter(|u| u.starts_with("https://") || u.starts_with("http://")) {
@@ -356,10 +379,18 @@ async fn cache_readme_save(dir: String, app: String, slug: String, readme: cache
 /// A picture's type by the extension its address ends in, for a host that doesn't say.
 fn readme_image_type(url: &str) -> Option<&'static str> {
     let path = url.split(['?', '#']).next().unwrap_or(url).to_ascii_lowercase();
-    [(".png", "image/png"), (".jpg", "image/jpeg"), (".jpeg", "image/jpeg"), (".gif", "image/gif"), (".webp", "image/webp"), (".svg", "image/svg+xml"), (".avif", "image/avif")]
-        .into_iter()
-        .find(|(ext, _)| path.ends_with(ext))
-        .map(|(_, mime)| mime)
+    [
+        (".png", "image/png"),
+        (".jpg", "image/jpeg"),
+        (".jpeg", "image/jpeg"),
+        (".gif", "image/gif"),
+        (".webp", "image/webp"),
+        (".svg", "image/svg+xml"),
+        (".avif", "image/avif"),
+    ]
+    .into_iter()
+    .find(|(ext, _)| path.ends_with(ext))
+    .map(|(_, mime)| mime)
 }
 
 /// The README the download cache keeps of an app, for its page while the site can't be reached.
@@ -397,11 +428,8 @@ async fn cache_remove(dir: String, hashes: Option<Vec<String>>) -> Result<(), St
 /// path, as the page can't name one.
 #[tauri::command]
 fn cache_open(data: State<Data>) -> Result<(), String> {
-    let settings: serde_json::Value = std::fs::read(state_file(&data, "settings")?)
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
-    let dir = settings["cache"]["dir"].as_str().map(str::trim).filter(|d| !d.is_empty()).map(PathBuf::from).unwrap_or_else(|| data.0.join("cache"));
+    let settings: serde_json::Value = std::fs::read(state_file(&data, "settings")?).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    let dir = settings["cache"]["dir"].as_str().and_then(|d| portable_paths::resolve_for_data(d, &data.0)).unwrap_or_else(|| data.0.join("cache"));
     std::fs::create_dir_all(&dir).map_err(|_| "Couldn't open the cache folder. Is its drive connected?".to_string())?;
     reveal(&dir)
 }
@@ -410,13 +438,42 @@ fn cache_open(data: State<Data>) -> Result<(), String> {
 /// index says its files are. Never another path.
 #[tauri::command]
 fn cache_open_app(data: State<Data>, app: String) -> Result<(), String> {
-    let settings: serde_json::Value = std::fs::read(state_file(&data, "settings")?)
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
-    let dir = settings["cache"]["dir"].as_str().map(str::trim).filter(|d| !d.is_empty()).map(PathBuf::from).unwrap_or_else(|| data.0.join("cache"));
+    let settings: serde_json::Value = std::fs::read(state_file(&data, "settings")?).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    let dir = settings["cache"]["dir"].as_str().and_then(|d| portable_paths::resolve_for_data(d, &data.0)).unwrap_or_else(|| data.0.join("cache"));
     let folder = cache::app_folder(&dir, &app).ok_or("None of this app's files are in the download cache yet.")?;
     reveal(&folder)
+}
+
+/// How much space WebView2's `EBWebView` folder is taking on Windows; `None` on platforms that don't use WebView2.
+#[tauri::command]
+async fn webview_cache_status(wv: State<'_, webview_cache::WebviewDir>) -> Result<Option<webview_cache::Status>, String> {
+    let Some(dir) = wv.path.clone() else { return Ok(None) };
+    let isolated = wv.isolated;
+    tauri::async_runtime::spawn_blocking(move || Some(webview_cache::stats(&dir, isolated))).await.map_err(|e| e.to_string())
+}
+
+/// Clears WebView2's HTTP disk cache without signing the player out (`Local Storage` and cookies stay intact).
+#[tauri::command]
+async fn webview_cache_clear(window: tauri::WebviewWindow<AppRuntime>) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        webview_cache::clear_disk_cache(&window).await
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        Ok(())
+    }
+}
+
+/// Shows WebView2's `EBWebView` folder in the file manager (Windows only).
+#[tauri::command]
+fn webview_cache_open(wv: State<'_, webview_cache::WebviewDir>) -> Result<(), String> {
+    let dir = wv.path.as_ref().ok_or("No browser cache folder is managed on this platform.")?;
+    if !dir.is_dir() {
+        return Err("The browser cache folder hasn't been created yet.".into());
+    }
+    reveal(dir)
 }
 
 /// Installs under way, by app id: sending true cancels one.
@@ -426,7 +483,7 @@ struct Installing(std::sync::Mutex<std::collections::HashMap<String, tokio::sync
 /// Cancels an app's install while it downloads; it then fails with "cancelled".
 #[tauri::command]
 fn cancel_install(installing: State<Installing>, id: String) {
-    if let Some(cancel) = installing.0.lock().unwrap().get(&id) {
+    if let Some(cancel) = installing.0.lock().unwrap_or_else(|e| e.into_inner()).get(&id) {
         let _ = cancel.send(true);
     }
 }
@@ -465,7 +522,15 @@ fn with_setup_programs(preferred: &[String], dir: &Path, setup_file: Option<&str
 
 /// What starts an installed app: its program, or Wine (on Linux) or `open` (a macOS .app) with it.
 /// `program` is one the player picked: exactly that file, never a guess.
-fn target(data: &Data, folder: &str, dir: Option<String>, preferred: &[String], wine: bool, program: Option<String>, options: &launch::LaunchOptions) -> Result<shortcut::Target, String> {
+fn target(
+    data: &Data,
+    folder: &str,
+    dir: Option<String>,
+    preferred: &[String],
+    wine: bool,
+    program: Option<String>,
+    options: &launch::LaunchOptions,
+) -> Result<shortcut::Target, String> {
     let app_folder = app_dir(data, folder, dir.clone()).ok();
     let (exe, wine) = match (&options.executable, program) {
         // The program the player chose in Launch options.
@@ -507,7 +572,16 @@ fn target(data: &Data, folder: &str, dir: Option<String>, preferred: &[String], 
             if let Some(id) = flatpak::installed(&dir) {
                 let flatpak = flatpak::program();
                 let options = launch::parse(options.command.as_deref().unwrap_or_default())?;
-                return Ok(shortcut::Target { exe: flatpak.clone(), program: flatpak, args: vec!["run".into(), id], env: vec![], dir, extract_appimage: false, steam_proton: false, options });
+                return Ok(shortcut::Target {
+                    exe: flatpak.clone(),
+                    program: flatpak,
+                    args: vec!["run".into(), id],
+                    env: vec![],
+                    dir,
+                    extract_appimage: false,
+                    steam_proton: false,
+                    options,
+                });
             }
             let preferred_for = |os: &str| with_setup_programs(preferred, &dir, options.setup_file.as_deref(), os);
             let os = if wine { "windows" } else { OS };
@@ -622,15 +696,20 @@ async fn launch(
     #[cfg(target_os = "android")]
     {
         let _ = (preferred, wine, program, launch, presence);
-        let package = android::package(&app_dir(&data, &folder, dir)?).ok_or("This app has no Android version installed. Get its Android download to play it here.")?;
+        let package =
+            android::package(&app_dir(&data, &folder, dir)?).ok_or("This app has no Android version installed. Get its Android download to play it here.")?;
         android::launch(&package)?;
         // Its play time: until the player comes back to Quiver. Kept on disk too: Android often closes Quiver behind
         // the app it started, and the Quiver that opens next has to hear of it (`played_while_closed`).
         match &id {
-            Some(id) => { let _ = std::fs::write(playing_file(&data), playing_record(id, now_secs())); }
-            None => { let _ = std::fs::remove_file(playing_file(&data)); }
+            Some(id) => {
+                let _ = std::fs::write(playing_file(&data), playing_record(id, now_secs()));
+            }
+            None => {
+                let _ = std::fs::remove_file(playing_file(&data));
+            }
         }
-        *app.state::<Playing>().0.lock().unwrap() = id.map(|id| (id, std::time::Instant::now()));
+        *app.state::<Playing>().0.lock().unwrap_or_else(|e| e.into_inner()) = id.map(|id| (id, std::time::Instant::now()));
         Ok(())
     }
     #[cfg(not(target_os = "android"))]
@@ -684,7 +763,9 @@ fn start(
     // The values the port's own setup file asks for in its settings files (port_config.rs), before it reads them. Not
     // under a copy already running, which may be writing them itself.
     if let Some(d) = app_folder.as_deref().filter(|_| !already) {
-        if let Some(m) = port_setup::read(d, launch.setup_file.as_deref()).filter(|m| port_setup::starts(m, d, &target.exe) && port_prepare::set_up(&data.0, m, d)) {
+        if let Some(m) =
+            port_setup::read(d, launch.setup_file.as_deref()).filter(|m| port_setup::starts(m, d, &target.exe) && port_prepare::set_up(&data.0, m, d))
+        {
             let game = launch::port_inputs(&launch.copies).remove("game");
             port_config::at_start(&m, d, OS == "linux" && (target.program != target.exe || target.steam_proton), game.as_deref());
         }
@@ -733,7 +814,8 @@ fn start(
                 // A code the port explains: its message, or nothing for a normal close. Otherwise, it closed with an
                 // error right after starting, or crashed: the page offers to report it. Not a second copy of an app
                 // already running, whose output is mixed with the first's.
-                let explained = manifest.as_ref().and_then(|(m, dir)| game_log::explained(&ended, id.clone(), &folder, |code| port_setup::exit(m, dir, &exe, code)));
+                let explained =
+                    manifest.as_ref().and_then(|(m, dir)| game_log::explained(&ended, id.clone(), &folder, |code| port_setup::exit(m, dir, &exe, code)));
                 let failure = match explained {
                     Some(said) => said,
                     // One that says it needs the player's own copy of the game: what it needs, for the ROM dialog (tv/romneed.rs).
@@ -757,10 +839,18 @@ fn start(
             #[cfg(windows)]
             _ if e.raw_os_error() == Some(elevate::DECLINED) => "cancelled".into(),
             // Automatic found no Proton either; or the player chose Wine.
-            std::io::ErrorKind::NotFound if wine && target.steam_proton => "This is a Windows app. Install Steam (it brings Proton) or Wine to play it on Linux.".into(),
-            std::io::ErrorKind::NotFound if wine => "Wine isn't installed. Install it, or choose a Proton under Run with, in Settings or the app's launch options.".into(),
-            std::io::ErrorKind::NotFound if target.program.ends_with("flatpak") => "This app is a Flatpak, and Flatpak isn't installed on this computer.".into(),
-            std::io::ErrorKind::NotFound if program != target.exe => format!("Couldn't find {} on this computer. Check the app's launch options.", program.display()),
+            std::io::ErrorKind::NotFound if wine && target.steam_proton => {
+                "This is a Windows app. Install Steam (it brings Proton) or Wine to play it on Linux.".into()
+            }
+            std::io::ErrorKind::NotFound if wine => {
+                "Wine isn't installed. Install it, or choose a Proton under Run with, in Settings or the app's launch options.".into()
+            }
+            std::io::ErrorKind::NotFound if target.program.ends_with("flatpak") => {
+                "This app is a Flatpak, and Flatpak isn't installed on this computer.".into()
+            }
+            std::io::ErrorKind::NotFound if program != target.exe => {
+                format!("Couldn't find {} on this computer. Check the app's launch options.", program.display())
+            }
             // A downloaded AppImage or program isn't executable until it's allowed to run.
             std::io::ErrorKind::PermissionDenied if OS != "windows" => format!(
                 "{} isn't allowed to run as a program. Allow it in its file properties (Permissions), or run chmod +x on it, then press Play again.",
@@ -795,11 +885,11 @@ struct Running(std::sync::Mutex<std::collections::HashMap<String, usize>>);
 
 impl Running {
     fn started(&self, id: &str) {
-        *self.0.lock().unwrap().entry(id.to_string()).or_default() += 1;
+        *self.0.lock().unwrap_or_else(|e| e.into_inner()).entry(id.to_string()).or_default() += 1;
     }
 
     fn closed(&self, id: &str) {
-        let mut running = self.0.lock().unwrap();
+        let mut running = self.0.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(n) = running.get_mut(id) {
             *n -= 1;
             if *n == 0 {
@@ -809,7 +899,7 @@ impl Running {
     }
 
     fn has(&self, id: &str) -> bool {
-        self.0.lock().unwrap().contains_key(id)
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).contains_key(id)
     }
 }
 
@@ -965,7 +1055,11 @@ fn saves_at_computer(data: &Data, of: &SavesOf, store: PathBuf) -> Result<(saves
     }
     let root = |name: &str| own_copy::root_dir(Some(name), &app, false).ok();
     let home = own_copy::host_home();
-    let documents = if sandbox::id().is_some() { home.as_ref().map(|h| h.join("Documents")) } else { dirs::document_dir().or_else(|| home.as_ref().map(|h| h.join("Documents"))) };
+    let documents = if sandbox::id().is_some() {
+        home.as_ref().map(|h| h.join("Documents"))
+    } else {
+        dirs::document_dir().or_else(|| home.as_ref().map(|h| h.join("Documents")))
+    };
     let roots = saves::Roots { data: root("data"), config: root("config"), local_data: root("localData"), documents, home, app, ..Default::default() };
     Ok((roots, store, OS))
 }
@@ -986,7 +1080,15 @@ fn saves_shown(data: &Data, of: &SavesOf) -> Result<SavesInfo, String> {
     };
     #[cfg(not(target_os = "android"))]
     let device = None;
-    Ok(SavesInfo { places: saves::shown(&places, &roots, &saves::chosen_abs(&state)), from, backups: saves::list(&store), cloud_off: state.cloud_off, anywhere: state.anywhere, look, device })
+    Ok(SavesInfo {
+        places: saves::shown(&places, &roots, &saves::chosen_abs(&state)),
+        from,
+        backups: saves::list(&store),
+        cloud_off: state.cloud_off,
+        anywhere: state.anywhere,
+        look,
+        device,
+    })
 }
 
 /// Where an app's saves are and its backups, for its Saves tab.
@@ -1010,7 +1112,8 @@ async fn saves_backup(data: State<'_, Data>, running: State<'_, Running>, of: Sa
     let (places, _) = saves::places(&state, &saves::catalog_templates(&of.locations, os));
     let _busy = SAVES_BUSY.lock().unwrap_or_else(|e| e.into_inner());
     saves_reach(&store, &state, &places)?;
-    let made = saves::backup(&store, &places, &roots, &saves::chosen_abs(&state), &saves::Stamp { app: &of.id, version: of.version.as_deref(), reason: &reason, os })?;
+    let made =
+        saves::backup(&store, &places, &roots, &saves::chosen_abs(&state), &saves::Stamp { app: &of.id, version: of.version.as_deref(), reason: &reason, os })?;
     if made.is_none() && reason == "manual" && saves::shown(&places, &roots, &saves::chosen_abs(&state)).iter().all(|p| !p.exists) {
         return Err(saves::NO_SAVES.into());
     }
@@ -1047,7 +1150,8 @@ async fn saves_restore(data: State<'_, Data>, running: State<'_, Running>, of: S
     let _busy = SAVES_BUSY.lock().unwrap_or_else(|e| e.into_inner());
     saves_reach(&store, &state, &known)?;
     // Only the places the backup really has, whatever the window sent.
-    let agreed: Vec<String> = saves::restore_plan(&store, &name, &roots, &abs, &trust)?.into_iter().map(|p| p.template).filter(|t| confirmed.contains(t)).collect();
+    let agreed: Vec<String> =
+        saves::restore_plan(&store, &name, &roots, &abs, &trust)?.into_iter().map(|p| p.template).filter(|t| confirmed.contains(t)).collect();
     let put = saves::restore(&store, &name, &roots, &abs, &saves::Stamp { app: &of.id, version: of.version.as_deref(), reason: "restore", os }, &trust)?;
     saves_settle(&store, &state, &known)?;
     if !agreed.is_empty() {
@@ -1146,7 +1250,7 @@ async fn saves_open(data: State<'_, Data>, of: SavesOf, template: String) -> Res
 async fn saves_watch(data: State<'_, Data>, watching: State<'_, Watching>, of: SavesOf) -> Result<(), String> {
     let (roots, _, _) = saves_at(&data, &of)?;
     let watch = saves::watch_start(&roots, &of.names);
-    watching.0.lock().unwrap().insert(of.id.clone(), watch);
+    watching.0.lock().unwrap_or_else(|e| e.into_inner()).insert(of.id.clone(), watch);
     Ok(())
 }
 
@@ -1160,7 +1264,7 @@ async fn saves_played(data: State<'_, Data>, running: State<'_, Running>, watchi
     let (roots, store, os) = saves_at(&data, &of)?;
     let _busy = SAVES_BUSY.lock().unwrap_or_else(|e| e.into_inner());
     let mut state = saves::state(&store);
-    let watch = watching.0.lock().unwrap().remove(&of.id);
+    let watch = watching.0.lock().unwrap_or_else(|e| e.into_inner()).remove(&of.id);
     if let Some(watch) = watch {
         let found = saves::merge(&state.found, &saves::watch_end(watch, &roots));
         if found != state.found {
@@ -1572,7 +1676,11 @@ mod own_launcher_tests {
         std::fs::create_dir_all(&app).unwrap();
         std::fs::write(app.join(if cfg!(windows) { "Dread.exe" } else { "Dread" }), b"").unwrap();
         let program = if cfg!(windows) { "Dread.exe" } else { "Dread" };
-        std::fs::write(app.join(port_setup::FILE), format!(r#"{{"format":1,"start":{{"program":"{program}","args":["--play","--data","{{data}}","--no-launcher"],"env":{{"SDL_HINT":"1"}}}}}}"#)).unwrap();
+        std::fs::write(
+            app.join(port_setup::FILE),
+            format!(r#"{{"format":1,"start":{{"program":"{program}","args":["--play","--data","{{data}}","--no-launcher"],"env":{{"SDL_HINT":"1"}}}}}}"#),
+        )
+        .unwrap();
         let state = Data(data.path().to_path_buf(), std::sync::Mutex::new(data.path().join("apps")));
         (data, state)
     }
@@ -1660,7 +1768,7 @@ fn played_while_closed(app: tauri::AppHandle, data: State<'_, Data>) {
     #[cfg(target_os = "android")]
     {
         // Still open since it started the app: coming back tells of it (RunEvent::Resumed).
-        if app.state::<Playing>().0.lock().unwrap().is_some() {
+        if app.state::<Playing>().0.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
             return;
         }
         let file = playing_file(&data);
@@ -1762,7 +1870,11 @@ impl SteamDone {
 
 /// How a shortcut starts: through Quiver, or the game itself when the player bypasses it.
 fn launch_how(bypass: Option<bool>) -> &'static str {
-    if bypass.unwrap_or(false) { "the game directly" } else { "through Quiver" }
+    if bypass.unwrap_or(false) {
+        "the game directly"
+    } else {
+        "through Quiver"
+    }
 }
 
 /// Says what adding one shortcut did.
@@ -2022,7 +2134,16 @@ async fn add_quiver_to_steam(app: tauri::AppHandle) -> Result<String, String> {
 /// Puts a shortcut in Steam with its artwork, at once or, while Steam runs, as it allows; says what happened.
 /// `bypass`, when set, says whether it starts the game itself rather than through Quiver: a shortcut of the other
 /// kind keeps its id, but Steam's add can't change it while Steam runs.
-fn put_in_steam(data: &Data, name: &str, folder: &str, target: &shortcut::Target, icon: Option<&Path>, art: Vec<(String, PathBuf)>, bypass: Option<bool>, batch: Option<&mut SteamBatch>) -> Result<SteamDone, String> {
+fn put_in_steam(
+    data: &Data,
+    name: &str,
+    folder: &str,
+    target: &shortcut::Target,
+    icon: Option<&Path>,
+    art: Vec<(String, PathBuf)>,
+    bypass: Option<bool>,
+    batch: Option<&mut SteamBatch>,
+) -> Result<SteamDone, String> {
     // On Linux a `.desktop` names what Steam starts: Quiver and its arguments for
     // a through-Quiver shortcut, the game itself for one that bypasses it.
     #[cfg(target_os = "linux")]
@@ -2095,8 +2216,8 @@ fn changed_in_steam(name: &str, how: &str) -> String {
 #[cfg(test)]
 mod shortcut_message_tests {
     use super::{
-        added_after_restart, added_to_steam, already_in_steam, changed_in_steam, changes_after_restart, same_kind,
-        selected_steam_message, steam_message, SteamDone, SteamOutcome,
+        added_after_restart, added_to_steam, already_in_steam, changed_in_steam, changes_after_restart, same_kind, selected_steam_message, steam_message,
+        SteamDone, SteamOutcome,
     };
 
     #[test]
@@ -2111,10 +2232,7 @@ mod shortcut_message_tests {
 
     #[test]
     fn a_new_shortcut_added_at_restart_says_so() {
-        assert_eq!(
-            added_after_restart("Test Port"),
-            "A shortcut for Test Port will be added after Steam is restarted."
-        );
+        assert_eq!(added_after_restart("Test Port"), "A shortcut for Test Port will be added after Steam is restarted.");
     }
 
     #[test]
@@ -2146,18 +2264,12 @@ mod shortcut_message_tests {
 
     #[test]
     fn a_shortcut_changed_at_once_says_how_it_starts_now() {
-        assert_eq!(
-            changed_in_steam("Test Port", "the game directly"),
-            "A shortcut for Test Port exists already. It now launches the game directly."
-        );
+        assert_eq!(changed_in_steam("Test Port", "the game directly"), "A shortcut for Test Port exists already. It now launches the game directly.");
     }
 
     #[test]
     fn one_shortcut_reads_as_before() {
-        assert_eq!(
-            steam_message("Test Port", SteamDone::added(false, false, false), "through Quiver"),
-            "A shortcut for Test Port has been added to Steam."
-        );
+        assert_eq!(steam_message("Test Port", SteamDone::added(false, false, false), "through Quiver"), "A shortcut for Test Port has been added to Steam.");
         assert_eq!(
             steam_message("Test Port", SteamDone::added_after_restart(), "through Quiver"),
             "A shortcut for Test Port will be added after Steam is restarted."
@@ -2186,11 +2298,7 @@ mod shortcut_message_tests {
 
     #[test]
     fn a_batch_says_what_happened_to_all_of_them() {
-        let done = [
-            SteamDone::added(false, false, false),
-            SteamDone::already_there(),
-            SteamDone::added_after_restart(),
-        ];
+        let done = [SteamDone::added(false, false, false), SteamDone::already_there(), SteamDone::added_after_restart()];
         assert_eq!(
             selected_steam_message(&done, None),
             "Added 1 shortcut to Steam. 1 shortcut already existed. 1 shortcut will be added after Steam is restarted."
@@ -2227,7 +2335,15 @@ mod shortcut_message_tests {
 /// program and applies a compat tool. Added at once through the running Steam, or written directly once Steam
 /// closes. Linux only.
 #[cfg(target_os = "linux")]
-fn add_proton(data: &Data, name: &str, folder: &str, target: &shortcut::Target, icon: Option<&Path>, art: Vec<(String, PathBuf)>, batch: Option<&mut SteamBatch>) -> Result<SteamDone, String> {
+fn add_proton(
+    data: &Data,
+    name: &str,
+    folder: &str,
+    target: &shortcut::Target,
+    icon: Option<&Path>,
+    art: Vec<(String, PathBuf)>,
+    batch: Option<&mut SteamBatch>,
+) -> Result<SteamDone, String> {
     let desktop = steam::Launcher::desktop_at(&data.0, folder);
     let existing = steam::existing_desktop(&desktop);
     let mut shortcut = steam::Shortcut::new(name, target, icon);
@@ -2288,7 +2404,16 @@ fn choose_proton() -> &'static str {
 /// through the running Steam, which writes it itself, or written directly once
 /// Steam closes. Linux only.
 #[cfg(target_os = "linux")]
-fn add_native(data: &Data, name: &str, folder: &str, target: &shortcut::Target, icon: Option<&Path>, art: Vec<(String, PathBuf)>, bypass: Option<bool>, batch: Option<&mut SteamBatch>) -> Result<SteamDone, String> {
+fn add_native(
+    data: &Data,
+    name: &str,
+    folder: &str,
+    target: &shortcut::Target,
+    icon: Option<&Path>,
+    art: Vec<(String, PathBuf)>,
+    bypass: Option<bool>,
+    batch: Option<&mut SteamBatch>,
+) -> Result<SteamDone, String> {
     let existing = steam::existing_desktop(&steam::Launcher::desktop_at(&data.0, folder));
     // It's already in Steam the way it would be made: leave Steam's files as they are.
     if existing.is_some_and(|(_, through)| same_kind(through, bypass)) {
@@ -2400,18 +2525,14 @@ fn wait_for_steam(_dir: &Path, queued: &Path) -> Result<(), String> {
     let mut waiting = match sandbox::relaunch(&args) {
         Some(command) => command,
         None => {
-            let exe = std::env::var_os("APPIMAGE").map(PathBuf::from).or_else(|| std::env::current_exe().ok()).ok_or("Couldn't find Quiver Launcher's program.")?;
+            let exe =
+                std::env::var_os("APPIMAGE").map(PathBuf::from).or_else(|| std::env::current_exe().ok()).ok_or("Couldn't find Quiver Launcher's program.")?;
             let mut command = Command::new(exe);
             command.args(args);
             command
         }
     };
-    waiting
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .map_err(|e| e.to_string())?;
+    waiting.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -2419,10 +2540,8 @@ fn wait_for_steam(_dir: &Path, queued: &Path) -> Result<(), String> {
 /// in installs.json, by the app's id.
 #[tauri::command]
 fn open_folder(data: State<Data>, id: String) -> Result<(), String> {
-    let installs: serde_json::Value = std::fs::read(state_file(&data, "installs")?)
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
+    let mut installs: serde_json::Value = std::fs::read(state_file(&data, "installs")?).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    portable_paths::resolve_installs(&mut installs, &data.0, &data.apps());
     let install = installs.get(&id).ok_or("This app isn't installed.")?;
     // A Windows installer's files are where its program is, not in the app's folder.
     if let Some(program) = install["program"].as_str().filter(|_| install["installer"] == "msi" || install["installer"] == "setup") {
@@ -2439,16 +2558,10 @@ fn open_folder(data: State<Data>, id: String) -> Result<(), String> {
 #[tauri::command]
 fn open_apps_folder(data: State<Data>, path: String) -> Result<(), String> {
     let path = PathBuf::from(path);
-    let installs: serde_json::Value = std::fs::read(state_file(&data, "installs")?)
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
-    let holds_one = installs
-        .as_object()
-        .into_iter()
-        .flat_map(|o| o.values())
-        .filter_map(|i| i["dir"].as_str())
-        .any(|d| Path::new(d).parent().is_some_and(|p| p == path));
+    let mut installs: serde_json::Value = std::fs::read(state_file(&data, "installs")?).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+    portable_paths::resolve_installs(&mut installs, &data.0, &data.apps());
+    let holds_one =
+        installs.as_object().into_iter().flat_map(|o| o.values()).filter_map(|i| i["dir"].as_str()).any(|d| Path::new(d).parent().is_some_and(|p| p == path));
     if path != data.apps() && !holds_one {
         return Err("That isn't one of your apps folders.".into());
     }
@@ -2517,7 +2630,15 @@ fn app_files(data: State<Data>, folder: String, dir: Option<String>, names: Vec<
 /// to folder); returns those that stayed because they weren't empty. Not while
 /// the launcher has it running: it wouldn't see them until its next start.
 #[tauri::command]
-fn set_app_files(data: State<Data>, running: State<Running>, id: String, folder: String, dir: Option<String>, add: Vec<String>, remove: Vec<String>) -> Result<Vec<String>, String> {
+fn set_app_files(
+    data: State<Data>,
+    running: State<Running>,
+    id: String,
+    folder: String,
+    dir: Option<String>,
+    add: Vec<String>,
+    remove: Vec<String>,
+) -> Result<Vec<String>, String> {
     if running.has(&id) {
         return Err("Close the app first, then change the files in its folder.".into());
     }
@@ -2675,13 +2796,17 @@ async fn install_update(app: tauri::AppHandle, version: String) -> Result<(), St
             update::swap(exe, &update::exe_from_zip(&bytes)?).map_err(failed)?;
             Command::new(exe)
         }
-        update::Kind::Installer => {
-            let installer = std::env::temp_dir().join(&asset.name);
-            std::fs::write(&installer, &bytes).map_err(failed)?;
-            // Passive, then start the launcher again when it's done.
-            let mut command = Command::new(installer);
-            command.args(["/P", "/R"]);
-            command
+        update::Kind::Installer(dir) => {
+            #[cfg(not(windows))]
+            return Err(format!("Only Windows runs the installer ({}).", dir.display()));
+            #[cfg(windows)]
+            {
+                let installer = std::env::temp_dir().join(&asset.name);
+                std::fs::write(&installer, &bytes).map_err(failed)?;
+                let mut command = Command::new(installer);
+                std::os::windows::process::CommandExt::raw_arg(&mut command, update::installer_args(dir));
+                command
+            }
         }
         update::Kind::Apk => {
             let apk = app.path().app_cache_dir().map_err(|e| e.to_string())?.join(&asset.name);
@@ -2714,14 +2839,20 @@ async fn install_update(app: tauri::AppHandle, version: String) -> Result<(), St
                     #[cfg(target_os = "macos")]
                     return update::mac_check(&current, new);
                     #[cfg(not(target_os = "macos"))]
-                    return { let _ = new; Ok(()) };
+                    return {
+                        let _ = new;
+                        Ok(())
+                    };
                 })
             })
             .await
             .map_err(|e| e.to_string())??;
             // Opened once this copy has closed, the way Finder opens an app, so macOS sees the new one start.
             let mut command = Command::new("/bin/sh");
-            command.args(["-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open \"$1\""]).arg(std::process::id().to_string()).arg(bundle);
+            command
+                .args(["-c", "while kill -0 \"$0\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open \"$1\""])
+                .arg(std::process::id().to_string())
+                .arg(bundle);
             command
         }
         update::Kind::Elsewhere => return Err("Update Quiver Launcher the way you installed it.".into()),
@@ -2758,8 +2889,9 @@ fn found_program(data: State<'_, Data>, folder: String, dir: Option<String>, pre
         return Ok(None);
     }
     let os = if wine { "windows" } else { OS };
-    let found = install::find_executable(&dir, &with_setup_programs(&preferred, &dir, None, os), os)
-        .or_else(|| (OS == "linux" && !wine).then(|| install::find_executable(&dir, &with_setup_programs(&preferred, &dir, None, "windows"), "windows")).flatten());
+    let found = install::find_executable(&dir, &with_setup_programs(&preferred, &dir, None, os), os).or_else(|| {
+        (OS == "linux" && !wine).then(|| install::find_executable(&dir, &with_setup_programs(&preferred, &dir, None, "windows"), "windows")).flatten()
+    });
     let Some(exe) = found else { return Ok(None) };
     let exe = if cfg!(windows) && script::installs(&dir, &exe) { script::installed(&dir).unwrap_or(exe) } else { exe };
     Ok(Some(exe.strip_prefix(&dir).unwrap_or(&exe).to_string_lossy().into_owned()))
@@ -2770,11 +2902,7 @@ fn found_program(data: State<'_, Data>, folder: String, dir: Option<String>, pre
 #[tauri::command(async)]
 fn list_programs(data: State<'_, Data>, folder: String, dir: Option<String>) -> Result<Vec<String>, String> {
     let root = app_dir(&data, &folder, dir)?;
-    Ok(install::programs(&root, OS)
-        .iter()
-        .filter_map(|p| p.strip_prefix(&root).ok())
-        .map(|p| p.to_string_lossy().into_owned())
-        .collect())
+    Ok(install::programs(&root, OS).iter().filter_map(|p| p.strip_prefix(&root).ok()).map(|p| p.to_string_lossy().into_owned()).collect())
 }
 
 /// The kinds of file in an installed app's folder, for an error report (`install::file_kinds`).
@@ -2799,7 +2927,13 @@ fn missed_programs(data: State<'_, Data>, folder: String, dir: Option<String>, p
 /// elsewhere (`program`) keeps the full path either way.
 /// `QUIVER_PICK` answers instead in end-to-end tests.
 #[tauri::command]
-async fn pick_executable(app: tauri::AppHandle, window: tauri::WebviewWindow, folder: String, dir: Option<String>, program: Option<String>) -> Result<Option<String>, String> {
+async fn pick_executable(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    folder: String,
+    dir: Option<String>,
+    program: Option<String>,
+) -> Result<Option<String>, String> {
     let data = app.state::<Data>();
     let root = match &program {
         Some(program) => Path::new(program).parent().map(Path::to_path_buf).unwrap_or_default(),
@@ -2835,10 +2969,7 @@ async fn automatic_runner() -> Option<String> {
     if !cfg!(target_os = "linux") {
         return None;
     }
-    tauri::async_runtime::spawn_blocking(|| automatic_proton().map(|p| p.name).or_else(|| sandbox::which("wine").map(|_| "Wine".into())))
-        .await
-        .ok()
-        .flatten()
+    tauri::async_runtime::spawn_blocking(|| automatic_proton().map(|p| p.name).or_else(|| sandbox::which("wine").map(|_| "Wine".into()))).await.ok().flatten()
 }
 
 /// Asks for a Proton the launcher didn't find: its folder.
@@ -2906,7 +3037,13 @@ async fn pick_copy(app: tauri::AppHandle, window: tauri::WebviewWindow, file: ow
 /// app's folder: the files in it that could be the copy, for the launcher to check (one) or ask which (several).
 /// Null when `path` isn't packed, and is checked as it is.
 #[tauri::command]
-async fn unpack_copy(app: tauri::AppHandle, folder: String, dir: Option<String>, file: own_copy::SetupFile, path: String) -> Result<Option<Vec<own_copy::Found>>, String> {
+async fn unpack_copy(
+    app: tauri::AppHandle,
+    folder: String,
+    dir: Option<String>,
+    file: own_copy::SetupFile,
+    path: String,
+) -> Result<Option<Vec<own_copy::Found>>, String> {
     let app_dir = present_app_dir(&app.state::<Data>(), &folder, dir)?;
     tauri::async_runtime::spawn_blocking(move || {
         let archive = Path::new(&path);
@@ -2925,9 +3062,7 @@ async fn unpack_copy(app: tauri::AppHandle, folder: String, dir: Option<String>,
 #[tauri::command]
 async fn drop_unpacked_copy(app: tauri::AppHandle, folder: String, dir: Option<String>, file: own_copy::SetupFile, keep: Option<String>) -> Result<(), String> {
     let app_dir = present_app_dir(&app.state::<Data>(), &folder, dir)?;
-    tauri::async_runtime::spawn_blocking(move || own_copy::drop_unpacked(&file, &app_dir, keep.as_deref().map(Path::new)))
-        .await
-        .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || own_copy::drop_unpacked(&file, &app_dir, keep.as_deref().map(Path::new))).await.map_err(|e| e.to_string())?
 }
 
 /// Whether `path` is a copy the app takes, reading it through once.
@@ -2963,7 +3098,14 @@ async fn shared_copy(app: tauri::AppHandle, folder: String, dir: Option<String>,
 /// app is only told where it is (by flag or environment variable). `wine`: a Windows build run through Wine or Proton.
 /// A copy unpacked from an archive (unpack_copy) is placed where it was unpacked, when it goes nowhere else.
 #[tauri::command]
-async fn place_copy(app: tauri::AppHandle, folder: String, dir: Option<String>, wine: bool, file: own_copy::SetupFile, path: String) -> Result<Option<String>, String> {
+async fn place_copy(
+    app: tauri::AppHandle,
+    folder: String,
+    dir: Option<String>,
+    wine: bool,
+    file: own_copy::SetupFile,
+    path: String,
+) -> Result<Option<String>, String> {
     let app_dir = present_app_dir(&app.state::<Data>(), &folder, dir)?;
     tauri::async_runtime::spawn_blocking(move || {
         let id = file.id.clone();
@@ -3001,7 +3143,12 @@ async fn port_setup_present(data: State<'_, Data>, folder: String, dir: Option<S
 
 /// The files the port's own setup step needs that the player hasn't given (port_prepare.rs), for Play to ask for first.
 #[tauri::command]
-async fn port_prepare_missing(data: State<'_, Data>, folder: String, dir: Option<String>, launch: launch::LaunchOptions) -> Result<Vec<port_inputs::Ask>, String> {
+async fn port_prepare_missing(
+    data: State<'_, Data>,
+    folder: String,
+    dir: Option<String>,
+    launch: launch::LaunchOptions,
+) -> Result<Vec<port_inputs::Ask>, String> {
     let Ok(app_dir) = present_app_dir(&data, &folder, dir) else { return Ok(Vec::new()) };
     let Some(m) = port_setup::read(&app_dir, launch.setup_file.as_deref()) else { return Ok(Vec::new()) };
     Ok(port_prepare::missing(&data.0, &m, &app_dir, &port_inputs::passed(&m, launch::port_inputs(&launch.copies))))
@@ -3022,17 +3169,35 @@ struct PrepareProgress {
 /// far it has got ("port-prepare-progress"). Recorded once it works, so it doesn't run again for this release.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-async fn port_prepare(app: tauri::AppHandle, data: State<'_, Data>, preparing: State<'_, Preparing>, id: String, folder: String, dir: Option<String>, preferred: Vec<String>, wine: bool, launch: launch::LaunchOptions) -> Result<(), port_prepare::Failed> {
+async fn port_prepare(
+    app: tauri::AppHandle,
+    data: State<'_, Data>,
+    preparing: State<'_, Preparing>,
+    id: String,
+    folder: String,
+    dir: Option<String>,
+    preferred: Vec<String>,
+    wine: bool,
+    launch: launch::LaunchOptions,
+) -> Result<(), port_prepare::Failed> {
     let problem = |text: String| port_prepare::Failed::problem(text);
     let app_dir = present_app_dir(&data, &folder, dir.clone()).map_err(problem)?;
     let m = port_setup::read(&app_dir, launch.setup_file.as_deref()).ok_or_else(|| problem("This app's setup file is gone.".into()))?;
     let step = port_prepare::step(&m).ok_or_else(|| problem("This app has no setup step.".into()))?;
-    let exe = port_prepare::program(&step, &app_dir, wine).ok_or_else(|| problem("Couldn't find the program for its setup step in the app's folder.".into()))?;
+    let exe =
+        port_prepare::program(&step, &app_dir, wine).ok_or_else(|| problem("Couldn't find the program for its setup step in the app's folder.".into()))?;
     if apps_folder::free_space(&app_dir).is_some_and(|free| free < port_prepare::MIN_FREE) {
         return Err(problem("Its setup step needs at least 1 GB free on the drive the app is on. Free some up, then press Play again.".into()));
     }
     // Only the program, run as Play runs the game, without the game's own start words or the player's options.
-    let only = launch::LaunchOptions { executable: Some(exe.to_string_lossy().into_owned()), runner: launch.runner.clone(), windows_runner: launch.windows_runner.clone(), prefix: launch.prefix.clone(), plain: true, ..Default::default() };
+    let only = launch::LaunchOptions {
+        executable: Some(exe.to_string_lossy().into_owned()),
+        runner: launch.runner.clone(),
+        windows_runner: launch.windows_runner.clone(),
+        prefix: launch.prefix.clone(),
+        plain: true,
+        ..Default::default()
+    };
     let target = target(&data, &folder, dir, &preferred, wine, None, &only).map_err(problem)?;
     let windows = OS == "linux" && (target.program != target.exe || target.steam_proton);
     let inputs = port_inputs::passed(&m, launch::port_inputs(&launch.copies));
@@ -3046,16 +3211,20 @@ async fn port_prepare(app: tauri::AppHandle, data: State<'_, Data>, preparing: S
     env.extend([("TMPDIR", temp_text.clone()), ("TEMP", temp_text.clone()), ("TMP", temp_text)].map(|(k, v)| (k.to_string(), v)));
     env.extend(port_setup::launcher_env(&app_dir, windows));
     env.extend(step_env);
-    sandbox::check(&program).map_err(|e| problem(match e.kind() {
-        std::io::ErrorKind::NotFound if program == Path::new("wine") => "Wine isn't installed. Install it, or choose a Proton under Run with, in Settings or the app's launch options.".to_string(),
-        _ => format!("Couldn't start its setup step: {e}"),
-    }))?;
+    sandbox::check(&program).map_err(|e| {
+        problem(match e.kind() {
+            std::io::ErrorKind::NotFound if program == Path::new("wine") => {
+                "Wine isn't installed. Install it, or choose a Proton under Run with, in Settings or the app's launch options.".to_string()
+            }
+            _ => format!("Couldn't start its setup step: {e}"),
+        })
+    })?;
     let mut command = host::command(&program);
     command.args(&args).envs(env).current_dir(&target.dir);
     let command = sandbox::game(command);
     let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     {
-        let mut running = preparing.0.lock().unwrap();
+        let mut running = preparing.0.lock().unwrap_or_else(|e| e.into_inner());
         if running.contains_key(&id) {
             return Err(problem("Its setup step is already running.".into()));
         }
@@ -3079,14 +3248,14 @@ async fn port_prepare(app: tauri::AppHandle, data: State<'_, Data>, preparing: S
     })
     .await
     .unwrap_or_else(|e| Err(port_prepare::Failed::problem(e.to_string())));
-    preparing.0.lock().unwrap().remove(&id);
+    preparing.0.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
     result
 }
 
 /// Stops the app's setup step, if it's running.
 #[tauri::command]
 fn port_prepare_stop(preparing: State<'_, Preparing>, id: String) {
-    if let Some(stop) = preparing.0.lock().unwrap().get(&id) {
+    if let Some(stop) = preparing.0.lock().unwrap_or_else(|e| e.into_inner()).get(&id) {
         stop.store(true, std::sync::atomic::Ordering::Relaxed);
     }
 }
@@ -3104,7 +3273,13 @@ fn open_setup_log(data: State<'_, Data>, id: String) -> Result<(), String> {
 /// What the Settings tab shows for a port whose own setup file has settings (port_config.rs): None when it has none
 /// Quiver can show. `setup_file` is the catalog's copy of the file, for an app folder without one.
 #[tauri::command]
-async fn port_settings(data: State<'_, Data>, folder: String, dir: Option<String>, wine: bool, setup_file: Option<String>) -> Result<Option<port_config::View>, String> {
+async fn port_settings(
+    data: State<'_, Data>,
+    folder: String,
+    dir: Option<String>,
+    wine: bool,
+    setup_file: Option<String>,
+) -> Result<Option<port_config::View>, String> {
     let app = app_dir(&data, &folder, dir)?;
     let Some(m) = port_setup::read(&app, setup_file.as_deref()) else { return Ok(None) };
     Ok(port_config::view(&m, &app, wine, &port_config::picks(&data.0, &app)))
@@ -3113,7 +3288,15 @@ async fn port_settings(data: State<'_, Data>, folder: String, dir: Option<String
 /// The player changed a setting on the Settings tab: written to the port's settings file, or kept for Play's
 /// command line. What the tab shows after it.
 #[tauri::command]
-async fn set_port_setting(data: State<'_, Data>, folder: String, dir: Option<String>, wine: bool, setup_file: Option<String>, id: String, pick: port_config::Pick) -> Result<Option<port_config::View>, String> {
+async fn set_port_setting(
+    data: State<'_, Data>,
+    folder: String,
+    dir: Option<String>,
+    wine: bool,
+    setup_file: Option<String>,
+    id: String,
+    pick: port_config::Pick,
+) -> Result<Option<port_config::View>, String> {
     let app = app_dir(&data, &folder, dir)?;
     let m = port_setup::read(&app, setup_file.as_deref()).ok_or("This app's setup file is gone.")?;
     let mut picks = port_config::picks(&data.0, &app);
@@ -3154,6 +3337,23 @@ async fn pick_folder(app: tauri::AppHandle, window: tauri::WebviewWindow, title:
 #[tauri::command]
 async fn apps_folder_states(paths: Vec<PathBuf>) -> Vec<apps_folder::FolderState> {
     tauri::async_runtime::spawn_blocking(move || apps_folder::states(&paths)).await.unwrap_or_default()
+}
+
+/// The ids of installed apps whose recorded folder isn't on disk (`apps_folder::missing`). Off the window's thread, as
+/// an unplugged or network drive can take a while to answer.
+#[tauri::command]
+async fn missing_apps(data: State<'_, Data>, apps: Vec<apps_folder::App>) -> Result<Vec<String>, String> {
+    let apps_dir = data.apps();
+    Ok(tauri::async_runtime::spawn_blocking(move || apps_folder::missing(&apps_dir, &apps)).await.unwrap_or_default())
+}
+
+/// Looks in `to` (or its `from_name` / `Apps` / `data/apps` subfolder) for apps from a moved apps folder (`apps_folder::find_in`).
+#[tauri::command]
+async fn find_apps_in_folder(to: String, from_name: Option<String>, apps: Vec<apps_folder::App>) -> apps_folder::Found {
+    let target = PathBuf::from(&to);
+    tauri::async_runtime::spawn_blocking(move || apps_folder::find_in(&target, from_name.as_deref(), &apps))
+        .await
+        .unwrap_or_else(|_| apps_folder::Found { folder: to, apps: Vec::new() })
 }
 
 /// Removes a console folder the player's apps all moved out of, once nothing's left in it (`apps_folder::remove_empty`).
@@ -3214,7 +3414,7 @@ async fn move_apps_folder(app: tauri::AppHandle, to: String, apps: Vec<apps_fold
                 let _ = handle.emit("app-moved", m);
             },
         )?;
-        *data.1.lock().unwrap() = to.clone();
+        *data.1.lock().unwrap_or_else(|e| e.into_inner()) = to.clone();
         Ok(AppsMoved { apps_dir: to.to_string_lossy().into(), done })
     })
     .await
@@ -3231,7 +3431,15 @@ struct AppMoving {
 /// Moves one app's folder into `to`, the safe way the apps folder moves (apps_folder::move_app), reporting how far
 /// it's got ("app-moving") when it's copied to another drive.
 #[tauri::command]
-async fn move_app(app: tauri::AppHandle, id: String, folder: String, dir: Option<String>, to: String, in_apps: bool, group: Option<String>) -> Result<apps_folder::AppMoved, String> {
+async fn move_app(
+    app: tauri::AppHandle,
+    id: String,
+    folder: String,
+    dir: Option<String>,
+    to: String,
+    in_apps: bool,
+    group: Option<String>,
+) -> Result<apps_folder::AppMoved, String> {
     if app.state::<Running>().has(&id) {
         return Err("Close it first, then move it.".into());
     }
@@ -3308,20 +3516,14 @@ fn set_start_with_windows(on: bool) -> Result<(), String> {
 
 /// The data folder beside a portable copy of the launcher (one with `portable.txt` next to it).
 fn portable_data() -> Option<PathBuf> {
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(Path::to_path_buf))
-        .filter(|dir| dir.join("portable.txt").exists())
-        .map(|dir| dir.join("data"))
+    std::env::current_exe().ok().and_then(|exe| exe.parent().map(Path::to_path_buf)).filter(|dir| dir.join("portable.txt").exists()).map(|dir| dir.join("data"))
 }
 
 fn has_fuse2() -> bool {
     // Without ldconfig, extracting still works, just more slowly. The system's, where the AppImage runs.
     let mut ldconfig = Command::new("/sbin/ldconfig");
     ldconfig.arg("-p");
-    sandbox::host(ldconfig)
-        .output()
-        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("libfuse.so.2"))
+    sandbox::host(ldconfig).output().is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("libfuse.so.2"))
 }
 
 /// Shows Steam's on-screen keyboard while a text field is being edited, and hides it after.
@@ -3512,8 +3714,33 @@ fn browser_sign_in_cancel() {
     browser::cancel();
 }
 
-fn append_log(path: &Path, line: &str) {
+/// Keeps `quiver.log` small enough to paste or attach whole in a bug report: once it reaches this size, it is rotated
+/// to `quiver.log.old` (replacing any previous `.old`) before the next line is written.
+const LOG_MAX_BYTES: u64 = 256 * 1024;
+
+fn rotated_log_path(path: &Path) -> PathBuf {
+    let mut old = path.as_os_str().to_os_string();
+    old.push(".old");
+    PathBuf::from(old)
+}
+
+fn rotate_log_if_needed(path: &Path, max_bytes: u64) {
+    if std::fs::metadata(path).is_ok_and(|m| m.len() >= max_bytes) {
+        let old = rotated_log_path(path);
+        // Windows refuses rename over an existing destination. Best-effort: if another process momentarily holds the
+        // file, fall through and append rather than dropping the line.
+        let _ = std::fs::remove_file(&old);
+        let _ = std::fs::rename(path, &old);
+    }
+}
+
+fn startup_log_line(version: &str, disable_gpu: bool) -> String {
+    format!("start: {version} ({} {}{})", std::env::consts::OS, std::env::consts::ARCH, if disable_gpu { ", gpu=off" } else { "" },)
+}
+
+fn append_log_capped(path: &Path, line: &str, max_bytes: u64) {
     use std::io::Write;
+    rotate_log_if_needed(path, max_bytes);
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
         // In one write, so lines from Quiver and a shortcut's helper at once don't run into each other.
@@ -3521,9 +3748,120 @@ fn append_log(path: &Path, line: &str) {
     }
 }
 
+fn append_log(path: &Path, line: &str) {
+    append_log_capped(path, line, LOG_MAX_BYTES);
+}
+
+const LAST_CRASH_FILE: &str = "last-crash.txt";
+
+/// Formats a compact, path-free Rust panic summary suitable for the crash marker file.
+/// Strips build-machine directory prefixes from `location.file()` and bounds message length.
+fn format_panic_summary(location: Option<(&str, u32)>, payload: &str) -> String {
+    let cleaned: String = payload.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(240).collect();
+    let msg = if cleaned.is_empty() { "panic" } else { &cleaned };
+    match location {
+        Some((file, line)) => {
+            let base = file.rsplit(['/', '\\']).next().unwrap_or(file);
+            format!("{base}:{line}: {msg}")
+        }
+        None => format!("panic: {msg}"),
+    }
+}
+
+fn panic_payload_text<'a>(info: &'a std::panic::PanicHookInfo<'_>) -> &'a str {
+    if let Some(s) = info.payload().downcast_ref::<&str>() {
+        s
+    } else if let Some(s) = info.payload().downcast_ref::<String>() {
+        s.as_str()
+    } else {
+        "panic"
+    }
+}
+
+/// Reads and removes the previous session's Rust crash marker so each crash is reported at most once.
+fn take_last_crash_from(dir: &Path) -> Option<String> {
+    let path = dir.join(LAST_CRASH_FILE);
+    let text = std::fs::read_to_string(&path).ok()?;
+    let _ = std::fs::remove_file(&path);
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed.to_string())
+    }
+}
+
+#[cfg(test)]
+mod log_tests {
+    use super::*;
+
+    #[test]
+    fn rotates_quiver_log_once_it_reaches_the_cap() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = dir.path().join("quiver.log");
+        let old = rotated_log_path(&log);
+
+        append_log_capped(&log, "first line", 40);
+        assert!(!old.exists());
+
+        // Still under 40 bytes, appends in place.
+        let size_after_first = std::fs::metadata(&log).unwrap().len();
+        assert!(size_after_first < 40);
+        append_log_capped(&log, "second line that pushes over the cap", 40);
+        assert!(!old.exists());
+        assert!(std::fs::metadata(&log).unwrap().len() >= 40);
+
+        // Next write rotates the full log to quiver.log.old and starts fresh.
+        append_log_capped(&log, "third line in fresh log", 40);
+        assert!(old.is_file());
+        let old_text = std::fs::read_to_string(&old).unwrap();
+        let new_text = std::fs::read_to_string(&log).unwrap();
+        assert!(old_text.contains("first line") && old_text.contains("second line"));
+        assert!(new_text.contains("third line") && !new_text.contains("first line"));
+
+        // A second rotation replaces quiver.log.old rather than failing on Windows.
+        append_log_capped(&log, "fourth line filling fresh log past cap", 40);
+        append_log_capped(&log, "fifth line after second rotation", 40);
+        let old_text = std::fs::read_to_string(&old).unwrap();
+        let new_text = std::fs::read_to_string(&log).unwrap();
+        assert!(old_text.contains("third line") && !old_text.contains("first line"));
+        assert!(new_text.contains("fifth line") && !new_text.contains("third line"));
+    }
+
+    #[test]
+    fn startup_log_line_includes_version_platform_and_gpu_flag() {
+        let on = startup_log_line("4.2.1", false);
+        assert_eq!(on, format!("start: 4.2.1 ({} {})", std::env::consts::OS, std::env::consts::ARCH));
+        let off = startup_log_line("4.2.1", true);
+        assert_eq!(off, format!("start: 4.2.1 ({} {}, gpu=off)", std::env::consts::OS, std::env::consts::ARCH));
+    }
+
+    #[test]
+    fn panic_summary_strips_paths_truncates_and_consumes_crash_marker_once() {
+        let win = format_panic_summary(Some((r"C:\Users\dev\quiver\src\install.rs", 42)), "bad\n  state");
+        assert_eq!(win, "install.rs:42: bad state");
+        let unix = format_panic_summary(Some(("/home/runner/src/saves.rs", 99)), &"x".repeat(500));
+        assert!(unix.starts_with("saves.rs:99: "));
+        assert_eq!(unix.len(), "saves.rs:99: ".len() + 240);
+        assert_eq!(format_panic_summary(None, ""), "panic: panic");
+
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(take_last_crash_from(dir.path()), None);
+        std::fs::write(dir.path().join(LAST_CRASH_FILE), &win).unwrap();
+        assert_eq!(take_last_crash_from(dir.path()), Some(win));
+        assert_eq!(take_last_crash_from(dir.path()), None);
+    }
+}
+
 #[tauri::command]
 fn log_error(data: State<Data>, message: String) {
     append_log(&data.0.join("quiver.log"), &message.chars().take(4000).collect::<String>());
+}
+
+/// Returns and clears the previous session's Rust panic summary, if any, for consent-gated telemetry.
+#[tauri::command]
+fn take_last_crash(data: State<Data>) -> Option<String> {
+    take_last_crash_from(&data.0)
 }
 
 /// Whether the page should measure its frame rate (fps-probe.ts): QUIVER_FPS_LOG names the file.
@@ -3677,8 +4015,8 @@ fn set_window_position(window: tauri::WebviewWindow, x: i32, y: i32) -> Result<(
 /// press that started the drag gave the pointer to Chromium's own connection to the X server, which only Chromium can
 /// let go of (Tauri lets go on its own connection, to no effect). Wayland's compositors move the window themselves.
 fn x11_session(var: impl Fn(&str) -> Option<String>) -> bool {
-    let wayland = var("XDG_SESSION_TYPE").is_some_and(|v| v.trim().eq_ignore_ascii_case("wayland"))
-        || var("WAYLAND_DISPLAY").is_some_and(|v| !v.trim().is_empty());
+    let wayland =
+        var("XDG_SESSION_TYPE").is_some_and(|v| v.trim().eq_ignore_ascii_case("wayland")) || var("WAYLAND_DISPLAY").is_some_and(|v| !v.trim().is_empty());
     !wayland
 }
 
@@ -3711,21 +4049,33 @@ fn find_existing_install(path: String) -> Option<v3::Existing> {
 /// runtime no longer takes the debugging port WebDriver passes it.
 /// The launcher's window, back where it was: on screen unless `shown` is false (started in the tray), when it's
 /// whether to maximize it as it shows.
-fn main_window(app: &tauri::App, dir: &Path, theme: Option<tauri::Theme>, title_bar: bool, shown: bool) -> tauri::Result<bool> {
+fn main_window(
+    app: &tauri::App,
+    dir: &Path,
+    theme: Option<tauri::Theme>,
+    title_bar: bool,
+    shown: bool,
+    webview_data_dir: Option<PathBuf>,
+    webview_cache_mb: u64,
+    debug_port: Option<&str>,
+    disable_gpu: bool,
+) -> tauri::Result<bool> {
     let builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &app.config().app.windows[0])?.theme(theme);
     #[cfg(desktop)]
     let builder = builder.decorations(system_title_bar(title_bar));
     #[cfg(mobile)]
     let _ = title_bar;
-    #[cfg(all(windows, debug_assertions))]
-    let builder = match std::env::var("QUIVER_DEBUG_PORT") {
-        Ok(port) => builder
-            .additional_browser_args(&format!(
-                "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"
-            ))
-            .data_directory(dir.join("webview")),
-        Err(_) => builder,
+    #[cfg(windows)]
+    let builder = {
+        let extra_args = webview_cache::env_browser_args();
+        let builder = builder.additional_browser_args(&webview_cache::browser_args(debug_port, webview_cache_mb, disable_gpu, extra_args.as_deref()));
+        match webview_data_dir {
+            Some(data_dir) => builder.data_directory(data_dir),
+            None => builder,
+        }
     };
+    #[cfg(not(windows))]
+    let _ = (webview_data_dir, webview_cache_mb, debug_port, disable_gpu);
     // Hidden until it's back where it was, so it doesn't jump.
     let window = builder.visible(false).build()?;
     #[cfg(windows)]
@@ -3850,12 +4200,13 @@ pub fn run() {
             .sandbox(tauri_runtime_cef::SandboxPolicy::Disabled)
             .enable_features(["OverlayScrollbar"])
             .command_line_arg("--disable-extensions", None::<String>)
+            .command_line_arg("--disk-cache-size", Some(webview_cache::disk_cache_bytes(webview_cache::DEFAULT_DISK_CACHE_MB).to_string()))
+            .command_line_arg("--media-cache-size", Some(webview_cache::media_cache_bytes(webview_cache::DEFAULT_DISK_CACHE_MB).to_string()))
             .profile_preference("safebrowsing.enabled", false)
             .profile_preference("scroll_to_text_fragment_enabled", false);
+        let cef = if args.iter().any(|a| a == "--disable-gpu") { cef.command_line_arg("--disable-gpu", None::<String>) } else { cef };
         // The proxy variables, which Chromium ignores on a GNOME-type desktop (issue 637).
-        let cef = net::chromium_proxy_args(|name| std::env::var(name).ok())
-            .into_iter()
-            .fold(cef, |cef, (name, value)| cef.command_line_arg(name, Some(value)));
+        let cef = net::chromium_proxy_args(|name| std::env::var(name).ok()).into_iter().fold(cef, |cef, (name, value)| cef.command_line_arg(name, Some(value)));
         let cef = match std::env::var("QUIVER_CDP_PORT").map(|port| port.parse::<u16>()) {
             Ok(Ok(port)) => cef.remote_debugging(tauri_runtime_cef::RemoteDebugging::Port { port, allowed_origins: Vec::new() }),
             _ => cef,
@@ -3886,7 +4237,8 @@ pub fn run() {
         let data = context.app_handle().try_state::<Data>().map(|data| data.0.clone());
         let path = request.uri().path().to_string();
         tauri::async_runtime::spawn_blocking(move || {
-            let response = data.map_or_else(|| tauri::http::Response::builder().status(503).body(Vec::new()).unwrap(), |data| custom_art::respond(&data, &path));
+            let response =
+                data.map_or_else(|| tauri::http::Response::builder().status(503).body(Vec::new()).unwrap(), |data| custom_art::respond(&data, &path));
             responder.respond(response);
         });
     });
@@ -3895,6 +4247,7 @@ pub fn run() {
     builder
         .setup(|app| {
             let portable = portable_data();
+            let isolated = std::env::var_os("QUIVER_DATA").is_some() || portable.is_some();
             // What an earlier update moved aside.
             match update::kind() {
                 update::Kind::AppImage(image) => update::clean_up(&image),
@@ -3920,17 +4273,20 @@ pub fn run() {
             }
             // Crashes and UI errors go to quiver.log in the data folder, for bug reports.
             let log = dir.join("quiver.log");
+            let crash_marker = dir.join(LAST_CRASH_FILE);
             let previous = std::panic::take_hook();
             std::panic::set_hook(Box::new(move |info| {
                 append_log(&log, &format!("crash: {info}"));
+                let loc = info.location().map(|l| (l.file(), l.line()));
+                let summary = format_panic_summary(loc, panic_payload_text(info));
+                let _ = std::fs::write(&crash_marker, summary);
                 previous(info);
             }));
-            let settings: serde_json::Value = std::fs::read(dir.join("settings.json"))
-                .ok()
-                .and_then(|b| serde_json::from_slice(&b).ok())
-                .unwrap_or_default();
+            let settings: serde_json::Value = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
             let title_bar = settings["systemTitleBar"] == true;
             let full = settings["fullscreen"] == true || std::env::args().any(|a| a == "--fullscreen") || in_game_mode();
+            let disable_gpu = settings["hardwareAcceleration"] == false || std::env::args().any(|a| a == "--disable-gpu");
+            append_log(&dir.join("quiver.log"), &startup_log_line(&app.package_info().version.to_string(), disable_gpu));
             // Started by Windows as the player signs in: in the tray, the window unseen till they open it.
             #[cfg(windows)]
             let unseen = std::env::args().any(|a| a == tray::ARG);
@@ -3940,7 +4296,40 @@ pub fn run() {
             let for_shortcut = shortcut_play::started(&std::env::args().collect::<Vec<_>>()).host;
             #[cfg(windows)]
             app.manage(tray::Tray::new(settings["closeToTray"] == true, unseen));
-            let maximize = main_window(app, &dir, theme_of(settings["theme"].as_str()), title_bar, !unseen && !for_shortcut)?;
+            #[cfg(all(windows, debug_assertions))]
+            let debug_port = std::env::var("QUIVER_DEBUG_PORT").ok().filter(|p| !p.trim().is_empty());
+            #[cfg(not(all(windows, debug_assertions)))]
+            let debug_port: Option<String> = None;
+            #[cfg(windows)]
+            let webview_data_dir = webview_cache::custom_data_dir(&dir, isolated, debug_port.is_some(), settings["webviewDir"].as_str());
+            #[cfg(not(windows))]
+            let webview_data_dir: Option<PathBuf> = {
+                let _ = isolated;
+                None
+            };
+            let webview_cache_mb = webview_cache::clamped_limit_mb(settings["webviewCacheMb"].as_u64());
+            #[cfg(windows)]
+            let (ebwebview, wv_isolated) = {
+                let eb = webview_cache::ebwebview_dir(webview_data_dir.as_deref(), app.path().app_local_data_dir().ok().as_deref());
+                if let Some(ref eb) = eb {
+                    webview_cache::maintain(eb, &app.package_info().version.to_string(), webview_cache_mb);
+                }
+                (eb, isolated || debug_port.is_some())
+            };
+            #[cfg(not(windows))]
+            let (ebwebview, wv_isolated): (Option<PathBuf>, bool) = (None, false);
+            app.manage(webview_cache::WebviewDir { path: ebwebview, isolated: wv_isolated });
+            let maximize = main_window(
+                app,
+                &dir,
+                theme_of(settings["theme"].as_str()),
+                title_bar,
+                !unseen && !for_shortcut,
+                webview_data_dir,
+                webview_cache_mb,
+                debug_port.as_deref(),
+                disable_gpu,
+            )?;
             #[cfg(not(windows))]
             let _ = maximize;
             // Paint behind the page in the theme it will draw in.
@@ -4034,6 +4423,9 @@ pub fn run() {
             cache_remove,
             cache_open,
             cache_open_app,
+            webview_cache_status,
+            webview_cache_clear,
+            webview_cache_open,
             read_state,
             write_state,
             state_problems,
@@ -4052,6 +4444,8 @@ pub fn run() {
             picker::browse,
             apps_folder_refusal,
             apps_folder_states,
+            missing_apps,
+            find_apps_in_folder,
             remove_empty_console_folder,
             remove_empty_system_folders,
             move_app,
@@ -4064,6 +4458,7 @@ pub fn run() {
             browser_sign_in,
             browser_sign_in_cancel,
             log_error,
+            take_last_crash,
             fps_probe,
             fps_report,
             set_fullscreen,
@@ -4192,7 +4587,7 @@ pub fn run() {
             // RunEvent::Resumed only follows a poll of the event loop, which Quiver's never is.
             #[cfg(target_os = "android")]
             if let tauri::RunEvent::Resumed | tauri::RunEvent::WindowEvent { event: tauri::WindowEvent::Resumed, .. } = _event {
-                if let Some((id, started)) = _app.state::<Playing>().0.lock().unwrap().take() {
+                if let Some((id, started)) = _app.state::<Playing>().0.lock().unwrap_or_else(|e| e.into_inner()).take() {
                     let _ = std::fs::remove_file(playing_file(&_app.state::<Data>()));
                     let _ = _app.emit("app-closed", Played { id, seconds: started.elapsed().as_secs() });
                 }

@@ -60,6 +60,10 @@ test("a system folder put on another drive: saved whole, and its apps follow whe
     await s.until(async () => JSON.stringify(await saved(page)) === JSON.stringify({ "port:n64": "/mnt/card/N64" }));
     const left = section.locator(".console-folder-left");
     await left.getByText(`1 app is still in ${N64}.`).waitFor();
+    // The keys' flag off, as a real mouse's move takes it (spatial.ts): Settings ignores the mouse under it.
+
+    await page.evaluate(() => document.documentElement.removeAttribute("data-navigating"));
+
     await left.getByRole("button", { name: "Move it there" }).click();
     await section.getByText("Moved 1 app.").waitFor();
     const move = await page.evaluate(() => window.__calls.find((c) => c.cmd === "move_app").args);
@@ -103,6 +107,10 @@ test("a system folder renamed in the apps folder is saved as its place there, an
     await box.fill(`${APPS}/Nintendo 64`);
     await box.press("Enter");
     await s.until(async () => (await saved(page))?.["port:n64"] === "Nintendo 64");
+    // The keys' flag off, as a real mouse's move takes it (spatial.ts): Settings ignores the mouse under it.
+
+    await page.evaluate(() => document.documentElement.removeAttribute("data-navigating"));
+
     await section.locator(".console-folder-left").getByRole("button", { name: "Move it there" }).click();
     await section.getByText("Moved 1 app.").waitFor();
     const move = await page.evaluate(() => window.__calls.find((c) => c.cmd === "move_app").args);
@@ -242,6 +250,8 @@ test("a controller gets down from Move to the apps that stay, an app's systems a
     const trail = await s.app.execute(async () => {
       const move = document.querySelector(".system-sort button");
       move.focus({ focusVisible: true });
+      // Already moving by controller: the first press of all only shows where the focus starts (spatial.ts).
+      document.documentElement.setAttribute("data-navigating", "");
       const out = [];
       await window.__reach.press("DPadDown");
       out.push(window.__reach.focused());

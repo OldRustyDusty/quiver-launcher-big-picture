@@ -66,7 +66,10 @@ pub struct Kept {
 /// under another name.
 fn parse(name: &str) -> Option<(u64, &str)> {
     let (number, hash) = name.strip_suffix(".zip")?.split_once('-')?;
-    let ok = (1..=16).contains(&number.len()) && number.bytes().all(|b| b.is_ascii_digit()) && hash.len() == 8 && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+    let ok = (1..=16).contains(&number.len())
+        && number.bytes().all(|b| b.is_ascii_digit())
+        && hash.len() == 8
+        && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
     ok.then(|| number.parse().ok()).flatten().map(|n| (n, hash))
 }
 
@@ -125,7 +128,8 @@ fn named(dirs: &[PathBuf]) -> Vec<(u64, String, PathBuf, u64)> {
 
 /// A backup's manifest when it's this app's and is what its name says: read only, or checked file by file (`whole`).
 fn manifest_of(file: &Path, name: &str, id: Option<&str>, whole: bool) -> Option<Manifest> {
-    let manifest = if whole { saves::verify(file)? } else { saves::read_manifest(file).filter(|m| saves::sized_like_saves(m) && saves::set_hash(&m.files) == m.hash)? };
+    let manifest =
+        if whole { saves::verify(file)? } else { saves::read_manifest(file).filter(|m| saves::sized_like_saves(m) && saves::set_hash(&m.files) == m.hash)? };
     let (_, hash) = parse(name)?;
     (id.is_none_or(|id| manifest.app == id) && manifest.hash.starts_with(hash)).then_some(manifest)
 }
@@ -206,7 +210,12 @@ fn sweep(dir: &Path) {
     for entry in fs::read_dir(dir).into_iter().flatten().flatten().take(MAX_LOOKED) {
         let name = entry.file_name().to_string_lossy().into_owned();
         let ours = name.strip_prefix('~').and_then(|n| n.strip_suffix(".tmp")).is_some_and(|n| parse(n).is_some());
-        let old = entry.metadata().ok().and_then(|m| m.modified().ok()).and_then(|at| SystemTime::now().duration_since(at).ok()).is_some_and(|age| age > Duration::from_secs(3600));
+        let old = entry
+            .metadata()
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|at| SystemTime::now().duration_since(at).ok())
+            .is_some_and(|age| age > Duration::from_secs(3600));
         if ours && old {
             let _ = fs::remove_file(entry.path());
         }
@@ -271,14 +280,17 @@ pub fn summary(folder: &Path) -> Vec<AppKept> {
     let mut out: Vec<AppKept> = vec![];
     for (dir_name, dir) in dirs_in(folder) {
         // Which app a folder is for is what its newest backup says, when the folder's name agrees.
-        let id = named(std::slice::from_ref(&dir)).into_iter().take(MAX_READ).find_map(|(_, name, file, _)| manifest_of(&file, &name, None, false).map(|m| m.app).filter(|app| dir_of(&dir_name, &saves::store_name(app))));
+        let id = named(std::slice::from_ref(&dir))
+            .into_iter()
+            .take(MAX_READ)
+            .find_map(|(_, name, file, _)| manifest_of(&file, &name, None, false).map(|m| m.app).filter(|app| dir_of(&dir_name, &saves::store_name(app))));
         let Some(id) = id.filter(|id| !out.iter().any(|app| &app.id == id)) else { continue };
         let copies = list(folder, &id, false);
         let Some(newest) = copies.first().cloned() else { continue };
         let label = dir_name.strip_suffix(')').and_then(|n| n.rsplit_once(" (")).map_or(dir_name.as_str(), |(label, _)| label).to_string();
         out.push(AppKept { id, label, copies: copies.len(), size: copies.iter().map(|c| c.size).sum(), newest });
     }
-    out.sort_by(|a, b| b.newest.number.cmp(&a.newest.number));
+    out.sort_by_key(|app| std::cmp::Reverse(app.newest.number));
     out
 }
 
@@ -316,12 +328,22 @@ mod tests {
         /// Plays: the saves change, are backed up, and the backup goes in the sync folder.
         fn play(&self, text: &str, folder: &Path) -> Kept {
             self.save(text);
-            let made = saves::backup(&self.store, &self.places(), &self.roots, &[], &Stamp { app: "game", version: Some("1.0"), reason: "played", os: "linux" }).unwrap().unwrap();
+            let made =
+                saves::backup(&self.store, &self.places(), &self.roots, &[], &Stamp { app: "game", version: Some("1.0"), reason: "played", os: "linux" })
+                    .unwrap()
+                    .unwrap();
             put(folder, "game", "The Game: Recompiled!", &self.store.join(&made.name)).unwrap()
         }
         fn restore(&self, name: &str) -> Result<usize, String> {
             let known = self.places();
-            saves::restore(&self.store, name, &self.roots, &[], &Stamp { app: "game", version: None, reason: "restore", os: "linux" }, &Trust { known: &known, ..Default::default() })
+            saves::restore(
+                &self.store,
+                name,
+                &self.roots,
+                &[],
+                &Stamp { app: "game", version: None, reason: "restore", os: "linux" },
+                &Trust { known: &known, ..Default::default() },
+            )
         }
     }
 
@@ -396,7 +418,8 @@ mod tests {
         assert!(seen.iter().all(|c| c.hash != first.hash));
         // Going back to earlier saves makes them the newest, once.
         pc.save("4");
-        let made = saves::backup(&pc.store, &pc.places(), &pc.roots, &[], &Stamp { app: "game", version: None, reason: "manual", os: "linux" }).unwrap().unwrap();
+        let made =
+            saves::backup(&pc.store, &pc.places(), &pc.roots, &[], &Stamp { app: "game", version: None, reason: "manual", os: "linux" }).unwrap().unwrap();
         put(shared.path(), "game", "Game", &pc.store.join(&made.name)).unwrap();
         let seen = scan(shared.path(), "game", false);
         assert_eq!(seen[0].hash, made.hash);
@@ -475,7 +498,9 @@ mod tests {
 
         // Another app's backup, dropped in this app's folder.
         other.save("other app");
-        let made = saves::backup(&other.store, &other.places(), &other.roots, &[], &Stamp { app: "other", version: None, reason: "played", os: "linux" }).unwrap().unwrap();
+        let made = saves::backup(&other.store, &other.places(), &other.roots, &[], &Stamp { app: "other", version: None, reason: "played", os: "linux" })
+            .unwrap()
+            .unwrap();
         let planted = format!("{}-{}.zip", real.number + 10, &made.hash[..8]);
         fs::copy(other.store.join(&made.name), dir.join(&planted)).unwrap();
         // This app's, under a name that says other saves.
@@ -501,7 +526,15 @@ mod tests {
         // Made for this app by someone else with the folder, naming a place this computer doesn't keep its saves in.
         fs::create_dir_all(stranger.roots.app.join("bin")).unwrap();
         fs::write(stranger.roots.app.join("bin/settings.cfg"), "theirs").unwrap();
-        let made = saves::backup(&stranger.store, &["app/bin".to_string()], &stranger.roots, &[], &Stamp { app: "game", version: None, reason: "played", os: "linux" }).unwrap().unwrap();
+        let made = saves::backup(
+            &stranger.store,
+            &["app/bin".to_string()],
+            &stranger.roots,
+            &[],
+            &Stamp { app: "game", version: None, reason: "played", os: "linux" },
+        )
+        .unwrap()
+        .unwrap();
         let planted = put(shared.path(), "game", "Game", &stranger.store.join(&made.name)).unwrap();
 
         // It adds up, so it's listed and can be taken in as a backup; putting it in place is refused.
@@ -561,9 +594,41 @@ mod tests {
         let (pc, shared) = (computer(), folder());
         let gone = shared.path().join("unplugged");
         pc.save("1");
-        let made = saves::backup(&pc.store, &pc.places(), &pc.roots, &[], &Stamp { app: "game", version: None, reason: "played", os: "linux" }).unwrap().unwrap();
+        let made =
+            saves::backup(&pc.store, &pc.places(), &pc.roots, &[], &Stamp { app: "game", version: None, reason: "played", os: "linux" }).unwrap().unwrap();
         assert_eq!(put(&gone, "game", "Game", &pc.store.join(&made.name)).unwrap_err(), GONE);
         assert!(list(&gone, "game", true).is_empty());
         assert_eq!(take(&gone, "game", "1-0a1b2c3d.zip", &pc.store).unwrap_err(), GONE);
+    }
+
+    #[test]
+    fn monotonic_numbering_and_corrupt_file_resilience() {
+        let (pc_a, pc_b, shared) = (computer(), computer(), folder());
+        choose(shared.path(), pc_a.store.as_path()).unwrap();
+        for step in 1..=6 {
+            let body = format!("progress-{step}");
+            if step % 2 == 1 {
+                pc_a.play(&body, shared.path());
+            } else {
+                pc_b.play(&body, shared.path());
+            }
+        }
+        // Inject a corrupt zip with a future number and a random junk file beside valid backups.
+        let app_dir = shared.path().join("The Game Recompiled (game)");
+        fs::write(app_dir.join("9999999999999-deadbeef.zip"), b"not-a-valid-zip").unwrap();
+        fs::write(app_dir.join("desktop.ini"), b"ignored").unwrap();
+
+        let copies = list(shared.path(), "game", true);
+        // Retention caps at KEEP (5), keeps strictly descending Lamport numbers, and ignores the corrupt file.
+        assert_eq!(copies.len(), KEEP);
+        let nums: Vec<u64> = copies.iter().map(|c| c.number).collect();
+        assert!(nums.windows(2).all(|w| w[0] > w[1]), "expected strictly descending numbers, got {nums:?}");
+        // Another write after the corrupt future-numbered file stays strictly monotonic over valid backups
+        // without letting the corrupt filename poison the Lamport clock.
+        pc_a.play("progress-7", shared.path());
+        let after = list(shared.path(), "game", true);
+        assert_eq!(after.len(), KEEP);
+        assert!(after[0].number > nums[0]);
+        assert!(after[0].number < 9_999_999_999_999);
     }
 }

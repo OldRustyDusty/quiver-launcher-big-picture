@@ -5,7 +5,7 @@
  * system. Signed in only, so the site can hold each account to a rate.
  */
 import { useEffect, useRef, useState } from "react";
-import { CircleCheck, Flag } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { MessageDescriptor } from "@lingui/core";

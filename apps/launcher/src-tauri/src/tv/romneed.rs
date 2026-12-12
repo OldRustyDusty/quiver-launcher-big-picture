@@ -21,14 +21,11 @@ pub struct RomNeed {
 }
 
 /// Files a ROM or disc image comes as.
-const EXTENSIONS: [&str; 22] = [
-    "z64", "n64", "v64", "nes", "sfc", "smc", "gb", "gbc", "gba", "nds", "3ds", "iso", "bin", "cue", "chd", "cso", "img", "gcm", "rvz", "wad",
-    "xex", "xci",
-];
+const EXTENSIONS: [&str; 22] =
+    ["z64", "n64", "v64", "nes", "sfc", "smc", "gb", "gbc", "gba", "nds", "3ds", "iso", "bin", "cue", "chd", "cso", "img", "gcm", "rvz", "wad", "xex", "xci"];
 /// Words that, beside "ROM", say it wasn't found.
-const MISSING: [&str; 13] = [
-    "no ", "not found", "missing", "couldn't", "could not", "cannot", "can't", "failed", "unable", "tried", "invalid", "not exist", "doesn't exist",
-];
+const MISSING: [&str; 13] =
+    ["no ", "not found", "missing", "couldn't", "could not", "cannot", "can't", "failed", "unable", "tried", "invalid", "not exist", "doesn't exist"];
 
 /// What the game's output says it needs; None when it doesn't talk about a missing ROM.
 pub fn from_output(output: &str, dir: &Path) -> Option<RomNeed> {
@@ -77,9 +74,7 @@ fn has_word(text: &str, word: &str) -> bool {
 fn rom_file(line: &str) -> Option<String> {
     line.split(|c: char| !(c.is_alphanumeric() || "._-".contains(c)))
         .map(|t| t.trim_matches('.'))
-        .find(|t| {
-            t.rsplit_once('.').is_some_and(|(stem, ext)| !stem.is_empty() && EXTENSIONS.contains(&ext.to_lowercase().as_str()))
-        })
+        .find(|t| t.rsplit_once('.').is_some_and(|(stem, ext)| !stem.is_empty() && EXTENSIONS.contains(&ext.to_lowercase().as_str())))
         .map(str::to_owned)
 }
 

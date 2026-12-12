@@ -114,10 +114,10 @@ describe("theme images", () => {
     );
     const imgs = container.querySelectorAll("img");
     expect(imgs).toHaveLength(1);
-    expect(imgs[0].getAttribute("src")).toBe(
+    expect(imgs[0]?.getAttribute("src")).toBe(
       "https://raw.githubusercontent.com/o/r/HEAD/docs/poweredbylus.darkmode.png",
     );
-    expect(imgs[0].getAttribute("alt")).toBe("Powered by libultraship");
+    expect(imgs[0]?.getAttribute("alt")).toBe("Powered by libultraship");
   });
 });
 

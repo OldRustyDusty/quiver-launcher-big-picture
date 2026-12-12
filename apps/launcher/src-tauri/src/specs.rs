@@ -41,7 +41,8 @@ fn pick_gpu(names: Vec<String>) -> Option<String> {
         if lower.contains("microsoft") || lower.contains("basic display") || lower.contains("remote display") || lower.contains("virtual") {
             return None;
         }
-        let separate = lower.contains("nvidia") || lower.contains("geforce") || lower.contains("radeon rx") || lower.contains("radeon pro") || lower.contains("intel arc");
+        let separate =
+            lower.contains("nvidia") || lower.contains("geforce") || lower.contains("radeon rx") || lower.contains("radeon pro") || lower.contains("intel arc");
         Some(if separate { 2 } else { 1 })
     };
     names.into_iter().map(|n| tidy(&n)).filter(|n| !n.is_empty()).filter_map(|n| score(&n).map(|s| (s, n))).max_by_key(|(s, _)| *s).map(|(_, n)| n)
@@ -90,7 +91,15 @@ fn present_display_drivers() -> Vec<String> {
         while SetupDiEnumDeviceInfo(list, index, &mut device) != 0 {
             index += 1;
             let mut name = [0u16; 128];
-            let read = SetupDiGetDeviceRegistryPropertyW(list, &device, SPDRP_DRIVER, std::ptr::null_mut(), name.as_mut_ptr().cast(), std::mem::size_of_val(&name) as u32, std::ptr::null_mut());
+            let read = SetupDiGetDeviceRegistryPropertyW(
+                list,
+                &device,
+                SPDRP_DRIVER,
+                std::ptr::null_mut(),
+                name.as_mut_ptr().cast(),
+                std::mem::size_of_val(&name) as u32,
+                std::ptr::null_mut(),
+            );
             if read != 0 {
                 drivers.push(String::from_utf16_lossy(&name).trim_end_matches('\0').to_string());
             }

@@ -17,10 +17,11 @@ test("the catalog, its filters, and Sign in, which B closes", async () => {
   assert.equal(await open(".account-sign-in"), "dialog: Sign in");
   await everything("Sign in");
   assert.equal(await back(), "main");
-  // Along the top bar: Right through each of its controls in turn, Left back, never into the page under it.
-  const inBar = () => app.execute(() => [...document.querySelectorAll(".topbar button:not(.brand)")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.innerText.replace(/\s+/g, " ").trim()));
+  // Along the top bar: Right through each of its controls in turn, Left back, never into the page under it. Not its
+  // pages, which a controller goes between by the shoulder buttons (spatial.ts).
+  const inBar = () => app.execute(() => [...document.querySelectorAll(".topbar button:not(.brand, [data-pad-look] > nav button, [data-pad-look] > .page-button)")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.innerText.replace(/\s+/g, " ").trim()));
   const bar = await inBar();
-  await app.execute(() => document.querySelector(".topbar button:not(.brand)").focus());
+  await app.execute(() => document.querySelector(".topbar button:not(.brand, [data-pad-look] > nav button, [data-pad-look] > .page-button)").focus());
   const along = [(await reach.focused(app)).match(/"(.*)"/)[1]];
   for (let i = 1; i < bar.length; i++) await reach.press(app, "DPadRight"), along.push((await reach.focused(app)).match(/"(.*)"/)[1]);
   assert.deepEqual(along, bar, "Right goes along the top bar");
@@ -117,7 +118,7 @@ test("moving by a controller, nothing on a card eases, and a shelf glides along 
   const easing = () =>
     app.execute(() => {
       // Without reach.js's sheet that stills everything for the other tests, which would hide what this looks for.
-      const still = [...document.querySelectorAll("style")].find((s) => s.textContent.includes("transition: none !important"));
+      const still = document.querySelector("style[data-reach-still]");
       if (still) still.disabled = true;
       const found = [];
       for (const el of document.querySelectorAll(".entry-card, .entry-card *")) {
@@ -173,8 +174,8 @@ test("in Steam's desktop layout, where X isn't Quiver's, a catalog card offers i
   await open("button", { text: "Discover" });
   const CARD = page.locator('article[data-slug="tampered-port"]').first();
   await CARD.locator(".card-open").focus();
-  const hints = () => app.execute(() => [...document.querySelectorAll(".pad-hints > span")].map((h) => h.innerText.replace(/\s+/g, " ").trim()).join(", "));
-  await s.until(async () => (await hints()).startsWith("A Open, Y Menu"));
+  const hints = () => app.execute(() => [...document.querySelectorAll(".pad-hints > span:not([data-minor])")].map((h) => h.innerText.replace(/\s+/g, " ").trim()).join(", "));
+  await s.until(async () => (await hints()).startsWith("A Open, Y More options"));
   assert.doesNotMatch(await hints(), /\bX\b/);
   assert.equal(await CARD.locator("[data-pad-glyph]").count(), 0);
 });

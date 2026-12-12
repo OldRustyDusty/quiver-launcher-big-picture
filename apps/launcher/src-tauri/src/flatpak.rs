@@ -12,11 +12,7 @@ const MISSING: &str = "This app comes as a Flatpak, and Flatpak isn't installed 
 /// A Flatpak bundle in an installed app's folder (or a folder inside it).
 pub fn bundle_in(dir: &Path) -> Option<PathBuf> {
     let found = |dir: &Path| {
-        std::fs::read_dir(dir)
-            .ok()?
-            .flatten()
-            .map(|e| e.path())
-            .find(|p| p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("flatpak")))
+        std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).find(|p| p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("flatpak")))
     };
     found(dir).or_else(|| std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).filter(|p| p.is_dir()).find_map(|d| found(&d)))
 }
@@ -31,7 +27,10 @@ pub fn app_id(bundle: &[u8]) -> Option<String> {
         let id = &bundle[start..start + len];
         let arch = &bundle[(start + len).min(bundle.len())..];
         // A ref goes on with its architecture; an id has at least two dots.
-        if id.iter().filter(|&&b| b == b'.').count() >= 2 && arch.first() == Some(&b'/') && (arch[1..].starts_with(b"x86_64/") || arch[1..].starts_with(b"aarch64/")) {
+        if id.iter().filter(|&&b| b == b'.').count() >= 2
+            && arch.first() == Some(&b'/')
+            && (arch[1..].starts_with(b"x86_64/") || arch[1..].starts_with(b"aarch64/"))
+        {
             return String::from_utf8(id.to_vec()).ok();
         }
         at = start;
@@ -46,7 +45,8 @@ fn id_char(b: u8) -> bool {
 /// Whether it reads as an app id (`com.example.Game`), and so never as one of
 /// flatpak's options (`--all`).
 fn is_app_id(id: &str) -> bool {
-    id.split('.').count() >= 3 && id.split('.').all(|part| part.bytes().next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_') && part.bytes().all(id_char))
+    id.split('.').count() >= 3
+        && id.split('.').all(|part| part.bytes().next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_') && part.bytes().all(id_char))
 }
 
 fn flatpak() -> Command {

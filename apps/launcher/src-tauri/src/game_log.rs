@@ -143,14 +143,21 @@ pub fn failure(ended: &crate::session::Ended, id: Option<String>, folder: &str, 
 /// A game that closed with an exit code its own setup file explains (port_setup.rs): its message, shown as the
 /// game's words with no report to send; or nothing, for a code it says is a normal close. None when the file says
 /// nothing of it, and for a game the player closed from the controller.
-pub fn explained(ended: &crate::session::Ended, id: Option<String>, folder: &str, said: impl FnOnce(i32) -> Option<crate::port_setup::Exit>) -> Option<Option<Failure>> {
+pub fn explained(
+    ended: &crate::session::Ended,
+    id: Option<String>,
+    folder: &str,
+    said: impl FnOnce(i32) -> Option<crate::port_setup::Exit>,
+) -> Option<Option<Failure>> {
     if ended.closed_here {
         return None;
     }
     let code = ended.status?.code()?;
     Some(match said(code)? {
         crate::port_setup::Exit::Ok => None,
-        crate::port_setup::Exit::Message(text) => Some(Failure { id, folder: folder.to_string(), kind: "message", code: Some(code), what: None, line: Some(text), rom: None }),
+        crate::port_setup::Exit::Message(text) => {
+            Some(Failure { id, folder: folder.to_string(), kind: "message", code: Some(code), what: None, line: Some(text), rom: None })
+        }
     })
 }
 
@@ -226,8 +233,21 @@ fn tail(path: &Path, max: u64) -> String {
 /// The last line that says what went wrong, else the last line; colour codes removed.
 fn telling_line(output: &str) -> Option<String> {
     const TELLING: [&str; 15] = [
-        "error", "fail", "usage", "not found", "missing", "cannot", "can't", "couldn't", "unable", "denied", "invalid", "no such", "exception",
-        "panicked", "fatal",
+        "error",
+        "fail",
+        "usage",
+        "not found",
+        "missing",
+        "cannot",
+        "can't",
+        "couldn't",
+        "unable",
+        "denied",
+        "invalid",
+        "no such",
+        "exception",
+        "panicked",
+        "fatal",
     ];
     let lines: Vec<String> = output.lines().map(plain).filter(|l| !l.is_empty()).collect();
     let line = lines.iter().rev().find(|l| TELLING.iter().any(|w| l.to_lowercase().contains(w))).or(lines.last())?;
@@ -304,12 +324,25 @@ mod tests {
         let data = tempfile::tempdir().unwrap();
         let log = GameLog::new(data.path(), "entry_test-port", true);
         // The game's own output, as its process would write it.
-        let mut game = std::process::Command::new("sh").args(["-c", "echo Loading; echo 'usage: port ROM' >&2; exit 2"]).stdout(log.stdio()).stderr(log.stdio()).spawn().unwrap();
+        let mut game = std::process::Command::new("sh")
+            .args(["-c", "echo Loading; echo 'usage: port ROM' >&2; exit 2"])
+            .stdout(log.stdio())
+            .stderr(log.stdio())
+            .spawn()
+            .unwrap();
         let status = game.wait().unwrap();
         let ended = |closed_here| Ended { seconds: Some(1), status: Some(status), early: true, closed_here };
         assert_eq!(
             failure(&ended(false), Some("app".into()), "Test Port", &log),
-            Some(Failure { id: Some("app".into()), folder: "Test Port".into(), kind: "early", code: Some(2), what: None, line: Some("usage: port ROM".into()), rom: None })
+            Some(Failure {
+                id: Some("app".into()),
+                folder: "Test Port".into(),
+                kind: "early",
+                code: Some(2),
+                what: None,
+                line: Some("usage: port ROM".into()),
+                rom: None
+            })
         );
         assert_eq!(failure(&ended(true), None, "Test Port", &log), None);
         let quit = Ended { seconds: Some(40), status: Some(ExitStatus::from_raw(0)), early: false, closed_here: false };
@@ -330,7 +363,15 @@ mod tests {
         };
         assert_eq!(
             explained(&ended(3, false), Some("app".into()), "Port", said),
-            Some(Some(Failure { id: Some("app".into()), folder: "Port".into(), kind: "message", code: Some(3), what: None, line: Some("Put your ROM in the game's folder.".into()), rom: None }))
+            Some(Some(Failure {
+                id: Some("app".into()),
+                folder: "Port".into(),
+                kind: "message",
+                code: Some(3),
+                what: None,
+                line: Some("Put your ROM in the game's folder.".into()),
+                rom: None
+            }))
         );
         assert_eq!(explained(&ended(4, false), None, "Port", said), Some(None));
         assert_eq!(explained(&ended(2, false), None, "Port", said), None);

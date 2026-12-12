@@ -38,7 +38,7 @@ export function GameCopiesNotice({ onOpen }: { onOpen: () => void }) {
 }
 
 /** `inSetup`: in the first start's setup, which says what it's for itself. */
-export function GameCopySettings({ inSetup = false }: { inSetup?: boolean }) {
+export function GameCopySettings({ inSetup: _inSetup = false }: { inSetup?: boolean }) {
   const { settings, setSettings, consoles } = useLauncher();
   const folders = settings.copyFolders ?? {};
   const [adding, setAdding] = useState("");

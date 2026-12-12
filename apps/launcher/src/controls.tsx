@@ -1,9 +1,14 @@
 /** Settings: the controllers connected now, and keyboard and controller bindings. */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpToLine, Check, ChevronLeft, ChevronRight, ChevronsDown, ChevronsUp, Ellipsis, Gamepad2, Keyboard, Play, Redo2, SkipBack, SkipForward, Undo2, Zap } from "lucide-react";
+import { PadGlyph } from "./pad-glyph";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { usePadLabels, usePads } from "./pad-hints";
 import { useLauncher } from "./store";
+import { OptionText } from "./settings-heading";
+import { Field } from "@quiverlauncher/ui/controls";
+import { useLibraryView } from "./library-view";
 import { ACTIONS, ACTION_NAMES, DEFAULT_KEYS, DEFAULT_PAD, assign, captureNext, confirmBackSwapped, label, swapConfirmBack, withDefaults, type Action } from "./spatial";
 
 /**
@@ -19,6 +24,7 @@ export const CLOSE_COMBOS = [
 
 export function ControlSettings() {
   const { settings, setSettings, config } = useLauncher();
+  const { view, set } = useLibraryView();
   const pads = usePads();
   // A controller's buttons as the one used last labels them (✕ ○ on a PlayStation pad).
   const labels = usePadLabels();
@@ -27,7 +33,7 @@ export function ControlSettings() {
   const south = label("pad", "South", labels);
   const east = label("pad", "East", labels);
   return (
-    <section className="controls" aria-label={t`Controllers`}>
+    <>
       {pads.length ? (
         <ol className="pads">
           {pads.map((name, i) => (
@@ -41,35 +47,76 @@ export function ControlSettings() {
       )}
       <label className="toggle">
         <input type="checkbox" checked={!settings.padOff} onChange={(e) => setSettings({ ...settings, padOff: !e.target.checked })} />
-        <Trans>Use controllers to move around Quiver</Trans>
+        <OptionText name={<Trans comment="Setting in Settings → Controllers → Controller">Use controllers</Trans>} description={<Trans>Use controllers to move around Quiver</Trans>} />
       </label>
-      <label className="toggle">
+      {/* The library's Simple layout with a controller: never, as soon as one connects, or once one is pressed (library-view.tsx). */}
+      <div className="view-options home-choice settings-dependent">
+        <div className="view-choice">
+          <span className="view-label">
+            <Trans comment="Setting: the library's Simple layout with a controller">Controller activates Simple mode</Trans>
+          </span>
+          <div className="segmented" role="group" aria-label={t({ message: "Controller activates Simple mode", comment: "Setting: the library's Simple layout with a controller" })}>
+            {(
+              [
+                ["off", t({ message: "Off", comment: "Controller activates Simple mode: never" })],
+                ["connection", t({ message: "Connection", comment: "Controller activates Simple mode: as soon as a controller is connected" })],
+                ["input", t({ message: "Input", comment: "Controller activates Simple mode: once a connected controller is pressed" })],
+              ] as const
+            ).map(([v, says]) => (
+              <button key={v} type="button" aria-pressed={view.rowOnPad === v} disabled={settings.padOff} onClick={() => set({ rowOnPad: v })}>
+                {says}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <label className="toggle settings-dependent">
         <input
           type="checkbox"
           checked={!settings.padHintsOff}
           disabled={settings.padOff}
           onChange={(e) => setSettings({ ...settings, padHintsOff: !e.target.checked })}
         />
-        <Trans>Show what the buttons do along the bottom while a controller is connected</Trans>
+        <OptionText name={<Trans comment="Setting in Settings → Controllers → Controller: what the buttons do, along the bottom">Button hints</Trans>} description={<Trans>Show what the buttons do along the bottom while a controller is connected</Trans>} />
       </label>
-      <label className="toggle">
+      {/* As the controller used last names its buttons, or drawn by their places, the same for every controller (pad-glyph.tsx). */}
+      <div className="view-options home-choice settings-dependent">
+        <div className="view-choice">
+          <span className="view-label">
+            <Trans comment="Setting: how the controller's buttons are shown in the hints and prompts">Button prompts</Trans>
+          </span>
+          <div className="segmented" role="group" aria-label={t({ message: "Button prompts", comment: "Setting: how the controller's buttons are shown in the hints and prompts" })}>
+            {(
+              [
+                [undefined, t({ message: "Controller-specific", comment: "Button prompts: as the controller names its buttons, like A and B or ✕ and ○" })],
+                ["generic", t({ message: "Generic", comment: "Button prompts: drawn by the buttons' places, the same for every controller" })],
+              ] as const
+            ).map(([v, says]) => (
+              <button key={says} type="button" aria-pressed={settings.padPrompts === v} disabled={settings.padOff} onClick={() => setSettings({ ...settings, padPrompts: v })}>
+                {says}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <label className="toggle settings-dependent">
         <input
           type="checkbox"
           checked={confirmBackSwapped(bindings.pad)}
           disabled={settings.padOff}
           onChange={() => setSettings({ ...settings, pad: swapConfirmBack(bindings.pad) })}
         />
-        <Trans comment="south and east are a controller's buttons as it labels them, like A and B or ✕ and ○">
-          Swap {south} and {east}: Confirm on {east}, Back on {south}
-        </Trans>
+        <OptionText
+          name={<Trans comment="Setting: south and east are a controller's buttons as it labels them, like A and B or ✕ and ○">Swap {south} and {east}</Trans>}
+          description={<Trans comment="Under the Swap setting: south and east are a controller's buttons as it labels them, like A and B or ✕ and ○">Confirm on {east}, Back on {south}.</Trans>}
+        />
       </label>
       {/* Heard while a game runs in front of Quiver, which otherwise lets go of the controllers (gamepad.rs). */}
       <label className="toggle">
         <input type="checkbox" checked={!settings.closeComboOff} onChange={(e) => setSettings({ ...settings, closeComboOff: !e.target.checked })} />
-        <Trans>Close a game by holding buttons together for a second, for games with no way to quit</Trans>
+        <OptionText name={<Trans comment="Setting in Settings → Controllers → Controller: holding buttons closes the game">Close games with buttons</Trans>} description={<Trans>Close a game by holding buttons together for a second, for games with no way to quit</Trans>} />
       </label>
-      <label className="close-combo">
-        <Trans>Buttons that close a game</Trans>
+      <Field className="settings-dependent" label={<Trans>Buttons that close a game</Trans>}>
         <select
           disabled={settings.closeComboOff}
           value={closeCombo.join("+")}
@@ -81,18 +128,40 @@ export function ControlSettings() {
             </option>
           ))}
         </select>
-      </label>
+      </Field>
       {config.os === "linux" && (
         <label className="toggle">
           <input type="checkbox" checked={Boolean(settings.selectPointer)} onChange={(e) => setSettings({ ...settings, selectPointer: e.target.checked || undefined })} />
-          <Trans>While a game runs, hold Select for a mouse pointer: the right stick moves it, RT clicks, LT right-clicks, the left stick scrolls</Trans>
+          <OptionText
+            name={<Trans comment="Setting in Settings → Controllers → Controller, Linux only">Mouse pointer with Select</Trans>}
+            description={<Trans>While a game runs, hold Select for a mouse pointer: the right stick moves it, RT clicks, LT right-clicks, the left stick scrolls</Trans>}
+          />
         </label>
       )}
-    </section>
+    </>
   );
 }
 
 /** Settings → Controllers → Bindings: the key and the controller button for each action, picked by pressing them. */
+const ACTION_ICONS: Record<Action, ReactNode> = {
+  confirm: <Check size={14} />,
+  back: <Undo2 size={14} />,
+  forward: <Redo2 size={14} />,
+  options: <Ellipsis size={14} />,
+  quick: <Play size={14} />,
+  top: <ArrowUpToLine size={14} />,
+  up: <ArrowUp size={14} />,
+  down: <ArrowDown size={14} />,
+  left: <ArrowLeft size={14} />,
+  right: <ArrowRight size={14} />,
+  scrollUp: <ChevronsUp size={14} />,
+  scrollDown: <ChevronsDown size={14} />,
+  prevTab: <ChevronLeft size={14} />,
+  nextTab: <ChevronRight size={14} />,
+  prevLetter: <SkipBack size={14} />,
+  nextLetter: <SkipForward size={14} />,
+};
+
 export function BindingSettings() {
   const { settings, setSettings } = useLauncher();
   const labels = usePadLabels();
@@ -114,7 +183,20 @@ export function BindingSettings() {
         disabled={Boolean(listening) && !now}
         onClick={() => rebind(action, kind)}
       >
-        {now ? (kind === "keys" ? t`Press a key…` : t`Press a button…`) : bindings[kind][action].map((b) => label(kind, b, labels)).join(" / ") || "—"}
+        {now
+          ? kind === "keys"
+            ? t`Press a key…`
+            : t`Press a button…`
+          : kind === "pad"
+            ? bindings.pad[action].length
+              ? bindings.pad[action].map((b, i) => (
+                  <span key={b} className="pad-binds">
+                    {i > 0 && <span className="pad-or">/</span>}
+                    <PadGlyph binding={b} labels={labels} generic={settings.padPrompts === "generic"} />
+                  </span>
+                ))
+              : "—"
+            : bindings.keys[action].map((b) => label(kind, b, labels)).join(" / ") || "—"}
       </button>
     );
   };
@@ -127,20 +209,34 @@ export function BindingSettings() {
         <thead>
           <tr>
             <th>
-              <Trans comment="Heading of the bindings table's column of things to do">Action</Trans>
+              <span className="bindings-head">
+                <Zap size={14} aria-hidden="true" />
+                <Trans comment="Heading of the bindings table's column of things to do">Action</Trans>
+              </span>
             </th>
             <th>
-              <Trans>Keyboard and mouse</Trans>
+              <span className="bindings-head">
+                <Keyboard size={14} aria-hidden="true" />
+                <Trans comment="Heading of the bindings table's column of keys and mouse buttons; kept short">Keys & mouse</Trans>
+              </span>
             </th>
             <th>
-              <Trans comment="Heading of the bindings table's column of controller buttons">Controller</Trans>
+              <span className="bindings-head">
+                <Gamepad2 size={14} aria-hidden="true" />
+                <Trans comment="Heading of the bindings table's column of controller buttons">Controller</Trans>
+              </span>
             </th>
           </tr>
         </thead>
         <tbody>
           {ACTIONS.map((action) => (
             <tr key={action}>
-              <td>{ACTION_NAMES[action]}</td>
+              <td>
+                <span className="bindings-action">
+                  <span className="bindings-icon" aria-hidden="true">{ACTION_ICONS[action]}</span>
+                  {ACTION_NAMES[action]}
+                </span>
+              </td>
               <td>{cell(action, "keys")}</td>
               <td>{cell(action, "pad")}</td>
             </tr>

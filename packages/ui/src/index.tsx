@@ -50,7 +50,7 @@ export function PlatformIcons({ os }: { os: readonly string[] }) {
     <span className="platform-icons" role="img" aria-label={label} title={label}>
       {shown.map((id) => {
         const Icon = OS_ICONS[id];
-        return <Icon key={id} aria-hidden />;
+        return Icon ? <Icon key={id} data-os={id} aria-hidden /> : null;
       })}
     </span>
   );
@@ -88,6 +88,8 @@ export function cardSources(url: string, sizes: string): ImageSource[] {
 
 /** A small copy of a card's picture, for a blurred backdrop behind it: no more detail than the blur leaves. */
 export const blurSource = (url: string) => (resizable(url) ? resized(url, 240, 70) : url);
+/** A small, low-resolution copy of a picture, for something shown tiny and moving (the launcher's falling icons). */
+export const tinySource = (url: string, width = 64) => (resizable(url) ? resized(url, width, 60) : url);
 
 /**
  * A wide picture across the window (an app's hero), as the site's pages ask for it, else the picture itself. `sizes`
@@ -162,6 +164,7 @@ export function SourcedImage({
 }) {
   const [index, setIndex] = useState(0);
   const source = sources[index];
+  if (!source) return null;
   return (
     <img
       key={source.src}
@@ -738,7 +741,7 @@ export function EntryCardContent({
             {shows("subtitle") && entry.games.length > 0 && (
               <span className="based-on">
                 <span className="based-on-label">{t({ message: "Based on", comment: "Before the game(s) an app is made from" })}</span>
-                {entry.games.length === 1 ? (
+                {entry.games.length === 1 && entry.games[0] ? (
                   <span className="game-chip">
                     <ScrollingText text={entry.games[0].title} />
                   </span>

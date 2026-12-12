@@ -28,7 +28,7 @@ async function open(state = {}) {
     };
   });
   await own.page.locator('article[data-slug="test-port"]').first().hover();
-  await own.page.locator('article[data-slug="test-port"] .tile-info').first().click();
+  await own.page.locator('article[data-slug="test-port"] .card-open').first().click(); // The card itself opens its page here (Click card's default), with no info button.
   return own;
 }
 

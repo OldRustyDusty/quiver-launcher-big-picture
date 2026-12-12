@@ -98,15 +98,15 @@ pub fn uninstall(dir: &Path) -> Result<(), String> {
         if cfg!(windows) {
             let _ = open::that_detached("ms-settings:appsfeatures");
         }
-        return Err("Quiver doesn't know which Windows program this installed. Uninstall it in Windows Settings, under Apps > Installed apps, then remove it here.".into());
+        return Err(
+            "Quiver doesn't know which Windows program this installed. Uninstall it in Windows Settings, under Apps > Installed apps, then remove it here."
+                .into(),
+        );
     };
     let _turn = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
     let log = dir.join("uninstall.log");
-    let status = Command::new(msiexec())
-        .args(["/x", &code, "/norestart", "/L*V"])
-        .arg(&log)
-        .status()
-        .map_err(|e| format!("Windows Installer couldn't start: {e}"))?;
+    let status =
+        Command::new(msiexec()).args(["/x", &code, "/norestart", "/L*V"]).arg(&log).status().map_err(|e| format!("Windows Installer couldn't start: {e}"))?;
     match status.code().unwrap_or(-1) {
         // Already gone counts too: the player may have uninstalled it in Windows.
         SUCCESS | RESTART_NEEDED | NOT_INSTALLED => Ok(()),
@@ -122,13 +122,15 @@ pub fn installed(dir: &Path) -> bool {
 /// The installed product's code: as recorded, else from the folder's installer logs (3.x kept one per run).
 fn product_code(dir: &Path) -> Option<String> {
     let recorded = std::fs::read_to_string(dir.join(FILE)).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
-    recorded.or_else(|| {
-        let mut logs: Vec<_> = std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("log"))).collect();
-        // Newest name first: 3.x named them by when they ran.
-        logs.sort();
-        logs.iter().rev().find_map(|log| parse_log(&read_log(log)).product_code)
-    })
-    .filter(|code| is_product_code(code))
+    recorded
+        .or_else(|| {
+            let mut logs: Vec<_> =
+                std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("log"))).collect();
+            // Newest name first: 3.x named them by when they ran.
+            logs.sort();
+            logs.iter().rev().find_map(|log| parse_log(&read_log(log)).product_code)
+        })
+        .filter(|code| is_product_code(code))
 }
 
 /// Whether it reads as a product's code, `{8-4-4-4-12 hex digits}`, and so

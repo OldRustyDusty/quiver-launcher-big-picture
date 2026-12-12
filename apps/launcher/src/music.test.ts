@@ -52,7 +52,8 @@ test("the music loops at the player's volume while the launcher is in front, and
   expect(audio().volume).toBeCloseTo(0.5);
   const playing = audio();
   setMusic({});
-  expect(playing.paused).toBe(true);
+  // It fades out first, then stops.
+  await vi.waitFor(() => expect(playing.paused).toBe(true), { timeout: 3000 });
 });
 
 test("it fades out as a game starts, and back in once the player comes back from it", async () => {

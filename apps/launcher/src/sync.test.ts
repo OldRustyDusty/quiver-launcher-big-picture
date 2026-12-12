@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { LibraryItem } from "./store";
-import { applyServer, applyServerCollections, changesFrom, inCollection, joinAccount, movedKey, reordered, withoutApp, type Collection, type ServerItem } from "./sync";
+import { applyServer, applyServerCollections, changesFrom, hasFilters, inCollection, joinAccount, matches, movedKey, reordered, syncableCustom, withoutApp, type Collection, type ServerItem } from "./sync";
 
 const item = (id: string, extra: Partial<LibraryItem> = {}): LibraryItem => ({ id, slug: id, addedAt: 1, ...extra });
 const server = (key: string, extra: Partial<ServerItem> = {}): ServerItem => ({
@@ -190,4 +190,70 @@ test("reordering numbers the playlists and marks only the moved ones to save", (
   expect(reordered([a, b, c], ["c", "a", "b"], "me").map((x) => [x.order, x.pending])).toEqual([[1, true], [2, true], [0, true]]);
   // Signed out: nothing to save.
   expect(reordered([list("x", 0), list("y", 1)], ["y", "x"]).map((x) => x.pending)).toEqual([undefined, undefined]);
+  // A removed playlist whose key is still passed in `keys` stays untouched, as does an active playlist omitted from `keys`.
+  const goneInKeys = list("gone", 0, { removed: true, account: "me" });
+  const omitted = list("omitted", 0, { account: "me" });
+  const [nGoneInKeys, nOmitted] = reordered([goneInKeys, omitted], ["a", "gone"], "me");
+  expect(nGoneInKeys).toBe(goneInKeys);
+  expect(nOmitted).toBe(omitted);
+});
+
+test("mutation-hardened sync invariants: pending tags, custom hosts, removal/custom changes, AI & single filters", () => {
+  // Pending tag edits are not overwritten by server tags.
+  const local = [item("t", { account: "me", overrides: { tags: ["mine"] }, pending: { tags: true } })];
+  const merged = applyServer(local, [server("t", { tags: ["remote"] })], "me");
+  expect(merged[0]?.overrides?.tags).toEqual(["mine"]);
+
+  // Only github.com and gitlab.com without a custom self-hosted host are syncable.
+  expect(syncableCustom({ provider: "github" })).toBe(true);
+  expect(syncableCustom({ provider: "gitlab" })).toBe(true);
+  expect(syncableCustom({ provider: "github", host: "git.internal" })).toBe(false);
+  expect(syncableCustom({ provider: "gitlab", host: "git.internal" })).toBe(false);
+  expect(syncableCustom({ provider: "gitea" })).toBe(false);
+  expect(syncableCustom({ provider: "bitbucket" })).toBe(false);
+
+  // Pending removals emit `removed: true` and pending custom adds emit `add: true` with the custom descriptor.
+  const custom = { provider: "github" as const, repository: "me/port", name: "Port" };
+  expect(
+    changesFrom(
+      [
+        item("del", { account: "me", removed: true, pending: { removed: true } }),
+        item("github:me/port", { account: "me", custom, pending: { added: true } }),
+        item("gitea:me/port", { account: "me", custom: { provider: "gitea", repository: "me/port", name: "Skip" }, pending: { added: true } }),
+      ],
+      "me",
+    ),
+  ).toEqual([
+    { key: "del", removed: true },
+    { key: "github:me/port", add: true, custom },
+  ]);
+
+  // hasFilters recognizes every single filter criterion on its own.
+  const empty = { tags: [], consoles: [] };
+  expect(hasFilters(empty)).toBe(false);
+  expect(hasFilters({ ...empty, tags: ["coop"] })).toBe(true);
+  expect(hasFilters({ ...empty, consoles: ["n64"] })).toBe(true);
+  expect(hasFilters({ ...empty, installed: "yes" })).toBe(true);
+  expect(hasFilters({ ...empty, projectTypes: ["port"] })).toBe(true);
+  expect(hasFilters({ ...empty, ai: "no-ai" })).toBe(true);
+  expect(hasFilters({ ...empty, managed: "manual" })).toBe(true);
+  expect(hasFilters({ ...empty, platforms: ["windows"] })).toBe(true);
+  expect(hasFilters({ ...empty, search: "zelda" })).toBe(true);
+
+  // AI filter distinguishes "no-ai" (allows undefined and "none" only) from "no-generated" (allows "assisted" too).
+  const baseApp = { tags: [], consoles: [], installed: false };
+  expect(matches({ ...empty, ai: "no-ai" }, { ...baseApp, aiLevel: undefined })).toBe(true);
+  expect(matches({ ...empty, ai: "no-ai" }, { ...baseApp, aiLevel: "none" })).toBe(true);
+  expect(matches({ ...empty, ai: "no-ai" }, { ...baseApp, aiLevel: "assisted" })).toBe(false);
+  expect(matches({ ...empty, ai: "no-ai" }, { ...baseApp, aiLevel: "generated" })).toBe(false);
+  expect(matches({ ...empty, ai: "no-generated" }, { ...baseApp, aiLevel: "assisted" })).toBe(true);
+  expect(matches({ ...empty, ai: "no-generated" }, { ...baseApp, aiLevel: "generated" })).toBe(false);
+
+  // withoutApp leaves removed and followed playlists untouched even when they reference the app id.
+  const list = (key: string, extra: Partial<Collection> = {}): Collection => ({ key, name: key, tags: [], consoles: [], order: 0, ...extra });
+  const removedList = list("removed", { removed: true, apps: ["app1"] });
+  const followedList = list("followed", { follows: "slug", apps: ["app1"] });
+  const [nRemoved, nFollowed] = withoutApp([removedList, followedList], "app1", "me");
+  expect(nRemoved).toBe(removedList);
+  expect(nFollowed).toBe(followedList);
 });

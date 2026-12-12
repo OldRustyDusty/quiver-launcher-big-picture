@@ -66,10 +66,10 @@ pub async fn choose(
     if own() {
         let picks = app.state::<Picks>();
         let id = picks.1.fetch_add(1, Ordering::Relaxed);
-        picks.0.lock().unwrap().insert(id, tx);
+        picks.0.lock().unwrap_or_else(|e| e.into_inner()).insert(id, tx);
         let ask = Ask { id, folder: want == Want::Folder, title, dir: dir.map(|d| d.to_string_lossy().into()), extensions: filter.map_or(&[], |(_, e)| e) };
         if window.emit("pick", ask).is_err() {
-            picks.0.lock().unwrap().remove(&id);
+            picks.0.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
             return None;
         }
         return rx.await.ok().flatten();
@@ -98,7 +98,7 @@ pub async fn choose(
 /// The page's browser's answer to "pick" `id`: the path chosen, or None for Cancel.
 #[tauri::command]
 pub fn picked(picks: tauri::State<Picks>, id: u64, path: Option<String>) {
-    if let Some(tx) = picks.0.lock().unwrap().remove(&id) {
+    if let Some(tx) = picks.0.lock().unwrap_or_else(|e| e.into_inner()).remove(&id) {
         let _ = tx.send(path.map(PathBuf::from));
     }
 }

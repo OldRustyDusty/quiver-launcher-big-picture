@@ -46,8 +46,10 @@ test("an app removed in Android's settings while Quiver stayed in view offers Ge
   const s = await openPhone({ state: { library: state.library, installs: state.installs } });
   try {
     const { page } = s;
-    // A finger's tap opens a card's page (with a mouse, View options' Clicking a card says what a click does: library-tile.tsx).
-    await page.locator('article[data-slug="test-port"] .card-open').first().tap();
+    // A finger's first tap only lights a card (card-touch.ts); the second opens its page (with a mouse, View options' Clicking a card says what a click does: library-tile.tsx).
+    const card = page.locator('article[data-slug="test-port"] .card-open').first();
+    await card.tap();
+    await card.tap();
     await page.locator(".detail-tabs").waitFor();
     const play = page.locator("main").getByRole("button", { name: "Play", exact: true }).first();
     await play.waitFor();
@@ -110,7 +112,7 @@ for (const [device, theme] of [
     const tap = (name) => page.getByRole("button", { name }).first().click();
     const tab = async (name) => {
       await page.locator(".topbar nav button", { hasText: name }).click();
-      await page.locator("main > div:not(.page-layer):not([hidden])").waitFor();
+      await page.locator("main > div:not(.page-layer, .library-leaving):not([hidden])").waitFor();
     };
 
     test("pinching doesn't zoom", async () => assert.equal(await zoomable(page), false));
@@ -118,7 +120,7 @@ for (const [device, theme] of [
     test("Library", async () => {
       await page.locator("article").first().waitFor();
       await check("01-library");
-      await tap(/^View/);
+      await tap(/^Library look/);
       await check("02-library-view");
       await page.keyboard.press("Escape");
       await page.locator(".library-bar .search").getByRole("button", { name: "Filters" }).click();
@@ -149,6 +151,8 @@ for (const [device, theme] of [
     });
 
     test("a game's card lists its ports", async () => {
+      // The first tap only lights it (card-touch.ts).
+      await page.locator('.library-grid article[data-game="test-port"] .card-open').tap();
       await page.locator('.library-grid article[data-game="test-port"] .card-open').tap();
       await page.locator(".port-panel").waitFor();
       await page.waitForTimeout(400);
@@ -173,6 +177,7 @@ for (const [device, theme] of [
       await tab("Library");
       // From its game's card, its line in the list.
       await page.locator('.library-grid article[data-game="test-port"] .card-open').tap();
+      await page.locator('.library-grid article[data-game="test-port"] .card-open').tap();
       await page.locator(".port-panel .port-open", { hasText: "Test Port" }).click();
       await page.locator(".detail-tabs").waitFor();
       await check("06-app");
@@ -192,7 +197,7 @@ for (const [device, theme] of [
       await check("10-settings");
       const sections = await page.locator(".settings-nav button").allTextContents();
       for (const [i, section] of sections.entries()) {
-        await page.locator(".settings-nav button", { hasText: section }).click();
+        await page.locator(".settings-nav").getByRole("button", { name: section, exact: true }).click();
         await check(`${11 + i}-settings-${section.toLowerCase().replaceAll(" ", "-")}`);
         await page.locator(".page-layer:not([hidden]) .back-link").click();
         await page.locator(".settings-nav").waitFor();

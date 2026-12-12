@@ -31,20 +31,28 @@ test("the player's picture shows behind the library's grid and nowhere else, and
     await p.locator(".library-grid").waitFor();
     assert.equal(await behind.count(), 0, "none until the player chooses one");
 
-    await settingsOpen("Library");
-    const setting = p.locator('section[aria-label="Library background"]');
-    await setting.waitFor();
+    await settingsOpen("UI");
+    // In Library look (folded at first), its Background section (folded too).
+    await p.locator('section[aria-label="Library look"] > h3').click();
+    const setting = p.locator('.view-section[data-section="background"]');
+    await setting.locator(":scope > .view-section-head").click();
+    // Choosing a picture is greyed out until its Picture style is picked.
+    await setting.locator(".segmented button", { hasText: "Picture" }).click();
+    await setting.locator("button", { hasText: "Choose a picture…" }).waitFor();
     await reach.install(a);
-    assert.doesNotMatch(await reach.pressOn(a, 'section[aria-label="Library background"] button', "South", { text: "Choose a picture…" }), /^not reached/);
+    assert.doesNotMatch(await reach.pressOn(a, '.view-section[data-section="background"] button', "South", { text: "Choose a picture…" }), /^not reached/);
     await setting.getByText("wall.png").waitFor();
     const preview = setting.locator(".background-preview img");
     await preview.waitFor();
-    await setting.locator('input[type="range"]').fill("60");
-    await s2.until(() => preview.evaluate((i) => i.style.opacity === "0.6"));
+    // Its Opacity, for whatever's behind the grid: 4 steps, to 100%, shown in the Library look preview.
+    await setting.locator('.level-slider input[type="range"][aria-label="Opacity"]').fill("3");
+    await s2.until(() => p.locator(".look-backdrop").evaluate((b) => b.style.opacity === "1"));
 
     await s2.page.locator(".topbar nav button", { hasText: "Library" }).click();
     await behind.waitFor({ state: "attached" });
+    // The picture at its full strength, 60% (past it a bright one is too strong for the words over it), its layer at the slider's 100%.
     assert.equal(await behind.evaluate((i) => i.style.opacity), "0.6");
+    assert.equal(await behind.evaluate((i) => i.parentElement.style.opacity), "1");
     const placed = await behind.evaluate((i) => {
       const bar = document.querySelector(".topbar").getBoundingClientRect();
       const card = document.querySelector(".library-tile").getBoundingClientRect();
@@ -67,13 +75,20 @@ test("the player's picture shows behind the library's grid and nowhere else, and
     await p.evaluate(() => document.documentElement.removeAttribute("data-navigating"));
     await p.mouse.move(1, 1);
     await p.locator(".library-tile").first().hover();
-    await p.locator(".library-tile .tile-info").first().click();
+    await p.locator(".library-tile .card-open").first().click();
     await p.locator(".app-page").first().waitFor();
     assert.equal(await behind.isVisible(), false, "not behind an app's page");
     await reach.press(a, "East");
     await behind.waitFor();
 
-    await settingsOpen("Library");
+    // A real mouse's move takes the controller's flag off (spatial.ts), which Settings ignores the mouse under.
+    await p.evaluate(() => document.documentElement.removeAttribute("data-navigating"));
+    await settingsOpen("UI");
+    // Library look and its Background section, folded again or not.
+    const look = p.locator('section[aria-label="Library look"] > h3');
+    if ((await look.getAttribute("aria-expanded")) === "false") await look.click();
+    const head = setting.locator(":scope > .view-section-head");
+    if ((await head.getAttribute("aria-expanded")) === "false") await head.click();
     await setting.locator("button", { hasText: "Remove" }).click();
     await setting.locator("button", { hasText: "Choose a picture…" }).waitFor();
     await p.locator(".topbar nav button", { hasText: "Library" }).click();
@@ -99,7 +114,12 @@ test("the player's picture shows behind the library's grid and nowhere else, and
     await s4.page.locator(".library-grid").waitFor();
     assert.equal(await s4.page.locator(".library-background").count(), 0);
     await s4.page.locator(".topbar button[aria-label='Settings']").click();
-    await s4.page.locator(".settings-nav button", { hasText: "Library" }).first().click();
+    await s4.page.locator(".settings-nav button", { hasText: "UI" }).first().click();
+    // Library look and its Background section, folded at first, opened.
+    const look4 = s4.page.locator('section[aria-label="Library look"] > h3');
+    if ((await look4.getAttribute("aria-expanded")) === "false") await look4.click();
+    const head4 = s4.page.locator('.view-section[data-section="background"] > .view-section-head');
+    if ((await head4.getAttribute("aria-expanded")) === "false") await head4.click();
     await s4.page.getByText("Quiver couldn't show that picture.", { exact: false }).waitFor();
   } finally {
     await s4.close();
@@ -152,7 +172,7 @@ test("beside Settings' parts list, a long line in its column wraps, and the open
   }
 });
 
-test("beside Settings' parts list, the parts inside a part open and fold by their headings", async () => {
+test("beside Settings' parts list, Saves opens with Cloud saves and Sync folder in it", async () => {
   // Quiver #564: in 4.1 and 4.2, Apps' Saves opened beside the list with its Cloud saves and Sync folder folded shut,
   // and clicking their headings changed nothing.
   const s2 = await openApp({ state: installed, width: 1460, height: 900 });
@@ -162,15 +182,11 @@ test("beside Settings' parts list, the parts inside a part open and fold by thei
     await s2.page.locator(".settings-pane[data-side-mode] .settings-side-item", { hasText: "Saves" }).hover();
     const open = s2.page.locator(".settings-section[data-side-open]");
     await open.waitFor();
-    const sync = open.locator('.settings-section[aria-label="Sync folder"]');
-    const choose = sync.getByRole("button", { name: "Choose folder" });
-    assert.equal(await open.locator('.settings-section[aria-label="Cloud saves"]').getAttribute("data-folded"), "false");
+    // Its places are groups under their titles now, Cloud saves and Sync folder, shown whole with it.
+    assert.ok(await open.locator(".settings-group-title", { hasText: "Cloud saves" }).isVisible(), "Cloud saves shows");
+    const choose = open.getByRole("button", { name: "Choose folder" });
     assert.ok(await choose.isVisible(), "Sync folder's Choose folder shows");
-    await sync.locator(":scope > h3").click();
-    assert.equal(await sync.getAttribute("data-folded"), "true");
-    assert.ok(await choose.isHidden(), "folded, Choose folder hides");
-    await sync.locator(":scope > h3").click();
-    assert.ok(await choose.isVisible(), "open again, Choose folder shows");
+    await choose.hover();
     assert.ok(await open.isVisible(), "Saves stays open beside the list");
   } finally {
     await s2.close();
@@ -192,7 +208,7 @@ test("Downloads, and every section of Settings", async () => {
 
 test("tags open in a window of their own, which a controller gets all around, both tabs, ticks in and leaves", async () => {
   assert.equal(await open('button[aria-label="Settings"]'), "page: Settings");
-  await open('nav[aria-label="Settings sections"] button', { text: "Library" });
+  await open('nav[aria-label="Settings sections"] button', { text: "General" });
   assert.equal(await open('section[aria-label="Tags"] button', { text: "Manage tags" }), "dialog: Manage tags");
   await everything("Manage tags › Your tags");
   await reach.pressOn(app, '[role="tab"]', "South", { text: "From the catalog" });
@@ -210,19 +226,19 @@ test("tags open in a window of their own, which a controller gets all around, bo
 test("a controller rebinds a control with its own buttons", async () => {
   const binding = 'button[aria-label="Confirm / Select: controller"]';
   assert.equal(await open('button[aria-label="Settings"]'), "page: Settings");
-  await open('nav[aria-label="Settings sections"] button', { text: "Controllers" });
+  await open('nav[aria-label="Settings sections"] button', { text: "Navigation" });
   await open(binding);
   assert.equal(await app.execute((b) => document.querySelector(b).innerText, binding), "Press a button…");
   await reach.press(app, "West");
-  assert.equal(await app.execute((b) => document.querySelector(b).innerText, binding), "X");
+  assert.equal(await app.execute((b) => document.querySelector(b).innerText.trim(), binding), "X");
   // X is Confirm now: it rebinds it back to A.
   await app.execute((b) => document.querySelector(b).focus(), binding);
   await reach.press(app, "West");
   await reach.press(app, "South");
-  assert.equal(await app.execute((b) => document.querySelector(b).innerText, binding), "A");
+  assert.equal(await app.execute((b) => document.querySelector(b).innerText.trim(), binding), "A");
   // Swap A and B, with the controller: A swaps them, and then it's B that confirms, so B swaps them back.
-  const cells = () => app.execute(() => ["Confirm / Select", "Cancel / Back"].map((a) => document.querySelector(`button[aria-label="${a}: controller"]`).innerText));
-  await app.execute(() => [...document.querySelectorAll(".controls label.toggle")].find((l) => l.innerText.startsWith("Swap ")).querySelector("input").focus());
+  const cells = () => app.execute(() => ["Confirm / Select", "Cancel / Back"].map((a) => document.querySelector(`button[aria-label="${a}: controller"]`).innerText.trim()));
+  await app.execute(() => [...document.querySelectorAll(".settings-pane label.toggle")].find((l) => l.textContent.trim().startsWith("Swap ")).querySelector("input").focus());
   await reach.press(app, "South");
   await s.until(async () => (await cells()).join() === "B,A");
   await reach.press(app, "East");
@@ -237,9 +253,9 @@ test("Settings turns off closing a game with Start + Select, and chooses other b
     // On from the start.
     await s2.until(async () => (await last())?.on === true);
     await p.locator(".topbar button[aria-label='Settings']").click();
-    await p.locator(".settings-nav button", { hasText: "Controllers" }).first().click();
-    const toggle = p.locator(".controls label.toggle", { hasText: "Close a game" }).locator("input");
-    const buttons = p.locator(".controls .close-combo select");
+    await p.locator(".settings-nav button", { hasText: "Navigation" }).first().click();
+    const toggle = p.locator(".settings-pane label.toggle", { hasText: "Close a game" }).locator("input");
+    const buttons = p.locator(".settings-pane select").filter({ has: p.locator('option[value="Start+Select"]') });
     const saved = () => p.evaluate(() => window.__calls.filter((c) => c.cmd === "write_state" && c.args.name === "settings").at(-1)?.args.value);
     assert.equal(await toggle.isChecked(), true);
     assert.equal(await buttons.inputValue(), "Start+Select");

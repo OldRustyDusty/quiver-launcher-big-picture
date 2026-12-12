@@ -79,9 +79,24 @@ fn named_setup(name: &str) -> bool {
 /// Programs of something else that come with an app (a runtime's installer, the app's own uninstaller, a crash reporter).
 /// A crash reporter by its whole name: an app's own name can start with "crash" too.
 fn runtime(name: &str) -> bool {
-    ["unins", "vc_redist", "vcredist", "dxsetup", "dxwebsetup", "directx", "dotnet", "windowsdesktop-runtime", "oalinst", "crashpad", "crashreport", "crashhandler", "crashsender", "crash_"]
-        .iter()
-        .any(|r| name.starts_with(r))
+    [
+        "unins",
+        "vc_redist",
+        "vcredist",
+        "dxsetup",
+        "dxwebsetup",
+        "directx",
+        "dotnet",
+        "windowsdesktop-runtime",
+        "oalinst",
+        "crashpad",
+        "crashreport",
+        "crashhandler",
+        "crashsender",
+        "crash_",
+    ]
+    .iter()
+    .any(|r| name.starts_with(r))
 }
 
 /// How far into a program its maker's marks are looked for.
@@ -333,7 +348,12 @@ fn uninstaller(record: &Record, location: &Path, listed: &[Entry]) -> Option<(Pa
         Some((program, args))
     });
     let in_folder = || {
-        let mut found: Vec<PathBuf> = fs::read_dir(location).ok()?.flatten().map(|e| e.path()).filter(|p| lower_name(p).starts_with("unins") && lower_name(p).ends_with(".exe")).collect();
+        let mut found: Vec<PathBuf> = fs::read_dir(location)
+            .ok()?
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| lower_name(p).starts_with("unins") && lower_name(p).ends_with(".exe"))
+            .collect();
         // Inno Setup numbers them, and the highest is the newest.
         found.sort();
         found.pop().map(|p| (p, String::new()))
@@ -613,7 +633,11 @@ mod tests {
         let calls = RefCell::new(0);
         let registered = || {
             *calls.borrow_mut() += 1;
-            if *calls.borrow() == 1 { listed[..1].to_vec() } else { listed.clone() }
+            if *calls.borrow() == 1 {
+                listed[..1].to_vec()
+            } else {
+                listed.clone()
+            }
         };
         let done = run(&installer, Kind::Other, &dir, &[], None, "1.0", &start, &registered, 0).unwrap();
         // Three programs: the one Windows shows its icon from.

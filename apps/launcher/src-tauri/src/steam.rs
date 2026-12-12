@@ -103,7 +103,11 @@ pub fn write(items: &[(String, Vdf)]) -> Vec<u8> {
 /// Steam's id for a non-Steam game: CRC-32 of its quoted program and name, top bit set.
 pub fn app_id(exe: &str, name: &str) -> u32 {
     let crc = crc32fast::hash(format!("{exe}{name}").as_bytes()) | 0x8000_0000;
-    if crc == 0x8000_0000 { 0x8000_0001 } else { crc }
+    if crc == 0x8000_0000 {
+        0x8000_0001
+    } else {
+        crc
+    }
 }
 
 /// What gets written, worked out up front so a waiting copy needs nothing else.
@@ -150,7 +154,13 @@ impl Shortcut {
         let program = if proton { &target.exe } else { &target.program };
         // The game starts as itself; anything else goes in launch options,
         // written as Steam reads them.
-        let word = |w: &str| if !w.is_empty() && w.chars().all(|c| c.is_ascii_alphanumeric() || "_=./:,+-%".contains(c)) { w.to_string() } else { format!("\"{}\"", w.replace('\\', "\\\\").replace('"', "\\\"")) };
+        let word = |w: &str| {
+            if !w.is_empty() && w.chars().all(|c| c.is_ascii_alphanumeric() || "_=./:,+-%".contains(c)) {
+                w.to_string()
+            } else {
+                format!("\"{}\"", w.replace('\\', "\\\\").replace('"', "\\\""))
+            }
+        };
         let mut env: Vec<(String, String)> = Vec::new();
         if target.extract_appimage {
             env.push(("APPIMAGE_EXTRACT_AND_RUN".into(), "1".into()));
@@ -519,10 +529,7 @@ fn steam_roots() -> Vec<PathBuf> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        if let Ok(out) = std::process::Command::new("reg")
-            .args(["query", r"HKCU\Software\Valve\Steam", "/v", "SteamPath"])
-            .creation_flags(0x0800_0000)
-            .output()
+        if let Ok(out) = std::process::Command::new("reg").args(["query", r"HKCU\Software\Valve\Steam", "/v", "SteamPath"]).creation_flags(0x0800_0000).output()
         {
             let text = String::from_utf8_lossy(&out.stdout);
             if let Some(path) = text.lines().find_map(|l| l.split("REG_SZ").nth(1)) {
@@ -542,10 +549,16 @@ fn steam_roots() -> Vec<PathBuf> {
         roots.push(home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"));
     }
     let mut seen = Vec::new();
-    roots.into_iter().filter_map(|r| r.canonicalize().ok()).filter(|r| r.join("userdata").is_dir() && !seen.contains(r) && {
-        seen.push(r.clone());
-        true
-    }).collect()
+    roots
+        .into_iter()
+        .filter_map(|r| r.canonicalize().ok())
+        .filter(|r| {
+            r.join("userdata").is_dir() && !seen.contains(r) && {
+                seen.push(r.clone());
+                true
+            }
+        })
+        .collect()
 }
 
 /// The Steam account last used here: its userdata folder and Steam's own folder.
@@ -559,9 +572,7 @@ pub fn account() -> Result<(PathBuf, PathBuf), String> {
                 continue;
             }
             let config = user.path().join("config");
-            let seen = std::fs::metadata(config.join("shortcuts.vdf"))
-                .or_else(|_| std::fs::metadata(&config))
-                .and_then(|m| m.modified());
+            let seen = std::fs::metadata(config.join("shortcuts.vdf")).or_else(|_| std::fs::metadata(&config)).and_then(|m| m.modified());
             if let Ok(at) = seen {
                 if best.as_ref().is_none_or(|(b, _, _)| at > *b) {
                     best = Some((at, user.path(), root.clone()));
@@ -569,8 +580,7 @@ pub fn account() -> Result<(PathBuf, PathBuf), String> {
             }
         }
     }
-    best.map(|(_, user, root)| (user, root))
-        .ok_or_else(|| "Couldn't find Steam on this computer. Open Steam once and sign in, then try again.".into())
+    best.map(|(_, user, root)| (user, root)).ok_or_else(|| "Couldn't find Steam on this computer. Open Steam once and sign in, then try again.".into())
 }
 
 /// Steam started the launcher (as a game of its own, or a non-Steam game).
@@ -601,9 +611,7 @@ pub fn running() -> bool {
             return crate::sandbox::host(look).output().is_ok_and(|o| o.status.success());
         }
         let name = test.unwrap_or_else(|| "steam".into());
-        std::fs::read_dir("/proc").is_ok_and(|procs| {
-            procs.flatten().any(|p| std::fs::read_to_string(p.path().join("comm")).is_ok_and(|c| c.trim() == name))
-        })
+        std::fs::read_dir("/proc").is_ok_and(|procs| procs.flatten().any(|p| std::fs::read_to_string(p.path().join("comm")).is_ok_and(|c| c.trim() == name)))
     }
 }
 
@@ -806,9 +814,7 @@ pub fn existing_id(launcher: &Launcher) -> Option<u32> {
 pub fn existing_desktop(desktop: &Path) -> Option<(u32, bool)> {
     let (user, _) = account().ok()?;
     let path = desktop.to_string_lossy().into_owned();
-    let m = shortcut_where(&user, |m| {
-        m.iter().any(|(k, v)| k.eq_ignore_ascii_case("ShortcutPath") && matches!(v, Vdf::Str(p) if *p == path))
-    })?;
+    let m = shortcut_where(&user, |m| m.iter().any(|(k, v)| k.eq_ignore_ascii_case("ShortcutPath") && matches!(v, Vdf::Str(p) if *p == path)))?;
     Some((id_in(&m)?, through_quiver(&m)))
 }
 
@@ -818,9 +824,7 @@ pub fn existing_desktop(desktop: &Path) -> Option<(u32, bool)> {
 pub fn existing_options(desktop: &Path) -> Option<String> {
     let (user, _) = account().ok()?;
     let path = desktop.to_string_lossy().into_owned();
-    let m = shortcut_where(&user, |m| {
-        m.iter().any(|(k, v)| k.eq_ignore_ascii_case("ShortcutPath") && matches!(v, Vdf::Str(p) if *p == path))
-    })?;
+    let m = shortcut_where(&user, |m| m.iter().any(|(k, v)| k.eq_ignore_ascii_case("ShortcutPath") && matches!(v, Vdf::Str(p) if *p == path)))?;
     m.into_iter().find(|(k, _)| k.eq_ignore_ascii_case("LaunchOptions")).and_then(|(_, v)| match v {
         Vdf::Str(options) => Some(options),
         _ => None,
@@ -1124,7 +1128,10 @@ mod tests {
         if cfg!(target_os = "linux") {
             // Steam's own Proton runs it: the game itself, in Quiver's prefix (issue 694), with the player's options.
             let s = Shortcut::new("G", &target(true, "-w"), None);
-            assert_eq!((s.exe.as_str(), s.launch_options.as_str(), s.proton), ("\"/games/G/game.exe\"", "STEAM_COMPAT_DATA_PATH=/data/proton/G %command% -w", true));
+            assert_eq!(
+                (s.exe.as_str(), s.launch_options.as_str(), s.proton),
+                ("\"/games/G/game.exe\"", "STEAM_COMPAT_DATA_PATH=/data/proton/G %command% -w", true)
+            );
         }
     }
 
@@ -1297,7 +1304,10 @@ mod tests {
 
     #[test]
     fn adds_then_updates_a_shortcut_in_place() {
-        let other = write(&[("shortcuts".into(), Vdf::Map(vec![("0".into(), Vdf::Map(vec![("appname".into(), Vdf::Str("Other".into())), ("LastPlayTime".into(), Vdf::Int(5))]))]))]);
+        let other = write(&[(
+            "shortcuts".into(),
+            Vdf::Map(vec![("0".into(), Vdf::Map(vec![("appname".into(), Vdf::Str("Other".into())), ("LastPlayTime".into(), Vdf::Int(5))]))]),
+        )]);
         let (once, id) = upsert(Some(&other), &shortcut("Game")).unwrap();
         assert_eq!(id, app_id("\"/games/a/run\"", "Game"));
         assert!(id & 0x8000_0000 != 0);
@@ -1319,7 +1329,8 @@ mod tests {
     }
 
     fn backups(dir: &Path) -> Vec<PathBuf> {
-        let mut found: Vec<PathBuf> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.to_string_lossy().contains(".quiver-backup-")).collect();
+        let mut found: Vec<PathBuf> =
+            std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.to_string_lossy().contains(".quiver-backup-")).collect();
         found.sort();
         found
     }

@@ -254,8 +254,8 @@ test("Steam's Game Mode opens in TV mode, whose Settings have Close; with it off
     assert.equal(await s2.page.locator(".tv-root").count(), 0);
     assert.equal(await s2.page.locator(".window-controls button").count(), 1);
     await reach.install(s2.app);
-    await reach.pressOn(s2.app, ".topbar button[aria-label='Settings']", "DPadRight");
-    await s2.until(() => s2.app.execute(() => document.activeElement?.matches(".close-window")));
+    // Up from the page, then along the top bar's buttons beside its pages (which the shoulder buttons go between).
+    assert.doesNotMatch(await reach.pressOn(s2.app, ".close-window", "DPadUp"), /^not reached/);
   } finally {
     await s2.close();
   }

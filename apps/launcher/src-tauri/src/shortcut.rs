@@ -78,12 +78,13 @@ pub struct ShortcutRequest {
 
 /// A file name from an app's name: what Windows and Linux both allow.
 pub fn file_name(name: &str) -> String {
-    let clean: String = name
-        .chars()
-        .map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { ' ' } else { c })
-        .collect();
+    let clean: String = name.chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { ' ' } else { c }).collect();
     let clean = clean.trim().trim_end_matches('.').to_string();
-    if clean.is_empty() { "Game".into() } else { clean }
+    if clean.is_empty() {
+        "Game".into()
+    } else {
+        clean
+    }
 }
 
 /// Downloads an image and saves it as PNG (or ICO on Windows), at most 256 pixels.

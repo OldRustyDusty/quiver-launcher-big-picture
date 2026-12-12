@@ -86,7 +86,12 @@ fn display() -> Option<String> {
         .get_or_init(|| {
             let socket = socket_id(&display_socket(&std::env::var("DISPLAY").ok()?)?)?;
             let mut find = Command::new("sh");
-            find.args(["-c", r#"for s in /tmp/.X11-unix/X*; do [ "$(stat -c %d:%i "$s" 2> /dev/null)" = "$1" ] && echo "${s##*/X}" && exit 0; done; exit 1"#, "sh", &socket]);
+            find.args([
+                "-c",
+                r#"for s in /tmp/.X11-unix/X*; do [ "$(stat -c %d:%i "$s" 2> /dev/null)" = "$1" ] && echo "${s##*/X}" && exit 0; done; exit 1"#,
+                "sh",
+                &socket,
+            ]);
             let out = host(find).output().ok().filter(|o| o.status.success())?;
             let number = String::from_utf8_lossy(&out.stdout).trim().to_string();
             (!number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())).then(|| format!(":{number}"))
@@ -156,7 +161,13 @@ fn tracked_args(reaper: &Path, app: u32) -> [OsString; 7] {
 
 /// `flatpak-spawn`'s arguments for a program on the host. Its environment is
 /// the host's, with only what the launcher set on top.
-fn spawn_args<'a>(program: &OsStr, args: impl Iterator<Item = &'a OsStr>, envs: impl Iterator<Item = (&'a OsStr, &'a OsStr)>, dir: Option<&Path>, watched: bool) -> Vec<OsString> {
+fn spawn_args<'a>(
+    program: &OsStr,
+    args: impl Iterator<Item = &'a OsStr>,
+    envs: impl Iterator<Item = (&'a OsStr, &'a OsStr)>,
+    dir: Option<&Path>,
+    watched: bool,
+) -> Vec<OsString> {
     let mut out: Vec<OsString> = if watched { vec!["--watch-bus".into(), "--host".into()] } else { vec!["--host".into()] };
     if let Some(dir) = dir {
         let mut flag = OsString::from("--directory=");
@@ -185,7 +196,8 @@ pub fn check(program: &Path) -> std::io::Result<()> {
     }
     // A path must be a program; a name, one on the host's PATH.
     let mut test = Command::new("sh");
-    test.args(["-c", "case \"$1\" in */*) test -e \"$1\" || exit 2; test -x \"$1\" || exit 3;; *) command -v \"$1\" > /dev/null || exit 2;; esac", "sh"]).arg(program);
+    test.args(["-c", "case \"$1\" in */*) test -e \"$1\" || exit 2; test -x \"$1\" || exit 3;; *) command -v \"$1\" > /dev/null || exit 2;; esac", "sh"])
+        .arg(program);
     match host(test).output().map(|o| o.status.code()) {
         Ok(Some(2)) => Err(std::io::ErrorKind::NotFound.into()),
         Ok(Some(3)) => Err(std::io::ErrorKind::PermissionDenied.into()),
@@ -246,7 +258,22 @@ mod tests {
         let reaper = Path::new("/home/deck/.local/share/Steam/steamrt64/reaper");
         let args: Vec<OsString> = tracked_args(reaper, 2587746966).into_iter().chain([OsString::from("/home/deck/Games/G/game")]).collect();
         let out = spawn_args(OsStr::new("sh"), args.iter().map(OsString::as_os_str), std::iter::empty(), None, true);
-        assert_eq!(out, ["--watch-bus", "--host", "sh", "-c", ENDS_TOGETHER, "sh", "/home/deck/.local/share/Steam/steamrt64/reaper", "SteamLaunch", "AppId=2587746966", "--", "/home/deck/Games/G/game"]);
+        assert_eq!(
+            out,
+            [
+                "--watch-bus",
+                "--host",
+                "sh",
+                "-c",
+                ENDS_TOGETHER,
+                "sh",
+                "/home/deck/.local/share/Steam/steamrt64/reaper",
+                "SteamLaunch",
+                "AppId=2587746966",
+                "--",
+                "/home/deck/Games/G/game"
+            ]
+        );
     }
 
     #[test]
@@ -265,7 +292,17 @@ mod tests {
             ("FLATPAK_ID", "com.quiverlauncher.QuiverLauncher"),
         ];
         let kept: Vec<String> = carried(vars.into_iter().map(|(n, v)| (n.to_string(), OsString::from(v)))).map(|(name, _)| name).collect();
-        assert_eq!(kept, ["SteamAppId", "SteamDeck", "STEAM_COMPAT_CLIENT_INSTALL_PATH", "GAMESCOPE_WAYLAND_DISPLAY", "SDL_GAMECONTROLLER_IGNORE_DEVICES", "ENABLE_GAMESCOPE_WSI"]);
+        assert_eq!(
+            kept,
+            [
+                "SteamAppId",
+                "SteamDeck",
+                "STEAM_COMPAT_CLIENT_INSTALL_PATH",
+                "GAMESCOPE_WAYLAND_DISPLAY",
+                "SDL_GAMECONTROLLER_IGNORE_DEVICES",
+                "ENABLE_GAMESCOPE_WSI"
+            ]
+        );
     }
 
     #[test]

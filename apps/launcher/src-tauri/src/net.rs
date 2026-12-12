@@ -219,10 +219,7 @@ mod tests {
 
     #[test]
     fn per_scheme_servers() {
-        assert_eq!(
-            proxy_servers("http=127.0.0.1:1080;https=127.0.0.1:1081;socks=127.0.0.1:1082"),
-            Some(("127.0.0.1:1080".into(), "127.0.0.1:1081".into()))
-        );
+        assert_eq!(proxy_servers("http=127.0.0.1:1080;https=127.0.0.1:1081;socks=127.0.0.1:1082"), Some(("127.0.0.1:1080".into(), "127.0.0.1:1081".into())));
         assert_eq!(proxy_servers("https=h:1"), Some(("h:1".into(), "h:1".into())));
         assert_eq!(proxy_servers("socks=h:1"), None);
     }
@@ -237,9 +234,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn winhttp_matches_internet_settings() {
-        let settings = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
-            .open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Internet Settings")
-            .unwrap();
+        let settings =
+            winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER).open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Internet Settings").unwrap();
         let enabled = settings.get_value::<u32, _>("ProxyEnable").unwrap_or(0) != 0;
         let server: Option<String> = settings.get_value("ProxyServer").ok().filter(|s: &String| !s.is_empty());
         let expected = if enabled { server } else { None };

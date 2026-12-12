@@ -5,14 +5,14 @@
  * library while something is happening, and the Sidebar layout's foot.
  */
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, Check, Copy, Download, HardDrive, Play, ScrollText, TriangleAlert, X } from "lucide-react";
+import { Check, Copy, Download, HardDrive, Play, ScrollText, TriangleAlert, X } from "lucide-react";
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { i18n } from "@quiverlauncher/i18n";
 import type { Entry } from "@quiverlauncher/api";
 import { Artwork, cardSources, coverOf } from "@quiverlauncher/ui";
 import { updateFor, useJobs, useLauncher } from "./store";
-import { downloadsLine, downloadsOf, leftOutOfUpdateAll, offersUpdates, sizeLabel, updateAllLabel, updateAllOf, updateKeysOf, type Downloads } from "./downloads";
+import { downloadsLine, downloadsOf, leftOutOfUpdateAll, offersUpdates, sizeLabel, updateAllLabel, updateAllOf, updateKeysOf } from "./downloads";
 import { LauncherNotes, useLauncherUpdate } from "./update";
 import { namesOf } from "./library-tile";
 import { withOverrides } from "./library";
@@ -161,8 +161,6 @@ function finishedAt(at: number) {
 }
 
 export function DownloadsPage({
-  back,
-  onBack,
   onOpen,
   action,
 }: {
@@ -200,10 +198,8 @@ export function DownloadsPage({
   };
   return (
     <section className="downloads-page" aria-label={t`Downloads`}>
-      <button className="back-link" onClick={onBack}>
-        <ArrowLeft size={15} /> {back}
-      </button>
       <h1>
+        <Download size={26} aria-hidden="true" />
         <Trans>Downloads</Trans>
       </h1>
       <DownloadSection title={t`Downloading`} count={now.length}>

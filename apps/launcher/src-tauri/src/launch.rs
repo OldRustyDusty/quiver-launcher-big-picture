@@ -73,7 +73,24 @@ fn flag_ok(flag: &str) -> bool {
     flag.starts_with('-') && flag.len() <= 43 && !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
 }
 pub fn env_ok(name: &str) -> bool {
-    const RESERVED: [&str; 16] = ["PATH", "HOME", "USER", "SHELL", "TEMP", "TMP", "TMPDIR", "PWD", "LANG", "DISPLAY", "SYSTEMROOT", "WINDIR", "COMSPEC", "APPDATA", "LOCALAPPDATA", "USERPROFILE"];
+    const RESERVED: [&str; 16] = [
+        "PATH",
+        "HOME",
+        "USER",
+        "SHELL",
+        "TEMP",
+        "TMP",
+        "TMPDIR",
+        "PWD",
+        "LANG",
+        "DISPLAY",
+        "SYSTEMROOT",
+        "WINDIR",
+        "COMSPEC",
+        "APPDATA",
+        "LOCALAPPDATA",
+        "USERPROFILE",
+    ];
     const PREFIXES: [&str; 7] = ["XDG_", "LD_", "DYLD_", "WINE", "PROTON_", "STEAM_", "QUIVER_"];
     name.len() >= 2
         && name.len() <= 64
@@ -139,7 +156,9 @@ pub enum Runner {
     Direct,
     Wine,
     /// A Proton: its folder, or its `proton` script.
-    Proton { path: String },
+    Proton {
+        path: String,
+    },
 }
 
 /// The player's launch options, read.
@@ -227,10 +246,7 @@ pub fn proton_script(path: &str) -> Result<PathBuf, String> {
 /// Where Steam keeps itself, for Proton (it wants to know, though games run without Steam open).
 pub fn steam_client() -> PathBuf {
     let home = dirs::home_dir().unwrap_or_default();
-    [home.join(".steam/steam"), home.join(".local/share/Steam")]
-        .into_iter()
-        .find(|p| p.is_dir())
-        .unwrap_or_else(|| home.join(".steam/steam"))
+    [home.join(".steam/steam"), home.join(".local/share/Steam")].into_iter().find(|p| p.is_dir()).unwrap_or_else(|| home.join(".steam/steam"))
 }
 
 #[derive(Serialize, PartialEq, Debug)]
@@ -242,7 +258,8 @@ pub struct Proton {
 /// The Protons on this computer: Valve's from Steam libraries, and custom
 /// builds (such as GE-Proton) in compatibilitytools.d.
 pub fn protons(home: &Path) -> Vec<Proton> {
-    let mut steams: Vec<PathBuf> = vec![home.join(".steam/steam"), home.join(".local/share/Steam"), home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam")];
+    let mut steams: Vec<PathBuf> =
+        vec![home.join(".steam/steam"), home.join(".local/share/Steam"), home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam")];
     steams.retain(|p| p.is_dir());
     let mut places: Vec<(PathBuf, bool)> = Vec::new();
     for steam in &steams {
@@ -413,7 +430,12 @@ mod tests {
 
     #[test]
     fn gives_the_game_its_copies() {
-        let copy = |flag: Option<&str>, env: Option<&str>, path: &str| LaunchCopy { flag: flag.map(String::from), env: env.map(String::from), path: path.into(), ..Default::default() };
+        let copy = |flag: Option<&str>, env: Option<&str>, path: &str| LaunchCopy {
+            flag: flag.map(String::from),
+            env: env.map(String::from),
+            path: path.into(),
+            ..Default::default()
+        };
         let (args, env) = copy_words(
             &[copy(Some("--iso"), None, "/games/disc.iso"), copy(Some("--root="), None, "/games/x"), copy(None, Some("GAME_DATA"), "/games/data")],
             false,
@@ -451,7 +473,11 @@ mod tests {
         let home = tempfile::tempdir().unwrap();
         let steam = home.path().join(".steam/steam");
         let library = home.path().join("Games/SteamLibrary");
-        for dir in [steam.join("steamapps/common/Proton 9.0"), steam.join("compatibilitytools.d/GE-Proton9-20"), library.join("steamapps/common/Proton - Experimental")] {
+        for dir in [
+            steam.join("steamapps/common/Proton 9.0"),
+            steam.join("compatibilitytools.d/GE-Proton9-20"),
+            library.join("steamapps/common/Proton - Experimental"),
+        ] {
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("proton"), "").unwrap();
         }
@@ -459,7 +485,11 @@ mod tests {
         std::fs::create_dir_all(steam.join("steamapps/common/Celeste")).unwrap();
         std::fs::write(steam.join("steamapps/common/Celeste/proton"), "").unwrap();
         std::fs::create_dir_all(steam.join("compatibilitytools.d/Empty")).unwrap();
-        std::fs::write(steam.join("steamapps/libraryfolders.vdf"), format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n}}\n", library.display())).unwrap();
+        std::fs::write(
+            steam.join("steamapps/libraryfolders.vdf"),
+            format!("\"libraryfolders\"\n{{\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n}}\n", library.display()),
+        )
+        .unwrap();
         let names: Vec<String> = protons(home.path()).into_iter().map(|p| p.name).collect();
         assert_eq!(names, ["Proton 9.0", "Proton - Experimental", "GE-Proton9-20"]);
         assert!(proton_script(&steam.join("steamapps/common/Proton 9.0").to_string_lossy()).is_ok());

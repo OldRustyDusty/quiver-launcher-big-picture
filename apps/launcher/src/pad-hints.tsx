@@ -9,6 +9,7 @@ import { native, type PadLabels } from "./native";
 import { tvModeOn, useLauncher } from "./store";
 import { DEFAULT_PAD, buttonsNow, confirmButton, haloMoved, label, pageArea, quickButton, takesText, withDefaults, type Action, type Bindings } from "./spatial";
 import { boxZoom } from "./zoom";
+import { PadGlyph } from "./pad-glyph";
 
 /**
  * Something the launcher's told of and can ask for (the controllers, what they call their buttons), kept once for
@@ -52,8 +53,8 @@ export function TabPrompt({ step }: { step: "prevTab" | "nextTab" | "back" }) {
   const binding = withDefaults(settings.pad, DEFAULT_PAD)[step][0];
   if (!pads.length || settings.padOff || settings.padHintsOff || labels?.desktop || !binding) return null;
   return (
-    <span className="tab-prompt" data-step={step} aria-hidden="true">
-      {label("pad", binding, labels)}
+    <span className="tab-prompt" data-step={step} data-generic={settings.padPrompts === "generic" || undefined} aria-hidden="true">
+      {settings.padPrompts === "generic" ? <PadGlyph binding={binding} labels={labels} generic /> : label("pad", binding, labels)}
     </span>
   );
 }
@@ -61,17 +62,22 @@ export function TabPrompt({ step }: { step: "prevTab" | "nextTab" | "back" }) {
 /** What the controller used last calls its buttons, kept up to date. */
 export const usePadLabels = shared<PadLabels | null>(null, native.onControllerLabels, () => native.controllerLabels());
 
-/** A pair of buttons as one hint, as LB RB for the tabs: both, or the one of them that's bound. */
-const pairLabel = (pad: Bindings, labels: PadLabels | null, back: Action, on: Action) =>
-  [pad[back][0], pad[on][0]].filter(Boolean).map((b) => label("pad", b, labels)).join(" ");
-
-/** The right stick as "RS" when it scrolls both ways, else the two bindings. */
-function scrollLabel(pad: Bindings, labels: PadLabels | null) {
+/** The right stick alone ("RightStick", drawn as RS) when it scrolls both ways, else the two bindings. */
+function scrollBindings(pad: Bindings) {
   const [up, down] = [pad.scrollUp[0], pad.scrollDown[0]];
-  if (up === "RightStickUp" && down === "RightStickDown") return "RS";
-  if (up === "LeftStickUp" && down === "LeftStickDown") return "LS";
-  return [up, down].filter(Boolean).map((b) => label("pad", b, labels)).join(" ");
+  if (up === "RightStickUp" && down === "RightStickDown") return ["RightStick"];
+  if (up === "LeftStickUp" && down === "LeftStickDown") return ["LeftStick"];
+  return [up, down].filter(Boolean);
 }
+
+/** A binding's name, as the controller used last calls it. */
+const nameOf = (binding: string, labels: PadLabels | null) => (binding === "RightStick" ? "RS" : binding === "LeftStick" ? "LS" : label("pad", binding, labels));
+
+/** The face buttons by place, for Generic prompts: what the buttons on a card or page are marked with (app.css). */
+const FACE_PLACE: Record<string, string> = { South: "south", East: "east", West: "west", North: "north" };
+
+/** What the face buttons do, at the bar's right; the rest (Top, Scroll) at its left, fainter. */
+const MAIN: string[] = ["confirm", "options", "quick", "back", "keyboard"];
 
 /**
  * The hints for a controller whose presses come as Steam's desktop layout's keys, whatever the bindings say: A is
@@ -81,11 +87,11 @@ function scrollLabel(pad: Bindings, labels: PadLabels | null) {
 function desktopHints(labels: PadLabels, { buttons, typing }: Now) {
   return buttons.flatMap(([action, does]) => {
     if (action === "confirm" && typing)
-      return [{ action: "keyboard", binding: labels.west, does: t({ message: "Keyboard", comment: "Controller hint: what the button bringing up Steam's on-screen keyboard does" }) }];
-    if (action === "confirm") return [{ action, binding: labels.south, does }];
-    if (action === "back") return [{ action, binding: labels.east, does }];
+      return [{ action: "keyboard", bindings: ["West"], does: t({ message: "Keyboard", comment: "Controller hint: what the button bringing up Steam's on-screen keyboard does" }) }];
+    if (action === "confirm") return [{ action, bindings: ["South"], does }];
+    if (action === "back") return [{ action, bindings: ["East"], does }];
     // Y is Space there, which spatial.ts takes as Options.
-    if (action === "options") return [{ action, binding: labels.north, does }];
+    if (action === "options") return [{ action, bindings: ["North"], does }];
     return [];
   });
 }
@@ -106,24 +112,31 @@ export function PadHints() {
   const bound = withDefaults(settings.pad, DEFAULT_PAD);
   const quickGlyph = shown && !labels?.desktop && bound.quick[0] ? label("pad", bound.quick[0], labels) : "";
   const confirmGlyph = shown && bound.confirm[0] ? label("pad", bound.confirm[0], labels) : "";
-  const glyphs = useRef({ quickGlyph, confirmGlyph });
-  glyphs.current = { quickGlyph, confirmGlyph };
+  // Generic prompts: the face button by its place, drawn as four circles (app.css), in place of its name.
+  const generic = settings.padPrompts === "generic";
+  const quickFace = generic && bound.quick[0] ? (FACE_PLACE[bound.quick[0]] ?? "") : "";
+  const confirmFace = generic && bound.confirm[0] ? (FACE_PLACE[bound.confirm[0]] ?? "") : "";
+  const glyphs = useRef({ quickGlyph, confirmGlyph, quickFace, confirmFace });
+  glyphs.current = { quickGlyph, confirmGlyph, quickFace, confirmFace };
   // Changed only when it does, and the mark taken off and put back restyled the button each time.
   const marked = useRef<HTMLElement | null>(null);
   const mark = useCallback(() => {
-    const { quickGlyph, confirmGlyph } = glyphs.current;
+    const { quickGlyph, confirmGlyph, quickFace, confirmFace } = glyphs.current;
     const play = confirmGlyph ? confirmButton(document.activeElement) : null;
     const quick = !play && quickGlyph ? quickButton(document.activeElement) : null;
     const button = quick ?? play;
     const glyph = quick ? quickGlyph : confirmGlyph;
-    if (marked.current !== button) marked.current?.removeAttribute("data-pad-glyph");
+    const face = quick ? quickFace : confirmFace;
+    if (marked.current !== button) (marked.current?.removeAttribute("data-pad-glyph"), marked.current?.removeAttribute("data-pad-face"));
     if (button && button.getAttribute("data-pad-glyph") !== glyph) button.setAttribute("data-pad-glyph", glyph);
+    if (button && face && button.getAttribute("data-pad-face") !== face) button.setAttribute("data-pad-face", face);
+    if (button && !face) button.removeAttribute("data-pad-face");
     // The glyph makes its button wider, and moves what's beside it: the focus's box with them.
     if (marked.current !== button) haloMoved();
     marked.current = button;
   }, []);
-  useLayoutEffect(mark, [mark, quickGlyph, confirmGlyph]);
-  useEffect(() => () => marked.current?.removeAttribute("data-pad-glyph"), []);
+  useLayoutEffect(mark, [mark, quickGlyph, confirmGlyph, quickFace, confirmFace]);
+  useEffect(() => () => (marked.current?.removeAttribute("data-pad-glyph"), marked.current?.removeAttribute("data-pad-face")), []);
   // Looked at again whenever the focus moves, the page changes (a dialog, a menu) or has scrolled, and drawn again
   // only when what it says does: on a Steam Deck, drawing it anew with each frame a held d-pad scrolled the page, and
   // with each step, was most of that time.
@@ -221,25 +234,32 @@ export function PadHints() {
   const hints = labels?.desktop
     ? desktopHints(labels, now)
     : now.buttons.flatMap(([action, does]) => {
-        const binding =
-          action === "scrollDown"
-            ? scrollLabel(bound, labels)
-            : action === "nextTab"
-              ? pairLabel(bound, labels, "prevTab", "nextTab")
-              : action === "nextLetter"
-                ? pairLabel(bound, labels, "prevLetter", "nextLetter")
-                : bound[action][0] && label("pad", bound[action][0], labels);
-        return binding ? [{ action: action as string, binding, does }] : [];
+        const bindings = action === "scrollDown" ? scrollBindings(bound) : bound[action].slice(0, 1);
+        return bindings.length ? [{ action: action as string, bindings, does }] : [];
       });
+  const hint = ({ action, bindings, does }: (typeof hints)[number]) => (
+    <span key={action} data-action={action} data-minor={MAIN.includes(action) ? undefined : ""}>
+      {generic ? (
+        <span className="pad-glyph pad-glyph-drawn">
+          {bindings.map((b) => (
+            <PadGlyph key={b} binding={b} labels={labels} generic />
+          ))}
+        </span>
+      ) : (
+        <span className="pad-glyph">{bindings.map((b) => nameOf(b, labels)).join(" ")}</span>
+      )}
+      {does}
+    </span>
+  );
+  const minor = hints.filter((h) => !MAIN.includes(h.action));
+  const main = hints.filter((h) => MAIN.includes(h.action));
   return (
     // Only what the buttons say already: not for a screen reader, nor anything to move to.
     <footer ref={bar} className="pad-hints" aria-hidden="true" data-kind={labels?.kind} style={left ? { left, right, minHeight: foot || undefined } : undefined}>
-      {hints.map(({ action, binding, does }) => (
-        <span key={action} data-action={action}>
-          <span className="pad-glyph">{binding}</span>
-          {does}
-        </span>
-      ))}
+      {minor.map(hint)}
+      {/* Between them: the face buttons' at the far right. */}
+      <i className="pad-hints-gap" />
+      {main.map(hint)}
     </footer>
   );
 }

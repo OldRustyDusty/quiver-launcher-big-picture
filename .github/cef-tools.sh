@@ -10,7 +10,13 @@ REV=6beeb209b5514f597a26f48b7a5b9fe4c59b5f12
 cli=$HOME/.cache/tauri-cef-cli
 
 # patchelf for the AppImage bundling; NSS, ALSA and libxkbcommon-x11 for the bundler to copy in.
-"$(dirname "$0")/apt-install.sh" patchelf libnss3 libasound2 libxkbcommon-x11-0
+# CI workflows install these inside the cached System libraries step; fall back to apt-install.sh when invoked standalone.
+if ! command -v patchelf >/dev/null 2>&1 \
+  || [ ! -e /usr/lib/x86_64-linux-gnu/libxkbcommon-x11.so.0 ] \
+  || [ ! -e /usr/lib/x86_64-linux-gnu/nss/libsoftokn3.so ] \
+  || [ ! -e /usr/lib/x86_64-linux-gnu/libasound.so.2 ]; then
+  "$(dirname "$0")/apt-install.sh" patchelf libnss3 libasound2 libxkbcommon-x11-0
+fi
 
 # Ubuntu keeps NSS's modules in nss/, where the bundler doesn't look. Without them in the AppImage, Chromium loads the
 # player's own, which on SteamOS need a newer glibc than the bundle's, and aborts.

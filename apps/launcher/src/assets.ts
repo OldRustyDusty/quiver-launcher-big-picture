@@ -211,6 +211,15 @@ export function keepFormat(candidates: Asset[], format: LinuxFormat): Asset[] {
 }
 
 /**
+ * Like `keepFormat`, and also tells whether the release's offered files lacked the installed Linux format (`switched`),
+ * so updates never silently replace an AppImage or Flatpak with an archive.
+ */
+export function keepFormatStrict(candidates: Asset[], format: LinuxFormat): { matched: Asset[]; switched: boolean } {
+  const same = candidates.filter((a) => linuxFormat(a.filename) === format);
+  return same.length ? { matched: same, switched: false } : { matched: candidates, switched: candidates.length > 0 };
+}
+
+/**
  * A release's files for any system: its builds, without the checksums, signatures, debug symbols and source archives
  * beside them. What the download cache keeps of a release for every platform (cache.ts).
  */

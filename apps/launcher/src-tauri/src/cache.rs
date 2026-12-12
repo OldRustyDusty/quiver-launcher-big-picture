@@ -115,7 +115,11 @@ pub fn hex_of(checksum: &str) -> Option<String> {
 pub fn folder_name(name: &str, or: &str) -> String {
     let safe: String = name.trim().chars().map(|c| if c.is_alphanumeric() || "-_.+ ()".contains(c) { c } else { '_' }).collect();
     let safe = safe.trim_matches(|c| c == '.' || c == ' ').to_string();
-    if safe.is_empty() || crate::install::plain_name(&safe).is_err() { or.to_string() } else { safe }
+    if safe.is_empty() || crate::install::plain_name(&safe).is_err() {
+        or.to_string()
+    } else {
+        safe
+    }
 }
 
 fn read_index(dir: &Path) -> Vec<Cached> {
@@ -499,8 +503,12 @@ pub fn status(dir: &Path, names: &HashMap<String, String>) -> Status {
     let mut entries = read_index(dir);
     let before = entries.len();
     entries.retain(|e| path_of(dir, e).is_file());
-    let renamed = entries.iter_mut().fold(false, |any, e| named_for_contents(dir, e) || any);
-    let moved = entries.iter_mut().fold(false, |any, e| readable(dir, e, names) || any);
+    let mut renamed = false;
+    let mut moved = false;
+    for entry in &mut entries {
+        renamed |= named_for_contents(dir, entry);
+        moved |= readable(dir, entry, names);
+    }
     if entries.len() != before || renamed || moved {
         let _ = write_index(dir, &entries);
     }
@@ -843,7 +851,12 @@ mod tests {
     fn an_apps_readme_is_kept_in_one_zip_beside_its_versions_with_its_pictures() {
         let (tmp, cache) = setup();
         put(tmp.path(), &CacheUse { slug: Some("duke".into()), ..uses(&cache, "k1", "1.0") }, "duke.zip", b"duke");
-        let readme = ReadmeCopy { markdown: "# Duke\n![logo](res/logo.png)".into(), raw_base: Some("https://raw.example/duke/main/".into()), html_base: None, fetched_at: Some(5) };
+        let readme = ReadmeCopy {
+            markdown: "# Duke\n![logo](res/logo.png)".into(),
+            raw_base: Some("https://raw.example/duke/main/".into()),
+            html_base: None,
+            fetched_at: Some(5),
+        };
         let logo = "https://raw.example/duke/main/res/logo.png";
         let image = ReadmeImage { url: logo.into(), bytes: b"\x89PNG picture".to_vec(), mime: "image/png".into() };
         assert!(!readme_is(&cache, "k1", "duke", &readme_hash(&readme)));
@@ -872,5 +885,29 @@ mod tests {
         assert_eq!(hex_of(&hex.to_lowercase()), Some(hex.to_lowercase()));
         assert_eq!(hex_of("md5:abc"), None);
         assert_eq!(hex_of("sha256:../../etc"), None);
+    }
+
+    #[test]
+    fn trim_and_clean_preserve_protected_versions_and_byte_accounting() {
+        let (tmp, cache) = setup();
+        let kept_a = put(tmp.path(), &uses(&cache, "app-a", "2.0"), "a-2.0.zip", &vec![b'A'; 64]);
+        let old_a = put(tmp.path(), &uses(&cache, "app-a", "1.0"), "a-1.0.zip", &vec![b'a'; 64]);
+        let old_b = put(tmp.path(), &uses(&cache, "app-b", "1.0"), "b-1.0.zip", &vec![b'b'; 64]);
+
+        // Simulate crash leftovers inside `.incoming`.
+        fs::create_dir_all(cache.join(".incoming")).unwrap();
+        fs::write(cache.join(".incoming/partial.zip"), b"half-downloaded").unwrap();
+        assert_eq!(clean(&cache), 1);
+        assert!(!cache.join(".incoming").exists());
+
+        // Tight trim cap must still protect `kept_a` while evicting unprotected older copies.
+        trim(&cache, Some(1), std::slice::from_ref(&kept_a)).unwrap();
+
+        let st = status(&cache, &HashMap::new());
+        let expected_bytes: u64 = st.entries.iter().map(|e| e.size).sum();
+        assert_eq!(st.bytes, expected_bytes);
+        assert!(has(&cache, std::slice::from_ref(&kept_a))[0], "protected version must survive tight trim");
+        assert!(!has(&cache, std::slice::from_ref(&old_a))[0], "unprotected older version should be evicted");
+        assert!(!has(&cache, std::slice::from_ref(&old_b))[0], "unprotected app should be evicted");
     }
 }

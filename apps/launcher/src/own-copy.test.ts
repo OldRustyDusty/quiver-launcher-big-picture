@@ -235,4 +235,31 @@ describe("what the port's own setup step needs", () => {
     expect(setupFiles(entry, "windows", { portFiles })).toHaveLength(1);
     expect(launchCopies(entry, { portFiles, copies: { up: copy } })).toEqual([{ portInput: "update", path: "D:/g.nsp" }]);
   });
+
+  it("lets recomplauncher.json win over unlinked catalog setupFiles by default, and lets setupSource='catalog' override it", () => {
+    const unlinkedCatalog: SetupFile = { id: "xcde", label: "Xenoblade extracted folder", kind: "folder", destination: "targets", accepted: [] };
+    const linkedCatalog: SetupFile = { id: "xcde-linked", portInput: "game", label: "Xenoblade Chronicles DE", accepted: [] };
+    const portFiles = portFilesFor(undefined, {}, [missing("game", { label: "Your own copy of Xenoblade Chronicles" })]);
+
+    // Default (no setupSource): recomplauncher.json wins and suppresses unlinked catalog setupFiles so players aren't asked twice.
+    const defaultEntry = { launcher: { setupFiles: [unlinkedCatalog] } } as unknown as Parameters<typeof setupFiles>[0];
+    expect(setupFiles(defaultEntry, "windows", { portFiles }).map((f) => f.id)).toEqual(["port-game"]);
+    expect(copiesNeeded(defaultEntry, { portFiles }, "windows").map((f) => f.id)).toEqual(["port-game"]);
+
+    // Explicit setupSource: "port" suppresses unlinked catalog setupFiles even before portFiles are populated.
+    const portEntry = { launcher: { setupSource: "port" as const, setupFiles: [unlinkedCatalog] } } as unknown as Parameters<typeof setupFiles>[0];
+    expect(setupFiles(portEntry, "windows", {})).toEqual([]);
+    expect(setupFiles(portEntry, "windows", { portFiles }).map((f) => f.id)).toEqual(["port-game"]);
+
+    // Linked catalog setupFile (with portInput) stays active as the curated wording for that port input, with no duplicate.
+    const linkedEntry = { launcher: { setupFiles: [unlinkedCatalog, linkedCatalog] } } as unknown as Parameters<typeof setupFiles>[0];
+    const linkedPortFiles = portFilesFor(linkedEntry, {}, [missing("game")]);
+    expect(setupFiles(linkedEntry, "windows", { portFiles: linkedPortFiles }).map((f) => f.id)).toEqual(["xcde-linked"]);
+
+    // Explicit setupSource: "catalog" ignores portFiles completely and shows only catalog setupFiles.
+    const catalogEntry = { launcher: { setupSource: "catalog" as const, setupFiles: [unlinkedCatalog] } } as unknown as Parameters<typeof setupFiles>[0];
+    expect(setupFiles(catalogEntry, "windows", { portFiles }).map((f) => f.id)).toEqual(["xcde"]);
+    expect(copiesNeeded(catalogEntry, { portFiles }, "windows").map((f) => f.id)).toEqual(["xcde"]);
+    expect(launchCopies(catalogEntry, { portFiles, copies: { "port-game": copy } })).toEqual([]);
+  });
 });

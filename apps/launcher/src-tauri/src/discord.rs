@@ -110,12 +110,12 @@ impl Presence {
     }
 
     fn changed(&self, state: &State) {
-        let _ = self.send.lock().unwrap().send(state.activity(self.opened));
+        let _ = self.send.lock().unwrap_or_else(|e| e.into_inner()).send(state.activity(self.opened));
     }
 
     /// The player's setting, and the texts in their language.
     pub fn set(&self, enabled: bool, texts: Texts) {
-        let mut state = self.state.lock().unwrap();
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         if state.enabled == enabled && state.texts == texts {
             return;
         }
@@ -125,14 +125,14 @@ impl Presence {
     }
 
     pub fn started(&self, id: &str, game: Game) {
-        let mut state = self.state.lock().unwrap();
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         state.playing.push((id.to_string(), game, now()));
         self.changed(&state);
     }
 
     /// One of the game's runs closed: the game shown is the one started before it, else none.
     pub fn closed(&self, id: &str) {
-        let mut state = self.state.lock().unwrap();
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         let Some(at) = state.playing.iter().rposition(|(i, ..)| i == id) else { return };
         state.playing.remove(at);
         self.changed(&state);
@@ -364,7 +364,7 @@ mod tests {
         presence.started("a", Game { name: "First".into(), image: None });
         presence.started("b", Game { name: "Second".into(), image: None });
         presence.closed("b");
-        let state = presence.state.lock().unwrap();
+        let state = presence.state.lock().unwrap_or_else(|e| e.into_inner());
         assert_eq!(state.activity(0).unwrap()["details"], "First");
     }
 }

@@ -32,11 +32,7 @@ pub struct ProviderResponse {
 /// send CORS headers; this asks from Rust instead.
 #[tauri::command]
 pub async fn provider_http(request: ProviderRequest) -> Result<ProviderResponse, String> {
-    let (mut current, mut addrs) = validate_url(
-        reqwest::Url::parse(&request.url)
-            .map_err(|_| "That repository address isn't valid.".to_string())?,
-    )
-    .await?;
+    let (mut current, mut addrs) = validate_url(reqwest::Url::parse(&request.url).map_err(|_| "That repository address isn't valid.".to_string())?).await?;
     let mut headers = allowed_headers(&request.headers);
     for redirects in 0..=MAX_REDIRECTS {
         let response = client_for(&current, &addrs)?
@@ -44,10 +40,7 @@ pub async fn provider_http(request: ProviderRequest) -> Result<ProviderResponse,
             .headers(headers.clone())
             .send()
             .await
-            .map_err(|_| {
-                "Couldn't reach the repository host. Check your connection and try again."
-                    .to_string()
-            })?;
+            .map_err(|_| "Couldn't reach the repository host. Check your connection and try again.".to_string())?;
         if response.status().is_redirection() {
             if redirects == MAX_REDIRECTS {
                 return Err("The repository host redirected too many times.".into());
@@ -57,9 +50,7 @@ pub async fn provider_http(request: ProviderRequest) -> Result<ProviderResponse,
                 .get(reqwest::header::LOCATION)
                 .and_then(|value| value.to_str().ok())
                 .ok_or("The repository host redirected without an address.")?;
-            let next = current
-                .join(location)
-                .map_err(|_| "The repository host redirected to an invalid address.")?;
+            let next = current.join(location).map_err(|_| "The repository host redirected to an invalid address.")?;
             let (next, next_addrs) = validate_url(next).await?;
             // A token belongs to its host and port: never carry it to another one.
             if next.origin() != current.origin() {
@@ -72,27 +63,15 @@ pub async fn provider_http(request: ProviderRequest) -> Result<ProviderResponse,
         }
         let status = response.status().as_u16();
         let headers = response_headers(response.headers());
-        if response
-            .content_length()
-            .is_some_and(|length| length > MAX_BODY as u64)
-        {
+        if response.content_length().is_some_and(|length| length > MAX_BODY as u64) {
             return Err("The repository host's answer is too large.".into());
         }
-        let bytes = response
-            .bytes()
-            .await
-            .map_err(|_| "The repository host didn't finish its answer.".to_string())?;
+        let bytes = response.bytes().await.map_err(|_| "The repository host didn't finish its answer.".to_string())?;
         if bytes.len() > MAX_BODY {
             return Err("The repository host's answer is too large.".into());
         }
-        let body = String::from_utf8(bytes.to_vec()).map_err(|_| {
-            "The repository host answered with something other than text.".to_string()
-        })?;
-        return Ok(ProviderResponse {
-            status,
-            headers,
-            body,
-        });
+        let body = String::from_utf8(bytes.to_vec()).map_err(|_| "The repository host answered with something other than text.".to_string())?;
+        return Ok(ProviderResponse { status, headers, body });
     }
     Err("The repository host redirected too many times.".into())
 }
@@ -101,10 +80,7 @@ pub async fn provider_http(request: ProviderRequest) -> Result<ProviderResponse,
 /// host can't answer the check with a public address and the request with a
 /// private one.
 fn client_for(url: &reqwest::Url, addrs: &[SocketAddr]) -> Result<reqwest::Client, String> {
-    let mut builder = crate::net::client_builder()
-        .user_agent("QuiverLauncher/4")
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(TIMEOUT);
+    let mut builder = crate::net::client_builder().user_agent("QuiverLauncher/4").redirect(reqwest::redirect::Policy::none()).timeout(TIMEOUT);
     if let (Some(host), false) = (url.host_str(), addrs.is_empty()) {
         builder = builder.resolve_to_addrs(host, addrs);
     }
@@ -118,10 +94,7 @@ async fn validate_url(url: reqwest::Url) -> Result<(reqwest::Url, Vec<SocketAddr
     if url.scheme() != "https" {
         return Err("Repository hosts must use https.".into());
     }
-    let host = url
-        .host_str()
-        .ok_or("That repository address has no host.")?
-        .to_string();
+    let host = url.host_str().ok_or("That repository address has no host.")?.to_string();
     let port = url.port_or_known_default().unwrap_or(443);
     if host.eq_ignore_ascii_case("localhost") {
         return Err("A repository host can't be this computer.".into());
@@ -132,10 +105,8 @@ async fn validate_url(url: reqwest::Url) -> Result<(reqwest::Url, Vec<SocketAddr
         }
         return Ok((url, Vec::new()));
     }
-    let addrs: Vec<SocketAddr> = tokio::net::lookup_host((host.as_str(), port))
-        .await
-        .map_err(|_| "Couldn't look up the repository host.".to_string())?
-        .collect();
+    let addrs: Vec<SocketAddr> =
+        tokio::net::lookup_host((host.as_str(), port)).await.map_err(|_| "Couldn't look up the repository host.".to_string())?.collect();
     if addrs.is_empty() {
         return Err("Couldn't look up the repository host.".into());
     }
@@ -168,9 +139,7 @@ fn blocked_ip(ip: IpAddr) -> bool {
                 || ip.is_unique_local()
                 || ip.is_unicast_link_local()
                 || is_documentation_v6(ip)
-                || ip
-                    .to_ipv4_mapped()
-                    .is_some_and(|v4| blocked_ip(IpAddr::V4(v4)))
+                || ip.to_ipv4_mapped().is_some_and(|v4| blocked_ip(IpAddr::V4(v4)))
         }
     }
 }
@@ -178,9 +147,7 @@ fn blocked_ip(ip: IpAddr) -> bool {
 /// The IPv4 ranges reserved for documentation: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24.
 fn is_documentation_v4(ip: Ipv4Addr) -> bool {
     let [a, b, c, _] = ip.octets();
-    (a == 192 && b == 0 && c == 2)
-        || (a == 198 && b == 51 && c == 100)
-        || (a == 203 && b == 0 && c == 113)
+    (a == 192 && b == 0 && c == 2) || (a == 198 && b == 51 && c == 100) || (a == 203 && b == 0 && c == 113)
 }
 
 /// The IPv6 range reserved for documentation: 2001:db8::/32.
@@ -193,16 +160,10 @@ fn allowed_headers(given: &HashMap<String, String>) -> reqwest::header::HeaderMa
     let mut headers = reqwest::header::HeaderMap::new();
     for (name, value) in given {
         let lower = name.to_ascii_lowercase();
-        if !matches!(
-            lower.as_str(),
-            "accept" | "content-type" | "authorization" | "private-token" | "user-agent"
-        ) {
+        if !matches!(lower.as_str(), "accept" | "content-type" | "authorization" | "private-token" | "user-agent") {
             continue;
         }
-        if let (Ok(name), Ok(value)) = (
-            reqwest::header::HeaderName::from_bytes(name.as_bytes()),
-            reqwest::header::HeaderValue::from_str(value),
-        ) {
+        if let (Ok(name), Ok(value)) = (reqwest::header::HeaderName::from_bytes(name.as_bytes()), reqwest::header::HeaderValue::from_str(value)) {
             headers.insert(name, value);
         }
     }
@@ -214,10 +175,8 @@ fn response_headers(headers: &reqwest::header::HeaderMap) -> HashMap<String, Str
     let mut out = HashMap::new();
     for (name, value) in headers {
         let lower = name.as_str().to_ascii_lowercase();
-        if matches!(
-            lower.as_str(),
-            "content-type" | "etag" | "last-modified" | "link" | "retry-after"
-        ) || lower.starts_with("x-ratelimit-")
+        if matches!(lower.as_str(), "content-type" | "etag" | "last-modified" | "link" | "retry-after")
+            || lower.starts_with("x-ratelimit-")
             || lower.starts_with("ratelimit-")
         {
             if let Ok(value) = value.to_str() {
@@ -246,11 +205,7 @@ mod tests {
         ] {
             assert!(blocked_ip(IpAddr::V4(ip)), "{ip} should be blocked");
         }
-        for ip in [
-            Ipv6Addr::LOCALHOST,
-            Ipv6Addr::UNSPECIFIED,
-            Ipv6Addr::new(0xfc00, 0, 0, 0, 0, 0, 0, 1),
-        ] {
+        for ip in [Ipv6Addr::LOCALHOST, Ipv6Addr::UNSPECIFIED, Ipv6Addr::new(0xfc00, 0, 0, 0, 0, 0, 0, 1)] {
             assert!(blocked_ip(IpAddr::V6(ip)), "{ip} should be blocked");
         }
         assert!(!blocked_ip(IpAddr::V4(Ipv4Addr::new(140, 82, 112, 4))));
@@ -278,14 +233,8 @@ mod tests {
         headers.insert("content-type", "application/json".parse().unwrap());
         headers.insert("set-cookie", "secret".parse().unwrap());
         let out = response_headers(&headers);
-        assert_eq!(
-            out.get("x-ratelimit-remaining").map(String::as_str),
-            Some("42")
-        );
-        assert_eq!(
-            out.get("content-type").map(String::as_str),
-            Some("application/json")
-        );
+        assert_eq!(out.get("x-ratelimit-remaining").map(String::as_str), Some("42"));
+        assert_eq!(out.get("content-type").map(String::as_str), Some("application/json"));
         assert!(!out.contains_key("set-cookie"));
     }
 }

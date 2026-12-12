@@ -387,3 +387,36 @@ it("asks before an older app is given saves made by a newer version", async () =
   expect(w.ask).toHaveBeenCalledTimes(1);
   expect(w.ask).toHaveBeenCalledWith(expect.objectContaining({ newer: { cloud: "v1.1.0", here: "1.0.0" } }));
 });
+
+it("mutation-hardened cloud-saves guards: acrossAndroid empty/mismatched roots and sendCurrent skip cases", async () => {
+  // 0 locations on both systems must never qualify for cross-Android syncing (kills `> 0` -> `>= 0`).
+  const emptyCross = { launcher: { folderName: "G", filesToAdd: [], saves: { crossPlatform: true, locations: [] } } };
+  expect(acrossAndroid(emptyCross, "windows", "android")).toBe(false);
+
+  // Android-only roots on desktop or desktop roots on Android must not count toward placesOn (kills L204 `&&` -> `||`).
+  const badRoots = {
+    launcher: {
+      folderName: "G",
+      filesToAdd: [],
+      saves: {
+        crossPlatform: true,
+        locations: [
+          { root: "storage" as const, path: "saves", os: ["windows" as const] },
+          { root: "data" as const, path: "saves", os: ["android" as const] },
+        ],
+      },
+    },
+  };
+  expect(acrossAndroid(badRoots, "windows", "android")).toBe(false);
+
+  // sendCurrent returns null without calling begin when off, hash is missing, or hash is already synced.
+  for (const state of [
+    { os: "windows" as const, off: true, hash: A, synced: undefined },
+    { os: "windows" as const, off: false, hash: undefined, synced: undefined },
+    { os: "windows" as const, off: false, hash: A, synced: A },
+  ]) {
+    const w = world({ state, backups: [backup(A)] });
+    expect(await sendCurrent(of, "e1", w.via)).toBeNull();
+    expect(w.api.begin).not.toHaveBeenCalled();
+  }
+});

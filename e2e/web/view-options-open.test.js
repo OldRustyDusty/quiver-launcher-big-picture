@@ -30,14 +30,17 @@ test("View options stays open as Sticky search bar, Playlists and Layout change"
   try {
     await page.locator(".library-grid article").first().waitFor();
     const panel = page.locator(".view-panel:has(.view-section)");
-    await page.getByRole("button", { name: /^View/ }).first().click();
+    await page.getByRole("button", { name: /^Library look/ }).first().click();
     await panel.waitFor();
     const section = async (id) => {
       const head = panel.locator(
         `.view-section[data-section='${id}'] > .view-section-head`,
       );
-      if ((await head.getAttribute("aria-expanded")) !== "true")
+      if ((await head.getAttribute("aria-expanded")) !== "true") {
         await head.click();
+        // The tab before fades out first.
+        await page.waitForTimeout(300);
+      }
       return panel.locator(
         `.view-section[data-section='${id}'] > .view-section-body`,
       );
@@ -78,24 +81,30 @@ test("View options stays open as Sticky search bar, Playlists and Layout change"
         .count()
         .then((n) => n === 0),
     );
-    await (await section("layout"))
+    await page.locator(".view-panel .sheet-tools")
       .getByRole("button", { name: "List", exact: true })
       .click();
     await page.locator(".library-sidebar").waitFor();
     await stillOpen("Layout List");
-    // The List layout has its own search and its playlists in its Show menu: those sections aren't in it.
-    for (const id of ["search-bar", "playlists"])
+    // The List layout has no banners, search bar, playlists strip, card layout options, or library background:
+    // those sections are hidden and List shows its own List section (Name on top, Show both names, List width).
+    for (const id of ["layout", "background", "search-bar", "playlists"])
       assert.equal(
         await panel.locator(`.view-section[data-section='${id}']`).count(),
         0,
         `no ${id} in List`,
       );
-    await (await section("layout"))
+    const listSection = panel.locator(".view-section[data-section='list']");
+    assert.equal(await listSection.count(), 1, "List section shows in List layout");
+    await listSection.locator(".view-section-body").getByText("Show both names").waitFor();
+    await listSection.locator(".view-section-body").getByText("List width").waitFor();
+    await page.locator(".view-panel .sheet-tools")
       .getByRole("button", { name: "Grid", exact: true })
       .click();
     await page.locator(".library-grid").waitFor();
     await stillOpen("Layout Grid");
-    for (const id of ["search-bar", "playlists"])
+    assert.equal(await panel.locator(".view-section[data-section='list']").count(), 0, "no List section in Grid");
+    for (const id of ["layout", "background", "search-bar", "playlists"])
       assert.equal(
         await panel.locator(`.view-section[data-section='${id}']`).count(),
         1,

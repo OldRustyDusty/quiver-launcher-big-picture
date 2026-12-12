@@ -81,11 +81,13 @@ test("Only hidden apps says so when none is in the search", async () => {
 test("Only hidden apps asks for the hidden apps alone, not for page after page of the catalog", async () => {
   await inMenu("tampered-port", "Hide from Discover");
   await filters();
-  const before = s.api.catalogQueries().filter((q) => q.path === "catalog:list").length;
+  // The catalog's pages, not a front page shelf (20 apps) that comes in late on a busy machine.
+  const pages = () => s.api.catalogQueries().filter((q) => q.path === "catalog:list" && q.args.paginationOpts?.numItems !== 20).length;
+  const before = pages();
   await hiddenView("only");
   await card("tampered-port").waitFor();
   await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
-  assert.equal(s.api.catalogQueries().filter((q) => q.path === "catalog:list").length, before);
+  assert.equal(pages(), before);
   assert.equal(await page.getByRole("button", { name: "Show more" }).count(), 0);
 });
 

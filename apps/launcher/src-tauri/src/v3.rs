@@ -96,9 +96,7 @@ fn data_dirs() -> Vec<PathBuf> {
         home.as_ref().map(|h| h.join("Library/Application Support/QuiverLauncher")),
     ];
     let elsewhere = env("LOCALAPPDATA").map(|d| velopack_dirs(&d.join("velopack").join("velopack_QuiverLauncher.log"))).unwrap_or_default();
-    let portable = home.iter().flat_map(|h| {
-        ["", "Downloads", "Desktop", "Applications", "Games", "Documents", "Apps", "AppImages"].map(|d| h.join(d))
-    });
+    let portable = home.iter().flat_map(|h| ["", "Downloads", "Desktop", "Applications", "Games", "Documents", "Apps", "AppImages"].map(|d| h.join(d)));
     let nearby = portable.flat_map(|d| {
         let children = std::fs::read_dir(&d).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir());
         // A folder of thousands (Downloads) is only looked through so far.
@@ -263,15 +261,8 @@ fn resolve(dir: &Path, path: &str) -> PathBuf {
 }
 
 /// The files 3.x keeps in an app's folder about the app, which aren't the app.
-const BOOKKEEPING: [&str; 7] = [
-    "version.txt",
-    "installed-build.txt",
-    "android-package.txt",
-    "quiver-launch.log",
-    "Place app files here.txt",
-    ".quiver-mods.json",
-    crate::msi::V3_FILE,
-];
+const BOOKKEEPING: [&str; 7] =
+    ["version.txt", "installed-build.txt", "android-package.txt", "quiver-launch.log", "Place app files here.txt", ".quiver-mods.json", crate::msi::V3_FILE];
 
 /// Whether an app's folder holds the app: a file, anywhere in it, that isn't
 /// 3.x's bookkeeping. Never one 3.x was still installing into.
@@ -342,7 +333,14 @@ fn icon(dir: &Path, app: &Value) -> Option<String> {
             .flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()))
             .find(|p| picture(p) && p.file_stem().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case(&stem)))
     };
-    let address = || ["appIconUrl", "gameIconUrl"].iter().filter_map(|k| field(app, k)).map(str::trim).find(|a| a.starts_with("https://") && !a.contains(char::is_whitespace)).map(str::to_string);
+    let address = || {
+        ["appIconUrl", "gameIconUrl"]
+            .iter()
+            .filter_map(|k| field(app, k))
+            .map(str::trim)
+            .find(|a| a.starts_with("https://") && !a.contains(char::is_whitespace))
+            .map(str::to_string)
+    };
     named.or_else(kept).map(|p| p.to_string_lossy().into_owned()).or_else(address)
 }
 
@@ -416,7 +414,11 @@ fn read_library(dir: &Path, apps: &[PathBuf], settings: &Value) -> Vec<OldApp> {
             })
         })
         .collect::<Vec<_>>();
-    if apps.iter().any(|a| a.repository.is_some()) { apps } else { vec![] }
+    if apps.iter().any(|a| a.repository.is_some()) {
+        apps
+    } else {
+        vec![]
+    }
 }
 
 #[cfg(test)]
@@ -555,7 +557,8 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let elsewhere = root.path().join("Games/Test Port");
         folder(&elsewhere, &[("port.exe", "")]);
-        let apps = serde_json::json!({ "apps": [{ "name": "Test Port", "repository": "quiver/test-port", "folderName": "TestPort", "installPath": elsewhere }] });
+        let apps =
+            serde_json::json!({ "apps": [{ "name": "Test Port", "repository": "quiver/test-port", "folderName": "TestPort", "installPath": elsewhere }] });
         library(&root.path().join("data"), &apps.to_string());
         let found = apps_in(&root.path().join("data"));
         assert_eq!(at(&found[0]), Some(elsewhere.as_path()));
@@ -618,10 +621,13 @@ mod tests {
 
     /// A library of two apps, with this in its settings.json as 3.x writes it: with a byte order mark.
     fn two_apps(data: &Path, settings: &Value) {
-        library(data, r#"{"apps":[
+        library(
+            data,
+            r#"{"apps":[
             {"name":"One","repository":"quiver/one","folderName":"One"},
             {"name":"Two","repository":"quiver/two","folderName":"Two"}
-        ]}"#);
+        ]}"#,
+        );
         std::fs::write(data.join("settings.json"), format!("\u{FEFF}{settings}")).unwrap();
     }
 
@@ -631,11 +637,15 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let data = root.path().join("data");
         let own = root.path().join("prefixes/two");
-        library(&data, &serde_json::json!({ "apps": [
+        library(
+            &data,
+            &serde_json::json!({ "apps": [
             { "name": "One", "repository": "quiver/one", "folderName": "One" },
             { "name": "Two", "repository": "quiver/two", "folderName": "Two", "linuxRunner": "wine", "linuxPrefixPath": own },
             { "name": "Three", "repository": "quiver/three", "folderName": "Three" },
-        ] }).to_string());
+        ] })
+            .to_string(),
+        );
         // One 3.x made in the app's folder for a Proton, one the player named for Wine, and an app that never ran.
         folder(&data.join("Apps/One"), &[("one.exe", ""), (".steam-compat-data/pfx/drive_c/a.txt", "")]);
         folder(&data.join("Apps/Two"), &[("two.exe", "")]);

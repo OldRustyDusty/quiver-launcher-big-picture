@@ -129,7 +129,9 @@ fn configs(m: &Manifest) -> Vec<Config> {
             };
             let places = match c.get("file")? {
                 Value::String(p) => vec![(p.clone(), None)],
-                Value::Array(list) => list.iter().filter_map(|p| Some((p.get("path")?.as_str()?.to_string(), p.get("if").and_then(Value::as_str).map(str::to_string)))).collect(),
+                Value::Array(list) => {
+                    list.iter().filter_map(|p| Some((p.get("path")?.as_str()?.to_string(), p.get("if").and_then(Value::as_str).map(str::to_string)))).collect()
+                }
                 _ => return None,
             };
             if places.is_empty() {
@@ -151,7 +153,11 @@ fn configs(m: &Manifest) -> Vec<Config> {
 fn settings(m: &Manifest) -> Vec<Setting> {
     let Some(list) = m.settings.as_array() else { return Vec::new() };
     // Whole groups hidden behind Show advanced options.
-    let advanced_groups: Vec<String> = m.groups.as_array().map(|g| g.iter().filter(|g| g.get("advanced").and_then(Value::as_bool) == Some(true)).filter_map(|g| text(g, "id")).collect()).unwrap_or_default();
+    let advanced_groups: Vec<String> = m
+        .groups
+        .as_array()
+        .map(|g| g.iter().filter(|g| g.get("advanced").and_then(Value::as_bool) == Some(true)).filter_map(|g| text(g, "id")).collect())
+        .unwrap_or_default();
     let mut seen = std::collections::HashSet::new();
     list.iter()
         .filter_map(|s| {
@@ -170,11 +176,23 @@ fn settings(m: &Manifest) -> Vec<Setting> {
                     max,
                     step,
                     format: text(sl, "format").unwrap_or_else(|| "%g".into()),
-                    args: { let own = texts(sl.get("args")); if own.is_empty() { texts(s.get("args")) } else { own } },
+                    args: {
+                        let own = texts(sl.get("args"));
+                        if own.is_empty() {
+                            texts(s.get("args"))
+                        } else {
+                            own
+                        }
+                    },
                 })
             } else {
                 // Key bindings ("bindings") aren't shown yet: the port's own menu has them.
-                let choices: Vec<Choice> = s.get("choices")?.as_array()?.iter().filter_map(|c| Some(Choice { label: text(c, "label")?, set: values(c.get("set")), args: texts(c.get("args")) })).collect();
+                let choices: Vec<Choice> = s
+                    .get("choices")?
+                    .as_array()?
+                    .iter()
+                    .filter_map(|c| Some(Choice { label: text(c, "label")?, set: values(c.get("set")), args: texts(c.get("args")) }))
+                    .collect();
                 if choices.len() < 2 {
                     return None;
                 }
@@ -241,7 +259,13 @@ fn locate(c: &Config, app_dir: &Path, wine: bool) -> Option<PathBuf> {
 
 /// A value to write, with the places in it filled in for the game (a Windows path through Wine).
 fn value_for_game(value: &str, app_dir: &Path, wine: bool) -> String {
-    if value.contains("{install}") || value.contains("{data}") || value.contains("{home}") || value.contains("{local}") || value.contains("{config}") || value.contains("{documents}") {
+    if value.contains("{install}")
+        || value.contains("{data}")
+        || value.contains("{home}")
+        || value.contains("{local}")
+        || value.contains("{config}")
+        || value.contains("{documents}")
+    {
         port_setup::fill(value, app_dir, wine).unwrap_or_else(|| value.to_string())
     } else {
         value.to_string()
@@ -307,7 +331,11 @@ impl Doc {
     /// isn't there.
     fn range(&self, section: Option<&str>) -> Option<(usize, usize)> {
         let Some(section) = section else { return Some((0, self.lines.len())) };
-        let start = self.lines.iter().position(|l| Self::header(l).is_some_and(|h| if self.format == Format::Ini { h.eq_ignore_ascii_case(section) } else { h == section }))? + 1;
+        let start = self
+            .lines
+            .iter()
+            .position(|l| Self::header(l).is_some_and(|h| if self.format == Format::Ini { h.eq_ignore_ascii_case(section) } else { h == section }))?
+            + 1;
         let end = self.lines[start..].iter().position(|l| Self::is_table_line(l)).map_or(self.lines.len(), |i| start + i);
         Some((start, end))
     }
@@ -442,7 +470,11 @@ impl Doc {
             return;
         }
         // A new line: at the end of its section; a plain TOML key before the first table, or it would be the table's.
-        let end = if section.is_none() && self.format == Format::Toml { self.lines.iter().position(|l| Self::is_table_line(l)).unwrap_or(self.lines.len()) } else { b };
+        let end = if section.is_none() && self.format == Format::Toml {
+            self.lines.iter().position(|l| Self::is_table_line(l)).unwrap_or(self.lines.len())
+        } else {
+            b
+        };
         let at = (a..end).rev().find(|i| !self.lines[*i].trim().is_empty()).map_or(a, |i| i + 1);
         self.lines.insert(at, format!("{k}{eq}{value}"));
     }
@@ -878,7 +910,10 @@ mod tests {
         d.set("Graphics/height", "720");
         d.set("Audio/muted", "0");
         d.set("Video/vsync", "1");
-        assert_eq!(saved(&mut d), "; The game's settings\n[Graphics]\nFullscreen = 0 ; on\nwidth=1280\nheight = 720\n\n[Audio]\nvolume=80\nmuted=0\n\n[Video]\nvsync = 1\n");
+        assert_eq!(
+            saved(&mut d),
+            "; The game's settings\n[Graphics]\nFullscreen = 0 ; on\nwidth=1280\nheight = 720\n\n[Audio]\nvolume=80\nmuted=0\n\n[Video]\nvsync = 1\n"
+        );
     }
 
     #[test]
@@ -1016,7 +1051,9 @@ mod tests {
     fn at_start_writes_the_players_copy_where_the_file_says_as_the_game_reads_it() {
         let dir = tempfile::tempdir().unwrap();
         let app = dir.path();
-        let m = manifest(r#"{"format":1,"config":[{"format":"ini","file":"{install}/game.ini","game_path":"rom/path"},{"id":"t","format":"toml","file":"{install}/game.toml","game_path":"game_data_root"}]}"#);
+        let m = manifest(
+            r#"{"format":1,"config":[{"format":"ini","file":"{install}/game.ini","game_path":"rom/path"},{"id":"t","format":"toml","file":"{install}/game.toml","game_path":"game_data_root"}]}"#,
+        );
         at_start(&m, app, false, None);
         assert!(!std::fs::read_to_string(app.join("game.ini")).unwrap_or_default().contains("path"));
         at_start(&m, app, false, Some(Path::new("/roms/game.iso")));

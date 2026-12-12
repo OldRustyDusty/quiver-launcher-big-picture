@@ -238,6 +238,8 @@ test("in Steam's desktop layout, A (which comes as Enter) on a library card play
   // An event comes after the call that sent it returns (stand-in.js): here before the press.
   await page.evaluate(() => new Promise((r) => setTimeout(r)));
   await page.focus(".library-tile .card-open");
+  // The first press of all only shows the focus (spatial.ts): the second plays.
+  await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await s.until(() => app.execute(() => window.__calls.some((c) => c.cmd === "launch" && c.args.id === "entry_test-port")));
   assert.equal(await where(), "main", "not its page");
@@ -289,6 +291,8 @@ test("apps installed here but not in the library: each card is one stop, A opens
 // WebKit, here, would show it from :focus-visible alone; Chromium needs app.css's data-navigating, which this doesn't reach.
 test("after the mouse, a menu shows where the d-pad is", async () => {
   await page.locator(".library-tile").first().click({ button: "right" });
+  // Its other items are under More (card-menu.tsx).
+  await page.locator('.game-menu-more[aria-expanded="false"]').first().click();
   await page.locator('[role="menu"] [role="menuitem"]').first().waitFor();
   // Not over the items, whose hover would look the same.
   await page.mouse.move(2, 2);
@@ -307,10 +311,11 @@ test("after the mouse, a menu shows where the d-pad is", async () => {
 
 test("View options' card size slider: the d-pad's left and right size the cards a step at a time, and down leaves it", async () => {
   const scale = () => app.execute(() => getComputedStyle(document.querySelector(".library-grid")).getPropertyValue("--card-scale").trim());
-  await app.execute(() => document.querySelector("button[aria-label='View options']").click());
+  await app.execute(() => document.querySelector("button[aria-label='Library look']").click());
   // Its sections open folded, one open at a time: Card shape has the card picture and the card size.
   await app.execute(() => [...document.querySelectorAll('.view-section-head[aria-expanded="false"]')].find((b) => b.textContent.trim() === "Card shape")?.click());
-  await app.execute(() => document.querySelector(".card-size input").focus());
+  await pause(300);
+  await app.execute(() => (document.querySelector(".card-size input").focus(), document.documentElement.setAttribute("data-navigating", "")));
   assert.equal(await scale(), "1");
   await reach.press(app, "DPadRight");
   await reach.press(app, "DPadRight");
@@ -319,10 +324,11 @@ test("View options' card size slider: the d-pad's left and right size the cards 
   // Saved once it stops: the menu, opened again, has it.
   await pause(400);
   await back();
-  await app.execute(() => document.querySelector("button[aria-label='View options']").click());
+  await app.execute(() => document.querySelector("button[aria-label='Library look']").click());
   await app.execute(() => [...document.querySelectorAll('.view-section-head[aria-expanded="false"]')].find((b) => b.textContent.trim() === "Card shape")?.click());
+  await pause(300);
   assert.equal(await app.execute(() => document.querySelector(".card-size input").value), "1.1", "saved");
-  await app.execute(() => document.querySelector(".card-size input").focus());
+  await app.execute(() => (document.querySelector(".card-size input").focus(), document.documentElement.setAttribute("data-navigating", "")));
   await reach.press(app, "DPadLeft");
   assert.equal(await scale(), "1.05", "a step back");
   await reach.press(app, "DPadLeft");
@@ -334,6 +340,8 @@ test("View options' card size slider: the d-pad's left and right size the cards 
 
 test("with the mouse, a submenu switches at once, unless the pointer is heading into the open one", async () => {
   await page.locator(".library-tile").first().click({ button: "right" });
+  // Its other items are under More (card-menu.tsx).
+  await page.locator('.game-menu-more[aria-expanded="false"]').first().click();
   const add = page.locator('.game-menu [role="menuitem"]', { hasText: "Add to playlist" });
   const tags = page.locator('.game-menu [role="menuitem"]', { hasText: "Tags" });
   await add.waitFor();

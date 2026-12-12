@@ -38,7 +38,7 @@ async function page(more = {}) {
     ...(process.env.QUIVER_SHOT_WIDTH ? { width: Number(process.env.QUIVER_SHOT_WIDTH), height: 844 } : {}),
   });
   await s.page.locator('article[data-slug="test-port"]').first().hover();
-  await s.page.locator('article[data-slug="test-port"] .tile-info').first().click();
+  await s.page.locator('article[data-slug="test-port"] .card-open').first().click(); // The card itself opens its page here (Click card's default), with no info button.
   return s;
 }
 

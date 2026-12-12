@@ -19,10 +19,7 @@ pub struct LaunchArgs {
 
 #[tauri::command]
 pub fn tv_launch_args() -> LaunchArgs {
-    LaunchArgs {
-        tv_mode: std::env::args().any(|a| a == "--tv-mode"),
-        debug: std::env::var_os("QUIVER_TV_DEBUG").is_some_and(|v| v != "0"),
-    }
+    LaunchArgs { tv_mode: std::env::args().any(|a| a == "--tv-mode"), debug: std::env::var_os("QUIVER_TV_DEBUG").is_some_and(|v| v != "0") }
 }
 
 /// Brings the launcher's window in front and gives it the keyboard: controllers

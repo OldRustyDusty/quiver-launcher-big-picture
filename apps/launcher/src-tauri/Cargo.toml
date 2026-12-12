@@ -1,12 +1,14 @@
 [package]
 name = "quiver-launcher"
-version = "4.2.1"
+version = "4.3.0"
 edition = "2021"
 license-file = "../../../LICENSE"
 
 [lib]
 name = "quiver_launcher_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# Android loads the library as a cdylib; desktop builds link the rlib into src/main.rs.
+# (iOS is not a target, so omitting staticlib avoids archiving a ~1.3 GB unused static library on every build.)
+crate-type = ["cdylib", "rlib"]
 
 # Chromium (the CEF runtime) in place of WebKitGTK, on Linux only: a spike. Only
 # scripts/tauri-cef.sh turns it on, with .cargo/cef.toml taking Tauri from its
@@ -102,6 +104,14 @@ libc = "0.2"
 tempfile = "3"
 # Packs the archives the tests unpack.
 lzma-rust2 = { version = "0.23", default-features = false, features = ["std", "encoder", "xz"] }
+
+[lints.clippy]
+# Tauri commands take positional parameters from the JS invoke bridge.
+too_many_arguments = "allow"
+# Stylistic lints that don't affect correctness on existing Rust code.
+type_complexity = "allow"
+result_large_err = "allow"
+chunks_exact_to_as_chunks = "allow"
 
 [patch.crates-io]
 tauri-runtime-cef = { path = "cef-stub" }

@@ -25,7 +25,7 @@ async function playWithSetup(own) {
     };
   });
   await own.page.locator('article[data-slug="test-port"]').first().hover();
-  await own.page.locator('article[data-slug="test-port"] .tile-info').first().click();
+  await own.page.locator('article[data-slug="test-port"] .card-open').first().click();
   await own.page.getByRole("button", { name: "Play", exact: true }).first().click();
   await own.page.getByRole("dialog", { name: "Setting up Test Port" }).waitFor();
 }
@@ -55,7 +55,7 @@ test("the setup step can be put aside, and the launcher used meanwhile", async (
     // Play on the same app brings it back rather than running it twice.
     await own.page.locator(".topbar").getByText("Library").first().click();
     await own.page.locator('article[data-slug="test-port"]').first().hover();
-    await own.page.locator('article[data-slug="test-port"] .tile-info').first().click();
+    await own.page.locator('article[data-slug="test-port"] .card-open').first().click();
     await own.page.getByRole("button", { name: "Play", exact: true }).first().click();
     await own.page.getByRole("dialog", { name: "Setting up Test Port" }).waitFor();
     assert.equal(await own.page.evaluate(() => window.__prepares), 1);

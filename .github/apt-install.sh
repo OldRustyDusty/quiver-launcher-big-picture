@@ -7,7 +7,8 @@
 set -uo pipefail
 
 # Within a try, a dead connection is given up on after 30 seconds and tried again.
-apt=(apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+# --force-unsafe-io skips per-file fsync() on ephemeral CI runners (2-3x faster unpack).
+apt=(apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Dpkg::Options::=--force-unsafe-io)
 
 # Runs `apt-get …` as root, called `what` in the log, with a time limit; again if it runs out, but not if it fails.
 fetch() {

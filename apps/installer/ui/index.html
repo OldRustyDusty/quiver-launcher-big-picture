@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiver Launcher Setup</title>
+<style>
+{{FONT_FACE_CSS}}
+
+:root {
+  --bg: #090f17;
+  --panel: #131922;
+  --card: #141a23;
+  --field: #212831;
+  --line: #262d36;
+  --fg: #e8eaee;
+  --strong: #ffffff;
+  --muted: #8f959d;
+  --accent: #38bdf8;
+  --link: #7dd3fc;
+  --on-accent: #04121b;
+  --green: #8ac3a2;
+  --danger: #e38c87;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --font-sans: 'Inter Variable', 'Inter', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 216px 1fr;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   Left column: "The Lit Shelf" brand rail (inspired by Quiver's cover grid)
+   ========================================================================== */
+.brand-rail {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 56% at 50% 38%, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.04) 45%, transparent 74%),
+    var(--panel);
+  border-right: 1px solid var(--line);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.app-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-user-drag: none;
+}
+
+.brand-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--strong);
+}
+
+.version-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(9, 15, 23, 0.7);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Right column: Clean, flat Quiver workspace
+   ========================================================================== */
+.workspace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: background var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter);
+}
+
+.close-btn:hover:not(:disabled) {
+  background: var(--field);
+  color: var(--strong);
+}
+
+.close-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.close-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.close-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 28px 20px;
+  gap: 20px;
+  min-width: 0;
+}
+
+.heading-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 28px;
+}
+
+.heading {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--strong);
+}
+
+.lead {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Views inside workspace */
+.view {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  animation: fade-in var(--duration-base) var(--ease-enter);
+}
+
+.view.active {
+  display: flex;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Quiver field component */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.path-field {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease-enter);
+}
+
+.path-field:hover {
+  border-color: #3a4452;
+}
+
+.path-value {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path-browse {
+  appearance: none;
+  border: none;
+  border-left: 1px solid var(--line);
+  height: 100%;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--link);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--duration-fast) var(--ease-enter), color var(--duration-fast) var(--ease-enter);
+}
+
+.path-browse:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--strong);
+}
+
+.path-browse:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.field-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Progress view */
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.progress-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-stage {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--strong);
+}
+
+.progress-pct {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.progress-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--field);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 200ms var(--ease-enter);
+}
+
+.progress-track.indeterminate .progress-fill {
+  width: 35%;
+  animation: indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes indeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+
+.progress-detail {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Status cards (Done / Error) */
+.notice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.notice-card.ok svg {
+  color: var(--green);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.notice-card.err {
+  border-color: rgba(227, 140, 135, 0.35);
+}
+
+.notice-card.err svg {
+  color: var(--danger);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.notice-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--strong);
+}
+
+.notice-text {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+/* Bottom action bar — Quiver dialog convention: quiet left, main action right */
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 28px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  min-height: 64px;
+}
+
+.action-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.action-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.bar-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Buttons matching DESIGN.md strictly (36px, 8px radius, flat at rest) */
+.btn-main,
+.btn-neutral,
+.btn-danger {
+  appearance: none;
+  border: none;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-enter),
+    color var(--duration-fast) var(--ease-enter),
+    transform var(--duration-fast) var(--ease-enter);
+}
+
+.btn-main {
+  background: var(--accent);
+  color: var(--on-accent);
+  min-width: 112px;
+}
+
+.btn-main:hover:not(:disabled) {
+  background: var(--link);
+}
+
+.btn-neutral {
+  background: var(--field);
+  color: var(--fg);
+}
+
+.btn-neutral:hover:not(:disabled) {
+  background: #2f3742;
+  color: var(--strong);
+}
+
+.btn-danger {
+  background: var(--field);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(227, 140, 135, 0.16);
+}
+
+.btn-main:active:not(:disabled),
+.btn-neutral:active:not(:disabled),
+.btn-danger:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-main:focus-visible,
+.btn-neutral:focus-visible,
+.btn-danger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn-main:disabled,
+.btn-neutral:disabled,
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-text {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--duration-fast) var(--ease-enter);
+}
+
+.btn-text:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.btn-text:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view, .progress-fill, .btn-main, .btn-neutral, .btn-danger, .close-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <!-- Left Brand Rail -->
+  <aside class="brand-rail">
+    <div class="brand-top">
+      <img class="app-icon" src="{{ICON_DATA_URI}}" alt="Quiver Launcher">
+      <div class="brand-title-group">
+        <div class="brand-name">Quiver Launcher</div>
+        <span class="version-chip" id="versionChip">v4.2.1</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Workspace -->
+  <main class="workspace">
+    <button class="close-btn" id="closeBtn" type="button" aria-label="Close">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="content">
+      <div class="heading-block">
+        <h1 class="heading" id="heading"></h1>
+        <p class="lead" id="lead"></p>
+      </div>
+
+      <!-- Idle: Install / Update / Reinstall -->
+      <section class="view active" id="viewIdle">
+        <div class="field-group">
+          <span class="field-label" id="folderLabel">Install folder</span>
+          <div class="path-field">
+            <span class="path-value" id="pathValue" title=""></span>
+            <button class="path-browse" id="changeDirBtn" type="button">Change</button>
+          </div>
+          <p class="field-hint" id="fieldHint"></p>
+        </div>
+      </section>
+
+      <!-- Progress: Installing / Updating / Uninstalling -->
+      <section class="view" id="viewProgress">
+        <div class="progress-card">
+          <div class="progress-header">
+            <span class="progress-stage" id="progressStage">Preparing…</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-track" id="progressTrack">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-detail" id="progressDetail"></div>
+        </div>
+      </section>
+
+      <!-- Uninstall confirmation -->
+      <section class="view" id="viewUninstall">
+        <div class="field-group">
+          <span class="field-label">Installed folder</span>
+          <div class="path-field">
+            <span class="path-value" id="uninstallPathValue" title=""></span>
+          </div>
+          <p class="field-hint">Only the launcher app and its shortcuts are removed. Your games, saves, and settings stay as they are.</p>
+        </div>
+      </section>
+
+      <!-- Completed -->
+      <section class="view" id="viewDone">
+        <div class="notice-card ok">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5"></path>
+          </svg>
+          <div class="notice-body">
+            <div class="notice-title" id="doneTitle">Quiver Launcher has been removed</div>
+            <div class="notice-text">Your games, saves, and settings were left untouched.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <section class="view" id="viewError">
+        <div class="notice-card err">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div class="notice-body">
+            <div class="notice-title" id="errorTitle">Something went wrong</div>
+            <div class="notice-text" id="errorDetail"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <footer class="action-bar">
+      <div class="action-left">
+        <button class="btn-text" id="uninstallLink" type="button" hidden>Uninstall</button>
+        <span class="bar-note" id="barNote" hidden>Launches automatically when done</span>
+      </div>
+      <div class="action-right" id="barActions">
+        <button class="btn-neutral" id="secondaryBtn" type="button" hidden>Cancel</button>
+        <button class="btn-main" id="primaryBtn" type="button">
+          <svg id="primaryIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 20h14"></path>
+          </svg>
+          <span id="primaryLabel">Install</span>
+        </button>
+        <button class="btn-danger" id="dangerBtn" type="button" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14H6L5 6"></path>
+          </svg>
+          <span>Uninstall</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  const state = {
+    mode: 'install', // 'install' | 'update' | 'reinstall' | 'uninstall'
+    version: '',
+    installedVersion: null,
+    installDir: '',
+    isInstalled: false,
+    busy: false,
+    standaloneUninstaller: false,
+    lastOp: 'install',
+    currentView: 'idle',
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const views = {
+    idle: $('viewIdle'),
+    progress: $('viewProgress'),
+    uninstall: $('viewUninstall'),
+    done: $('viewDone'),
+    error: $('viewError'),
+  };
+
+  function post(msg) {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify(msg));
+    }
+  }
+
+  function showView(name) {
+    state.currentView = name;
+    Object.entries(views).forEach(([key, el]) => {
+      el.classList.toggle('active', key === name);
+    });
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    $('closeBtn').disabled = busy;
+  }
+
+  function renderIdle() {
+    setBusy(false);
+    $('uninstallLink').hidden = true;
+    $('barNote').hidden = true;
+    $('secondaryBtn').hidden = true;
+    $('dangerBtn').hidden = true;
+    $('primaryBtn').hidden = false;
+    $('primaryBtn').disabled = false;
+    $('primaryIcon').style.display = '';
+
+    if (state.mode === 'update') {
+      $('heading').textContent = 'Update Quiver Launcher';
+      $('lead').textContent = state.installedVersion
+        ? `Update from v${state.installedVersion} to v${state.version}.`
+        : `A newer version (v${state.version}) is ready to install.`;
+      $('folderLabel').textContent = 'Installed folder';
+      $('changeDirBtn').hidden = true;
+      $('fieldHint').textContent = 'Your library, saves, and settings stay right where they are.';
+      $('primaryLabel').textContent = 'Update';
+      $('uninstallLink').hidden = false;
+    } else if (state.mode === 'reinstall') {
+      $('heading').textContent = 'Reinstall Quiver Launcher';
+      $('lead').textContent = `Version ${state.version} is already installed on this PC.`;
+      $('folderLabel').textContent = 'Installed folder';
+      $('changeDirBtn').hidden = true;
+      $('fieldHint').textContent = 'Reinstalling refreshes the app files without touching your library or saves.';
+      $('primaryLabel').textContent = 'Reinstall';
+      $('uninstallLink').hidden = false;
+    } else {
+      $('heading').textContent = 'Install Quiver Launcher';
+      $('lead').textContent = 'Choose a folder and install in one click.';
+      $('folderLabel').textContent = 'Install folder';
+      $('changeDirBtn').hidden = false;
+      $('fieldHint').textContent = 'Quiver Launcher will open automatically once setup finishes.';
+      $('primaryLabel').textContent = 'Install';
+      $('barNote').textContent = 'Ready to install';
+      $('barNote').hidden = false;
+    }
+
+    $('pathValue').textContent = state.installDir;
+    $('pathValue').title = state.installDir;
+    showView('idle');
+    $('primaryBtn').focus({ preventScroll: true });
+  }
+
+  function renderUninstallConfirm() {
+    setBusy(false);
+    $('heading').textContent = 'Uninstall Quiver Launcher';
+    $('lead').textContent = 'Remove Quiver Launcher from this computer.';
+    $('uninstallPathValue').textContent = state.installDir;
+    $('uninstallPathValue').title = state.installDir;
+
+    $('uninstallLink').hidden = true;
+    $('barNote').hidden = true;
+    $('primaryBtn').hidden = true;
+    $('secondaryBtn').hidden = false;
+    $('secondaryBtn').textContent = 'Cancel';
+    $('dangerBtn').hidden = false;
+    showView('uninstall');
+  }
+
+  function renderProgress(percent, stage, detail) {
+    setBusy(true);
+    const track = $('progressTrack');
+    const fill = $('progressFill');
+    if (typeof percent === 'number' && percent >= 0) {
+      const clamped = Math.min(100, Math.max(0, Math.round(percent)));
+      track.classList.remove('indeterminate');
+      fill.style.width = `${clamped}%`;
+      $('progressPct').textContent = `${clamped}%`;
+    } else {
+      track.classList.add('indeterminate');
+      fill.style.width = '';
+      $('progressPct').textContent = '';
+    }
+    if (stage) $('progressStage').textContent = stage;
+    $('progressDetail').textContent = detail || '';
+
+    $('uninstallLink').hidden = true;
+    $('primaryBtn').hidden = true;
+    $('secondaryBtn').hidden = true;
+    $('dangerBtn').hidden = true;
+    $('barNote').textContent = state.lastOp === 'uninstall' ? 'Removing files…' : 'Please wait…';
+    $('barNote').hidden = false;
+    showView('progress');
+  }
+
+  function renderDone(title) {
+    setBusy(false);
+    $('heading').textContent = 'Uninstall complete';
+    $('lead').textContent = 'Quiver Launcher is no longer installed on this PC.';
+    $('doneTitle').textContent = title || 'Quiver Launcher has been removed';
+
+    $('uninstallLink').hidden = true;
+    $('barNote').hidden = true;
+    $('dangerBtn').hidden = true;
+    $('secondaryBtn').hidden = true;
+    $('primaryBtn').hidden = false;
+    $('primaryIcon').style.display = 'none';
+    $('primaryLabel').textContent = 'Close';
+    showView('done');
+    $('primaryBtn').focus({ preventScroll: true });
+  }
+
+  function renderError(title, message) {
+    setBusy(false);
+    $('heading').textContent = state.lastOp === 'uninstall' ? 'Uninstall failed' : 'Installation failed';
+    $('lead').textContent = 'Quiver Launcher could not finish this step.';
+    $('errorTitle').textContent = title || 'Something went wrong';
+    $('errorDetail').textContent = message || 'An unexpected error occurred.';
+
+    $('uninstallLink').hidden = true;
+    $('barNote').hidden = true;
+    $('dangerBtn').hidden = true;
+    $('secondaryBtn').hidden = false;
+    $('secondaryBtn').textContent = 'Close';
+    $('primaryBtn').hidden = false;
+    $('primaryIcon').style.display = 'none';
+    $('primaryLabel').textContent = 'Try again';
+    showView('error');
+  }
+
+  // Draggable frameless background
+  $('shell').addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest('button, a, input')) return;
+    post({ type: 'drag' });
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !state.busy) {
+      if (state.currentView === 'uninstall' && !state.standaloneUninstaller) {
+        renderIdle();
+      } else {
+        post({ type: 'close' });
+      }
+    }
+  });
+
+  $('closeBtn').addEventListener('click', () => {
+    if (!state.busy) post({ type: 'close' });
+  });
+
+  $('primaryBtn').addEventListener('click', () => {
+    if (state.busy) return;
+    if (state.currentView === 'done') {
+      post({ type: 'close' });
+      return;
+    }
+    if (state.currentView === 'error') {
+      if (state.lastOp === 'uninstall') {
+        renderUninstallConfirm();
+      } else {
+        renderIdle();
+      }
+      return;
+    }
+    state.lastOp = 'install';
+    $('heading').textContent = state.mode === 'update' ? 'Updating Quiver Launcher' : 'Installing Quiver Launcher';
+    $('lead').textContent = 'Setting up files, shortcuts, and app links.';
+    renderProgress(6, 'Preparing…', state.installDir);
+    post({ type: 'install', dir: state.installDir });
+  });
+
+  $('secondaryBtn').addEventListener('click', () => {
+    if (state.busy) return;
+    if (state.currentView === 'uninstall' && !state.standaloneUninstaller) {
+      renderIdle();
+    } else {
+      post({ type: 'close' });
+    }
+  });
+
+  $('changeDirBtn').addEventListener('click', () => {
+    if (!state.busy) post({ type: 'browse', dir: state.installDir });
+  });
+
+  $('uninstallLink').addEventListener('click', () => {
+    if (!state.busy) renderUninstallConfirm();
+  });
+
+  $('dangerBtn').addEventListener('click', () => {
+    if (state.busy) return;
+    state.lastOp = 'uninstall';
+    $('heading').textContent = 'Uninstalling Quiver Launcher';
+    $('lead').textContent = 'Removing application files and shortcuts.';
+    renderProgress(12, 'Closing Quiver Launcher…', state.installDir);
+    post({ type: 'uninstall', dir: state.installDir });
+  });
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', (event) => {
+      const msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+      if (!msg || !msg.type) return;
+
+      switch (msg.type) {
+        case 'init':
+          state.mode = msg.mode || 'install';
+          state.version = msg.version || '';
+          state.installedVersion = msg.installedVersion || null;
+          state.installDir = msg.installDir || '';
+          state.isInstalled = Boolean(msg.isInstalled);
+          state.standaloneUninstaller = Boolean(msg.standaloneUninstaller);
+          $('versionChip').textContent = state.version ? `v${state.version}` : '';
+
+          if (msg.preview === 'progress') {
+            state.lastOp = 'install';
+            $('heading').textContent = 'Installing Quiver Launcher';
+            $('lead').textContent = 'Setting up files, shortcuts, and app links.';
+            renderProgress(64, 'Installing files…', state.installDir);
+          } else if (msg.preview === 'error') {
+            renderError('Could not write to folder', 'Access to the selected install folder was denied. Choose another folder and try again.');
+          } else if (msg.preview === 'done') {
+            renderDone('Quiver Launcher has been removed');
+          } else if (state.mode === 'uninstall') {
+            renderUninstallConfirm();
+          } else if (msg.passive) {
+            state.lastOp = 'install';
+            $('heading').textContent = 'Updating Quiver Launcher';
+            $('lead').textContent = `Installing version ${state.version}…`;
+            renderProgress(8, 'Preparing update…', state.installDir);
+          } else {
+            renderIdle();
+          }
+          requestAnimationFrame(() => requestAnimationFrame(() => post({ type: 'painted' })));
+          break;
+
+        case 'dirSelected':
+          if (msg.path) {
+            state.installDir = msg.path;
+            $('pathValue').textContent = state.installDir;
+            $('pathValue').title = state.installDir;
+          }
+          break;
+
+        case 'progress':
+          renderProgress(msg.percent, msg.stage, msg.detail);
+          break;
+
+        case 'uninstalled':
+          renderDone('Quiver Launcher has been removed');
+          break;
+
+        case 'error':
+          renderError(msg.title, msg.message);
+          break;
+      }
+    });
+  }
+
+  const notifyReady = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => post({ type: 'ready' }));
+    });
+  };
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(notifyReady, notifyReady);
+  } else {
+    notifyReady();
+  }
+})();
+</script>
+</body>
+</html>

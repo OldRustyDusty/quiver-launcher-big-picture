@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "vitest";
 import type { Asset, Os } from "@quiverlauncher/api";
-import { assetFilterFor, bestAssets, fileWanted, formatChoices, hasBuildFor, installable, installedFormat, installFormat, installPreference, keepFormat, otherSystems, parseFileFilter, pickedBefore, releaseFor, runsHere, wantedFiles } from "./assets";
+import { assetFilterFor, bestAssets, fileWanted, formatChoices, hasBuildFor, installable, installedFormat, installFormat, installPreference, keepFormat, keepFormatStrict, otherSystems, parseFileFilter, pickedBefore, releaseFor, runsHere, wantedFiles } from "./assets";
 
 const asset = (filename: string, os: Asset["os"], architecture: Asset["architecture"] = "x64"): Asset => ({
   id: filename, url: `https://example.com/${filename}`, filename, os, architecture, format: "",
@@ -367,6 +367,10 @@ describe("an AppImage beside an archive, as Birdman 64 releases", () => {
     expect(names(keepFormat(both, "appimage"))).toEqual(["Birdman64-x86_64.AppImage"]);
     // Nothing of that kind: what there is.
     expect(names(keepFormat(both, "flatpak"))).toEqual(names(both));
+    // Strict variant reports when the release lacks the installed format so updates don't silently switch.
+    expect(keepFormatStrict(both, "appimage")).toEqual({ matched: [both[1]], switched: false });
+    expect(keepFormatStrict([both[0]], "appimage")).toEqual({ matched: [both[0]], switched: true });
+    expect(keepFormatStrict([], "appimage")).toEqual({ matched: [], switched: false });
   });
 
   it("offers a Flatpak bundle too, and takes the kind the player prefers without asking", () => {

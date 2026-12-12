@@ -9,7 +9,18 @@
 export function standInForRust({ api, state = {}, config: more = {}, maximized = false }) {
   // The first start's setup (setup.tsx) is taken as done, unless a test's settings say `setupDone: false`; how apps
   // update (app-updates.tsx) as answered, so its banner isn't over every test.
-  const files = { library: [], installs: {}, catalog: {}, collections: [], ...state, settings: { setupDone: true, appUpdatesAsked: true, ...state.settings } };
+  // The launcher as it was before its new defaults (a smaller, combined grid, a quieter top bar…), which the tests were
+  // written for; a test's own settings over them.
+  const before = {
+    library: { cardScale: 1, size: "medium", nameOrder: "game", marks: true, installedMarks: true, fadeUninstalled: false, searchSize: 1, padding: 0, cardFont: "inter", hoverBlur: 0, byGame: false, details: ["icon", "subtitle"], bannerShows: "playing", bannerSlides: "3", groupIcons: false, shortNames: false, groupCounts: false, groupRow: false, stickySearch: false, ...state.settings?.library },
+    topBarHidden: [],
+    topBarHome: "full",
+    topBarColor: "flat",
+    topBarPageNames: false,
+    librarySort: "played",
+    libraryBackgroundEffect: state.settings?.libraryBackground ? "picture" : "off",
+  };
+  const files = { library: [], installs: {}, catalog: {}, collections: [], ...state, settings: { setupDone: true, appUpdatesAsked: true, ...before, ...state.settings, library: before.library } };
   const config = {
     api,
     // Nothing listens at either: no account, and no usage data sent anywhere.
@@ -50,18 +61,47 @@ export function standInForRust({ api, state = {}, config: more = {}, maximized =
     cache_remove: ({ hashes }) => void (window.__cache.files = hashes ? window.__cache.files.filter((f) => !hashes.includes(f.hash)) : []),
     cache_clean: () => 0,
     // A README kept for an app (window.__cache.readmes, by app id), and those kept since.
-    cache_readme_save: ({ app, readme, images }) => void (window.__cache.saved ??= []).push({ app, readme, images }) || true,
+    cache_readme_save: ({ app, readme, images }) => {
+      (window.__cache.saved ??= []).push({ app, readme, images });
+      return true;
+    },
     cache_readme_read: ({ app }) => window.__cache.readmes?.[app] ?? null,
     cache_open_app: ({ app }) => void window.__opened.push(`cache:${app}`),
+    webview_cache_status: () => (config.os === "windows" ? (files.webviewCache ?? { dir: "C:\\Users\\Player\\AppData\\Local\\com.quiverlauncher.app\\EBWebView", totalBytes: 148 * 1024 * 1024, cacheBytes: 92 * 1024 * 1024, files: 1420, isolated: false }) : null),
+    webview_cache_clear: () => {
+      if (files.webviewCache) files.webviewCache = { ...files.webviewCache, totalBytes: Math.max(0, files.webviewCache.totalBytes - files.webviewCache.cacheBytes), cacheBytes: 0, files: 210 };
+    },
+    webview_cache_open: () => void window.__opened.push("webview-cache"),
     config: () => config,
     // The computer's PC specs (specs.rs), unless a test's config says otherwise (`pcSpecs`).
     pc_specs: () => more.pcSpecs ?? { cpu: "AMD Ryzen 5 5600", gpu: "AMD Radeon RX 6600", ramGb: 16 },
-    // Every apps folder is there, with room to spare.
-    apps_folder_states: ({ paths }) => paths.map(() => ({ exists: true, free: 500e9 })),
+    // Every apps folder is there with room to spare, unless a test says otherwise (`appsFolderStates`, by path).
+    apps_folder_states: ({ paths }) => paths.map((p) => files.appsFolderStates?.[p] ?? { exists: true, free: 500e9 }),
+    missing_apps: ({ apps }) => {
+      if (!files.missingDirs?.length) return [];
+      const norm = (p) => p.replace(/[\\/]+/g, "/").replace(/\/$/, "");
+      const missing = files.missingDirs.map(norm);
+      return apps
+        .filter((a) => {
+          const dir = norm(a.dir ?? `${config.appsDir}/${a.folder}`);
+          return missing.some((m) => dir === m || dir.startsWith(`${m}/`));
+        })
+        .map((a) => a.id);
+    },
+    pick_folder: () => (Array.isArray(files.pickFolder) ? (files.pickFolder.shift() ?? null) : (files.pickFolder ?? null)),
+    find_apps_in_folder: ({ to, apps }) => {
+      const hit = files.foundAppsInFolder?.[to];
+      if (!hit) return { folder: to, apps: [] };
+      const wanted = new Set((apps ?? []).map((a) => a.id));
+      return { folder: hit.folder, apps: wanted.size ? hit.apps.filter((a) => wanted.has(a.id)) : hit.apps };
+    },
     move_app: ({ to, folder }) => ({ dir: [to, folder].join("\\"), left: null }),
     // A move of apps into an apps folder: there's room, and every one of them gets there.
     apps_folder_refusal: () => null,
-    move_apps_folder: ({ to, apps }) => ({ appsDir: to, inside: apps.map((a) => a.id), left: [], failed: [] }),
+    move_apps_folder: ({ to, apps }) => {
+      config.appsDir = to;
+      return { appsDir: to, moved: apps.length, inside: apps.map((a) => a.id), left: [], failed: [] };
+    },
     read_state: ({ name }) => files[name] ?? null,
     write_state: ({ name, value }) => void (files[name] = value),
     // Damaged files, if `state` says so (stateProblems), or the Rust side not answering (stateFailure).
@@ -69,10 +109,12 @@ export function standInForRust({ api, state = {}, config: more = {}, maximized =
       if (files.stateFailure) throw files.stateFailure;
       return files.stateProblems ?? [];
     },
+    take_last_crash: () => null,
     list_snapshots: () => [],
     // A Quiver Launcher 3 library found by itself, and its apps folders, if `state` says so (v3Library, v3AppsFolders).
     find_v3_library: () => files.v3Library ?? null,
     v3_apps_folders: () => files.v3AppsFolders ?? [],
+    find_existing_install: ({ path }) => files.existingInstalls?.[path] ?? null,
     controllers: () => [],
     list_protons: () => [],
     automatic_runner: () => null,

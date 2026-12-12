@@ -5,8 +5,32 @@
   "scripts": {
     "dev": "pnpm --filter @quiver/launcher tauri dev",
     "build": "pnpm --filter @quiver/launcher tauri build",
+    "build:web": "pnpm --filter @quiver/launcher exec vite build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "lint": "eslint . --quiet",
+    "check:deadcode": "knip --include files,dependencies,unlisted,unresolved",
+    "i18n:check": "pnpm --filter @quiverlauncher/i18n check",
+    "test": "pnpm -r test",
+    "cargo:fmt:check": "cargo fmt --manifest-path apps/launcher/src-tauri/Cargo.toml -- --check",
+    "cargo:fmt:check:installer": "cargo fmt --manifest-path apps/installer/Cargo.toml -- --check",
+    "cargo:clippy": "cargo clippy --manifest-path apps/launcher/src-tauri/Cargo.toml --lib --bins -- -D warnings",
+    "cargo:clippy:installer": "cargo clippy --manifest-path apps/installer/Cargo.toml --all-targets -- -D warnings",
+    "cargo:test": "cargo test --manifest-path apps/launcher/src-tauri/Cargo.toml",
+    "cargo:test:installer": "cargo test --manifest-path apps/installer/Cargo.toml",
+    "e2e:web": "pnpm --filter @quiver/e2e web",
+    "e2e:perf": "pnpm --filter @quiver/e2e perf",
+    "e2e:phone": "pnpm --filter @quiver/e2e phone",
+    "verify:fast": "pnpm typecheck && pnpm lint && pnpm check:deadcode && pnpm test",
+    "verify": "pnpm verify:fast && pnpm i18n:check && pnpm cargo:fmt:check && pnpm cargo:clippy && pnpm cargo:test && pnpm build:web"
   },
-  "packageManager": "pnpm@10.16.0"
+  "packageManager": "pnpm@10.16.0",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fast-check": "^4.11.0",
+    "globals": "^17.15.0",
+    "knip": "^6.54.0",
+    "typescript-eslint": "^8.75.0"
+  }
 }

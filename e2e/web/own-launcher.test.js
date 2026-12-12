@@ -13,7 +13,7 @@ const launched = (page) => page.evaluate(() => window.__calls.filter((c) => c.cm
 
 async function openPage(page) {
   await page.locator('article[data-slug="test-port"]').first().hover();
-  await page.locator('article[data-slug="test-port"] .tile-info').first().click();
+  await page.locator('article[data-slug="test-port"] .card-open').first().click(); // A click on the card opens its page (its info button only shows when a click plays it).
   await page.locator(".app-actions").first().waitFor();
 }
 
@@ -36,6 +36,8 @@ test("set to go straight in, Play does, and Open app's launcher opens the app's 
     // The card's menu has it too.
     await page.keyboard.press("Escape");
     await page.locator('article[data-slug="test-port"]').first().click({ button: "right" });
+    // Under More, which holds the rest of its items.
+    await page.getByRole("menuitem", { name: "More" }).click();
     await page.getByRole("menuitem", { name: "Open app's launcher" }).waitFor();
     assert.deepEqual(own.errors, []);
   } finally {

@@ -319,7 +319,11 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
     let wanted = file.wanted();
     let takes = |e: &str| wanted.iter().any(|w| w == e);
     if file.as_given {
-        return if wanted.is_empty() || takes(&ext) { Checked { ok: true, ..Default::default() } } else { problem(format!("It needs a {} file.", kinds(&wanted))) };
+        return if wanted.is_empty() || takes(&ext) {
+            Checked { ok: true, ..Default::default() }
+        } else {
+            problem(format!("It needs a {} file.", kinds(&wanted)))
+        };
     }
     if ARCHIVES.contains(&ext.as_str()) && !takes(&ext) {
         return problem(format!("That's a compressed file (.{ext}). Unpack it first, then pick the game file inside it."));
@@ -348,7 +352,15 @@ pub fn check(file: &SetupFile, path: &Path, progress: &dyn Fn(u64, u64)) -> Chec
             Err(e) => return problem(e),
         };
         let dump = file.crc32.iter().find(|d| hashes.matches_crc(d));
-        return Checked { ok: true, verified: dump.is_some(), dump: dump.and_then(|d| d.label.clone()), size: hashes.size, sha1: None, problem: None, path: None };
+        return Checked {
+            ok: true,
+            verified: dump.is_some(),
+            dump: dump.and_then(|d| d.label.clone()),
+            size: hashes.size,
+            sha1: None,
+            problem: None,
+            path: None,
+        };
     }
     let hashes = match hash(path, file.n64(), progress) {
         Ok(h) => h,
@@ -397,7 +409,8 @@ pub fn shared(app: Option<&Path>, path: &Path, progress: &dyn Fn(u64, u64)) -> R
         (!parts.is_empty()).then(|| parts.join("/"))
     });
     if path.is_dir() {
-        let mut names: Vec<String> = fs::read_dir(path).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| !n.starts_with('.')).collect();
+        let mut names: Vec<String> =
+            fs::read_dir(path).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| !n.starts_with('.')).collect();
         names.sort_by_key(|n| n.to_lowercase());
         names.truncate(SHARED_NAMES);
         return Ok(Shared { name, folder: true, inside, contains: names, ..Default::default() });
@@ -575,10 +588,7 @@ fn relative(destination: &str) -> Result<PathBuf, String> {
 /// names (CON, NUL, COM1, and those with any extension: "nul.z64" is the device too). Anything else is a name on
 /// Windows, Linux, macOS and Android, "+", brackets and other languages included. The website checks the same.
 fn plain(part: &str) -> bool {
-    !part.chars().any(|c| c.is_control() || "<>\"|?*%&^!`$;".contains(c))
-        && !part.ends_with([' ', '.'])
-        && !part.starts_with(' ')
-        && !device_name(part)
+    !part.chars().any(|c| c.is_control() || "<>\"|?*%&^!`$;".contains(c)) && !part.ends_with([' ', '.']) && !part.starts_with(' ') && !device_name(part)
 }
 
 fn device_name(part: &str) -> bool {
@@ -852,8 +862,20 @@ const OWN_BUDGET: usize = 100_000;
 const OWN_MOST: usize = 5_000;
 /// Folders that hold no game copies, only a lot of other files.
 const PASS_OVER: [&str; 14] = [
-    "node_modules", "steamapps", "windows", "program files", "program files (x86)", "programdata", "$recycle.bin",
-    "system volume information", "appdata", "compatdata", "pfx", "library", "proc", "quiver launcher",
+    "node_modules",
+    "steamapps",
+    "windows",
+    "program files",
+    "program files (x86)",
+    "programdata",
+    "$recycle.bin",
+    "system volume information",
+    "appdata",
+    "compatdata",
+    "pfx",
+    "library",
+    "proc",
+    "quiver launcher",
 ];
 
 /// How far one search goes: how deep, and how many it finds.
@@ -896,7 +918,17 @@ pub fn find(file: &SetupFile, own: &[PathBuf], places: &[PathBuf], skip: &[PathB
 }
 
 #[allow(clippy::too_many_arguments)]
-fn look(file: &SetupFile, wanted: &[String], dir: &Path, depth: usize, reach: Reach, budget: &mut usize, seen: &mut HashSet<PathBuf>, skip: &[PathBuf], found: &mut Vec<Found>) {
+fn look(
+    file: &SetupFile,
+    wanted: &[String],
+    dir: &Path,
+    depth: usize,
+    reach: Reach,
+    budget: &mut usize,
+    seen: &mut HashSet<PathBuf>,
+    skip: &[PathBuf],
+    found: &mut Vec<Found>,
+) {
     if *budget == 0 || found.len() >= reach.most || skip.iter().any(|s| dir.starts_with(s)) {
         return;
     }
@@ -992,7 +1024,10 @@ mod tests {
         let inside = app.join("roms").join("game.v64");
         fs::write(&inside, &swapped).unwrap();
         let got = shared(Some(&app), &inside, &none).unwrap();
-        assert_eq!(got, Shared { name: "game.v64".into(), folder: false, size: 256, sha1: Some(sha1_of(&rom())), inside: Some("roms/game.v64".into()), contains: vec![] });
+        assert_eq!(
+            got,
+            Shared { name: "game.v64".into(), folder: false, size: 256, sha1: Some(sha1_of(&rom())), inside: Some("roms/game.v64".into()), contains: vec![] }
+        );
         // Kept elsewhere: no place in the app.
         let outside = dir.path().join("disc.iso");
         fs::write(&outside, b"a disc image").unwrap();
@@ -1003,7 +1038,10 @@ mod tests {
             fs::write(app.join("roms").join(name), "x").unwrap();
         }
         let got = shared(Some(&app), &app.join("roms"), &none).unwrap();
-        assert_eq!((got.folder, got.sha1, got.inside.as_deref(), got.contains), (true, None, Some("roms"), vec!["a".to_string(), "b".into(), "c".into(), "d".into()]));
+        assert_eq!(
+            (got.folder, got.sha1, got.inside.as_deref(), got.contains),
+            (true, None, Some("roms"), vec!["a".to_string(), "b".into(), "c".into(), "d".into()])
+        );
         fs::write(&outside, b"").unwrap();
         assert!(shared(None, &outside, &none).is_err());
         assert!(shared(None, &dir.path().join("gone"), &none).is_err());
@@ -1121,7 +1159,14 @@ mod tests {
         fs::write(dir.join("SLUS-20651.ISO"), b"disc").unwrap();
         let checked = check(&disc, &dir.join("SLUS-20651.ISO"), &none);
         assert!(checked.ok && !checked.verified);
-        let folder = SetupFile { id: "game".into(), label: "Game".into(), kind: Some("folder".into()), env: Some("GAME".into()), contains: vec!["Default.xex".into(), "media/a.bin".into()], ..Default::default() };
+        let folder = SetupFile {
+            id: "game".into(),
+            label: "Game".into(),
+            kind: Some("folder".into()),
+            env: Some("GAME".into()),
+            contains: vec!["Default.xex".into(), "media/a.bin".into()],
+            ..Default::default()
+        };
         fs::create_dir_all(dir.join("game/Media")).unwrap();
         fs::write(dir.join("game/default.XEX"), b"x").unwrap();
         assert!(check(&folder, &dir.join("game"), &none).problem.unwrap().contains("doesn't have media/a.bin"));
@@ -1183,12 +1228,25 @@ mod tests {
         let app = dir.join("app");
         fs::create_dir_all(&app).unwrap();
         fs::write(dir.join("disc.iso"), b"disc").unwrap();
-        let disc = SetupFile { id: "disc".into(), label: "Disc".into(), destination: Some("data/game.iso".into()), extensions: vec!["iso".into()], ..Default::default() };
+        let disc = SetupFile {
+            id: "disc".into(),
+            label: "Disc".into(),
+            destination: Some("data/game.iso".into()),
+            extensions: vec!["iso".into()],
+            ..Default::default()
+        };
         let to = place(&disc, &dir.join("disc.iso"), &app, false, &none).unwrap().unwrap();
         assert_eq!(fs::read(to).unwrap(), b"disc");
         fs::create_dir_all(dir.join("extracted")).unwrap();
         fs::write(dir.join("extracted/default.xex"), b"x").unwrap();
-        let folder = SetupFile { id: "game".into(), label: "Game".into(), kind: Some("folder".into()), destination: Some("game".into()), contains: vec!["default.xex".into()], ..Default::default() };
+        let folder = SetupFile {
+            id: "game".into(),
+            label: "Game".into(),
+            kind: Some("folder".into()),
+            destination: Some("game".into()),
+            contains: vec!["default.xex".into()],
+            ..Default::default()
+        };
         place(&folder, &dir.join("extracted"), &app, false, &none).unwrap();
         assert!(app.join("game/default.xex").is_file());
         // A second copy replaces the link, never the folder it pointed at.
@@ -1201,12 +1259,37 @@ mod tests {
     #[test]
     fn refuses_places_outside_its_roots() {
         let app = Path::new("/apps/game");
-        for bad in ["../x.z64", "/etc/x", "a\\b.z64", "C:/x.z64", "a//b", "a/b/c/d/e.z64", "x\"&calc&\"", "a%PATH%", "a|b", "rom.z64 ", "rom.", "a:b.z64", "CON.z64", "nul/rom.z64", "com1.iso", "LPT9", "COM¹"] {
+        for bad in [
+            "../x.z64",
+            "/etc/x",
+            "a\\b.z64",
+            "C:/x.z64",
+            "a//b",
+            "a/b/c/d/e.z64",
+            "x\"&calc&\"",
+            "a%PATH%",
+            "a|b",
+            "rom.z64 ",
+            "rom.",
+            "a:b.z64",
+            "CON.z64",
+            "nul/rom.z64",
+            "com1.iso",
+            "LPT9",
+            "COM¹",
+        ] {
             let file = SetupFile { destination: Some(bad.into()), ..Default::default() };
             assert!(target(&file, app, false).is_err(), "{bad}");
         }
         // Names as dumps are named: "+", brackets, apostrophes, other languages, and names that only start like a device's.
-        for good in ["Doubutsu no Mori e+ (Japan) (Rev 1).ciso", "roms/Zelda, The [v1.0].z64", "Kirby's (USA) #1 @ v1.1.nes", "どうぶつの森e+.ciso", "console.z64", "COM10.iso"] {
+        for good in [
+            "Doubutsu no Mori e+ (Japan) (Rev 1).ciso",
+            "roms/Zelda, The [v1.0].z64",
+            "Kirby's (USA) #1 @ v1.1.nes",
+            "どうぶつの森e+.ciso",
+            "console.z64",
+            "COM10.iso",
+        ] {
             let file = SetupFile { destination: Some(good.into()), ..Default::default() };
             assert!(target(&file, app, false).unwrap().unwrap().ends_with(good), "{good}");
         }
@@ -1214,7 +1297,8 @@ mod tests {
         assert!(target(&data, app, true).unwrap_err().contains("Wine or Proton"));
         assert!(target(&data, app, false).unwrap().unwrap().ends_with("Game/rom.z64"));
         // In the system's folders, only inside a folder of the app's.
-        let loose = |kind: &str| SetupFile { destination: Some("autostart".into()), root: Some("config".into()), kind: Some(kind.into()), ..Default::default() };
+        let loose =
+            |kind: &str| SetupFile { destination: Some("autostart".into()), root: Some("config".into()), kind: Some(kind.into()), ..Default::default() };
         assert!(target(&loose("folder"), app, false).is_err());
         // A file may be: one app reads its ROM from there.
         assert!(target(&loose("file"), app, false).unwrap().unwrap().ends_with("autostart"));
@@ -1226,7 +1310,8 @@ mod tests {
         let app = dir.join("app");
         fs::create_dir_all(app.join("assets/game")).unwrap();
         fs::write(app.join("assets/game/default.xex"), b"x").unwrap();
-        let folder = SetupFile { id: "game".into(), label: "Game".into(), kind: Some("folder".into()), destination: Some("assets".into()), ..Default::default() };
+        let folder =
+            SetupFile { id: "game".into(), label: "Game".into(), kind: Some("folder".into()), destination: Some("assets".into()), ..Default::default() };
         // The copy inside the place it goes, and the app's own folder around it.
         assert!(place(&folder, &app.join("assets/game"), &app, false, &none).is_err());
         assert!(place(&folder, &app, &app, false, &none).is_err());

@@ -16,7 +16,7 @@ const shown = (page) =>
     Object.fromEntries(
       [...root.querySelectorAll(".settings-search-group")]
         .filter((g) => g.checkVisibility())
-        .map((g) => [g.dataset.section, [...g.querySelectorAll("label.toggle, .ql-field-label, h3:not(:has(.heading-title))")].filter((e) => e.checkVisibility()).map((e) => e.textContent.trim())]),
+        .map((g) => [g.dataset.section, [...g.querySelectorAll("label.toggle, .ql-field-label, .home-choice .view-label, h3:not(:has(.heading-title))")].filter((e) => e.checkVisibility()).map((e) => e.textContent.trim())]),
     ),
   );
 // Trimmed: WebKit's innerText ends a button's with a line break.
@@ -36,19 +36,20 @@ test("typing shows the settings that match from every section, and the list only
     const field = page.locator(".settings-search input");
     await field.fill("theme");
     await pause(100);
-    assert.deepEqual(await shown(page), { general: ["Theme"] });
-    assert.deepEqual(await nav(page), ["General"]);
+    assert.deepEqual(await shown(page), { look: ["Theme"] });
+    assert.deepEqual(await nav(page), ["UI"]);
 
     // A menu's choices, extra words and words run together find their setting; a section's name finds all of it.
-    await field.fill("dark mode");
+    // Not "dark mode": the library has Darken on hover and "…single row mode", which together show all of it.
+    await field.fill("light mode");
     await pause(100);
-    assert.deepEqual(await shown(page), { general: ["Theme"] });
+    assert.deepEqual(await shown(page), { look: ["Theme"] });
     await field.fill("fullscreen");
     await pause(100);
-    assert.deepEqual(await shown(page), { general: ["Full screen"] });
-    await field.fill("controller swap");
+    assert.deepEqual(await shown(page), { look: ["Full screen"] });
+    await field.fill("swap confirm");
     await pause(100);
-    assert.deepEqual(await shown(page), { controllers: ["Swap A and B: Confirm on B, Back on A"] });
+    assert.deepEqual(await shown(page), { controllers: ["Swap A and BConfirm on B, Back on A."] });
     await field.fill("token");
     await pause(100);
     assert.deepEqual(await shown(page), { advanced: [] });
@@ -57,10 +58,10 @@ test("typing shows the settings that match from every section, and the list only
     // In a list of boxes under one label, only the boxes that match.
     await field.fill("update available");
     await pause(100);
-    assert.deepEqual(await shown(page), { library: ["Update available"] });
+    assert.deepEqual(await shown(page), { look: ["Update available"] });
     await field.fill("show on cards");
     await pause(100);
-    assert.equal((await shown(page)).library.length > 5, true, "the list's label finds all of it");
+    assert.equal((await shown(page)).look.length > 5, true, "the list's label finds all of it");
 
     await field.fill("xyzzy");
     await page.getByText("No settings match “xyzzy”.").waitFor();
@@ -116,11 +117,11 @@ test("with a controller, Down from the search goes into what it found, and B emp
     await page.locator(".settings-search input").fill("update");
     await pause(100);
     // On Linux, the Download format hint says each app keeps its own on updates.
-    assert.deepEqual(await nav(page), ["Library + Discover", "Apps", "Quiver App"]);
+    assert.deepEqual(await nav(page), ["General", "UI", "Apps", "Quiver App"]);
     await reach.press(app, "DPadDown");
     await pause(100);
-    // The library's View options first, which Updates (in Banners) keeps whole: the head of its first section, Layout.
-    assert.equal(await app.execute(() => document.activeElement?.matches(".settings-results .view-section-head") && document.activeElement.textContent.trim()), "Layout");
+    // General's Discover rows first: its Just updated row.
+    assert.equal(await focus(), "Just updated");
     await reach.press(app, "East");
     await pause(200);
     assert.equal(await page.locator(".settings-search input").inputValue(), "");
@@ -142,7 +143,7 @@ test("in a narrow window, the search is over the list, and the results take the 
     await pause(100);
     assert.equal(await page.locator(".settings-nav").count(), 0);
     // And Setup (no settings of its own), whose description says it asks for the language.
-    assert.deepEqual(await shown(page), { general: ["Language"], updates: [] });
+    assert.deepEqual(await shown(page), { look: ["Language"], updates: [] });
     await page.locator(".settings-search input").fill("");
     await page.locator(".settings-nav").waitFor();
   } finally {

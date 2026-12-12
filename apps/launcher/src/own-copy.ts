@@ -17,15 +17,24 @@ export const delivered = (file: SetupFile) =>
  */
 export function setupFiles(entry: Pick<Entry, "launcher"> | undefined, os: string, install?: Pick<Install, "portFiles">): SetupFile[] {
   if (os === "android" || os === "ios") return [];
-  const files = withPortFiles(entry?.launcher?.setupFiles ?? [], install?.portFiles);
+  const files = withPortFiles(entry?.launcher?.setupFiles ?? [], install?.portFiles, entry?.launcher?.setupSource);
   return files.filter((f) => f && f.id && f.label && Array.isArray(f.accepted) && !(os === "macos" && f.env && !f.destination && !f.flag && !f.positional));
 }
 
-/** The catalog's files with the ones the port's setup step asked for: in place of the catalog's own for the same input, else after them. */
-function withPortFiles(files: SetupFile[], asked: SetupFile[] | undefined): SetupFile[] {
-  if (!asked?.length) return files;
+/**
+ * Resolves the active easy-setup files according to the source hierarchy:
+ * - `"catalog"`: catalog `setupFiles` win exclusively; any `portFiles` from `recomplauncher.json` are ignored.
+ * - `"port"` (or default when `asked` has inputs from `recomplauncher.json`): `recomplauncher.json` wins — only
+ *   catalog files explicitly linked via `portInput` (for curated wording/hashes) and `asked` are shown, suppressing
+ *   unlinked catalog `setupFiles` so players are never asked for their copy twice.
+ */
+function withPortFiles(files: SetupFile[], asked: SetupFile[] | undefined, source?: "port" | "catalog"): SetupFile[] {
+  if (source === "catalog") return files;
+  const list = asked ?? [];
+  if (source !== "port" && !list.length) return files;
   const same = (a: SetupFile, b: SetupFile) => a.portInput !== undefined && a.portInput === b.portInput;
-  return [...files.map((f) => asked.find((p) => same(p, f)) ?? f), ...asked.filter((p) => !files.some((f) => same(p, f)))];
+  const linked = files.filter((f) => f.portInput !== undefined);
+  return [...linked.map((f) => list.find((p) => same(p, f)) ?? f), ...list.filter((p) => !linked.some((f) => same(p, f)))];
 }
 
 /**
@@ -71,7 +80,7 @@ function portFile(entry: Pick<Entry, "launcher"> | undefined, input: MissingInpu
  * the step's reason. The other files stay as they are.
  */
 export function withWrongInput<T extends Pick<Install, "copies" | "portFiles">>(entry: Pick<Entry, "launcher"> | undefined, install: T, wrong: WrongInput): T {
-  const known = withPortFiles(entry?.launcher?.setupFiles ?? [], install.portFiles).find((f) => f.portInput === wrong.id);
+  const known = withPortFiles(entry?.launcher?.setupFiles ?? [], install.portFiles, entry?.launcher?.setupSource).find((f) => f.portInput === wrong.id);
   const file = known ?? portFile(entry, wrong.input);
   return {
     ...install,
@@ -98,7 +107,7 @@ export function copiesNeeded(entry: Pick<Entry, "launcher"> | undefined, install
  */
 export function launchCopies(entry: Pick<Entry, "launcher"> | undefined, install: Pick<Install, "copies" | "portFiles"> | undefined): LaunchCopy[] {
   const out: LaunchCopy[] = [];
-  for (const file of withPortFiles(entry?.launcher?.setupFiles ?? [], install?.portFiles)) {
+  for (const file of withPortFiles(entry?.launcher?.setupFiles ?? [], install?.portFiles, entry?.launcher?.setupSource)) {
     const copy = install?.copies?.[file.id];
     const positional = file.positional === true && !file.flag;
     if (!copy || copy.yours || copy.wrong !== undefined || (!file.flag && !positional && !file.env && !file.portInput)) continue;

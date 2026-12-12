@@ -72,7 +72,8 @@ fn parse(text: &str) -> Option<Manifest> {
 /// The app's own file when it ships one (it belongs to the version installed), else the catalog's.
 pub fn read(app_dir: &Path, catalog: Option<&str>) -> Option<Manifest> {
     let path = app_dir.join(FILE);
-    let own = std::fs::metadata(&path).ok().filter(|m| m.is_file() && m.len() <= LIMIT).and_then(|_| std::fs::read_to_string(&path).ok()).and_then(|t| parse(&t));
+    let own =
+        std::fs::metadata(&path).ok().filter(|m| m.is_file() && m.len() <= LIMIT).and_then(|_| std::fs::read_to_string(&path).ok()).and_then(|t| parse(&t));
     own.or_else(|| catalog.and_then(parse))
 }
 
@@ -217,8 +218,23 @@ pub fn start_words(m: &Manifest, app_dir: &Path, exe: &Path, windows: bool, pick
 /// keeps its path.
 fn skips_launcher(arg: &str) -> bool {
     let arg = arg.to_ascii_lowercase();
-    matches!(arg.as_str(), "--play" | "play" | "--launch" | "--run" | "--boot" | "--direct" | "--no-launcher" | "--skip-launcher" | "--recomplauncher" | "--recomplauncher-play" | "--no-menu" | "--skip-menu" | "--show_start_screen=false" | "launcher.show=off")
-        || arg.ends_with("-skip-launcher")
+    matches!(
+        arg.as_str(),
+        "--play"
+            | "play"
+            | "--launch"
+            | "--run"
+            | "--boot"
+            | "--direct"
+            | "--no-launcher"
+            | "--skip-launcher"
+            | "--recomplauncher"
+            | "--recomplauncher-play"
+            | "--no-menu"
+            | "--skip-menu"
+            | "--show_start_screen=false"
+            | "launcher.show=off"
+    ) || arg.ends_with("-skip-launcher")
 }
 
 /// The words for opening the port's own launcher window first: the same, without what tells it to skip that window.
@@ -288,7 +304,9 @@ mod tests {
 
     #[test]
     fn its_programs_are_given_for_the_system_asked() {
-        let m = manifest(r#"{"format":1,"start":{"program":["./ActRaiserRecompBuilder.exe","bin/ActRaiserRecompBuilder.AppImage","{install}/Game.exe","Game.app"]}}"#);
+        let m = manifest(
+            r#"{"format":1,"start":{"program":["./ActRaiserRecompBuilder.exe","bin/ActRaiserRecompBuilder.AppImage","{install}/Game.exe","Game.app"]}}"#,
+        );
         assert_eq!(programs_for(&m, "windows"), ["ActRaiserRecompBuilder.exe"]);
         assert_eq!(programs_for(&m, "linux"), ["bin/ActRaiserRecompBuilder.AppImage"]);
         assert_eq!(programs_for(&m, "macos"), ["Game.app"]);
@@ -297,7 +315,21 @@ mod tests {
     #[test]
     fn its_own_launcher_window_loses_only_what_skips_it() {
         let words = Words {
-            args: ["--play", "--data", "/a/recompdata", "--no-update-check", "--aln-skip-launcher", "--set", "launcher.show=off", "--set", "audio=1", "--game", "/c/game.iso"].map(String::from).to_vec(),
+            args: [
+                "--play",
+                "--data",
+                "/a/recompdata",
+                "--no-update-check",
+                "--aln-skip-launcher",
+                "--set",
+                "launcher.show=off",
+                "--set",
+                "audio=1",
+                "--game",
+                "/c/game.iso",
+            ]
+            .map(String::from)
+            .to_vec(),
             env: vec![("RECOMPLAUNCHER".into(), "1".into()), ("RECOMPLAUNCHER_DATA".into(), "/a/recompdata".into()), ("SDL_HINT".into(), "1".into())],
         };
         let own = with_own_launcher(words);
@@ -350,7 +382,9 @@ mod tests {
     fn a_port_is_always_told_its_in_a_launcher() {
         let dir = tempfile::tempdir().unwrap();
         let app = dir.path();
-        let told = |json: &str| start_words(&manifest(json), app, &app.join("game.exe"), false, &Default::default()).env.iter().any(|(k, v)| k == "RECOMPLAUNCHER" && v == "1");
+        let told = |json: &str| {
+            start_words(&manifest(json), app, &app.join("game.exe"), false, &Default::default()).env.iter().any(|(k, v)| k == "RECOMPLAUNCHER" && v == "1")
+        };
         assert!(told(r#"{"format":1,"start":{"program":["game.exe"]}}"#));
         // Whether or not its setup step has run, so its own updater never replaces what Quiver installed.
         assert!(told(r#"{"format":1,"start":{"program":["game.exe"]},"prepare":{"program":["game.exe"],"args":["--prepare","{input:game}"]}}"#));
@@ -362,7 +396,9 @@ mod tests {
 
     #[test]
     fn exit_codes_say_ok_or_a_message_for_the_files_programs_only() {
-        let m = manifest(r#"{"format":1,"start":{"program":["Game.exe"]},"exit_codes":{"65":"Pick your USA copy again.","1":"ok","3221225477":"Update your graphics driver.","0x2":"Two."}}"#);
+        let m = manifest(
+            r#"{"format":1,"start":{"program":["Game.exe"]},"exit_codes":{"65":"Pick your USA copy again.","1":"ok","3221225477":"Update your graphics driver.","0x2":"Two."}}"#,
+        );
         let app = Path::new("/games/Game");
         let exe = app.join("Game.exe");
         assert_eq!(exit(&m, app, &exe, 65), Some(Exit::Message("Pick your USA copy again.".into())));

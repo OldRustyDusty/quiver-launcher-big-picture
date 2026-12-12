@@ -60,6 +60,7 @@ fn write(data: &Path, entries: &[Entry]) -> io::Result<()> {
 
 /// Writes a move down, before anything of it happens.
 pub fn begin(data: &Path, entry: Entry) -> Result<(), String> {
+    debug_assert!(!entry.id.is_empty() && entry.from != entry.to);
     let _held = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut entries: Vec<Entry> = read(data).into_iter().filter(|e| e.id != entry.id).collect();
     entries.push(entry);
@@ -75,7 +76,9 @@ pub fn cancel(data: &Path, id: &str) {
 
 /// Whether two paths name one folder, however they're written.
 fn same(a: &Path, b: &Path) -> bool {
-    a == b || a.canonicalize().ok().zip(b.canonicalize().ok()).is_some_and(|(a, b)| a == b) || (cfg!(windows) && a.to_string_lossy().eq_ignore_ascii_case(&b.to_string_lossy()))
+    a == b
+        || a.canonicalize().ok().zip(b.canonicalize().ok()).is_some_and(|(a, b)| a == b)
+        || (cfg!(windows) && a.to_string_lossy().eq_ignore_ascii_case(&b.to_string_lossy()))
 }
 
 /// Whether an app's record has it at `to`: its own path, or, with none, its folder in the apps folder.
@@ -98,7 +101,9 @@ pub fn recorded(data: &Path, installs: &Value, apps_dir: &Path) -> Vec<PathBuf> 
     if done.is_empty() || write(data, &waiting).is_err() {
         return vec![];
     }
-    done.into_iter().map(|e| e.retired).filter(|r| r.exists()).collect()
+    let retired: Vec<PathBuf> = done.into_iter().map(|e| e.retired).filter(|r| r.exists()).collect();
+    debug_assert!(retired.iter().all(|r| !same(r, apps_dir)));
+    retired
 }
 
 /// An app's record once its folder is at `entry.to`: one of the apps folder's own when it's there under its own name,
@@ -134,11 +139,13 @@ pub fn recover(data: &Path, apps_dir: &Path) -> (Vec<PathBuf>, Vec<String>) {
         return (retired, said);
     }
     let path = data.join(INSTALLS);
-    let mut installs: Map<String, Value> = match fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
-        Some(Value::Object(map)) => map,
+    let mut installs_value: Value = match fs::read(&path).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
+        Some(v @ Value::Object(_)) => v,
         // Nothing to record them in, or a file it can't read: the journal waits, the folders untouched.
         _ => return (retired, vec!["Moves under way, but no installs to record them in.".into()]),
     };
+    crate::portable_paths::resolve_installs(&mut installs_value, data, apps_dir);
+    let installs = installs_value.as_object_mut().unwrap();
     let mut changed = false;
     for entry in &entries {
         let Some(record) = installs.get(&entry.id).and_then(Value::as_object) else {
@@ -160,7 +167,8 @@ pub fn recover(data: &Path, apps_dir: &Path) -> (Vec<PathBuf>, Vec<String>) {
         }
     }
     if changed {
-        let bytes = match serde_json::to_vec_pretty(&Value::Object(installs)) {
+        crate::portable_paths::relativize_installs(&mut installs_value, data);
+        let bytes = match serde_json::to_vec_pretty(&installs_value) {
             Ok(b) => b,
             Err(e) => return (vec![], vec![format!("Couldn't record the moved apps: {e}")]),
         };
@@ -243,5 +251,227 @@ mod tests {
         let (old, _) = recover(data.path(), &apps);
         assert!(old.is_empty());
         assert_eq!(read(data.path()).len(), 1);
+    }
+
+    #[test]
+    fn crash_at_every_move_stage_never_loses_the_only_live_copy() {
+        for stage in 0..=4 {
+            let data = tempfile::tempdir().unwrap();
+            let apps = data.path().join("apps");
+            let from = apps.join("Game");
+            let to = data.path().join("DriveD/Game");
+            let retired = from.with_file_name(".Game.quiver-moved");
+            let mv = entry("g", &from, &to);
+            begin(data.path(), mv.clone()).unwrap();
+
+            match stage {
+                // Stage 0: crashed right after begin() before copy started.
+                0 => {
+                    fs::create_dir_all(&from).unwrap();
+                    fs::write(from.join("save.dat"), b"live").unwrap();
+                    fs::write(data.path().join(INSTALLS), serde_json::to_vec(&json!({ "g": { "folder": "Game" } })).unwrap()).unwrap();
+                }
+                // Stage 1: crashed mid-copy (from still intact, partial copy at to).
+                1 => {
+                    fs::create_dir_all(&from).unwrap();
+                    fs::write(from.join("save.dat"), b"live").unwrap();
+                    fs::create_dir_all(&to).unwrap();
+                    fs::write(data.path().join(INSTALLS), serde_json::to_vec(&json!({ "g": { "folder": "Game" } })).unwrap()).unwrap();
+                }
+                // Stage 2: crashed after copy finished and from was renamed to retired, before installs.json updated.
+                2 => {
+                    fs::create_dir_all(&to).unwrap();
+                    fs::write(to.join("save.dat"), b"live").unwrap();
+                    fs::create_dir_all(&retired).unwrap();
+                    fs::write(data.path().join(INSTALLS), serde_json::to_vec(&json!({ "g": { "folder": "Game" } })).unwrap()).unwrap();
+                }
+                // Stage 3: crashed after installs.json recorded `to`, before retired copy was deleted.
+                3 => {
+                    fs::create_dir_all(&to).unwrap();
+                    fs::write(to.join("save.dat"), b"live").unwrap();
+                    fs::create_dir_all(&retired).unwrap();
+                    fs::write(data.path().join(INSTALLS), serde_json::to_vec(&json!({ "g": { "folder": "Game", "dir": to, "inApps": true } })).unwrap())
+                        .unwrap();
+                }
+                // Stage 4: crashed with corrupt installs.json.
+                4 => {
+                    fs::create_dir_all(&to).unwrap();
+                    fs::write(to.join("save.dat"), b"live").unwrap();
+                    fs::create_dir_all(&retired).unwrap();
+                    fs::write(data.path().join(INSTALLS), b"{corrupt").unwrap();
+                }
+                _ => unreachable!(),
+            }
+
+            let (to_delete, _) = recover(data.path(), &apps);
+            // Deleting everything recover() returns must NEVER delete the only live copy.
+            for p in &to_delete {
+                let _ = fs::remove_dir_all(p);
+            }
+            match stage {
+                0 | 1 => {
+                    assert!(to_delete.is_empty(), "stage {stage}: must not delete anything");
+                    assert_eq!(fs::read(from.join("save.dat")).unwrap(), b"live");
+                    let now: Value = serde_json::from_slice(&fs::read(data.path().join(INSTALLS)).unwrap()).unwrap();
+                    assert!(records_at(&now["g"], &from, &apps));
+                }
+                2 | 3 => {
+                    assert_eq!(to_delete, [retired]);
+                    assert_eq!(fs::read(to.join("save.dat")).unwrap(), b"live");
+                    let now: Value = serde_json::from_slice(&fs::read(data.path().join(INSTALLS)).unwrap()).unwrap();
+                    assert!(records_at(&now["g"], &to, &apps));
+                    assert!(read(data.path()).is_empty());
+                }
+                4 => {
+                    assert!(to_delete.is_empty(), "corrupt installs must keep retired copy safe");
+                    assert_eq!(read(data.path()).len(), 1, "corrupt installs must retain journal");
+                }
+                _ => unreachable!(),
+            }
+        }
+    }
+
+    #[test]
+    fn exhaustive_move_protocol_model_check() {
+        use std::collections::{HashSet, VecDeque};
+
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        enum CopyState {
+            Absent,
+            Partial,
+            Live,
+        }
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        enum InstallsState {
+            Old,
+            New,
+            Corrupt,
+        }
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        struct ModelState {
+            from_live: bool,
+            to: CopyState,
+            retired_live: bool,
+            journal: bool,
+            installs: InstallsState,
+        }
+
+        let live_copy_exists = |s: ModelState| s.from_live || s.to == CopyState::Live || s.retired_live;
+
+        // Concrete verifier: materializes any reachable ModelState onto a real tempdir, runs
+        // `recover()`, deletes everything it returns, and verifies safety & liveness invariants.
+        let verify_crash_recovery = |s: ModelState| {
+            let data = tempfile::tempdir().unwrap();
+            let apps = data.path().join("apps");
+            let from = apps.join("Game");
+            let to = data.path().join("DriveD/Game");
+            let retired = from.with_file_name(".Game.quiver-moved");
+            if s.from_live {
+                fs::create_dir_all(&from).unwrap();
+                fs::write(from.join("save.dat"), b"live").unwrap();
+            }
+            match s.to {
+                CopyState::Absent => {}
+                CopyState::Partial => {
+                    fs::create_dir_all(&to).unwrap();
+                }
+                CopyState::Live => {
+                    fs::create_dir_all(&to).unwrap();
+                    fs::write(to.join("save.dat"), b"live").unwrap();
+                }
+            }
+            if s.retired_live {
+                fs::create_dir_all(&retired).unwrap();
+                fs::write(retired.join("save.dat"), b"live").unwrap();
+            }
+            if s.journal {
+                begin(data.path(), entry("g", &from, &to)).unwrap();
+            }
+            match s.installs {
+                InstallsState::Old => {
+                    fs::write(data.path().join(INSTALLS), serde_json::to_vec(&json!({ "g": { "folder": "Game" } })).unwrap()).unwrap();
+                }
+                InstallsState::New => {
+                    fs::write(data.path().join(INSTALLS), serde_json::to_vec(&json!({ "g": { "folder": "Game", "dir": to, "inApps": true } })).unwrap())
+                        .unwrap();
+                }
+                InstallsState::Corrupt => {
+                    fs::write(data.path().join(INSTALLS), b"{corrupt").unwrap();
+                }
+            }
+
+            let (to_delete, _) = recover(data.path(), &apps);
+            for p in &to_delete {
+                let _ = fs::remove_dir_all(p);
+            }
+
+            // Safety 1: Deleting everything recover() returns NEVER loses the only live copy.
+            let still_live = from.join("save.dat").is_file() || to.join("save.dat").is_file() || retired.join("save.dat").is_file();
+            assert!(still_live, "SAFETY VIOLATION: crash recovery lost all live copies from {s:?}");
+
+            // Liveness: With a readable installs.json, journal drains and installs.json points at an existing live folder.
+            if s.installs != InstallsState::Corrupt {
+                assert!(read(data.path()).is_empty(), "LIVENESS VIOLATION: journal did not drain from {s:?}");
+                let saved: Value = serde_json::from_slice(&fs::read(data.path().join(INSTALLS)).unwrap()).unwrap();
+                let points_new = records_at(&saved["g"], &to, &apps);
+                if points_new {
+                    assert!(to.join("save.dat").is_file(), "SAFETY VIOLATION: installs.json points to non-live `to` from {s:?}");
+                } else {
+                    assert!(from.join("save.dat").is_file(), "SAFETY VIOLATION: installs.json points to missing `from` from {s:?}");
+                }
+            }
+        };
+
+        let init = ModelState { from_live: true, to: CopyState::Absent, retired_live: false, journal: false, installs: InstallsState::Old };
+        let mut visited = HashSet::new();
+        let mut queue = VecDeque::new();
+        visited.insert(init);
+        queue.push_back(init);
+
+        while let Some(s) = queue.pop_front() {
+            assert!(live_copy_exists(s), "unreachable live-loss state {s:?}");
+            verify_crash_recovery(s);
+
+            let mut next = Vec::new();
+            // 1. begin() writes journal before mutating folders
+            if !s.journal && s.from_live && s.installs == InstallsState::Old && s.to == CopyState::Absent {
+                next.push(ModelState { journal: true, ..s });
+            }
+            // 2. Copy starts (partial directory created at `to`)
+            if s.journal && s.from_live && s.to == CopyState::Absent {
+                next.push(ModelState { to: CopyState::Partial, ..s });
+            }
+            // 3. Copy completes (`to` is now live)
+            if s.journal && s.from_live && s.to == CopyState::Partial {
+                next.push(ModelState { to: CopyState::Live, ..s });
+            }
+            // 4. Original `from` is renamed to `retired` once `to` is live
+            if s.journal && s.from_live && s.to == CopyState::Live && !s.retired_live {
+                next.push(ModelState { from_live: false, retired_live: true, ..s });
+            }
+            // 5. installs.json atomically records `to`
+            if s.journal && !s.from_live && s.to == CopyState::Live && s.installs == InstallsState::Old {
+                next.push(ModelState { installs: InstallsState::New, ..s });
+            }
+            // 6. recorded() clears journal and deletes retired copy once installs.json == New
+            if s.journal && s.installs == InstallsState::New && s.to == CopyState::Live {
+                next.push(ModelState { journal: false, retired_live: false, ..s });
+            }
+            // 7. Crash corrupting installs.json while journal is active
+            if s.journal && s.installs != InstallsState::Corrupt {
+                next.push(ModelState { installs: InstallsState::Corrupt, ..s });
+            }
+            // 8. Cancel before retiring original
+            if s.journal && s.from_live && s.installs == InstallsState::Old {
+                next.push(ModelState { journal: false, ..s });
+            }
+
+            for n in next {
+                if visited.insert(n) {
+                    queue.push_back(n);
+                }
+            }
+        }
+        assert!(visited.len() >= 10, "expected exhaustive BFS to cover all protocol stages, got {}", visited.len());
     }
 }

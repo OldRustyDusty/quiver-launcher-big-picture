@@ -54,11 +54,8 @@ pub fn step(m: &Manifest) -> Option<Step> {
     if programs.is_empty() {
         return None;
     }
-    let env = p
-        .get("env")
-        .and_then(Value::as_object)
-        .map(|e| e.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect())
-        .unwrap_or_default();
+    let env =
+        p.get("env").and_then(Value::as_object).map(|e| e.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect()).unwrap_or_default();
     let label = p.get("label").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()).map(|s| s.chars().take(120).collect());
     Some(Step { programs, args: strings(p.get("args")), env, label, keeps_copy: p.get("keeps_copy").and_then(Value::as_bool) == Some(true) })
 }
@@ -111,7 +108,12 @@ fn find(name: &str, app_dir: &Path) -> Option<PathBuf> {
     }
     let path = app_dir.join(&relative);
     if relative.to_lowercase().ends_with(".appimage") && !path.is_file() {
-        let mut found: Vec<PathBuf> = std::fs::read_dir(app_dir).ok()?.flatten().map(|e| e.path()).filter(|p| p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("appimage"))).collect();
+        let mut found: Vec<PathBuf> = std::fs::read_dir(app_dir)
+            .ok()?
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("appimage")))
+            .collect();
         found.sort();
         return found.into_iter().next();
     }
@@ -204,7 +206,12 @@ pub fn words(step: &Step, app_dir: &Path, inputs: &BTreeMap<String, PathBuf>, wi
             }
         }
     }
-    let env = step.env.iter().filter(|(name, _)| crate::launch::env_ok(name)).filter_map(|(name, value)| Some((name.clone(), fill(value, app_dir, inputs, windows)?))).collect();
+    let env = step
+        .env
+        .iter()
+        .filter(|(name, _)| crate::launch::env_ok(name))
+        .filter_map(|(name, value)| Some((name.clone(), fill(value, app_dir, inputs, windows)?)))
+        .collect();
     (args, env)
 }
 
@@ -292,11 +299,7 @@ pub fn needed(data_dir: &Path, m: &Manifest, app_dir: &Path, inputs: &BTreeMap<S
     let fresh = before.as_ref().is_some_and(|r| r.release == release_key(m, &step, app_dir));
     // Copies the player took away since don't count: one that keeps what it needs builds again without them.
     let same_copies = before.as_ref().is_some_and(|r| r.copies == copies_key(&step, inputs)) || !used.iter().any(|id| inputs.contains_key(id));
-    let run = if done(m).is_empty() {
-        !(fresh && same_copies)
-    } else {
-        !left_all(m, app_dir) || (before.is_some() && !(fresh && same_copies))
-    };
+    let run = if done(m).is_empty() { !(fresh && same_copies) } else { !left_all(m, app_dir) || (before.is_some() && !(fresh && same_copies)) };
     run.then_some(step)
 }
 
@@ -388,7 +391,9 @@ fn progress(line: &str) -> Option<Progress> {
 /// What Quiver can say about a step that failed, from what it printed.
 fn hint(lines: &[String]) -> Option<String> {
     let long = lines.iter().any(|l| l.contains("PathTooLongException") || l.to_lowercase().contains("filename or extension is too long"));
-    long.then(|| "A path was too long for Windows. Move the app to a library folder with a shorter path, or turn on Windows' long paths setting, then try again.".into())
+    long.then(|| {
+        "A path was too long for Windows. Move the app to a library folder with a shorter path, or turn on Windows' long paths setting, then try again.".into()
+    })
 }
 
 /// Sends each line `from` prints, split at carriage returns too (a line redrawn in place).
@@ -423,7 +428,12 @@ fn run_with(command: &mut Command, log: &Path, stop: &AtomicBool, stuck_after: D
         let _ = std::fs::create_dir_all(dir);
     }
     let mut file = std::fs::File::create(log).ok();
-    let mut child = command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| Failed::problem(format!("Couldn't start its setup step: {e}")))?;
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| Failed::problem(format!("Couldn't start its setup step: {e}")))?;
     let (tx, rx) = mpsc::channel();
     if let Some(out) = child.stdout.take() {
         lines_of(out, tx.clone());
@@ -471,7 +481,15 @@ fn run_with(command: &mut Command, log: &Path, stop: &AtomicBool, stuck_after: D
         return Ok(());
     }
     let lines: Vec<String> = last.into_iter().collect();
-    Err(Failed { code: if stopped || stuck { None } else { status.code() }, hint: hint(&lines), lines, stuck, stopped, problem: None, wrong: wrong.filter(|_| !stopped && !stuck) })
+    Err(Failed {
+        code: if stopped || stuck { None } else { status.code() },
+        hint: hint(&lines),
+        lines,
+        stuck,
+        stopped,
+        problem: None,
+        wrong: wrong.filter(|_| !stopped && !stuck),
+    })
 }
 
 #[cfg(test)]
@@ -558,7 +576,8 @@ mod tests {
         let other = tempfile::tempdir().unwrap();
         let app = other.path();
         std::fs::write(app.join("game.exe"), "v1").unwrap();
-        let m = manifest(r#"{"format":1,"prepare":{"program":"game.exe","args":["--game={input:game}"],"done":["{install}/build/game.pak"],"keeps_copy":true}}"#);
+        let m =
+            manifest(r#"{"format":1,"prepare":{"program":"game.exe","args":["--game={input:game}"],"done":["{install}/build/game.pak"],"keeps_copy":true}}"#);
         // It keeps its copy, but has never had one: not without it.
         assert!(needed(data.path(), &m, app, &BTreeMap::new()).is_none());
         assert!(needed(data.path(), &m, app, &iso).is_some());
@@ -580,7 +599,9 @@ mod tests {
         // No setup step: nothing to wait for.
         assert!(set_up(data.path(), &manifest(r#"{"format":1,"start":{"program":"game.exe","args":["--fast"]}}"#), app));
         // As Inhale's: no files it leaves, so set up once the step has worked here, and not before (skipped or failed).
-        let inhale = manifest(r#"{"format":1,"start":{"program":"game.exe","args":["--play","{install}/Inhale"]},"prepare":{"program":"game.exe","args":["--prepare","--game","{game}"]}}"#);
+        let inhale = manifest(
+            r#"{"format":1,"start":{"program":"game.exe","args":["--play","{install}/Inhale"]},"prepare":{"program":"game.exe","args":["--prepare","--game","{game}"]}}"#,
+        );
         assert!(!set_up(data.path(), &inhale, app));
         record(data.path(), &inhale, app, &inputs(&[("game", "/d/kirby.nup")]));
         assert!(set_up(data.path(), &inhale, app));
@@ -589,7 +610,9 @@ mod tests {
         let other = tempfile::tempdir().unwrap();
         let app = other.path();
         std::fs::write(app.join("game.exe"), "v1").unwrap();
-        let skyward = manifest(r#"{"format":1,"start":{"program":"game.exe","env":{"DATA_ROOT":"{data}"}},"prepare":{"program":"game.exe","args":["--game={input:game}"],"done":["{data}/main"],"keeps_copy":true}}"#);
+        let skyward = manifest(
+            r#"{"format":1,"start":{"program":"game.exe","env":{"DATA_ROOT":"{data}"}},"prepare":{"program":"game.exe","args":["--game={input:game}"],"done":["{data}/main"],"keeps_copy":true}}"#,
+        );
         record(data.path(), &skyward, app, &inputs(&[("game", "/d/g.xci")]));
         assert!(!set_up(data.path(), &skyward, app));
         std::fs::create_dir_all(app.join(port_setup::DATA)).unwrap();
@@ -641,7 +664,10 @@ mod tests {
               {"id":"keys","role":"key"}],
             "prepare":{"program":"game.exe","args":["--game={input:game}","--keys={input:keys}"],"done":["{data}/main"],"keeps_copy":true}}"#,
         );
-        assert_eq!(missing(data.path(), &m, app, &BTreeMap::new()), [Ask { id: "game".into(), label: "Your base game".into(), or_folder: true, extensions: vec!["nsp".into(), "xci".into()], ..Default::default() }]);
+        assert_eq!(
+            missing(data.path(), &m, app, &BTreeMap::new()),
+            [Ask { id: "game".into(), label: "Your base game".into(), or_folder: true, extensions: vec!["nsp".into(), "xci".into()], ..Default::default() }]
+        );
         assert_eq!(ids(&m, &[("game", "/d/g.nsp")]), ["keys"]);
         assert!(ids(&m, &[("game", "/d/extracted")]).is_empty());
         assert!(ids(&m, &[("game", "/d/g.nsp"), ("keys", "/d/prod.keys")]).is_empty());
@@ -680,7 +706,9 @@ mod tests {
         let (args, _) = words(&needed(data.path(), &inhale, app, &copy).expect("runs with the copy"), app, &copy, false);
         assert_eq!(args[..4], ["--cli", "--prepare", "--game", "/d/kirby.nup"]);
         // Only a folder will do.
-        let m = manifest(r#"{"format":1,"inputs":[{"id":"game","formats":[{"type":"folder"}]}],"prepare":{"program":"game.exe","args":["{input:game}"],"done":["{install}/ready"]}}"#);
+        let m = manifest(
+            r#"{"format":1,"inputs":[{"id":"game","formats":[{"type":"folder"}]}],"prepare":{"program":"game.exe","args":["{input:game}"],"done":["{install}/ready"]}}"#,
+        );
         assert!(missing(data.path(), &m, app, &BTreeMap::new())[0].folder);
     }
 

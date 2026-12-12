@@ -13,7 +13,7 @@ const API = "https://api.bitbucket.org/2.0";
 export function bitbucketVersion(name: string): string {
   const base = name.replace(/\.(zip|7z|tar\.gz|tgz|tar\.xz|txz|tar\.zst|tzst|tar\.bz2|tbz2?|tar|rar|appimage|flatpak|exe|bat|cmd|apk|msi)$/i, "");
   const match = base.match(/(?:^|[-_.])v?(\d+(?:\.\d+){1,3}(?:[-_.]?(?:alpha|beta|rc|pre|dev)\d*)?)(?:[-_.]|$)/i);
-  return match ? match[1] : base;
+  return match?.[1] ?? base;
 }
 
 const bitbucketError = (response: Response, token: boolean) => refusal(response, token, "Bitbucket", "x-ratelimit");

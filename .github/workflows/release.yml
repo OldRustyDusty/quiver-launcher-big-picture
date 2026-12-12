@@ -31,7 +31,7 @@ on:
     tags: ["v*"]
   # And on a pull request that changes it, which builds everything but makes no release.
   pull_request:
-    paths: [.github/workflows/release.yml, .github/cef-tools.sh, .github/cef-appimage-check.sh, apps/launcher/flatpak/**]
+    paths: [.github/workflows/release.yml, .github/cef-tools.sh, .github/cef-appimage-check.sh, apps/launcher/flatpak/**, apps/installer/**]
 
 concurrency:
   group: release-${{ github.event.pull_request.number || github.ref }}
@@ -91,7 +91,11 @@ jobs:
       # crates. Under the default key, named after the job, this got CI's
       # windows job's cache, a debug build, so every crate was compiled again.
       - uses: Swatinem/rust-cache@v2
-        with: { workspaces: apps/launcher/src-tauri, shared-key: windows-release }
+        with:
+          workspaces: |
+            apps/launcher/src-tauri
+            apps/installer
+          shared-key: windows-release
       - run: pnpm install --frozen-lockfile
       # Built first and bundled after the Azure login: the login's token from
       # GitHub only lasts about ten minutes, which the compile alone can take.
@@ -103,8 +107,8 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      # Tauri runs signCommand on the app's exe and on the installer. signtool
-      # hands the signing to Artifact Signing's dlib, which uses the login above.
+      # signtool hands code signing to Artifact Signing's dlib, which uses the login above.
+      # build-windows-installer.ps1 signs quiver-launcher.exe, uninstall.exe, and the setup exe.
       - name: Code signing setup
         if: env.CODE_SIGNING == 'true'
         run: |
@@ -118,33 +122,23 @@ jobs:
             CodeSigningAccountName = "${{ vars.AZURE_TRUSTED_SIGNING_ACCOUNT }}"
             CertificateProfileName = "${{ vars.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE }}"
           } | ConvertTo-Json | Set-Content -Encoding ascii "$dir\metadata.json"
-          @{ bundle = @{ windows = @{ signCommand = @{
-            cmd = $signtool
-            args = @("sign", "/v", "/fd", "SHA256", "/tr", "http://timestamp.acs.microsoft.com", "/td", "SHA256", "/dlib", $dlib, "/dmdf", "$dir\metadata.json", "%1")
-          } } } } | ConvertTo-Json -Depth 5 | Set-Content -Encoding ascii "$dir\tauri.sign.json"
-          echo "TAURI_SIGN_CONFIG=--config=$dir\tauri.sign.json" >> $env:GITHUB_ENV
-          echo "SIGNTOOL=$signtool" "SIGN_DLIB=$dlib" "SIGN_METADATA=$dir\metadata.json" >> $env:GITHUB_ENV
+          echo "SIGNTOOL=$signtool" >> $env:GITHUB_ENV
+          echo "SIGN_DLIB=$dlib" >> $env:GITHUB_ENV
+          echo "SIGN_METADATA=$dir\metadata.json" >> $env:GITHUB_ENV
       - name: Warn when not code signed
         if: env.CODE_SIGNING != 'true'
         run: echo "::warning::AZURE_TRUSTED_SIGNING_ENABLED isn't true, so the Windows downloads aren't code signed and Windows will warn about them."
-      - run: pnpm --filter @quiver/launcher tauri bundle --bundles nsis $env:TAURI_SIGN_CONFIG
-        # Signing takes seconds; a stuck login shouldn't hold the job for its whole timeout.
-        timeout-minutes: 10
       # Names without spaces, which GitHub would turn into dots. The installer
       # keeps "-setup.exe" and the zip its 3.x name, which is how update.rs finds them.
       - name: Installer and portable zip
+        timeout-minutes: 10
         run: |
-          New-Item -ItemType Directory out | Out-Null
-          $target = "apps\launcher\src-tauri\target\release"
-          Copy-Item (Get-Item "$target\bundle\nsis\*-setup.exe") "out\QuiverLauncher_${env:VERSION}_x64-setup.exe"
-          New-Item -ItemType Directory portable | Out-Null
-          # The exe Tauri leaves in target/release isn't signed after bundling
-          # (only the one in the installer is), so the portable copy is signed here.
-          Copy-Item "$target\quiver-launcher.exe" portable\QuiverLauncher.exe
-          if ($env:CODE_SIGNING -eq "true") {
-            & $env:SIGNTOOL sign /v /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib $env:SIGN_DLIB /dmdf $env:SIGN_METADATA portable\QuiverLauncher.exe
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
+          New-Item -ItemType Directory out, portable -Force | Out-Null
+          & apps\installer\build-windows-installer.ps1 `
+            -OutPath "out\QuiverLauncher_${env:VERSION}_x64-setup.exe" `
+            -SignedAppOut "portable\QuiverLauncher.exe" `
+            -Sign:($env:CODE_SIGNING -eq "true")
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType File portable\portable.txt | Out-Null
           Compress-Archive portable\* out\QuiverLauncher-win-Portable.zip
       - name: The exes are code signed
@@ -180,37 +174,68 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      RUSTFLAGS: "-C link-arg=-fuse-ld=lld"
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
     steps:
-      # The CEF build and the GNOME SDK the Flatpak builds on don't both fit in the runner's free space: the SDKs it
-      # comes with that this job never uses (Android, .NET, Haskell) make room.
+      # The CEF build and the GNOME SDK the Flatpak builds on need ~25 GB free; only clear preinstalled SDKs if a
+      # runner has less than that (current 146 GB runners already start with ~85 GB free, saving ~85s).
       - name: Room on the disk
         run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          avail_gb=$(df -BG --output=avail / | tail -1 | tr -d ' G')
           df -h /
+          if [ "$avail_gb" -lt 25 ]; then
+            sudo rm -rf /usr/local/lib/android &
+            sudo rm -rf /usr/share/dotnet &
+            sudo rm -rf /opt/ghc &
+            sudo rm -rf /usr/local/.ghcup &
+            wait
+            df -h /
+          fi
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - uses: dtolnay/rust-toolchain@stable
-      # Kept when a later step fails too: a build from nothing takes about 20 minutes, and a run that fails after it
-      # would otherwise leave the next one to start from nothing again.
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: apps/launcher/src-tauri, key: cef, cache-on-failure: true }
-      # The CEF build's CLI (built once per revision in cef-tools.sh) and the CEF distribution, saved as soon as each is
-      # there, whatever happens after.
+      # Shared with ci.yml's appimage job: caches CEF dependency artifacts directly so Swatinem/rust-cache doesn't
+      # prune CEF/git crates from target/release/deps.
+      - id: rust-key
+        run: |
+          rustc_hash=$(rustc -vV | sha256sum | cut -c1-12)
+          lock_hash=$(sha256sum apps/launcher/src-tauri/Cargo.cef.lock apps/launcher/src-tauri/.cargo/cef.toml apps/launcher/src-tauri/Cargo.toml | sha256sum | cut -c1-16)
+          echo "key=cef-rust-v1-${rustc_hash}-${lock_hash}" >> "$GITHUB_OUTPUT"
+          echo "prefix=cef-rust-v1-${rustc_hash}-" >> "$GITHUB_OUTPUT"
+      - id: cef-rust
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cargo/git/checkouts
+            apps/launcher/src-tauri/target/release/deps
+            apps/launcher/src-tauri/target/release/build
+            apps/launcher/src-tauri/target/release/.fingerprint
+          key: "${{ steps.rust-key.outputs.key }}"
+          restore-keys: "${{ steps.rust-key.outputs.prefix }}"
+      # The CEF build's CLI (built once per revision in cef-tools.sh), quick-sharun script, and CEF distribution.
       - id: cef
         run: echo "rev=$(sed -n 's/^REV=//p' .github/cef-tools.sh)" >> "$GITHUB_OUTPUT"
       - id: cli
         uses: actions/cache/restore@v4
         with: { path: ~/.cache/tauri-cef-cli, key: "tauri-cef-cli-${{ steps.cef.outputs.rev }}" }
+      - id: tauri-tools
+        uses: actions/cache@v4
+        with: { path: ~/.cache/tauri, key: "tauri-cef-tools-${{ steps.cef.outputs.rev }}" }
       - id: dist
         uses: actions/cache/restore@v4
         with: { path: ~/.cache/cef, key: "cef-${{ hashFiles('apps/launcher/src-tauri/Cargo.cef.lock') }}" }
-      # Ubuntu's mirror can crawl: apt-install.sh tries a stalled download again, and the step's limit stops one that
-      # stays stuck rather than holding the job.
+      # CEF builds link GTK3 (not WebKitGTK). Including patchelf, NSS, ALSA, libxkbcommon-x11 and lld here keeps
+      # everything inside the cached apt layer so cef-tools.sh doesn't hit Ubuntu's mirror again.
       - name: System libraries
-        timeout-minutes: 12
-        run: .github/apt-install.sh libdbus-1-dev libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev libudev-dev libfuse2 xvfb
+        timeout-minutes: 20
+        uses: ./.github/actions/apt-install
+        with: { packages: libdbus-1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libudev-dev libfuse2 xvfb patchelf libnss3 libasound2 libxkbcommon-x11-0 lld }
       - name: The CEF build's tools
         timeout-minutes: 25
         run: .github/cef-tools.sh
@@ -219,10 +244,33 @@ jobs:
         with: { path: ~/.cache/tauri-cef-cli, key: "${{ steps.cli.outputs.cache-primary-key }}" }
       - run: pnpm install --frozen-lockfile
       # The AppImage, and a deb whose program and Chromium the Flatpak packs.
+      # zstd:level=9 -S25 -B1 cuts mkdwarfs from ~2m to ~10-15s with ~3-5% size delta vs level=22;
+      # DEPLOY_DATADIR=0 skips quick-sharun scraping unrelated /usr/share dirs (R, djvu, pass, dict) matched in libcef.so.
       - run: sh apps/launcher/scripts/tauri-cef.sh build --bundles appimage,deb
+        env:
+          DWARFS_COMP: "zstd:level=9 -S25 -B1"
+          DEPLOY_DATADIR: "0"
       - if: always() && steps.dist.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: ~/.cache/cef, key: "${{ steps.dist.outputs.cache-primary-key }}" }
+      - if: always() && steps.cef-rust.outputs.cache-hit != 'true'
+        name: Strip workspace crate before saving CEF Rust cache
+        run: |
+          rm -rf apps/launcher/src-tauri/target/release/deps/*quiver* \
+                 apps/launcher/src-tauri/target/release/build/quiver-launcher-* \
+                 apps/launcher/src-tauri/target/release/.fingerprint/quiver-launcher-*
+      - if: always() && steps.cef-rust.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cargo/git/checkouts
+            apps/launcher/src-tauri/target/release/deps
+            apps/launcher/src-tauri/target/release/build
+            apps/launcher/src-tauri/target/release/.fingerprint
+          key: "${{ steps.rust-key.outputs.key }}"
       - name: The AppImage holds what Chromium loads
         run: .github/cef-appimage-check.sh apps/launcher/src-tauri/target/release/bundle/appimage/*.AppImage
       - name: The AppImage starts
@@ -235,13 +283,19 @@ jobs:
         run: |
           mkdir out
           cp apps/launcher/src-tauri/target/release/bundle/appimage/*.AppImage "out/QuiverLauncher_${VERSION}_amd64.AppImage"
+      # Cache the Flathub GNOME Platform/SDK installation so release runs don't re-download ~1.5 GB every time.
+      - id: flatpak-runtime
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.local/share/flatpak
+          key: flatpak-runtime-${{ hashFiles('apps/launcher/flatpak/com.quiverlauncher.QuiverLauncher.yml') }}
       # The Flatpak packs the program and Chromium beside it, from the deb, on
       # the GNOME runtime (apps/launcher/flatpak). This Ubuntu's flatpak-builder
       # is too old for the runtime; Flatpak's PPA has a current one.
       - name: Flatpak
         run: |
           sudo add-apt-repository -y ppa:flatpak/stable
-          sudo apt-get install -y flatpak flatpak-builder
+          sudo apt-get -o Dpkg::Options::=--force-unsafe-io install -y flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           dir=apps/launcher/flatpak
           dpkg-deb -x apps/launcher/src-tauri/target/release/bundle/deb/*.deb $RUNNER_TEMP/deb
@@ -250,6 +304,12 @@ jobs:
           flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --repo=$RUNNER_TEMP/flatpak-repo --force-clean $RUNNER_TEMP/flatpak-build $dir/com.quiverlauncher.QuiverLauncher.yml
           # Its runtime comes from Flathub when it's installed.
           flatpak build-bundle $RUNNER_TEMP/flatpak-repo "out/QuiverLauncher_${VERSION}_x86_64.flatpak" com.quiverlauncher.QuiverLauncher --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+      # Save the cached GNOME runtime/SDK before installing our own app bundle into ~/.local/share/flatpak.
+      - if: steps.flatpak-runtime.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.local/share/flatpak
+          key: "${{ steps.flatpak-runtime.outputs.cache-primary-key }}"
       - name: The Flatpak starts
         run: |
           flatpak install --user -y --noninteractive --bundle out/*.flatpak

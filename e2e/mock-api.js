@@ -7,60 +7,73 @@ import { createServer } from "node:http";
 import { minisignKey } from "./minisign.js";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { zstdCompressSync } from "node:zlib";
+import { crc32, zstdCompressSync } from "node:zlib";
+
+/**
+ * Pure-Node uncompressed (STORE) ZIP builder so mock archives work hermetically
+ * without spawning `python3` or writing temp files.
+ */
+function makeZip(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+  for (const { name, body, mode = 0o644 } of entries) {
+    const nameBuf = Buffer.from(name, "utf8");
+    const data = Buffer.isBuffer(body) ? body : Buffer.from(body, "utf8");
+    const crc = crc32(data) >>> 0;
+
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26);
+    localParts.push(local, nameBuf, data);
+
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE((3 << 8) | 20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(nameBuf.length, 28);
+    central.writeUInt32LE(((0o100000 | mode) << 16) >>> 0, 38);
+    central.writeUInt32LE(offset, 42);
+    centralParts.push(central, nameBuf);
+
+    offset += local.length + nameBuf.length + data.length;
+  }
+  const centralSize = centralParts.reduce((n, b) => n + b.length, 0);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(centralSize, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...localParts, ...centralParts, eocd]);
+}
 
 /** A zip with a wrapper folder and a program that leaves a mark when run. */
 function buildZip() {
-  const dir = mkdtempSync(join(tmpdir(), "quiver-zip-"));
-  const zip = join(dir, "port.zip");
-  // PYTHON for Windows, where python3 is usually the Microsoft Store's placeholder.
-  execFileSync(process.env.PYTHON ?? "python3", [
-    "-c",
-    `import zipfile,sys
-z=zipfile.ZipFile(sys.argv[1],"w")
-i=zipfile.ZipInfo("TestPort-v1.0.0/port.sh"); i.external_attr=0o755<<16
-z.writestr(i,"#!/bin/sh\\ncd \\"$(dirname \\"$0\\")\\" && echo played > launched.txt\\n")
-z.writestr("TestPort-v1.0.0/data/level1.dat","level")
-z.close()`,
-    zip,
+  return makeZip([
+    { name: "TestPort-v1.0.0/port.sh", body: '#!/bin/sh\ncd "$(dirname "$0")" && echo played > launched.txt\n', mode: 0o755 },
+    { name: "TestPort-v1.0.0/data/level1.dat", body: "level" },
   ]);
-  return readFileSync(zip);
 }
 
 /** A zip of `files` (name → text), for mods. */
-function zipOf(files) {
-  const dir = mkdtempSync(join(tmpdir(), "quiver-zip-"));
-  const zip = join(dir, "mod.zip");
-  execFileSync(process.env.PYTHON ?? "python3", [
-    "-c",
-    `import zipfile,sys,json
-z=zipfile.ZipFile(sys.argv[1],"w")
-for name,body in json.loads(sys.argv[2]).items(): z.writestr(name,body)
-z.close()`,
-    zip,
-    JSON.stringify(files),
-  ]);
-  return readFileSync(zip);
-}
+const zipOf = (files) => makeZip(Object.entries(files).map(([name, body]) => ({ name, body })));
 
 /** A stand-in Flatpak bundle: what matters is the ref it carries, as real bundles do. */
 const flatpakBundle = (id) => Buffer.concat([Buffer.from("flatpak\0\x01"), Buffer.from(`ref\0app/${id}/x86_64/stable\0`), Buffer.alloc(64)]);
 
 /** A zip holding one Flatpak bundle, as some releases ship them. */
-function zipped(name, bytes) {
-  const dir = mkdtempSync(join(tmpdir(), "quiver-zip-"));
-  const zip = join(dir, "bundle.zip");
-  execFileSync(process.env.PYTHON ?? "python3", ["-c", "import zipfile,sys\nz=zipfile.ZipFile(sys.argv[1],'w')\nz.writestr(sys.argv[2],open(sys.argv[3],'rb').read())\nz.close()", zip, name, writeTemp(dir, bytes)]);
-  return readFileSync(zip);
-}
-const writeTemp = (dir, bytes) => {
-  const path = join(dir, "bundle");
-  writeFileSync(path, bytes);
-  return path;
-};
+const zipped = (name, body) => makeZip([{ name, body }]);
 
 /**
  * The same program and data as a tarball packed each way a release might
@@ -109,7 +122,8 @@ const entry = (slug, name, overrides = {}) => ({
 export async function startMockApi({ pageSize = Infinity } = {}) {
   const zip = buildZip();
   const sha = createHash("sha256").update(zip).digest("hex");
-  const tarballs = buildTarballs();
+  let cachedTarballs = null;
+  const tarballs = () => (cachedTarballs ??= buildTarballs());
   const digest = (bytes) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
   const entries = [
     entry("test-port", "Test Port", {
@@ -305,9 +319,14 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     // Every release, newest first, each with its state.
     "catalog:releaseHistory": ({ slug, paginationOpts }) => {
       if (!entries.some((e) => e.slug === slug)) return page([], paginationOpts);
-      // The verified releases a test listed in place of the app's one, as they are.
-      if (listedReleases[slug])
-        return page(listedReleases[slug].map(({ id, ...r }) => ({ ...r, releaseId: id, notes: "", state: "verified", reasons: [] })), paginationOpts);
+      // The verified releases a test listed in place of the app's one, plus any custom unverified/blocked ones.
+      if (listedReleases[slug]) {
+        const list = [
+          ...listedReleases[slug].map(({ id, ...r }) => ({ ...r, releaseId: id, notes: "", state: "verified", reasons: [] })),
+          ...(customUnverified[slug]?.map((r) => ({ notes: "", ...r })) ?? []),
+        ].sort((a, b) => b.releasedAt - a.releasedAt);
+        return page(list, paginationOpts);
+      }
       const { id, assets, ...verified } = release(slug);
       const all = [
         { ...verified, releaseId: id, notes: "Fixes a crash on start.", state: "verified", reasons: [], assets },
@@ -359,6 +378,7 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
   };
   let version = "1.0.0";
   const listedReleases = {};
+  const customUnverified = {};
   const releasedAt = (v) => Date.UTC(2026, 0, Number(v.split(".")[1]) + 1);
   const release = (slug) => ({
     id: `release_${slug}_${version}`,
@@ -377,7 +397,8 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     })),
   });
   const unverifiedFor = (slug) =>
-    slug === "test-port"
+    customUnverified[slug] ??
+    (slug === "test-port"
       ? unverifiedReleases().filter((r) => r.version.replace(/^v/, "") !== version)
       : slug === "test-remake"
         ? [
@@ -386,7 +407,7 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
               reasons: ["It changes how the app is built."], upstreamUrl: "https://github.com/quiver/test-remake/releases/tag/v1.1.0", assets: [],
             },
           ]
-        : [];
+        : []);
   // Test Port's releases on GitHub: the site lists them too, so the launcher doesn't ask GitHub.
   const portReleases = () =>
     ["v1.0.0", "v0.9.0"].map((tag, i) => ({
@@ -553,7 +574,7 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
           prerelease: false,
           published_at: "2026-02-01T00:00:00Z",
           assets: [
-            { id: 1, name: `Packed-linux-x64.tar.${packed[1]}`, browser_download_url: `${base}/files/packed-linux-x64.tar.${packed[1]}`, size: tarballs[packed[1]].length, digest: digest(tarballs[packed[1]]) },
+            { id: 1, name: `Packed-linux-x64.tar.${packed[1]}`, browser_download_url: `${base}/files/packed-linux-x64.tar.${packed[1]}`, size: tarballs()[packed[1]].length, digest: digest(tarballs()[packed[1]]) },
           ],
         },
       ]);
@@ -634,8 +655,9 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     const tarball = url.pathname.match(/^\/files\/packed-.*\.tar\.(xz|bz2|zst)$/);
     if (tarball) {
       downloads.push(url.pathname.slice("/files/".length));
-      res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": tarballs[tarball[1]].length });
-      return res.end(tarballs[tarball[1]]);
+      const body = tarballs()[tarball[1]];
+      res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": body.length });
+      return res.end(body);
     }
     if (url.pathname.startsWith("/files/")) {
       downloads.push(url.pathname.slice("/files/".length));
@@ -838,6 +860,8 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     stalled: () => stalls.size,
     /** The verified releases an app lists in place of its one, newest first. */
     setReleases: (slug, list) => (listedReleases[slug] = list),
+    /** The unverified or blocked releases an app lists in place of the defaults. */
+    setUnverified: (slug, list) => (customUnverified[slug] = list),
     /** Changes a catalog app as the site has it (its tags, say). */
     setEntry: (slug, changes) => Object.assign(entries.find((e) => e.slug === slug), changes),
     /** Adds apps to the catalog: `count` of them, named "App 1" on (after those added before), each with `overrides(i)`. */

@@ -14,7 +14,7 @@
  * has it; a controller's Options button lists the ports instead.
  */
 import { memo, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { Check, ChevronDown, CloudDownload, Info, Download, EyeOff, FolderOpen, History, Layers, Pin, Play, Plus, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, CloudDownload, Info, Download, EyeOff, FolderOpen, History, Layers, Pin, Play, Plus, ShieldCheck, TriangleAlert } from "lucide-react";
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Entry } from "@quiverlauncher/api";
@@ -27,6 +27,7 @@ import { CardArt, artSizes } from "./library-view";
 import { CopyStatus, Popover } from "./library";
 import { CardMenu } from "./card-menu";
 import { gameVersionLabel } from "./game";
+import { openGamePage, useGameApps } from "./ways-to-play";
 import type { Stack } from "./group";
 import { useTicked } from "./library-ticking";
 import type { CardImage, CardSize, LibraryDetail, NameOrder } from "./view";
@@ -38,7 +39,7 @@ const byMouse = (e: { detail: number; nativeEvent: Event }) => e.detail > 0 && !
 /**
  * Clicking a card: Play / Install (the grid's click-play, view.ts). A mouse's click on the card itself presses its main
  * button (Play, Install, a game's Choose…) in place of opening its page or list. Not one downloading (its button there
- * would cancel it), withdrawn, or with no such button: those open as before. Keys, a controller, a finger and
+ * would cancel it), withdrawn, or with no such button: those open as before. Keys, a controller, a finger, TV mode and
  * selecting apps (library-ticking.tsx, ahead of this) are as before. Nothing (click-none): the click does nothing.
  */
 function clickPlays(e: ReactMouseEvent<HTMLElement>) {
@@ -325,6 +326,7 @@ const Tile = memo(function Tile({
       data-ticked={ticked || undefined}
       onClickCapture={clickPlays}
     >
+      {/* TV mode's has no ⋯ button (a mouse's), and its menu, closed, gives the focus back to the card. */}
       <button type="button" className="card-open" onClick={open} aria-label={pulled ? t`${name}, ${pulledLabel} was withdrawn` : name} aria-pressed={ticking ? ticked : undefined}>
         <span className="card-cover">
           {cover}
@@ -357,7 +359,7 @@ const Tile = memo(function Tile({
           )}
         </span>
       </button>
-      <div className="tile-overlay">
+      <div className={`tile-overlay${install && foldersOn(os) ? " has-folder" : ""}`}>
         {/* A withdrawn release: why, in place of the rest, which the app's page has. */}
         <div className="tile-facts">
           {pulled ? (
@@ -391,7 +393,7 @@ const Tile = memo(function Tile({
                   {stillWaiting(latest.lastReleaseAt) ? <Trans>{newerLabel} not offered yet: less than 48 hours old</Trans> : <Trans>{newerLabel} not offered yet</Trans>}
                 </span>
               )}
-              {install?.unverified && (install.blocked || !hasNewest) && <span className="tile-unverified">{install.blocked ? t`Quiver blocked this version` : t`Installed before Quiver offered it`}</span>}
+              {install?.unverified && !install.blocked && !hasNewest && <span className="tile-unverified">{t`Installed before Quiver offered it`}</span>}
               {pinned && (
                 <span>
                   <Trans>Staying on {installedLabel}</Trans>
@@ -598,17 +600,20 @@ function PortList({
 }
 
 /** A game's ways to play, to choose the one its card's Play starts: each with its icon, name and what this computer has of it. */
-function PortChoice({ ports, chosen, onPick, onOpen }: { ports: Entry[]; chosen?: Entry; onPick: (port: Entry) => void; onOpen: (port: Entry) => void }) {
+function PortChoice({ game, ports, chosen, onPick, onOpen, close }: { game: { slug: string; title: string }; ports: Entry[]; chosen?: Entry; onPick: (port: Entry) => void; onOpen: (port: Entry) => void; close: () => void }) {
   const { installs, jobs, catalog } = useLauncher();
+  // The game's ways to play on Discover that aren't here: one line under these opens the game's page, with them all.
+  const known = useGameApps(game.slug);
+  const more = known ? known.entries.filter((e) => !ports.some((p) => p.id === e.id)).length : 0;
   return (
     <>
-      <div className="port-choice-head">{plural(ports.length, { one: "# Port:", other: "# Ports:" })}</div>
+      <div className="port-choice-head">{plural(ports.length, { one: "# Port installed:", other: "# Ports installed:" })}</div>
       {ports.map((port) => {
         const on = port.id === chosen?.id;
         const have = copyFor(catalog[port.id] ?? port, installs[port.id], jobs[port.id]);
         return (
           <div key={port.id} className="port-choice-row">
-            <button type="button" role="menuitemradio" aria-checked={on} className="port-choice" onClick={() => onPick(port)}>
+            <button type="button" role="menuitemradio" aria-checked={on} className="port-choice" title={t({ message: "The selected game will take over the card's buttons", comment: "Tooltip on a game in a library card's list of its installed ports" })} onClick={() => onPick(port)}>
               <span className="port-choice-on">{on && <Check size={15} aria-hidden="true" />}</span>
               <CardArt entry={port} image="icon" sizes="32px" />
               <span className="port-choice-names">
@@ -623,12 +628,28 @@ function PortChoice({ ports, chosen, onPick, onOpen }: { ports: Entry[]; chosen?
           </div>
         );
       })}
+      {more > 0 && (
+        <>
+          <hr className="ways-divider" />
+          <div className="port-row ways-more">
+            <button type="button" className="port-open" onClick={() => (close(), openGamePage(game))}>
+              <Layers size={16} aria-hidden="true" />
+              <span className="port-names">
+                <strong>{plural(more, { one: "# more way to play", other: "# more ways to play" })}</strong>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </>
+      )}
     </>
   );
 }
 
 type GameTileProps = Omit<TileProps, "entry" | "nameOrder" | "inLibrary"> & {
   stack: Stack;
+  /** The big name: the app's, that of the port chosen (the game's while none is), or the game's. */
+  nameOrder?: NameOrder;
   /** Whether a port is in the player's library, not only on a playlist: what its line in the list says. */
   inLibrary: (id: string) => boolean;
 };
@@ -664,12 +685,13 @@ export function GameTile(props: GameTileProps) {
   // was a choice); with neither, its button is Choose….
   const chosen = ports.length > 1 ? (ports.find((p) => p.id === settings.gamePorts?.[props.stack.game.id]) ?? ready) : undefined;
   const chosenReady = Boolean(chosen && installs[chosen.id] && copies[ports.indexOf(chosen)] !== "withdrawn");
-  return <Game {...props} chosen={chosen} chosenReady={chosenReady} tick={mine.join(" ")} ticking={ticking && mine.length > 0} ticked={ticked} hidden={hidden} copy={copy} gettable={gettable} ready={ready} busy={busy} installed={installed} version={version} update={update} state={state} consoleNames={consoleNames} />;
+  return <Game {...props} folders={foldersOn(config.os)} chosen={chosen} chosenReady={chosenReady} tick={mine.join(" ")} ticking={ticking && mine.length > 0} ticked={ticked} hidden={hidden} copy={copy} gettable={gettable} ready={ready} busy={busy} installed={installed} version={version} update={update} state={state} consoleNames={consoleNames} />;
 }
 
 const Game = memo(
   function Game({
     stack: { game, ports },
+    nameOrder,
     image,
     size,
     names,
@@ -694,7 +716,8 @@ const Game = memo(
     hidden,
     chosen,
     chosenReady,
-  }: GameTileProps & { chosen?: Entry; chosenReady: boolean; tick: string; ticking: boolean; ticked: boolean; hidden: boolean; copy: Copy; gettable: boolean; ready?: Entry; busy?: Entry; installed: boolean; version?: string; update?: string; state: string; consoleNames: Record<string, string> }) {
+    folders,
+  }: GameTileProps & { folders: boolean; chosen?: Entry; chosenReady: boolean; tick: string; ticking: boolean; ticked: boolean; hidden: boolean; copy: Copy; gettable: boolean; ready?: Entry; busy?: Entry; installed: boolean; version?: string; update?: string; state: string; consoleNames: Record<string, string> }) {
     const now = useLauncherNow();
     // Read as the launcher is when it is pressed (the card is kept while its own ports don't change).
     const choose = (port: Entry) => {
@@ -724,8 +747,18 @@ const Game = memo(
     const heading = apps > 1 ? mine.projectName : undefined;
     const openMine = () => onOpen(mine);
     const cardButton = () => article.current?.querySelector<HTMLElement>(".card-open");
+    // App page (the grid's usual click): a mouse's click on a card of several ports opens the chosen one's page, not
+    // their list (which the stack button, keys, a controller and a finger still open). Play / Install and Nothing as clickPlays has them.
+    const clickGame = (e: ReactMouseEvent<HTMLElement>) => {
+      clickPlays(e);
+      if (e.isPropagationStopped() || apps < 2 || !byMouse(e) || e.button !== 0 || !(e.target instanceof Element) || !e.target.closest(".card-open")) return;
+      if (e.currentTarget.closest("[data-ticking], .click-play, .click-none")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onOpen(chosen ?? mine);
+    };
     return (
-      <article ref={article} className="entry-card library-tile game-tile" data-game={game.slug} data-letter={letter} data-copy={copy} data-installed={installed} data-busy={busy ? "" : undefined} data-round={(!busy && (apps > 1 || Boolean(ready))) || undefined} data-tick={tick || undefined} data-ticked={ticked || undefined} onClickCapture={clickPlays}>
+      <article ref={article} className="entry-card library-tile game-tile" data-game={game.slug} data-letter={letter} data-copy={copy} data-installed={installed} data-busy={busy ? "" : undefined} data-round={(!busy && (apps > 1 || Boolean(ready))) || undefined} data-tick={tick || undefined} data-ticked={ticked || undefined} onClickCapture={clickGame}>
         <Popover
           label={title}
           panelLabel={t`Ways to play ${title}`}
@@ -736,12 +769,6 @@ const Game = memo(
             <>
               <span className="card-cover">
                 {cover}
-                {apps > 1 && (
-                  <span className="tile-count" aria-hidden="true">
-                    <Layers size={13} strokeWidth={2.5} />
-                    {apps}
-                  </span>
-                )}
                 {hidden && <HiddenMark />}
                 {ticking && <TickMark ticked={ticked} />}
               </span>
@@ -750,7 +777,7 @@ const Game = memo(
                   <>
                     <TileTags entry={one} ports={ports} details={details} consoleNames={consoleNames} />
                     <span className="tile-name">
-                      <TileTitle text={title} entry={one} details={details} image={image} />
+                      <TileTitle text={nameOrder === "app" && chosen ? chosen.projectName : title} entry={one ?? chosen ?? first} details={details} image={image} />
                       <Mark copy={copy} marks={marks} installed={installedMarks} gettable={gettable} />
                     </span>
                     {details.includes("subtitle") && (
@@ -774,7 +801,7 @@ const Game = memo(
             </OverMenu.Provider>
           )}
         </Popover>
-        <div className={`tile-overlay${!busy && apps > 1 && chosen ? " has-ports" : ""}`}>
+        <div className={`tile-overlay${!busy && apps > 1 && chosen ? " has-ports" : ""}${menu && folders && (chosen ? chosenReady : ready) ? " has-folder" : ""}`}>
           {menu && (
             <div className="tile-icons">
               <button type="button" className="tile-icon tile-info" title={t`App page`} onClick={openMine}>
@@ -783,18 +810,32 @@ const Game = memo(
                   <Trans>{mine.projectName}'s page</Trans>
                 </span>
               </button>
+              {/* Open folder, as any card's: the folder of the port its Play starts. */}
+              {folders && (chosen ? chosenReady : ready) && (
+                <button
+                  type="button"
+                  className="tile-icon"
+                  title={t`Open folder`}
+                  onClick={() => void native.openFolder((chosen ?? ready)!.id).catch((e) => now.current.setNotice(String(e), { stays: true }))}
+                >
+                  <FolderOpen size={19} />
+                  <span className="sr-only">
+                    <Trans>Open folder</Trans>
+                  </span>
+                </button>
+              )}
               <CardMenu entry={mine} onOpen={openMine} heading={heading} pad={false} />
             </div>
           )}
-          {/* Its ports, once one is chosen: a small button at the top left, the stack and how many, to choose another. */}
-          {!busy && apps > 1 && chosen && (
+          {/* Its ports: a small button at the top left, the stack and how many, to choose one; shown hovered or not (app.css). */}
+          {!busy && apps > 1 && (
             <Popover label={t`Choose another way to play ${title}`} icon={
                 <>
                   <Layers size={15} aria-hidden="true" />
                   <span>{apps}</span>
                 </>
               } role="menu" className="tile-ports" panel="port-choice-panel" align="center" >
-              {(close) => <PortChoice ports={ports} chosen={chosen} onPick={(port) => (close(), choose(port))} onOpen={(port) => (close(), onOpen(port))} />}
+              {(close) => <PortChoice game={game} ports={ports} chosen={chosen} onPick={(port) => (close(), choose(port))} onOpen={(port) => (close(), onOpen(port))} close={close} />}
             </Popover>
           )}
           {ready && (
@@ -835,7 +876,7 @@ const Game = memo(
                   className="tile-play tile-choose"
                   panel="port-choice-panel" align="center"
                 >
-                  {(close) => <PortChoice ports={ports} onPick={(port) => (close(), choose(port))} onOpen={(port) => (close(), onOpen(port))} />}
+                  {(close) => <PortChoice game={game} ports={ports} onPick={(port) => (close(), choose(port))} onOpen={(port) => (close(), onOpen(port))} close={close} />}
                 </Popover>
               )
             ) : (
@@ -868,6 +909,8 @@ const Game = memo(
     a.hidden === b.hidden &&
     a.chosen === b.chosen &&
     a.chosenReady === b.chosenReady &&
+    a.folders === b.folders &&
+    a.nameOrder === b.nameOrder &&
     a.stack.game.id === b.stack.game.id &&
     a.stack.game.title === b.stack.game.title &&
     a.stack.ports.length === b.stack.ports.length &&

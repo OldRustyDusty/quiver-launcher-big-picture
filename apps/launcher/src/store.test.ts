@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Entry } from "@quiverlauncher/api";
-import { mergedInto, withNewer, sortPlan, systemFolder, appsRightIn, consoleFolderChoice, consoleFolderChoices, consoleHome, consoleHomePath, wholePath, withOwnConsoles, adoptedInstall, launchAcross, appRef, appsFolders, groupFolder, joinPath, rootOf, unsortedApps, folderClash, keptWhereTheyAre, ownedBy, bringsAlong, catalogMatch, declinedUpdate, earlyGet, earlyGetOffer, earlyKey, earlyOffer, earlyRelease, earlyUpdate, filesAddable, folderNameOf, renamable, folderGone, forHereKey, hasUpdate, importedPlaylists, importedTags, removedTags, withAllTags, withReplaced, markedInApps, retagged, withOldPictures, installFiles, keptInstall, locatable, looseInstalls, mayUpdate, movableApps, movedInside, noProgram, notOfferedYet, oncePerFolder, twinsOf, withCopiesIn, withTwins, playedRef, relocatedInstall, skipped, uniqueFiles, updateFor, mainRelease, onlyPrereleases, updatesOf, usableCatalog, wantsPrereleases, withEarlyFor, withMainRelease, withPrereleases, installedAs, setupAsked, versionKnown, type ImportedApp, type LibraryItem } from "./store";
+import { mergedInto, withNewer, sortPlan, systemFolder, appsRightIn, consoleFolderChoice, consoleFolderChoices, consoleHome, consoleHomePath, wholePath, withOwnConsoles, adoptedInstall, launchAcross, appRef, appsFolders, appsFolderRows, dismissedMissingInstalls, locatedInApps, groupFolder, joinPath, rootOf, unsortedApps, folderClash, keptWhereTheyAre, ownedBy, relocatedAppsFolder, bringsAlong, catalogMatch, declinedUpdate, earlyGet, earlyGetOffer, earlyKey, earlyOffer, earlyRelease, earlyUpdate, filesAddable, folderNameOf, renamable, folderGone, forHereKey, hasUpdate, importedPlaylists, importedTags, removedTags, withAllTags, withReplaced, markedInApps, retagged, withOldPictures, installFiles, keptInstall, locatable, looseInstalls, mayUpdate, movableApps, movedInside, noProgram, notOfferedYet, oncePerFolder, twinsOf, withCopiesIn, withTwins, playedRef, relocatedInstall, skipped, uniqueFiles, updateFor, mainRelease, onlyPrereleases, updatesOf, usableCatalog, wantsPrereleases, withEarlyFor, withMainRelease, withPrereleases, installedAs, setupAsked, versionKnown, type ImportedApp, type LibraryItem } from "./store";
 import type { OldApp, OldFilter } from "./native";
 
 const entry = {
@@ -736,6 +736,145 @@ describe("several apps folders", () => {
     expect(folderClash("d:/games/sm64", folders)).toContain("sm64");
     expect(folderClash("D:\\Games\\sm64\\Mods", folders)).toContain("sm64");
     expect(folderClash("C:\\QuiverLauncher3\\Apps\\Zelda64Recomp\\New", folders)).toContain("Zelda64Recomp");
+  });
+
+  it("relocates a missing default folder: updates copies and launch paths, keeps custom names and groups, leaves unmatched apps at the old path", () => {
+    const oldDefault = "F:\\Games\\Quiver Launcher\\Apps";
+    const newDefault = "G:\\Games\\Quiver Launcher\\Apps";
+    const before = {
+      plain: {
+        ...base,
+        folder: "sm64",
+        copies: { rom: { path: "D:/ROMs/sm64.z64", placed: `${oldDefault}\\sm64\\baserom.us.z64`, at: 1 } },
+        launch: { executable: `${oldDefault}\\sm64\\sm64.exe`, prefix: `${oldDefault}\\sm64\\.prefix` },
+      },
+      v3: { ...base, folder: "zelda", dir: `${oldDefault}\\Zelda64Recomp`, inApps: true as const },
+      grouped: { ...base, folder: "kart", dir: `${oldDefault}\\Ports\\N64\\kart`, inApps: true as const, group: "Ports/N64" },
+      flattened: { ...base, folder: "flat", dir: `${oldDefault}\\Ports\\PS1\\flat`, inApps: true as const, group: "Ports/PS1" },
+      missing: { ...base, folder: "gone" },
+    };
+    const found = [
+      { id: "plain", dir: `${newDefault}\\sm64` },
+      { id: "v3", dir: `${newDefault}\\Zelda64Recomp` },
+      { id: "grouped", dir: `${newDefault}\\Ports\\N64\\kart` },
+      { id: "flattened", dir: `${newDefault}\\flat` },
+    ];
+    const after = relocatedAppsFolder(before, oldDefault, newDefault, newDefault, found);
+    // Native default-folder app drops dir/inApps and updates copies + launch paths.
+    expect(after.plain.dir).toBeUndefined();
+    expect(after.plain.inApps).toBeUndefined();
+    expect(after.plain.copies?.rom.placed).toBe(`${newDefault}\\sm64\\baserom.us.z64`);
+    expect(after.plain.launch).toEqual({ executable: `${newDefault}\\sm64\\sm64.exe`, prefix: `${newDefault}\\sm64\\.prefix` });
+    // 3.x-named app keeps its disk folder name in the new default folder.
+    expect(after.v3).toMatchObject({ dir: `${newDefault}\\Zelda64Recomp`, inApps: true });
+    // Grouped app still under Ports/N64 keeps its group; flattened one drops group and becomes native default.
+    expect(after.grouped).toMatchObject({ dir: `${newDefault}\\Ports\\N64\\kart`, inApps: true, group: "Ports/N64" });
+    expect(after.flattened.dir).toBeUndefined();
+    expect(after.flattened.group).toBeUndefined();
+    // Unmatched app stays pointed at the old default so it remains visible as missing.
+    expect(after.missing).toMatchObject({ dir: `${oldDefault}\\gone`, inApps: true });
+    expect(appsFolders(after, newDefault).map((f) => [f.path, f.apps.map((a) => a.id)])).toEqual([
+      [newDefault, ["plain", "flattened", "v3", "grouped"]],
+      [oldDefault, ["missing"]],
+    ]);
+  });
+
+  it("relocates a missing kept folder into the current default folder and removes the dead row", () => {
+    const oldFolder = "F:\\Games\\Quiver Launcher\\Apps";
+    const currentDefault = "G:\\Games\\Quiver Launcher\\Apps";
+    // State after a user clicked Change… → Keep on a missing folder.
+    const before = {
+      sm64: { ...base, folder: "sm64", dir: `${oldFolder}\\sm64`, inApps: true as const },
+      zelda: { ...base, folder: "zelda", dir: `${oldFolder}\\Zelda64Recomp`, inApps: true as const },
+    };
+    const found = [
+      { id: "sm64", dir: `${currentDefault}\\sm64` },
+      { id: "zelda", dir: `${currentDefault}\\Zelda64Recomp` },
+    ];
+    const after = relocatedAppsFolder(before, currentDefault, currentDefault, currentDefault, found);
+    expect(after.sm64.dir).toBeUndefined();
+    expect(after.zelda).toMatchObject({ dir: `${currentDefault}\\Zelda64Recomp`, inApps: true });
+    expect(appsFolders(after, currentDefault).map((f) => [f.path, f.apps.map((a) => a.id)])).toEqual([
+      [currentDefault, ["sm64", "zelda"]],
+    ]);
+  });
+
+  it("surfaces missing placed (!inApps) installs and missing apps inside still-existing folders without duplicate rows", () => {
+    const currentDefault = "D:\\games\\QuiverLauncher-win-4.0\\data\\apps";
+    const oldPortable = "D:\\games\\QuiverLauncher-win-3\\Apps";
+    const keptEmpty = "E:\\OldApps";
+    const installs = {
+      live: { ...base, folder: "sm64" },
+      partialMissing: { ...base, folder: "kart" },
+      // Emptied kept row whose parent directory still exists on disk.
+      keptGone: { ...base, folder: "banjo", dir: `${keptEmpty}\\banjo`, inApps: true as const },
+      // Missing placed (!inApps) apps from a portable v3 folder consolidated by hand.
+      v3a: { ...base, folder: "megaman64", dir: `${oldPortable}\\MegaMan64-MegaMan64Precompiled` },
+      v3b: { ...base, folder: "wargus", dir: `${oldPortable}\\WarcraftIITidesOfDarkness-Wargus` },
+      // Present placed app stays hidden from Settings › Apps.
+      customOk: { ...base, folder: "custom", dir: "F:\\Custom\\custom" },
+      // Missing placed app whose parent matches keptEmpty merges into that row instead of duplicating it.
+      placedInKept: { ...base, folder: "extra", dir: `${keptEmpty}\\extra` },
+    };
+    const folders = appsFolders(installs, currentDefault);
+    const missingIds = new Set(["partialMissing", "keptGone", "v3a", "v3b", "placedInKept"]);
+    const states = {
+      [currentDefault]: { exists: true, free: 500e9 },
+      [keptEmpty]: { exists: true, free: 200e9 },
+    };
+    const rows = appsFolderRows(folders, installs, missingIds, states);
+    expect(rows.map((r) => [r.path, Boolean(r.unlisted), r.apps.map((a) => a.id), r.missing.map((a) => a.id)])).toEqual([
+      [currentDefault, false, ["live", "partialMissing"], ["partialMissing"]],
+      [keptEmpty, false, ["keptGone", "placedInKept"], ["keptGone", "placedInKept"]],
+      [oldPortable, true, ["v3a", "v3b"], ["v3a", "v3b"]],
+    ]);
+  });
+
+  it("locatedInApps marks installs located inside an apps folder so Settings › Apps counts them", () => {
+    const appsDir = "D:\\Quiver\\data\\apps";
+    const otherDir = "E:\\MoreApps";
+    const nativeMatch = locatedInApps({ ...base, folder: "sm64", dir: `${appsDir}\\sm64` }, appsDir, [appsDir, otherDir]);
+    expect(nativeMatch.dir).toBeUndefined();
+    expect(nativeMatch.inApps).toBeUndefined();
+
+    const customNameInDefault = locatedInApps({ ...base, folder: "megaman64", dir: `${appsDir}\\MegaMan64-MegaMan64Precompiled` }, appsDir, [appsDir, otherDir]);
+    expect(customNameInDefault).toMatchObject({ dir: `${appsDir}\\MegaMan64-MegaMan64Precompiled`, inApps: true });
+
+    const inOther = locatedInApps({ ...base, folder: "zelda", dir: `${otherDir}\\Zelda` }, appsDir, [appsDir, otherDir]);
+    expect(inOther).toMatchObject({ dir: `${otherDir}\\Zelda`, inApps: true });
+
+    const outside = locatedInApps({ ...base, folder: "mario", dir: "F:\\Standalone\\mario" }, appsDir, [appsDir, otherDir]);
+    expect(outside.inApps).toBeUndefined();
+    expect(outside.dir).toBe("F:\\Standalone\\mario");
+  });
+
+  it("relocatedAppsFolder infers system subfolder group when an ungrouped app is found inside Ports/<System>", () => {
+    const appsDir = "C:\\Users\\Player\\Quiver\\Apps";
+    const before = {
+      banjo: { ...base, folder: "banjo", dir: "D:\\Old\\Apps\\BanjoRecomp" },
+    };
+    const found = [{ id: "banjo", dir: `${appsDir}\\Ports\\N64\\BanjoRecomp` }];
+    const after = relocatedAppsFolder(before, appsDir, appsDir, appsDir, found);
+    expect(after.banjo).toMatchObject({
+      dir: `${appsDir}\\Ports\\N64\\BanjoRecomp`,
+      inApps: true,
+      group: "Ports/N64",
+    });
+    expect(appsFolders(after, appsDir).map((f) => [f.path, f.apps.map((a) => a.id)])).toEqual([
+      [appsDir, ["banjo"]],
+    ]);
+  });
+
+  it("dismissedMissingInstalls drops missing non-local installs and preserves others and local apps", () => {
+    const before = {
+      live: { ...base, folder: "sm64" },
+      missingA: { ...base, folder: "kart", dir: "D:\\Old\\kart", inApps: true as const },
+      missingB: { ...base, folder: "zelda", dir: "D:\\Old\\zelda" },
+      own: { ...base, folder: "local", dir: "D:\\Own\\app", local: true as const },
+    };
+    expect(dismissedMissingInstalls(before, new Set(["unknown"]))).toBe(before);
+    const after = dismissedMissingInstalls(before, new Set(["missingA", "missingB", "own"]));
+    expect(Object.keys(after)).toEqual(["live", "own"]);
   });
 });
 

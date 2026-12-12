@@ -51,7 +51,7 @@ export function OwnCopyChips({ entry, install }: { entry: Entry; install: Instal
     return (
       <button key={f.id} className={`own-copy-chip ${tone}`} title={`${label}: ${state} ${action}`} aria-label={`${label}: ${state} ${action}`} onClick={() => setUpCopy({ id: entry.id, fileId: f.id })}>
         {tone === "needed" ? <TriangleAlert size={15} aria-hidden="true" /> : <Disc3 size={15} aria-hidden="true" />}
-        <span className="own-copy-name">{tone === "needed" && !missing ? t`Needs your ${label}` : label}</span>
+        <span className="own-copy-name">{tone === "needed" && !missing ? (/^your\b/i.test(label) ? t`Needs ${label.charAt(0).toLowerCase() + label.slice(1)}` : t`Needs your ${label}`) : label}</span>
         {tone !== "needed" && <span className="own-copy-state">{chipState(f, copy)}</span>}
         {tone === "ready" && <CircleCheck size={14} aria-hidden="true" />}
       </button>
@@ -224,7 +224,7 @@ export function OwnCopyPrompt() {
   const folder = file.kind === "folder";
 
   // `archive`: the .zip, .7z or .rar the player chose, which `path` was unpacked from.
-  const use = async (path: string, inPlace = false, archive?: string): Promise<unknown> => {
+  const applyCopy = async (path: string, inPlace = false, archive?: string): Promise<unknown> => {
     const turn = asked.current;
     setProgress(null);
     // Packed in an archive the game doesn't read: unpacked first, then the copy in it is checked. Of several that could
@@ -239,7 +239,7 @@ export function OwnCopyPrompt() {
       }
       if (inside) unpacked.current = { folder: install.folder, dir: install.dir, file };
       if (turn !== asked.current) return;
-      if (inside?.length === 1) return use(inside[0].path, false, path);
+      if (inside?.length === 1) return applyCopy(inside[0].path, false, path);
       if (inside) {
         const { likely, others } = rankCopies(inside, [...entry.games.map((g) => g.title), entry.name], file.label);
         return setPhase({ kind: "inside", archive: path, found: [...likely, ...others] });
@@ -278,7 +278,7 @@ export function OwnCopyPrompt() {
       if (turn === asked.current) setPhase({ kind: "problem", path, checked, text: String(e) });
     }
   };
-  useInPlace.current = (path) => void use(path, true);
+  useInPlace.current = (path) => void applyCopy(path, true);
   const copy = install.copies?.[file.id];
   // The player says the game has its copy already, set up their own way: Quiver stops asking for it at Play, and
   // its chip says so, where they can have it asked for again.
@@ -299,7 +299,7 @@ export function OwnCopyPrompt() {
   const askAgain = () => (setCopy(entry.id, file.id, undefined), cancel());
   const choose = async (asFolder = false) => {
     const path = await native.pickCopy(asFolder ? { ...file, kind: "folder" } : file).catch(() => null);
-    if (path) void use(path);
+    if (path) void applyCopy(path);
   };
   // A folder of this game's console's copies (or, for a game on several consoles, of every console's), saved in Settings
   // → Game copies like one added there; the search runs again with it.
@@ -419,7 +419,7 @@ export function OwnCopyPrompt() {
                     {shown.length > 0 && (
                       <div className="choices own-copy-choices">
                         {shown.map((f, i) => (
-                          <button key={f.path} autoFocus={i === 0 && likely.length > 0} onClick={() => void use(f.path)}>
+                          <button key={f.path} autoFocus={i === 0 && likely.length > 0} onClick={() => void applyCopy(f.path)}>
                             <strong>{fileName(f.path)}</strong>
                             <span className="muted">
                               {folderOf(f.path)}
@@ -467,7 +467,7 @@ export function OwnCopyPrompt() {
                 <p>{t`${fileName(phase.archive)} has more than one file in it that could be your copy. Choose the one ${name} needs.`}</p>
                 <div className="choices own-copy-choices">
                   {phase.found.map((f, i) => (
-                    <button key={f.path} autoFocus={i === 0} onClick={() => void use(f.path, false, phase.archive)}>
+                    <button key={f.path} autoFocus={i === 0} onClick={() => void applyCopy(f.path, false, phase.archive)}>
                       <strong>{fileName(f.path)}</strong>
                       <span className="muted">{sizeText(f.size)}</span>
                     </button>

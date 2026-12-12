@@ -52,7 +52,7 @@ impl Tray {
     }
 
     pub fn wait_to_show(&self, on_show: OnShow) {
-        *self.on_show.lock().unwrap() = Some(on_show);
+        *self.on_show.lock().unwrap_or_else(|e| e.into_inner()) = Some(on_show);
     }
 
     fn wanted(&self) -> bool {
@@ -67,7 +67,7 @@ pub fn refresh(app: &AppHandle) -> tauri::Result<()> {
         app.remove_tray_by_id(ID);
         return Ok(());
     }
-    let labels = tray.labels.lock().unwrap();
+    let labels = tray.labels.lock().unwrap_or_else(|e| e.into_inner());
     let open = MenuItem::with_id(app, "open", &labels.open, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", &labels.quit, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &quit])?;
@@ -102,7 +102,7 @@ pub fn open_window(app: &AppHandle) {
     let _ = window.unminimize();
     // Its screen may have been turned off or unplugged since it was last seen.
     crate::window_state::bring_on_screen(&window);
-    if let Some(OnShow { maximize, fullscreen }) = app.state::<Tray>().on_show.lock().unwrap().take() {
+    if let Some(OnShow { maximize, fullscreen }) = app.state::<Tray>().on_show.lock().unwrap_or_else(|e| e.into_inner()).take() {
         if let Some(title_bar) = fullscreen {
             let _ = crate::fullscreen(&window, true, title_bar);
         } else if maximize {
@@ -129,7 +129,7 @@ pub fn watch(window: &WebviewWindow) {
 pub fn set(app: &AppHandle, close_to_tray: bool, open: String, quit: String) -> tauri::Result<()> {
     let tray = app.state::<Tray>();
     tray.close_to_tray.store(close_to_tray, Ordering::Relaxed);
-    *tray.labels.lock().unwrap() = Labels { open, quit };
+    *tray.labels.lock().unwrap_or_else(|e| e.into_inner()) = Labels { open, quit };
     refresh(app)
 }
 

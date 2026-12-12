@@ -10,7 +10,7 @@ test("a keydown that names no key is ignored, even while a control waits for its
   const own = await openApp({ state: installed });
   try {
     await own.page.getByRole("button", { name: "Settings", exact: true }).first().click();
-    await own.page.locator('nav[aria-label="Settings sections"] button', { hasText: "Controllers" }).click();
+    await own.page.locator('nav[aria-label="Settings sections"] button', { hasText: "Navigation" }).click();
     const binding = own.page.locator('button[aria-label="Confirm / Select: keyboard"]');
     await binding.click();
     const waiting = await binding.innerText();

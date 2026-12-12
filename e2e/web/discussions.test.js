@@ -5,7 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appPage, back, everything, open, page, s, section, useSharedApp } from "./controller.js";
+import { appPage, back, everything, open, page, s, section, useSharedApp, where } from "./controller.js";
 
 useSharedApp();
 
@@ -16,7 +16,9 @@ test("the Community page opens from the top bar, and an app's page has a Discuss
   assert.equal(await page.getByRole("tab", { name: "Requests" }).count(), 0);
   assert.equal(await page.getByText("Discussions aren't available right now.").count(), 1);
   await everything("Community");
-  assert.equal(await back(), "main");
+  // The shoulder buttons came by way of the pages before it (Downloads), which B goes back through.
+  for (let i = 0; i < 4 && (await back()) !== "main"; i++);
+  assert.equal(await where(), "main");
   assert.equal(await appPage(), "page: Test Port");
   await section("Discussions");
   await everything("its Discussions");

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Asset, HistoryRelease, Release, UnverifiedRelease } from "@quiverlauncher/api";
-import { changesUpTo, installedFile, insteadOf, newestUnblocked, saidOf, scanAsks, unverifiedFile, unverifiedIn, versionLabel, versionList, wayOffLabel, withdrawnAsBlocked } from "./versions";
+import { changesUpTo, installedAssetName, installedFile, insteadOf, newestUnblocked, saidOf, scanAsks, unverifiedFile, unverifiedIn, versionLabel, versionList, wayOffLabel, withdrawnAsBlocked } from "./versions";
 
 const release = (version: string, releasedAt: number, id = `gh-${version}`): Release => ({
   id,
@@ -84,6 +84,21 @@ test("the site's history gives every release with its state, verified ones as th
   ]);
   // The id a review names, not the repository release's.
   expect(list[2].release.id).toBe("entry-1.0");
+});
+
+test("carries unoffered files from release history onto verified releases", () => {
+  const extra: Asset = {
+    id: "ai-1",
+    url: "https://github.com/o/r/App-1.0-x86_64.AppImage",
+    filename: "App-1.0-x86_64.AppImage",
+    os: "linux",
+    architecture: "x64",
+    format: "AppImage",
+    unverifiedChecksum: "sha256:" + "b".repeat(64),
+  };
+  const otherByVersion = new Map([["1.0", [extra]]]);
+  const list = versionList([release("1.0", 1, "entry-1.0")], [], [], otherByVersion);
+  expect(list[0].release.otherAssets).toEqual([extra]);
 });
 
 test("GitHub's newest releases add the ones the site hasn't seen yet to its history", () => {
@@ -200,4 +215,17 @@ test("a version number gets a v, a tag that isn't one stays as it is", () => {
   expect(versionLabel("1.2.0")).toBe("v1.2.0");
   expect(versionLabel("v1.2.0")).toBe("v1.2.0");
   expect(versionLabel("test-2026-11-26-windows-2")).toBe("test-2026-11-26-windows-2");
+});
+
+test("installedAssetName prefers saved filename and falls back to checksum across offered and otherAssets", () => {
+  const rel = {
+    version: "v1.0.0",
+    assets: [file("Port-windows.zip", { checksum: sha("a") })],
+    otherAssets: [file("Port-linux.tar.gz", { unverifiedChecksum: sha("b") })],
+  };
+  expect(installedAssetName({ version: "1.0.0", filename: "Custom.zip" }, rel)).toBe("Custom.zip");
+  expect(installedAssetName({ version: "1.0.0", checksum: sha("a") }, rel)).toBe("Port-windows.zip");
+  expect(installedAssetName({ version: "1.0.0", checksum: sha("B") }, rel)).toBe("Port-linux.tar.gz");
+  expect(installedAssetName({ version: "0.9.0", filename: "Port-windows.zip" }, rel)).toBeUndefined();
+  expect(installedAssetName({ version: "1.0.0" }, rel)).toBeUndefined();
 });

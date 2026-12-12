@@ -184,7 +184,7 @@ function loneImage(node: HastNode | null | undefined) {
   const inner = (node.children ?? []).filter((c) => !isBlank(c));
   return node.tagName === "a" &&
     inner.length === 1 &&
-    inner[0].tagName === "img"
+    inner[0]?.tagName === "img"
     ? inner[0]
     : undefined;
 }
@@ -249,7 +249,7 @@ function rehypeAlerts(titles: Partial<Record<AlertKind, string>> = {}) {
     const text = first?.tagName === "p" ? first.children?.[0] : undefined;
     const value = text?.type === "text" ? String((text as { value?: unknown }).value) : "";
     const match = ALERT_MARKER.exec(value);
-    if (!first || !text || !match) return;
+    if (!first || !text || !match?.[1]) return;
     const kind = match[1].toLowerCase() as AlertKind;
     (text as { value?: string }).value = value.slice(match[0].length);
     // A marker on a paragraph of its own leaves that paragraph empty.
@@ -280,7 +280,7 @@ function rehypeNestHeadings() {
       const match = node.type === "element" && /^h([1-6])$/.exec(node.tagName!);
       if (match) {
         const original = Number(match[1]);
-        while (open.length && open[open.length - 1].original >= original)
+        while (open.length && (open[open.length - 1]?.original ?? 0) >= original)
           open.pop();
         const level = Math.min((open[open.length - 1]?.level ?? 2) + 1, 6);
         node.tagName = `h${level}`;
@@ -335,7 +335,7 @@ export function readmeImages(text: string, bases: { rawBase?: string; htmlBase?:
     ...text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g),
     ...text.matchAll(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi),
     ...text.matchAll(/<source\b[^>]*?\ssrcset\s*=\s*["']([^"'\s,]+)/gi),
-  ].map((m) => resolveUrl(m[1], "src", bases));
+  ].map((m) => resolveUrl(m[1] ?? "", "src", bases));
   return [...new Set(found.filter((url) => /^https?:\/\//i.test(url)))];
 }
 

@@ -1,8 +1,8 @@
 /**
  * What a press means in TV mode, from the keyboard or a controller. Presses go through the player's bindings
  * (Settings → Controls, spatial.ts) as in the rest of the launcher: Confirm, Back, Quick action, Options, the tabs and
- * the letters keep their buttons here, and the letters' (LT and RT by default) step between the library, Discover and
- * Downloads. TV mode's own controls (Search, Menu, Tab) come on top, where the player hasn't bound them to anything TV
+ * the letters keep their buttons here, and the letters' step between the library, Discover and Downloads, as do the
+ * triggers while the bumpers change tab too (the launcher's defaults: `TRIGGER_PAGES`). TV mode's own controls (Search, Menu, Tab) come on top, where the player hasn't bound them to anything TV
  * mode does; and an action the bindings leave with no control gets a free one (`controls`).
  */
 import { DEFAULT_KEYS, DEFAULT_PAD, combo, type Action, type Bindings } from "../../spatial";
@@ -72,23 +72,36 @@ const KEY_EXTRAS: Record<string, InputAction> = {
   Y: "details",
 };
 
+/**
+ * The triggers, where they change tab as the bumpers do (the launcher's defaults since 4.3), go between the library,
+ * Discover and Downloads in TV mode instead, as they always have there: two controls for one step is one too many. So
+ * too where the bumper does nothing TV mode does, which then gets its tab back (`controls`).
+ */
+const TRIGGER_PAGES = [
+  { trigger: "LeftTrigger2", bumper: "LeftTrigger", tab: "tabPrev", page: "pagePrev" },
+  { trigger: "RightTrigger2", bumper: "RightTrigger", tab: "tabNext", page: "pageNext" },
+] as const;
+
 /** Every TV action, in the order an action left without a control is given one: what every screen needs first. */
 const ALL: readonly InputAction[] = ["accept", "back", "up", "down", "left", "right", "menu", "tabPrev", "tabNext", "details", "secondary", "search", "pagePrev", "pageNext"];
 
 /** Each control's TV action: the player's bindings, then TV mode's own controls where those bind nothing TV mode does. */
-function mapped(bindings: Bindings, extras: Record<string, InputAction>): Map<string, InputAction> {
+function mapped(bindings: Bindings, extras: Record<string, InputAction>, pad: boolean): Map<string, InputAction> {
   const map = new Map<string, InputAction>();
   for (const a of Object.keys(bindings) as Action[]) {
     const tv = FROM_BINDINGS[a];
     if (tv) for (const b of bindings[a]) if (!map.has(b)) map.set(b, tv);
   }
+  if (pad)
+    for (const { trigger, bumper, tab, page } of TRIGGER_PAGES)
+      if (map.get(trigger) === tab && (!map.has(bumper) || [...map].some(([b, tv]) => b !== trigger && tv === tab))) map.set(trigger, page);
   // Forward, Back to top and scrolling aren't TV mode's: a control bound only to those is free here.
   for (const [b, tv] of Object.entries(extras)) if (!map.has(b)) map.set(b, tv);
   return map;
 }
 
 const KINDS = { keys: { defaults: DEFAULT_KEYS, extras: KEY_EXTRAS }, pad: { defaults: DEFAULT_PAD, extras: PAD_EXTRAS } };
-const usual = { keys: mapped(DEFAULT_KEYS, KEY_EXTRAS), pad: mapped(DEFAULT_PAD, PAD_EXTRAS) };
+const usual = { keys: mapped(DEFAULT_KEYS, KEY_EXTRAS, false), pad: mapped(DEFAULT_PAD, PAD_EXTRAS, true) };
 const seen = { keys: new WeakMap<Bindings, Map<string, InputAction>>(), pad: new WeakMap<Bindings, Map<string, InputAction>>() };
 
 /**
@@ -100,7 +113,7 @@ const seen = { keys: new WeakMap<Bindings, Map<string, InputAction>>(), pad: new
 function controls(bindings: Bindings, kind: "keys" | "pad"): Map<string, InputAction> {
   const known = seen[kind].get(bindings);
   if (known) return known;
-  const map = mapped(bindings, KINDS[kind].extras);
+  const map = mapped(bindings, KINDS[kind].extras, kind === "pad");
   const has = new Set(map.values());
   const free = [...usual[kind].keys()].filter((b) => !map.has(b));
   for (const tv of ALL) {

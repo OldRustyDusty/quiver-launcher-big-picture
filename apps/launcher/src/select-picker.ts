@@ -14,6 +14,9 @@
  */
 import { boxZoom, windowBox } from "./zoom";
 
+/** The event a dropdown gets as the mouse goes onto one of its options in the list, the option's value its detail. */
+export const OPTION_HOVER = "quiver-option-hover";
+
 let open: { select: HTMLSelectElement; panel: HTMLElement; off: () => void } | null = null;
 
 /** The list open now, which the d-pad keeps to. */
@@ -62,12 +65,16 @@ export function openPicker(select: HTMLSelectElement, pointer = false) {
     item.setAttribute("aria-selected", String(option.selected));
     item.disabled = option.disabled;
     item.textContent = option.label;
+    // An option's title, its tooltip in the list (tooltips.ts).
+    if (option.title) item.dataset.tip = option.title;
     const icon = icons && [...icons.children].find((c) => (c as HTMLElement).dataset.for === option.value)?.firstElementChild;
     if (icon) {
       item.classList.add("with-icon");
       item.prepend(icon.cloneNode(true));
     }
     item.addEventListener("click", () => pick(select, option.value));
+    // The mouse onto an option: said on the dropdown (OPTION_HOVER), for one that previews its options (Settings → Sounds).
+    item.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && select.dispatchEvent(new CustomEvent(OPTION_HOVER, { detail: option.value, bubbles: true })));
     panel.append(item);
     if (option.selected) chosen = item;
   }

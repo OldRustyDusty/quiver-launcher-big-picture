@@ -26,13 +26,9 @@ fn now() -> u64 {
 
 /// Snapshots, newest first, by when they were taken (their folder names).
 fn all(data: &Path) -> Vec<(u64, PathBuf)> {
-    let mut list: Vec<(u64, PathBuf)> = fs::read_dir(folder(data))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| Some((e.file_name().to_str()?.parse().ok()?, e.path())))
-        .collect();
-    list.sort_by(|a, b| b.0.cmp(&a.0));
+    let mut list: Vec<(u64, PathBuf)> =
+        fs::read_dir(folder(data)).into_iter().flatten().flatten().filter_map(|e| Some((e.file_name().to_str()?.parse().ok()?, e.path()))).collect();
+    list.sort_by_key(|item| std::cmp::Reverse(item.0));
     list
 }
 
@@ -102,7 +98,9 @@ pub fn health(data: &Path, name: &str) -> Option<Problem> {
     match fs::read(data.join(format!("{name}.json"))) {
         Ok(bytes) => serde_json::from_slice::<serde_json::Value>(&bytes).is_err().then_some(Problem::Damaged),
         // Settings and collections can be missing for good reason; a library or installs that snapshots have can't.
-        Err(_) if matches!(name, "library" | "installs") && all(data).iter().any(|(_, dir)| dir.join(format!("{name}.json")).exists()) => Some(Problem::Missing),
+        Err(_) if matches!(name, "library" | "installs") && all(data).iter().any(|(_, dir)| dir.join(format!("{name}.json")).exists()) => {
+            Some(Problem::Missing)
+        }
         Err(_) => None,
     }
 }

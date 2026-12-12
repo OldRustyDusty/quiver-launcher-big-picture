@@ -59,7 +59,12 @@ function pool<T extends Pickable>(reason: FeaturedReason, list: readonly T[], da
   };
   for (let i = apps.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [apps[i], apps[j]] = [apps[j], apps[i]];
+    const ai = apps[i];
+    const aj = apps[j];
+    if (ai !== undefined && aj !== undefined) {
+      apps[i] = aj;
+      apps[j] = ai;
+    }
   }
   return apps;
 }
@@ -71,11 +76,11 @@ function pool<T extends Pickable>(reason: FeaturedReason, list: readonly T[], da
  */
 export function featuredMix<T extends Pickable>(lists: Partial<Record<FeaturedReason, readonly T[]>>, day = featuredDay(), count = FEATURED_COUNT) {
   const lead = day % FEATURED_FROM.length;
-  const order = FEATURED_FROM.map((_, i) => FEATURED_FROM[(lead + i) % FEATURED_FROM.length]);
-  const pools = new Map(order.map((reason) => [reason, pool(reason, lists[reason] ?? [], day)]));
+  const order: FeaturedReason[] = FEATURED_FROM.map((_, i) => FEATURED_FROM[(lead + i) % FEATURED_FROM.length]!);
+  const pools = new Map<FeaturedReason, T[]>(order.map((reason) => [reason, pool(reason, lists[reason] ?? [], day)]));
   const picked: { entry: T; reason: FeaturedReason }[] = [];
   const used = new Set<string>();
-  const next = (reason: FeaturedReason) => {
+  const next = (reason: FeaturedReason): T | undefined => {
     const apps = pools.get(reason)!;
     while (apps.length) {
       const entry = apps.shift()!;
@@ -87,7 +92,7 @@ export function featuredMix<T extends Pickable>(lists: Partial<Record<FeaturedRe
     // This turn's list, else the next one in order that still has an app.
     let found: { entry: T; reason: FeaturedReason } | undefined;
     for (let i = 0; i < order.length && !found; i++) {
-      const reason = order[(turn + i) % order.length];
+      const reason = order[(turn + i) % order.length]!;
       const entry = next(reason);
       if (entry) found = { entry, reason };
     }

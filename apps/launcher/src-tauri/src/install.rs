@@ -128,9 +128,7 @@ pub fn plain_name(name: &str) -> Result<&str, String> {
 fn is_device_name(name: &str) -> bool {
     let stem = name.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
     matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-        || (stem.len() == 4
-            && (stem.starts_with("COM") || stem.starts_with("LPT"))
-            && stem.as_bytes()[3].is_ascii_digit())
+        || (stem.len() == 4 && (stem.starts_with("COM") || stem.starts_with("LPT")) && stem.as_bytes()[3].is_ascii_digit())
 }
 
 /// Installs a release. Until its files start going in, `cancel` turning true
@@ -430,10 +428,7 @@ pub fn may_remove(dir: &Path) -> bool {
 /// Removes an install's folder with `remove`. One cut short, by a file still in use say, can have taken the version
 /// file that says the folder is Quiver's: it gets that back, or the player couldn't remove the rest or install it again.
 pub fn remove_install(dir: &Path, remove: impl Fn(&Path) -> io::Result<()>) -> io::Result<()> {
-    let markers: Vec<_> = [VERSION_FILE, "version.txt"]
-        .into_iter()
-        .filter_map(|name| Some((dir.join(name), fs::read(dir.join(name)).ok()?)))
-        .collect();
+    let markers: Vec<_> = [VERSION_FILE, "version.txt"].into_iter().filter_map(|name| Some((dir.join(name), fs::read(dir.join(name)).ok()?))).collect();
     // A file that went while it was being removed (an antivirus's doing, or the game's own) needs no second thought.
     let removed = remove(dir).or_else(|e| if e.kind() == io::ErrorKind::NotFound { remove(dir) } else { Err(e) });
     match removed {
@@ -503,10 +498,13 @@ pub async fn fetch_to_cache(req: InstallRequest, mut cancel: tokio::sync::watch:
             return Err(MISMATCH.to_string());
         }
         let kept = file.clone();
-        tokio::task::spawn_blocking(move || crate::cache::keep(&cache, &kept, &filename, &hash))
-            .await
-            .map_err(text)?
-            .map_err(|e| if e.kind() == io::ErrorKind::NotFound { BLOCKED.to_string() } else { text(e) })
+        tokio::task::spawn_blocking(move || crate::cache::keep(&cache, &kept, &filename, &hash)).await.map_err(text)?.map_err(|e| {
+            if e.kind() == io::ErrorKind::NotFound {
+                BLOCKED.to_string()
+            } else {
+                text(e)
+            }
+        })
     }
     .await;
     let _ = fs::remove_file(&file);
@@ -521,7 +519,11 @@ fn incoming_dir(cache: &Path, app: &str, version: &str) -> PathBuf {
     let safe = |s: &str, or: &str| {
         let name: String = s.trim().chars().map(|c| if c.is_alphanumeric() || "-_.+ ".contains(c) { c } else { '_' }).collect();
         let name = name.trim_matches(|c| c == '.' || c == ' ').to_string();
-        if name.is_empty() || plain_name(&name).is_err() { or.to_string() } else { name }
+        if name.is_empty() || plain_name(&name).is_err() {
+            or.to_string()
+        } else {
+            name
+        }
     };
     cache.join(".incoming").join(safe(app, "app")).join(safe(version, "version"))
 }
@@ -621,7 +623,9 @@ fn tarball(name: &str) -> Option<Tarball> {
 fn has_known_extension(name: &str) -> bool {
     let lower = name.to_lowercase();
     tarball(&lower).is_some()
-        || [".zip", ".7z", ".rar", ".dmg", ".msi", ".exe", ".bat", ".cmd", ".appimage", ".flatpak", ".apk", ".x86_64", ".sh"].iter().any(|end| lower.ends_with(end))
+        || [".zip", ".7z", ".rar", ".dmg", ".msi", ".exe", ".bat", ".cmd", ".appimage", ".flatpak", ".apk", ".x86_64", ".sh"]
+            .iter()
+            .any(|end| lower.ends_with(end))
 }
 
 /// The name a file with no known extension should have, from its first bytes;
@@ -896,7 +900,8 @@ pub(crate) fn flatten(dir: &Path) -> io::Result<()> {
 /// `msiexec /x` with the product's code).
 fn records() -> Vec<&'static str> {
     #[allow(unused_mut)]
-    let mut names = vec![VERSION_FILE, crate::flatpak::FILE, crate::msi::FILE, crate::msi::V3_FILE, crate::setup::FILE, crate::script::FILE, crate::mods::RECORD];
+    let mut names =
+        vec![VERSION_FILE, crate::flatpak::FILE, crate::msi::FILE, crate::msi::V3_FILE, crate::setup::FILE, crate::script::FILE, crate::mods::RECORD];
     #[cfg(target_os = "android")]
     names.push(crate::android::FILE);
     names
@@ -1037,7 +1042,9 @@ fn replaced_programs(dir: &Path, previous: &str, program: &str) -> Vec<String> {
         .filter(|entry| entry.file_type().is_ok_and(|t| t.is_file()))
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
         .filter(|name| !name.eq_ignore_ascii_case(program))
-        .filter(|name| is_program(without_version(name, previous)) || versions_in(name).into_iter().any(|(start, end)| is_program(without_word(name, start, end))))
+        .filter(|name| {
+            is_program(without_version(name, previous)) || versions_in(name).into_iter().any(|(start, end)| is_program(without_word(name, start, end)))
+        })
         .collect();
     found.sort();
     found
@@ -1092,7 +1099,8 @@ pub(crate) fn writable(path: &Path) {
 }
 
 /// Programs that come with an app but don't start it.
-pub(crate) const HELPERS: [&str; 10] = ["unins", "crashpad", "crashreport", "crashhandler", "crashsender", "crash_", "vc_redist", "dxsetup", "setup", "updater"];
+pub(crate) const HELPERS: [&str; 10] =
+    ["unins", "crashpad", "crashreport", "crashhandler", "crashsender", "crash_", "vc_redist", "dxsetup", "setup", "updater"];
 
 /// The program to start: the first file matching the catalog's preferred
 /// executables, else the likeliest program, shallowest first.
@@ -1204,12 +1212,8 @@ pub fn preferred_missed(dir: &Path, preferred: &[String], os: &str) -> Option<Ve
             _ => n.ends_with(".appimage") || n.ends_with(".x86_64") || n.ends_with(".sh") || is_unix_binary(p),
         }
     };
-    let programs: Vec<String> = files
-        .iter()
-        .filter(|p| program(p))
-        .take(REPORTED_PROGRAMS)
-        .map(|p| p.strip_prefix(dir).unwrap_or(p).to_string_lossy().replace('\\', "/"))
-        .collect();
+    let programs: Vec<String> =
+        files.iter().filter(|p| program(p)).take(REPORTED_PROGRAMS).map(|p| p.strip_prefix(dir).unwrap_or(p).to_string_lossy().replace('\\', "/")).collect();
     Some(programs)
 }
 
@@ -1219,21 +1223,102 @@ const ONLY_PROGRAMS: [&str; 2] = ["setup", "updater"];
 /// Words in a program's name that say it's a helper of the app's, not what starts it: "Game Settings.exe",
 /// "game-updater.exe", "GameBugReporter.exe".
 const HELPER_WORDS: [&str; 40] = [
-    "setup", "install", "installer", "uninstall", "uninstaller", "updater", "update", "settings", "config", "configuration", "configurator", "configuracion", "server", "dedicated",
-    "editor", "report", "reporter", "tool", "tools", "extract", "extractor", "patcher", "benchmark", "diagnostics", "debug", "debugger", "dev", "test", "tests", "handler", "helper",
-    "redist", "cli", "console", "headless", "backend", "viewer", "packer", "converter", "importer",
+    "setup",
+    "install",
+    "installer",
+    "uninstall",
+    "uninstaller",
+    "updater",
+    "update",
+    "settings",
+    "config",
+    "configuration",
+    "configurator",
+    "configuracion",
+    "server",
+    "dedicated",
+    "editor",
+    "report",
+    "reporter",
+    "tool",
+    "tools",
+    "extract",
+    "extractor",
+    "patcher",
+    "benchmark",
+    "diagnostics",
+    "debug",
+    "debugger",
+    "dev",
+    "test",
+    "tests",
+    "handler",
+    "helper",
+    "redist",
+    "cli",
+    "console",
+    "headless",
+    "backend",
+    "viewer",
+    "packer",
+    "converter",
+    "importer",
 ];
 /// Programs of other makers that come along with an app.
 const TOOLS: [&str; 22] = [
-    "ffmpeg", "ffprobe", "ffplay", "7z", "7za", "7zr", "curl", "aria2c", "wget", "zip", "unzip", "createdump", "gh", "python", "pythonw", "cmake", "ninja", "git", "hactool", "premake5", "chdman",
+    "ffmpeg",
+    "ffprobe",
+    "ffplay",
+    "7z",
+    "7za",
+    "7zr",
+    "curl",
+    "aria2c",
+    "wget",
+    "zip",
+    "unzip",
+    "createdump",
+    "gh",
+    "python",
+    "pythonw",
+    "cmake",
+    "ninja",
+    "git",
+    "hactool",
+    "premake5",
+    "chdman",
     "dolphintool",
 ];
 /// Words for an earlier build kept beside the current one: "Game (classic).exe".
 const OLD_WORDS: [&str; 4] = ["classic", "legacy", "old", "deprecated"];
 /// Words in a folder's name that say nothing about which program is its app's.
 pub(crate) const COMMON_WORDS: [&str; 26] = [
-    "recomp", "recompiled", "recompilation", "static", "port", "native", "the", "for", "and", "launcher", "game", "engine", "windows", "win64", "win32", "x64", "x86", "decomp", "project",
-    "remastered", "enhanced", "open", "edition", "play", "start", "pc",
+    "recomp",
+    "recompiled",
+    "recompilation",
+    "static",
+    "port",
+    "native",
+    "the",
+    "for",
+    "and",
+    "launcher",
+    "game",
+    "engine",
+    "windows",
+    "win64",
+    "win32",
+    "x64",
+    "x86",
+    "decomp",
+    "project",
+    "remastered",
+    "enhanced",
+    "open",
+    "edition",
+    "play",
+    "start",
+    "pc",
 ];
 
 /// A name's words, lowercase and without accents: split at anything that isn't a letter or digit, and where a
@@ -1279,7 +1364,8 @@ fn likeliest<'a>(dir: &Path, programs: Vec<&'a PathBuf>) -> Option<&'a PathBuf> 
         let whole = stem(path).to_lowercase();
         // "7za64" is 7za.
         let tool = whole.trim_end_matches("x64").trim_end_matches("x86").trim_end_matches("64").trim_end_matches("32");
-        let helper = words.iter().any(|w| HELPER_WORDS.contains(&w.as_str()) || w.ends_with("tool")) || TOOLS.contains(&whole.as_str()) || TOOLS.contains(&tool);
+        let helper =
+            words.iter().any(|w| HELPER_WORDS.contains(&w.as_str()) || w.ends_with("tool")) || TOOLS.contains(&whole.as_str()) || TOOLS.contains(&tool);
         // Old only beside the same name without the word: a game called Classic is itself.
         let current: Vec<&String> = words.iter().filter(|w| !OLD_WORDS.contains(&w.as_str())).collect();
         let old = current.len() < words.len() && named.iter().enumerate().any(|(j, other)| j != i && other.iter().collect::<Vec<_>>() == current);
@@ -1378,8 +1464,7 @@ fn walk(dir: &Path) -> Vec<PathBuf> {
 #[cfg(unix)]
 fn is_unix_binary(path: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
-    path.extension().is_none()
-        && fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    path.extension().is_none() && fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
 }
 #[cfg(not(unix))]
 fn is_unix_binary(_: &Path) -> bool {
@@ -1679,7 +1764,13 @@ mod tests {
             program: None,
             github_token: None,
             fallback_url: None,
-            cache: Some(crate::cache::CacheUse { dir: cache.to_string_lossy().into(), keep: true, app: "gone".into(), version: "1.0".into(), ..Default::default() }),
+            cache: Some(crate::cache::CacheUse {
+                dir: cache.to_string_lossy().into(),
+                keep: true,
+                app: "gone".into(),
+                version: "1.0".into(),
+                ..Default::default()
+            }),
             run_setup: true,
         };
         let fetch = |req| {
@@ -1721,7 +1812,13 @@ mod tests {
             program: None,
             github_token: None,
             fallback_url: None,
-            cache: Some(crate::cache::CacheUse { dir: cache.to_string_lossy().into(), keep: true, app: "bad".into(), version: "1.0".into(), ..Default::default() }),
+            cache: Some(crate::cache::CacheUse {
+                dir: cache.to_string_lossy().into(),
+                keep: true,
+                app: "bad".into(),
+                version: "1.0".into(),
+                ..Default::default()
+            }),
             run_setup: true,
         };
         let (_cancel, cancelled) = tokio::sync::watch::channel(false);
@@ -1757,7 +1854,14 @@ mod tests {
             program: None,
             github_token: None,
             fallback_url: None,
-            cache: Some(crate::cache::CacheUse { dir: cache.to_string_lossy().into(), keep: true, app: "app".into(), version: "v1.0".into(), source, ..Default::default() }),
+            cache: Some(crate::cache::CacheUse {
+                dir: cache.to_string_lossy().into(),
+                keep: true,
+                app: "app".into(),
+                version: "v1.0".into(),
+                source,
+                ..Default::default()
+            }),
             run_setup: true,
         };
         let fetch = |req| {
@@ -1793,7 +1897,13 @@ mod tests {
             program: None,
             github_token: None,
             fallback_url: None,
-            cache: Some(crate::cache::CacheUse { dir: cache.to_string_lossy().into(), keep, app: "cached-app".into(), version: "1.0".into(), ..Default::default() }),
+            cache: Some(crate::cache::CacheUse {
+                dir: cache.to_string_lossy().into(),
+                keep,
+                app: "cached-app".into(),
+                version: "1.0".into(),
+                ..Default::default()
+            }),
             run_setup: true,
         };
         let run = |req: InstallRequest| {
@@ -1843,7 +1953,11 @@ mod tests {
         let (file_port, file_saw) = serve(|_| "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello".into());
         // As GitHub's API for an expired token: Bad credentials.
         let (api_port, _) = serve(|_| "HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".into());
-        let sha = fetch(format!("http://127.0.0.1:{api_port}/repos/quiver/public/releases/assets/7"), Some("expired"), Some(format!("http://127.0.0.1:{file_port}/game.zip")));
+        let sha = fetch(
+            format!("http://127.0.0.1:{api_port}/repos/quiver/public/releases/assets/7"),
+            Some("expired"),
+            Some(format!("http://127.0.0.1:{file_port}/game.zip")),
+        );
         assert_eq!(sha.unwrap(), hex::encode(Sha256::digest(b"hello")));
         assert!(!file_saw.recv().unwrap().contains("authorization"), "the browser link goes without the token");
     }
@@ -1852,7 +1966,10 @@ mod tests {
     fn a_refused_download_says_who_and_what_to_do_without_the_address() {
         let release = reqwest::Url::parse("https://github.com/HarbourMasters/SpaghettiKart/releases/download/1.0.0/spaghetti-windows.zip").unwrap();
         assert_eq!(refused(reqwest::StatusCode::GATEWAY_TIMEOUT, &release), "GitHub isn't answering right now (error 504). Try again in a few minutes.");
-        assert_eq!(refused(reqwest::StatusCode::TOO_MANY_REQUESTS, &release), "GitHub is limiting downloads right now (error 429). Try again in a few minutes.");
+        assert_eq!(
+            refused(reqwest::StatusCode::TOO_MANY_REQUESTS, &release),
+            "GitHub is limiting downloads right now (error 429). Try again in a few minutes."
+        );
         let other = reqwest::Url::parse("https://www.example.org/game.zip").unwrap();
         assert_eq!(refused(reqwest::StatusCode::GONE, &other), "example.org wouldn't send the file (error 410).");
     }
@@ -1937,7 +2054,12 @@ mod tests {
     fn an_update_takes_away_only_earlier_releases_copies_of_its_program() {
         let dir = tempfile::tempdir().unwrap();
         let program = "gen1recomp-linux-x86_64.AppImage";
-        let old = ["gen1recomp-0.4.6-linux-x86_64.AppImage", "gen1recomp-0.4.7-linux-x86_64.AppImage", "gen1recomp-v0.5-linux-x86_64.AppImage", "0.4.5-gen1recomp-linux-x86_64.AppImage"];
+        let old = [
+            "gen1recomp-0.4.6-linux-x86_64.AppImage",
+            "gen1recomp-0.4.7-linux-x86_64.AppImage",
+            "gen1recomp-v0.5-linux-x86_64.AppImage",
+            "0.4.5-gen1recomp-linux-x86_64.AppImage",
+        ];
         let others = [
             program,
             // Another program, a number that isn't a version, the player's own files, another system's build.
@@ -2276,7 +2398,11 @@ mod tests {
         picks("DDNet", &["DDNet-Server.exe", "DDNet.exe"], "DDNet.exe");
         picks("SSNE", &["gctool.exe", "SSNE-Native.exe"], "SSNE-Native.exe");
         // A game named Crash is no crash reporter.
-        picks("CrashOfTheTitans", &["crash-launcher.exe", "crashpad_handler.exe", "uninstall.exe", "builder-pack/toolchain/python/python.exe"], "crash-launcher.exe");
+        picks(
+            "CrashOfTheTitans",
+            &["crash-launcher.exe", "crashpad_handler.exe", "uninstall.exe", "builder-pack/toolchain/python/python.exe"],
+            "crash-launcher.exe",
+        );
         // Another maker's program that came along.
         picks("Arena Evolved", &["ffmpeg.exe", "halo.exe"], "halo.exe");
         picks("MegaGlest", &["7z.exe", "7za64.exe", "megaglestx64.exe"], "megaglestx64.exe");
@@ -2434,7 +2560,8 @@ mod tests {
             io::Write::write_all(&mut w, &plain).unwrap();
             w.finish().unwrap()
         };
-        for (name, bytes) in [("Game.tar.xz", &xz), ("Game.tar.bz2", &bz2), ("Game.tar.zst", &zst), ("Game.tgz", &gz), ("Game.tar", &plain), ("Game.TXZ", &xz)] {
+        for (name, bytes) in [("Game.tar.xz", &xz), ("Game.tar.bz2", &bz2), ("Game.tar.zst", &zst), ("Game.tgz", &gz), ("Game.tar", &plain), ("Game.TXZ", &xz)]
+        {
             let dir = tempfile::tempdir().unwrap();
             let file = dir.path().join(name);
             fs::write(&file, bytes).unwrap();
@@ -2612,7 +2739,8 @@ mod tests {
     #[cfg(not(target_os = "android"))]
     fn a_rar_unpacks_its_files_writable() {
         // A RAR 4 holding game.z64 ("a rom") stored with Windows' read-only attribute, as some RARs keep it.
-        let rar = "526172211a0700cf907300000d0000000000000038d774008028000500000005000000026dd051440000005a143008002100000067616d652e7a36346120726f6dc43d7b00400700";
+        let rar =
+            "526172211a0700cf907300000d0000000000000038d774008028000500000005000000026dd051440000005a143008002100000067616d652e7a36346120726f6dc43d7b00400700";
         let bytes: Vec<u8> = (0..rar.len()).step_by(2).map(|i| u8::from_str_radix(&rar[i..i + 2], 16).unwrap()).collect();
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("game.rar");

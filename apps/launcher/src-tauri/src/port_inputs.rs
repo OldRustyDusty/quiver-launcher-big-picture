@@ -145,7 +145,15 @@ impl Input {
                 extensions.push(e.clone());
             }
         }
-        Ask { id: self.id.clone(), label: self.label.clone(), help: self.help.clone(), folder: !files, or_folder: files && folders, as_given: self.role == "other", extensions }
+        Ask {
+            id: self.id.clone(),
+            label: self.label.clone(),
+            help: self.help.clone(),
+            folder: !files,
+            or_folder: files && folders,
+            as_given: self.role == "other",
+            extensions,
+        }
     }
 
     fn takes_nup(&self) -> bool {
@@ -333,7 +341,9 @@ mod tests {
         std::fs::write(&path, "nup").unwrap();
         assert_eq!(ids(&m, &USED, &given(&[("game", &path)])), ["update"]);
         // DLC, only when it holds as many as are asked for; and never a file that's put in place by its name.
-        let many = manifest(r#"[{"id":"game","formats":[{"type":"file","extensions":["nup"]}]},{"id":"a","role":"dlc"},{"id":"b","role":"dlc"},{"id":"u","role":"update","name":"tu.bin"}]"#);
+        let many = manifest(
+            r#"[{"id":"game","formats":[{"type":"file","extensions":["nup"]}]},{"id":"a","role":"dlc"},{"id":"b","role":"dlc"},{"id":"u","role":"update","name":"tu.bin"}]"#,
+        );
         let used = ["game", "a", "b", "u"];
         nup(&path, &[(BASE, 0), (BASE, 1), (BASE + 0x1001, 0)]);
         assert_eq!(ids(&many, &used, &given(&[("game", &path)])), ["a", "b", "u"]);
@@ -366,7 +376,17 @@ mod tests {
         assert!(passed(&m, given(&[("x", Path::new("a")), ("y", Path::new("b"))])).is_empty());
         let all = list(&m);
         let ask = |id: &str| all.iter().find(|i| i.id == id).unwrap().ask();
-        assert_eq!(ask("firmware"), Ask { id: "firmware".into(), label: "Your firmware folder".into(), help: Some("A folder of .nca files.".into()), folder: true, as_given: true, ..Default::default() });
+        assert_eq!(
+            ask("firmware"),
+            Ask {
+                id: "firmware".into(),
+                label: "Your firmware folder".into(),
+                help: Some("A folder of .nca files.".into()),
+                folder: true,
+                as_given: true,
+                ..Default::default()
+            }
+        );
         // Older files' shared keys are a .keys file of this game's.
         assert_eq!(ask("prod").extensions, ["keys"]);
     }
@@ -383,7 +403,8 @@ mod tests {
 
     #[test]
     fn reads_the_game_older_files_write_at_the_top() {
-        let m: Manifest = serde_json::from_str(r#"{"format":1,"game":{"kind":"iso_or_folder","label":"Your disc","update":{"label":"TU 1","optional":true}}}"#).unwrap();
+        let m: Manifest =
+            serde_json::from_str(r#"{"format":1,"game":{"kind":"iso_or_folder","label":"Your disc","update":{"label":"TU 1","optional":true}}}"#).unwrap();
         let all = list(&m);
         assert_eq!(all.iter().map(|i| (i.id.as_str(), i.role.as_str(), i.optional)).collect::<Vec<_>>(), [("game", "game", false), ("update", "update", true)]);
         assert!(all[0].ask().or_folder);
@@ -404,14 +425,42 @@ mod tests {
             ("start and a game block", true, r#"{"start":{"program":["Game.exe"]},"game":{"kind":"iso","label":"Your disc"}}"#),
             ("a game block, no start", false, r#"{"game":{"kind":"iso","label":"Your disc"}}"#),
             ("start alone", false, r#"{"start":{"program":["Game.exe"]}}"#),
-            ("start and a required disc", true, r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"disc1","label":"Disc 1","role":"disc","formats":[{"type":"file"}]}]}"#),
-            ("start and a required input with no role", true, r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"game","label":"Your game","formats":[{"type":"file"}]}]}"#),
+            (
+                "start and a required disc",
+                true,
+                r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"disc1","label":"Disc 1","role":"disc","formats":[{"type":"file"}]}]}"#,
+            ),
+            (
+                "start and a required input with no role",
+                true,
+                r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"game","label":"Your game","formats":[{"type":"file"}]}]}"#,
+            ),
             ("a required game, no start", false, r#"{"inputs":[{"id":"game","label":"Your game","role":"game","formats":[{"type":"file"}]}]}"#),
-            ("start and only an optional game", false, r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"game","label":"Your game","role":"game","optional":true,"formats":[{"type":"file"}]}]}"#),
-            ("start and only a shared key", false, r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"keys","label":"Keys","role":"key","shared":"switch.prod-keys"}]}"#),
-            ("start and a shared input marked as a game", false, r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"g","label":"Game","role":"game","shared":"switch.title-keys","formats":[{"type":"file"}]}]}"#),
-            ("start, a shared key and a required game", true, r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"keys","label":"Keys","role":"key","shared":"switch.prod-keys"},{"id":"game","label":"Your game","role":"game","formats":[{"type":"file"}]}]}"#),
-            ("start and only an update", false, r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"update","label":"Update","role":"update","formats":[{"type":"file"}]}]}"#),
+            (
+                "start and only an optional game",
+                false,
+                r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"game","label":"Your game","role":"game","optional":true,"formats":[{"type":"file"}]}]}"#,
+            ),
+            (
+                "start and only a shared key",
+                false,
+                r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"keys","label":"Keys","role":"key","shared":"switch.prod-keys"}]}"#,
+            ),
+            (
+                "start and a shared input marked as a game",
+                false,
+                r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"g","label":"Game","role":"game","shared":"switch.title-keys","formats":[{"type":"file"}]}]}"#,
+            ),
+            (
+                "start, a shared key and a required game",
+                true,
+                r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"keys","label":"Keys","role":"key","shared":"switch.prod-keys"},{"id":"game","label":"Your game","role":"game","formats":[{"type":"file"}]}]}"#,
+            ),
+            (
+                "start and only an update",
+                false,
+                r#"{"start":{"program":["Game.exe"]},"inputs":[{"id":"update","label":"Update","role":"update","formats":[{"type":"file"}]}]}"#,
+            ),
         ];
         for (name, takes, json) in CASES {
             let m: Manifest = serde_json::from_str(json).unwrap();

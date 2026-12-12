@@ -8,14 +8,10 @@
  * QUIVER_PHONE_API points it at another catalog, such as the real one
  * (https://api.quiverlauncher.com/api/v1), to see real names and artwork.
  */
-import { createRequire } from "node:module";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { chromium, devices } from "playwright";
 import { startMockApi } from "./mock-api.js";
+import { serveLauncher } from "./serve.js";
 import { standInForRust } from "./stand-in.js";
-
-const launcher = resolve(import.meta.dirname, "../apps/launcher");
 
 /** An announcement long enough to wrap, with a link, as the site sends them. */
 export const ANNOUNCEMENTS = [
@@ -40,10 +36,8 @@ export const ANNOUNCEMENTS = [
 export async function openPhone({ device = "Pixel 7", theme = "dark", state = {}, computerOnly = [] } = {}) {
   const mock = process.env.QUIVER_PHONE_API ? null : await startMockApi();
   const api = process.env.QUIVER_PHONE_API ?? mock.api;
-  const { createServer } = await import(pathToFileURL(createRequire(`${launcher}/`).resolve("vite")).href);
-  const vite = await createServer({ root: launcher, configFile: `${launcher}/vite.config.ts`, logLevel: "error", server: { port: 0, strictPort: false } });
-  await vite.listen();
-  const url = vite.resolvedUrls.local[0];
+  const server = await serveLauncher();
+  const url = server.url;
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...devices[device], colorScheme: theme });
   const page = await context.newPage();
@@ -87,7 +81,7 @@ export async function openPhone({ device = "Pixel 7", theme = "dark", state = {}
     opened: () => page.evaluate(() => window.__opened),
     async close() {
       await browser.close();
-      await vite.close();
+      await server.close();
       mock?.close();
     },
   };

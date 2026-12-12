@@ -65,7 +65,8 @@ export function matchesAll(words: string[], text: string) {
 /** What a setting is searched by: its text, the choices of a menu in it, and the extra words it gives. */
 function textOf(el: Element) {
   const extra = [el, ...el.querySelectorAll("[data-search]")].map((e) => e.getAttribute("data-search") ?? "").join(" ");
-  const labels = [...el.querySelectorAll(":is(button, input, select)[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" ");
+  // Not the layout picker beside a part's title (settings-page.tsx), whose tooltips aren't settings.
+  const labels = [...el.querySelectorAll(":is(button, input, select)[aria-label]:not(.layout-pick *)")].map((e) => e.getAttribute("aria-label")).join(" ");
   return fold(`${el.textContent ?? ""} ${extra} ${labels}`);
 }
 

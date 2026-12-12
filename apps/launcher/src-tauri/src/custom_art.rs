@@ -85,7 +85,7 @@ fn file_at(data: &Path, path: &str) -> Option<PathBuf> {
     plain(name).then(|| folder(data).join(name))
 }
 
-/// The page's request for a kept picture. They never change under a name, so it needn't ask twice.
+/// The page's request for a kept picture. Already local on disk, so WebView2 needn't duplicate it in its HTTP cache.
 pub fn respond(data: &Path, path: &str) -> tauri::http::Response<Vec<u8>> {
     let file = file_at(data, path);
     let bytes = file.as_ref().and_then(|file| std::fs::read(file).ok());
@@ -93,7 +93,7 @@ pub fn respond(data: &Path, path: &str) -> tauri::http::Response<Vec<u8>> {
     match (file, bytes) {
         (Some(file), Some(bytes)) => builder
             .header("Content-Type", if file.extension().is_some_and(|e| e == "png") { "image/png" } else { "image/jpeg" })
-            .header("Cache-Control", "max-age=31536000, immutable")
+            .header("Cache-Control", "no-store")
             .body(bytes),
         _ => builder.status(404).body(Vec::new()),
     }

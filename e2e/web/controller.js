@@ -33,6 +33,8 @@ export function useSharedApp() {
   // it over (stand-in.js keeps them in the page), so this can't fail on its own and one failed test doesn't fail the rest.
   beforeEach(async () => {
     await page.reload();
+    // Discard any pageerrors caused by the reload itself aborting in-flight background prefetches from before().
+    s.errors.length = 0;
     await page.locator("article[data-slug]").first().waitFor();
     await reach.install(app);
   });
@@ -96,7 +98,7 @@ export const everything = async (name, ignore) => {
 /** An installed app's page: Y on its library card, then App page, its menu's second item. */
 export const appPage = async () => {
   await home();
-  await open("button", { text: "Library" });
+  await open(".topbar nav button", { text: "Library" });
   assert.equal(await open(".library-tile .card-open", { key: "North" }), "main");
   // Down from the first item (its Play): App page, next under it.
   await reach.press(app, "DPadDown");
@@ -110,6 +112,10 @@ export const section = (name) => open('[aria-label="App sections"] button', { te
 export const toMenuItem = async (a, text, { manage = false, steam = false } = {}) => {
   await reach.pressOn(a, ".library-tile .card-open", "North");
   const move = (name) => a.execute((name) => [...document.querySelectorAll('[role="menu"] [role="menuitem"]')].find((b) => b.innerText.trim() === name)?.focus(), name);
+  // Not among its first items: under More (card-menu.tsx).
+  await a.execute((name) => {
+    if (![...document.querySelectorAll('[role="menu"] [role="menuitem"]')].some((b) => b.innerText.trim() === name)) document.querySelector('.game-menu-more[aria-expanded="false"]')?.click();
+  }, manage || steam ? "Manage" : text);
   await move(manage || steam ? "Manage" : text);
   if (manage || steam) {
     await reach.press(a, "DPadRight");

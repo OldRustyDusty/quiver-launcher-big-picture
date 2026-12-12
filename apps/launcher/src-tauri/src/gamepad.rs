@@ -39,12 +39,12 @@ pub struct Labels {
 
 #[tauri::command]
 pub fn controllers(pads: tauri::State<Pads>) -> Vec<String> {
-    pads.0.lock().unwrap().clone()
+    pads.0.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 #[tauri::command]
 pub fn controller_labels(pads: tauri::State<Pads>) -> Option<Labels> {
-    pads.1.lock().unwrap().clone()
+    pads.1.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// The page gaining or losing the focus (main.tsx), which says whether Quiver is in front on CEF (see sdl::start).
@@ -188,13 +188,13 @@ mod sdl {
             }
             let state = app.state::<Pads>();
             let names: Vec<String> = deck.then(|| "Steam Deck".to_string()).into_iter().chain(open.values().map(|&pad| name(pad))).collect();
-            let mut pads = state.0.lock().unwrap();
+            let mut pads = state.0.lock().unwrap_or_else(|e| e.into_inner());
             if *pads != names {
                 *pads = names.clone();
                 let _ = app.emit("pads", names);
             }
             let now = active.map(|id| labels(open[&id])).or_else(|| deck.then(steam_desktop));
-            let mut shown = state.1.lock().unwrap();
+            let mut shown = state.1.lock().unwrap_or_else(|e| e.into_inner());
             if *shown != now {
                 *shown = now.clone();
                 let _ = app.emit("pad-labels", now);

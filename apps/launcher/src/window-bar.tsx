@@ -29,10 +29,27 @@ export function useWindowButtons() {
   const { settings, config } = useLauncher();
   const [state, setState] = useState({ maximized: false, fullscreen: Boolean(settings.fullscreen) });
   useEffect(() => {
-    const check = () => void native.windowState().then(setState, () => {});
+    let live = true;
+    let frame = 0;
+    const apply = (next: { maximized: boolean; fullscreen: boolean }) => {
+      if (!live) return;
+      setState((prev) => (prev.maximized === next.maximized && prev.fullscreen === next.fullscreen ? prev : next));
+    };
+    const check = () => void native.windowState().then(apply, () => {});
+    const later = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        check();
+      });
+    };
     check();
-    const off = native.onWindowResized(check);
-    return () => void off.then((stop) => stop());
+    const off = native.onWindowResized(later);
+    return () => {
+      live = false;
+      cancelAnimationFrame(frame);
+      void off.then((stop) => stop());
+    };
   }, []);
   return { buttons: windowButtons(config.os, Boolean(settings.systemTitleBar), state.fullscreen, config.gameMode), maximized: state.maximized };
 }

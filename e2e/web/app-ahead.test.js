@@ -17,7 +17,7 @@ const PROFILE = "/api/v1/developers/quiver-tester";
 const openPage = async (s) => {
   await s.page.locator(CARD).first().hover();
   await s.until(() => asked(s).includes("/api/v1/apps/test-port/readme"));
-  await s.page.locator(`${CARD} .tile-info`).first().click();
+  await s.page.locator(`${CARD} .card-open`).first().click();
   await s.page.locator(".app-page").waitFor();
 };
 
@@ -34,9 +34,12 @@ test("resting on a card asks for its details and README, and the page opens with
     // The Discussions tab's count, with no live site to ask.
     assert.match(await s.page.getByRole("tab", { name: /Discussions/ }).innerText(), /3/);
     assert.ok(asked(s).includes("/api/v1/apps/test-port"), "its details were asked for");
-    assert.ok(asked(s).includes("/api/v1/apps/test-port/release-history?limit=100"), "and every release's first page, which the site keeps a copy of");
+    assert.ok(!asked(s).includes("/api/v1/apps/test-port/release-history?limit=100"), "release history waits for the Releases tab");
     assert.ok(!asked(s).includes(NEWEST), `the newest releases weren't: ${asked(s).join(", ")}`);
     assert.ok(!asked(s).some((r) => r.startsWith("/api/v1/developers/")), "nor the developer's profile");
+    // Release history waits until the pointer comes to the Releases tab.
+    await s.page.getByRole("tab", { name: /Releases/ }).hover();
+    await s.until(() => asked(s).includes("/api/v1/apps/test-port/release-history?limit=100"));
     // The feedback form lists the newest releases: asked for once the pointer comes to its tab.
     await s.page.getByRole("tab", { name: /Player feedback/ }).hover();
     await s.until(() => asked(s).includes(NEWEST));

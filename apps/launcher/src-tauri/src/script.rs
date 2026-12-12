@@ -210,7 +210,11 @@ fn target(bytes: &[u8], beside: &Path) -> Option<PathBuf> {
     let string = |at: usize| -> Option<(String, usize)> {
         let count = u16_at(bytes, at)?;
         let raw = bytes.get(at + 2..at + 2 + count * unit)?;
-        let text = if unit == 2 { String::from_utf16(&raw.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect::<Vec<_>>()).ok()? } else { String::from_utf8_lossy(raw).into_owned() };
+        let text = if unit == 2 {
+            String::from_utf16(&raw.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect::<Vec<_>>()).ok()?
+        } else {
+            String::from_utf8_lossy(raw).into_owned()
+        };
         Some((text, at + 2 + count * unit))
     };
     if flags & HAS_NAME != 0 {
@@ -286,7 +290,8 @@ mod tests {
     #[test]
     fn finds_the_one_program_an_install_made_a_shortcut_to() {
         let root = tempfile::tempdir().unwrap();
-        let (desktop, menu, app, games) = (root.path().join("Desktop"), root.path().join("Start Menu"), root.path().join("apps/gt5-recomp"), root.path().join("Games/GT5-PC"));
+        let (desktop, menu, app, games) =
+            (root.path().join("Desktop"), root.path().join("Start Menu"), root.path().join("apps/gt5-recomp"), root.path().join("Games/GT5-PC"));
         for d in [&desktop, &menu.join("GT5"), &app, &games] {
             fs::create_dir_all(d).unwrap();
         }

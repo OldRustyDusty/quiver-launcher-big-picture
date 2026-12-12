@@ -65,7 +65,7 @@ export function parsePo(text: string): Messages {
       continue;
     }
     const start = /^(msgctxt|msgid|msgstr)\s+(".*")$/.exec(line);
-    if (start) {
+    if (start && start[1] && start[2]) {
       // A new entry's first line with no blank line between: the last one ends here.
       if (start[1] !== "msgstr" && "msgstr" in entry) done();
       field = start[1];
@@ -82,7 +82,8 @@ export function parsePo(text: string): Messages {
 /** The catalog for `language` among `catalogs` (its file named after the language's code), read; none, nothing. */
 async function load(catalogs: Catalogs, language: Language): Promise<Messages> {
   const path = Object.keys(catalogs).find((p) => p.endsWith(`/${language}.po`));
-  return path ? parsePo(await catalogs[path]()) : {};
+  const loader = path ? catalogs[path] : undefined;
+  return loader ? parsePo(await loader()) : {};
 }
 
 /**

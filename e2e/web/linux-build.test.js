@@ -30,7 +30,7 @@ const open = (releases, install, settings = {}) =>
   });
 const page = async (s) => {
   await s.page.locator("article[data-slug]").first().hover();
-  await s.page.locator("article[data-slug] .tile-info").first().click();
+  await s.page.locator("article[data-slug] .card-open").first().click(); // A click on the card opens its page (its info button only shows when a click plays it).
   await s.page.locator(".detail, .app-page").first().waitFor();
 };
 const looked = (s) => s.until(() => s.api.catalogQueries().some((q) => q.path === "catalog:releases"));

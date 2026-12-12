@@ -3,7 +3,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { app, appPage, everything, home, open, page, s, useSharedApp } from "./controller.js";
+import { app, appPage, everything, home, open, page, pause, s, useSharedApp } from "./controller.js";
 import * as reach from "../reach.js";
 
 useSharedApp();
@@ -12,28 +12,29 @@ test("with a controller connected, the bottom says what its buttons do, as it la
   // As gamepad.rs says a controller has come (and which), so it runs the same with none plugged in.
   const send = (event, payload) => app.execute((event, payload) => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event, payload }), event, payload);
   const xbox = { kind: "xbox", south: "A", east: "B", west: "X", north: "Y" };
-  const hints = () => app.execute(() => [...document.querySelectorAll(".pad-hints > span")].map((s) => s.innerText.replace(/\s+/g, " ").trim()));
+  const hints = () => app.execute(() => [...document.querySelectorAll(".pad-hints > span:not([data-minor])")].map((s) => s.innerText.replace(/\s+/g, " ").trim()));
   await send("pads", ["Test pad"]);
   await send("pad-labels", xbox);
   await home();
-  await open("button", { text: "Library" });
+  await open(".topbar nav button", { text: "Library" });
   await s.until(async () => (await hints()).length > 0);
-  // On a library card: A plays it, Y opens its menu.
+  // On a library card: A plays it, Y opens its menu, X its page.
   await app.execute(() => document.querySelector(".library-tile .card-open").focus());
-  await s.until(async () => (await hints()).join(", ").startsWith("A Play, Y Menu"));
+  await s.until(async () => (await hints()).join(", ").startsWith("A Play, Y More options, X Info page"));
   // On a catalog card: A opens it, Y opens its menu, X adds it, with that button showing X.
   await open("button", { text: "Discover" });
   await app.execute(() => document.querySelector('article[data-slug="tampered-port"] .card-open').focus());
-  await s.until(async () => (await hints()).join(", ").startsWith("A Open, Y Menu, X Add"));
+  await s.until(async () => (await hints()).join(", ").startsWith("A Open, Y More options, X Add"));
   await s.until(() => app.execute(() => document.querySelector('article[data-slug="tampered-port"] .card-action .primary')?.getAttribute("data-pad-glyph") === "X"));
-  await open("button", { text: "Library" });
+  await open(".topbar nav button", { text: "Library" });
   // It doesn't cover the page: the d-pad still gets everywhere, every move in sight above it.
   await everything("the library, with the hints");
   // In the List layout: only beside the list, which runs to the window's bottom.
   const layout = async (name) => {
-    await open('button[aria-label="View options"]');
+    await open('button[aria-label="Library look"]');
     // Its sections open folded, one open at a time: Layout has Grid and List.
     await app.execute(() => [...document.querySelectorAll('.view-section-head[aria-expanded="false"]')].find((b) => b.textContent.trim() === "Layout")?.click());
+    await pause(300);
     await app.execute((name) => [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === name).focus(), name);
     await reach.press(app, "South");
     await reach.press(app, "East");
@@ -71,9 +72,9 @@ test("with a controller connected, the bottom says what its buttons do, as it la
   // Settings › Controllers: its switch, with the controller, hides it and shows it again.
   await home();
   await open('button[aria-label="Settings"]');
-  await open('nav[aria-label="Settings sections"] button', { text: "Controllers" });
+  await open('nav[aria-label="Settings sections"] button', { text: "Navigation" });
   const showing = () => app.execute(() => Boolean(document.querySelector(".pad-hints")));
-  await app.execute(() => [...document.querySelectorAll(".controls label.toggle")].find((l) => l.innerText.includes("Show what the buttons do")).querySelector("input").focus());
+  await app.execute(() => [...document.querySelectorAll(".settings-pane label.toggle")].find((l) => l.textContent.includes("Show what the buttons do")).querySelector("input").focus());
   await reach.press(app, "South");
   await s.until(async () => !(await showing()));
   await reach.press(app, "South");

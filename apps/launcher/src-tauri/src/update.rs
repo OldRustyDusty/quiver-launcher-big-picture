@@ -41,8 +41,8 @@ pub struct Asset {
 /// How this copy of the launcher was installed, which decides how it updates.
 #[derive(Debug, PartialEq)]
 pub enum Kind {
-    /// The Windows installer's copy: the new installer updates it.
-    Installer,
+    /// The Windows installer's copy, in this folder: the new installer updates it there.
+    Installer(PathBuf),
     /// A portable Windows copy (`portable.txt` beside the exe): the exe is swapped.
     Portable(PathBuf),
     /// An AppImage, which replaces itself.
@@ -75,20 +75,46 @@ pub fn kind() -> Kind {
         }
     }
     if cfg!(windows) {
-        if let Ok(exe) = std::env::current_exe() {
-            if exe.parent().is_some_and(|d| d.join("portable.txt").exists()) {
-                return Kind::Portable(exe);
-            }
+        if let Some((exe, dir)) = std::env::current_exe().ok().and_then(|exe| Some((exe.clone(), exe.parent()?.to_path_buf()))) {
+            return windows_kind(exe, dir);
         }
-        return Kind::Installer;
     }
     Kind::Elsewhere
+}
+
+/// A Windows copy in `dir`: the installer's when its uninstall.exe is beside it, else
+/// one that's only its exe (a portable copy, or an exe moved out of either), which
+/// is swapped in place. The installer would install a copy of its own elsewhere.
+fn windows_kind(exe: PathBuf, dir: PathBuf) -> Kind {
+    if dir.join("portable.txt").exists() || !dir.join("uninstall.exe").exists() {
+        Kind::Portable(exe)
+    } else {
+        Kind::Installer(dir)
+    }
+}
+
+/// What the installer runs with to update the copy in `dir`: passive (a progress
+/// bar, no questions), starting the launcher again when it's done, and into `dir`.
+/// Without `/D=` it installs where the registry says, which may be another copy's
+/// folder or none (then %LocalAppData%). NSIS takes `/D=` only last and unquoted,
+/// spaces and all, so this goes to the installer as its whole command line, and
+/// without the `\\?\` prefix a folder can come with.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn installer_args(dir: &Path) -> std::ffi::OsString {
+    let text = dir.as_os_str().to_string_lossy();
+    let plain = if let Some(share) = text.strip_prefix(r"\\?\UNC\") { Some(format!(r"\\{share}")) } else { text.strip_prefix(r"\\?\").map(str::to_string) };
+    let mut args = std::ffi::OsString::from("/P /R /D=");
+    match plain {
+        Some(plain) => args.push(plain),
+        None => args.push(dir.as_os_str()),
+    }
+    args
 }
 
 /// How this copy was installed, in a word for usage data: never its path.
 pub fn package() -> &'static str {
     match kind() {
-        Kind::Installer => "installer",
+        Kind::Installer(_) => "installer",
         Kind::Portable(_) => "portable",
         Kind::AppImage(_) => "appimage",
         Kind::Apk => "apk",
@@ -107,7 +133,7 @@ pub fn asset<'a>(release: &'a Release, kind: &Kind) -> Option<&'a Asset> {
         let name = a.name.to_lowercase();
         match kind {
             Kind::Portable(_) => a.name == PORTABLE_ZIP,
-            Kind::Installer => name.ends_with("-setup.exe"),
+            Kind::Installer(_) => name.ends_with("-setup.exe"),
             Kind::AppImage(_) => name.ends_with(".appimage") && arch.iter().any(|x| name.contains(x)),
             Kind::Apk => name.ends_with(".apk") && arch.iter().any(|x| name.contains(x)),
             Kind::Flatpak => name.ends_with(".flatpak") && arch.iter().any(|x| name.contains(x)),
@@ -269,11 +295,8 @@ pub fn clean_up(current: &Path) {
 /// The exe from a portable release's zip.
 pub fn exe_from_zip(bytes: &[u8]) -> Result<Vec<u8>, String> {
     let mut zip = zip::ZipArchive::new(io::Cursor::new(bytes)).map_err(|e| format!("The update can't be opened: {e}"))?;
-    let name = zip
-        .file_names()
-        .find(|n| n.to_lowercase().ends_with(".exe") && !n.contains('/'))
-        .map(str::to_string)
-        .ok_or("The update has no program in it.")?;
+    let name =
+        zip.file_names().find(|n| n.to_lowercase().ends_with(".exe") && !n.contains('/')).map(str::to_string).ok_or("The update has no program in it.")?;
     let mut exe = Vec::new();
     zip.by_name(&name).map_err(|e| e.to_string())?.read_to_end(&mut exe).map_err(|e| e.to_string())?;
     Ok(exe)
@@ -357,7 +380,8 @@ pub fn clean_up_app(app: &Path) {
 #[cfg(target_os = "macos")]
 pub fn mac_check(current: &Path, new: &Path) -> Result<(), String> {
     use std::process::Command;
-    let verified = Command::new("/usr/bin/codesign").args(["--verify", "--deep", "--strict"]).arg(new).output().map_err(|e| format!("Couldn't check the update: {e}"))?;
+    let verified =
+        Command::new("/usr/bin/codesign").args(["--verify", "--deep", "--strict"]).arg(new).output().map_err(|e| format!("Couldn't check the update: {e}"))?;
     if !verified.status.success() {
         return Err("The update's app isn't signed properly, so it wasn't installed.".into());
     }
@@ -431,10 +455,17 @@ mod tests {
     #[test]
     fn finds_the_download_for_each_kind_of_copy() {
         let mut r = release("v4.0.1", false);
-        for name in ["Quiver Launcher_4.0.1_x64-setup.exe", PORTABLE_ZIP, "Quiver Launcher_4.0.1_amd64.AppImage", "Quiver Launcher_4.0.1_aarch64.AppImage", "QuiverLauncher_4.0.1_arm64.apk", "QuiverLauncher_4.0.1_x86_64.flatpak"] {
+        for name in [
+            "Quiver Launcher_4.0.1_x64-setup.exe",
+            PORTABLE_ZIP,
+            "Quiver Launcher_4.0.1_amd64.AppImage",
+            "Quiver Launcher_4.0.1_aarch64.AppImage",
+            "QuiverLauncher_4.0.1_arm64.apk",
+            "QuiverLauncher_4.0.1_x86_64.flatpak",
+        ] {
             r.assets.push(Asset { name: name.into(), browser_download_url: String::new() });
         }
-        assert_eq!(asset(&r, &Kind::Installer).unwrap().name, "Quiver Launcher_4.0.1_x64-setup.exe");
+        assert_eq!(asset(&r, &Kind::Installer("q".into())).unwrap().name, "Quiver Launcher_4.0.1_x64-setup.exe");
         assert_eq!(asset(&r, &Kind::Portable("q.exe".into())).unwrap().name, PORTABLE_ZIP);
         let image = if cfg!(target_arch = "aarch64") { "aarch64" } else { "amd64" };
         assert!(asset(&r, &Kind::AppImage("q".into())).unwrap().name.contains(image));
@@ -442,6 +473,22 @@ mod tests {
         // Android builds are for arm64 only, the Flatpak for x86_64.
         assert_eq!(asset(&r, &Kind::Apk).is_some(), cfg!(target_arch = "aarch64"));
         assert_eq!(asset(&r, &Kind::Flatpak).map(|a| a.name.as_str()), (!cfg!(target_arch = "aarch64")).then_some("QuiverLauncher_4.0.1_x86_64.flatpak"));
+    }
+
+    #[test]
+    fn updates_a_windows_copy_where_it_is() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = dir.path().join("quiver-launcher.exe");
+        // Only an exe (out of the portable zip, or moved): swapped, not installed somewhere else.
+        assert_eq!(windows_kind(exe.clone(), dir.path().into()), Kind::Portable(exe.clone()));
+        fs::write(dir.path().join("uninstall.exe"), b"").unwrap();
+        assert_eq!(windows_kind(exe.clone(), dir.path().into()), Kind::Installer(dir.path().into()));
+        fs::write(dir.path().join("portable.txt"), b"").unwrap();
+        assert_eq!(windows_kind(exe.clone(), dir.path().into()), Kind::Portable(exe));
+        // Into the copy's own folder, last and unquoted as NSIS wants it.
+        assert_eq!(installer_args(Path::new(r"D:\Games\Quiver Launcher")), r"/P /R /D=D:\Games\Quiver Launcher");
+        assert_eq!(installer_args(Path::new(r"\\?\D:\Quiver")), r"/P /R /D=D:\Quiver");
+        assert_eq!(installer_args(Path::new(r"\\?\UNC\nas\games\Quiver")), r"/P /R /D=\\nas\games\Quiver");
     }
 
     #[test]
@@ -495,7 +542,10 @@ mod tests {
         add("Quiver Launcher.app/Contents/Info.plist", b"<plist/>", 0o644);
         add("Quiver Launcher.app/Contents/MacOS/quiver-launcher", program, 0o755);
         add("Quiver Launcher.app/Contents/Frameworks/Q.framework/Versions/A/Q", b"lib", 0o755);
-        for (link, to) in [("Quiver Launcher.app/Contents/Frameworks/Q.framework/Versions/Current", "A"), ("Quiver Launcher.app/Contents/Frameworks/Q.framework/Q", "Versions/Current/Q")] {
+        for (link, to) in [
+            ("Quiver Launcher.app/Contents/Frameworks/Q.framework/Versions/Current", "A"),
+            ("Quiver Launcher.app/Contents/Frameworks/Q.framework/Q", "Versions/Current/Q"),
+        ] {
             let mut header = tar::Header::new_gnu();
             header.set_entry_type(tar::EntryType::Symlink);
             header.set_size(0);
@@ -516,10 +566,18 @@ mod tests {
 
     #[test]
     fn finds_the_mac_app_bundle_and_its_update() {
-        assert_eq!(mac_bundle(Path::new("/Applications/Quiver Launcher.app/Contents/MacOS/quiver-launcher")), Some(PathBuf::from("/Applications/Quiver Launcher.app")));
+        assert_eq!(
+            mac_bundle(Path::new("/Applications/Quiver Launcher.app/Contents/MacOS/quiver-launcher")),
+            Some(PathBuf::from("/Applications/Quiver Launcher.app"))
+        );
         assert_eq!(mac_bundle(Path::new("/Users/me/dev/target/debug/quiver-launcher")), None);
         let mut r = release("v4.3.0", false);
-        for name in ["QuiverLauncher_4.3.0_universal.dmg", "QuiverLauncher_4.3.0_universal.dmg.sig", "QuiverLauncher_4.3.0_universal.app.tar.gz", "QuiverLauncher_4.3.0_universal.app.tar.gz.sig"] {
+        for name in [
+            "QuiverLauncher_4.3.0_universal.dmg",
+            "QuiverLauncher_4.3.0_universal.dmg.sig",
+            "QuiverLauncher_4.3.0_universal.app.tar.gz",
+            "QuiverLauncher_4.3.0_universal.app.tar.gz.sig",
+        ] {
             r.assets.push(Asset { name: name.into(), browser_download_url: String::new() });
         }
         assert_eq!(asset(&r, &Kind::MacApp("/Applications/Quiver Launcher.app".into())).unwrap().name, "QuiverLauncher_4.3.0_universal.app.tar.gz");

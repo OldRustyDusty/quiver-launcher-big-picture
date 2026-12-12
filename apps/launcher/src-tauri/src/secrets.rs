@@ -73,7 +73,8 @@ pub fn store() -> Store {
     *STORE.get_or_init(|| {
         let game_mode = cfg!(target_os = "linux") && {
             let os_release = ["/run/host/os-release", "/etc/os-release", "/usr/lib/os-release"].iter().find_map(|p| fs::read_to_string(p).ok());
-            let sessions: Vec<String> = fs::read_dir("/usr/share/wayland-sessions").into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+            let sessions: Vec<String> =
+                fs::read_dir("/usr/share/wayland-sessions").into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
             has_game_mode(&std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default(), &os_release.unwrap_or_default(), &sessions)
         };
         if cfg!(target_os = "android") || std::env::var_os("QUIVER_DATA").is_some() {

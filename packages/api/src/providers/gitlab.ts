@@ -87,7 +87,7 @@ export function createGitlab(
         notes: r.description,
         assets: (r.assets?.links ?? []).map((a) => {
           // A link's name is its title ("Windows build"); the file's own name is in its path.
-          const last = (s?: string) => (s ? decodeURIComponent(s.split(/[?#]/)[0].split("/").pop() ?? "") : "");
+          const last = (s?: string) => (s ? decodeURIComponent((s.split(/[?#]/)[0] ?? "").split("/").pop() ?? "") : "");
           const filename = [last(a.filepath), last(a.direct_asset_url), last(a.url)].find((f) => /\.[a-z0-9]{1,8}$/i.test(f)) ?? a.name;
           return {
             id: String(a.id),

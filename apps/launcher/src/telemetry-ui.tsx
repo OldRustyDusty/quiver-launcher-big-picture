@@ -5,7 +5,7 @@ import { Trans } from "@lingui/react/macro";
 import { telemetryContext, useLauncher, type Settings } from "./store";
 import { useAccount } from "./account";
 import { native, type PadLabels } from "./native";
-import { setTelemetryAccount, setTelemetryEnabled, setTelemetryLocal, startTelemetry, telemetryAvailable, track, useTelemetryChoice } from "./telemetry";
+import { captureFailure, setTelemetryAccount, setTelemetryEnabled, setTelemetryLocal, startTelemetry, telemetryAvailable, track, useTelemetryChoice } from "./telemetry";
 import { settingsSummary } from "./usage-summary";
 import { OptionText, SettingsGroup } from "./settings-heading";
 import { ChartNoAxesColumn } from "lucide-react";
@@ -22,6 +22,12 @@ export function useTelemetrySetup() {
     started = true;
     startTelemetry(telemetryContext(config));
     track("launcher_started", { first_run: !settings.launched });
+    void native
+      .takeLastCrash()
+      .catch(() => null)
+      .then((summary) => {
+        if (summary) captureFailure("rust_panic", summary);
+      });
     void native
       .screen()
       .catch(() => null)

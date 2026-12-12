@@ -121,8 +121,8 @@ describe("resized pictures", () => {
   });
   it("asks for a hero across the window, and a small copy for a blurred backdrop", () => {
     const [hero, original] = heroSources(grid);
-    expect(hero.src).toBe(resized(1920, 85));
-    expect(hero.srcSet).toBe([1280, 1920, 2560, 3840].map((w) => `${resized(w, 85)} ${w}w`).join(", "));
+    expect(hero!.src).toBe(resized(1920, 85));
+    expect(hero!.srcSet).toBe([1280, 1920, 2560, 3840].map((w) => `${resized(w, 85)} ${w}w`).join(", "));
     expect(original).toEqual({ src: grid });
     expect(blurSource(grid)).toBe(resized(240, 70));
     expect(heroSources("http://127.0.0.1/hero.png")).toEqual([{ src: "http://127.0.0.1/hero.png" }]);
@@ -224,15 +224,16 @@ describe("the stylesheets' navigation flags", () => {
       const parts: string[] = [];
       let depth = 0, from = 0;
       for (let i = 0; i < list.length; i++) {
-        if (list[i] === "(") depth++;
-        else if (list[i] === ")") depth--;
-        else if (depth === 0 && at.includes(list[i])) (parts.push(list.slice(from, i)), (from = i + 1));
+        const ch = list[i] ?? "";
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (depth === 0 && at.includes(ch)) (parts.push(list.slice(from, i)), (from = i + 1));
       }
       return [...parts, list.slice(from)].map((p) => p.trim()).filter(Boolean);
     };
     for (const sheet of sheets) {
       const css = readFileSync(new URL(sheet, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-      for (const [, selectors] of css.matchAll(/([^{}]+)\{/g)) {
+      for (const [, selectors = ""] of css.matchAll(/([^{}]+)\{/g)) {
         for (const selector of top(selectors, ",")) {
           if (!/data-navigating|data-halo\]/.test(selector)) continue;
           expect(selector, sheet).not.toMatch(/html\[data-halo\]|\[data-navigating\] \*/);
@@ -435,6 +436,6 @@ describe("ReleaseBadge", () => {
       ["release-badge blocked", "Blocked"],
     ]);
     expect(badges.every((b) => b.querySelector("svg[aria-hidden=true]"))).toBe(true);
-    expect(badges[2].getAttribute("title")).toBe("Pulled by a maintainer");
+    expect(badges[2]?.getAttribute("title")).toBe("Pulled by a maintainer");
   });
 });

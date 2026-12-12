@@ -13,8 +13,7 @@ pub fn offered(var: impl Fn(&str) -> Option<String>) -> bool {
 /// Steam's Game Mode, or another Gamescope session: only what Steam starts is shown.
 pub fn game_mode(var: impl Fn(&str) -> Option<String>) -> bool {
     let gamescope = |name: &str| var(name).is_some_and(|v| v.trim().eq_ignore_ascii_case("gamescope"));
-    var("GAMESCOPE_WAYLAND_DISPLAY").is_some_and(|v| !v.trim().is_empty())
-        || ["XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP"].into_iter().any(gamescope)
+    var("GAMESCOPE_WAYLAND_DISPLAY").is_some_and(|v| !v.trim().is_empty()) || ["XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP"].into_iter().any(gamescope)
 }
 
 /// Asks Steam to show or hide its keyboard; false where there's none to ask for.
@@ -109,7 +108,8 @@ pub mod kwin {
     /// Where the script tells Quiver: a name a Flatpak may own (under its app id) without asking.
     const SERVICE: &str = "com.quiverlauncher.QuiverLauncher.Keyboard";
     const INTERFACE: &str = "com.quiverlauncher.Keyboard";
-    const XML: &str = r#"<node><interface name="com.quiverlauncher.Keyboard"><method name="Shown"><arg name="shown" type="b" direction="in"/></method></interface></node>"#;
+    const XML: &str =
+        r#"<node><interface name="com.quiverlauncher.Keyboard"><method name="Shown"><arg name="shown" type="b" direction="in"/></method></interface></node>"#;
     /// Quiver stepped out of full screen for the keyboard, so goes back once it's gone.
     static STEPPED: AtomicBool = AtomicBool::new(false);
 
@@ -190,7 +190,14 @@ pub mod kwin {
             }
             // One a launcher left loaded, quitting without letting go of it.
             unload(&bus);
-            let loaded = call(&bus, "/Scripting", "org.kde.kwin.Scripting", "loadScript", Some((file.to_string_lossy().as_ref(), NAME).to_variant()), VariantTy::new("(i)").ok());
+            let loaded = call(
+                &bus,
+                "/Scripting",
+                "org.kde.kwin.Scripting",
+                "loadScript",
+                Some((file.to_string_lossy().as_ref(), NAME).to_variant()),
+                VariantTy::new("(i)").ok(),
+            );
             let Some((id,)) = loaded.and_then(|v| v.get::<(i32,)>()).filter(|(id,)| *id >= 0) else { return };
             // Plasma 6's path for it, else Plasma 5's.
             if call(&bus, &format!("/Scripting/Script{id}"), "org.kde.kwin.Script", "run", None, None).is_none() {

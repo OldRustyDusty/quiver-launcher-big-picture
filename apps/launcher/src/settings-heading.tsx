@@ -19,11 +19,13 @@ export function OptionText({ name, description }: { name: ReactNode; description
 }
 
 /** A group's title within a part: its icon, its name, and a line on to the part's edge, over the settings in it (app.css). */
-export function SettingsGroup({ icon, title }: { icon: ReactNode; title: ReactNode }) {
+export function SettingsGroup({ icon, title, extra }: { icon: ReactNode; title: ReactNode; extra?: ReactNode }) {
   return (
     <div className="settings-group-title">
       {icon}
       <span>{title}</span>
+      {/* Past the line, at its end (app.css). */}
+      {extra}
     </div>
   );
 }

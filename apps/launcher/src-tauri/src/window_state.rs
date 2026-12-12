@@ -7,9 +7,8 @@
 //! comes in front again.
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::{Duration, Instant};
 use tauri::{Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 const FILE: &str = "window.json";
@@ -154,7 +153,8 @@ pub fn restore(window: &WebviewWindow, data: &Path) -> bool {
         let _ = window.set_position(PhysicalPosition::new(r.x, r.y));
     }
     // Its screen: the one it was on, else the first (a new window's place, where Wayland has no primary screen to ask for).
-    let screen = screens.iter().find(|(name, _)| saved.as_ref().is_some_and(|s| s.monitor.is_some() && *name == s.monitor)).or(screens.first()).map(|(_, r)| *r);
+    let screen =
+        screens.iter().find(|(name, _)| saved.as_ref().is_some_and(|s| s.monitor.is_some() && *name == s.monitor)).or(screens.first()).map(|(_, r)| *r);
     let size = place.map(|r| (r.width, r.height)).or_else(|| window.inner_size().ok().map(|s| (s.width, s.height)));
     let maximize = maximized(saved.as_ref(), size, screen);
     // The first time, keep its own size and place as the one it goes back to when the player restores it down,
@@ -174,39 +174,75 @@ pub fn restore(window: &WebviewWindow, data: &Path) -> bool {
 }
 
 /// Saves the window's size and place as it changes, a moment after it stops.
+///
+/// The window event callback runs on the OS UI thread for every pixel of a drag resize, so it only
+/// bumps a deadline and wakes one persistent background worker — never spawning OS threads or
+/// querying Win32 monitors inside `WM_SIZE` / `WM_MOVE`.
 pub fn track(window: &WebviewWindow, data: PathBuf) {
-    let last = Arc::new(Mutex::new(read(&data)));
-    let changes = Arc::new(AtomicU64::new(0));
-    let w = window.clone();
-    window.on_window_event(move |event| {
-        if !matches!(event, tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_)) {
-            return;
-        }
-        // Full screen is the player's setting, not a size to keep; minimized has none.
-        if w.is_fullscreen().unwrap_or(false) || w.is_minimized().unwrap_or(false) {
-            return;
-        }
-        let maximized = w.is_maximized().unwrap_or(false);
-        let (Ok(position), Ok(size)) = (w.outer_position(), w.inner_size()) else { return };
-        let mut saved = last.lock().unwrap();
-        // A maximized window keeps the size it had before.
-        let rect = match (&*saved, maximized) {
-            (Some(before), true) => before.rect,
-            _ => Rect { x: position.x, y: position.y, width: size.width, height: size.height },
-        };
-        let monitor = w.current_monitor().ok().flatten().and_then(|m| m.name().cloned());
-        *saved = Some(Saved { rect, maximized, monitor });
-        let change = changes.fetch_add(1, Ordering::SeqCst) + 1;
-        let (last, changes, data) = (last.clone(), changes.clone(), data.clone());
+    let wake = Arc::new((Mutex::new((None::<Instant>, false)), Condvar::new()));
+    {
+        let wake = wake.clone();
+        let w = window.clone();
         std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(400));
-            if changes.load(Ordering::SeqCst) != change {
-                return;
-            }
-            if let Some(saved) = &*last.lock().unwrap() {
-                write(&data, saved);
+            let mut last = read(&data);
+            let (lock, condvar) = &*wake;
+            loop {
+                let mut state = lock.lock().unwrap_or_else(|e| e.into_inner());
+                let deadline = loop {
+                    if state.1 {
+                        return;
+                    }
+                    match state.0 {
+                        None => state = condvar.wait(state).unwrap_or_else(|e| e.into_inner()),
+                        Some(at) => {
+                            let now = Instant::now();
+                            if now >= at {
+                                state.0 = None;
+                                break at;
+                            }
+                            let (next, _) = condvar.wait_timeout(state, at - now).unwrap_or_else(|e| e.into_inner());
+                            state = next;
+                        }
+                    }
+                };
+                drop(state);
+                let _ = deadline;
+                // Full screen is the player's setting, not a size to keep; minimized has none.
+                if w.is_fullscreen().unwrap_or(false) || w.is_minimized().unwrap_or(false) {
+                    continue;
+                }
+                let maximized = w.is_maximized().unwrap_or(false);
+                let (Ok(position), Ok(size)) = (w.outer_position(), w.inner_size()) else { continue };
+                // A maximized window keeps the size it had before.
+                let rect = match (&last, maximized) {
+                    (Some(before), true) => before.rect,
+                    _ => Rect { x: position.x, y: position.y, width: size.width, height: size.height },
+                };
+                let monitor = w.current_monitor().ok().flatten().and_then(|m| m.name().cloned());
+                let saved = Saved { rect, maximized, monitor };
+                if last.as_ref() != Some(&saved) {
+                    write(&data, &saved);
+                    last = Some(saved);
+                }
             }
         });
+    }
+    window.on_window_event(move |event| match event {
+        tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
+            let (lock, condvar) = &*wake;
+            if let Ok(mut state) = lock.lock() {
+                state.0 = Some(Instant::now() + Duration::from_millis(400));
+                condvar.notify_one();
+            }
+        }
+        tauri::WindowEvent::Destroyed => {
+            let (lock, condvar) = &*wake;
+            if let Ok(mut state) = lock.lock() {
+                state.1 = true;
+                condvar.notify_one();
+            }
+        }
+        _ => {}
     });
 }
 

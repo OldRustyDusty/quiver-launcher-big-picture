@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { native } from "./native";
 
 /**
  * For the CEF spike's measurements: with QUIVER_FPS_LOG set, the page's own frame rate goes to that file once a
@@ -7,7 +7,8 @@ import { invoke } from "@tauri-apps/api/core";
  * Also "ready <time>" when the first picture on the page has been drawn, for start-up time.
  */
 export function startFpsProbe() {
-  void invoke<boolean>("fps_probe")
+  void native
+    .fpsProbe()
     .then((on) => {
       if (!on) return;
       let frames = 0;
@@ -23,13 +24,13 @@ export function startFpsProbe() {
         if (gap > 25) slow++;
         if (!ready && [...document.images].some((img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 40)) {
           ready = true;
-          void invoke("fps_report", { line: `ready ${Math.round(performance.timeOrigin + now)}` });
+          void native.fpsReport(`ready ${Math.round(performance.timeOrigin + now)}`);
         }
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
       setInterval(() => {
-        void invoke("fps_report", { line: `${Date.now()} ${frames} ${Math.round(longest)} ${slow}` });
+        void native.fpsReport(`${Date.now()} ${frames} ${Math.round(longest)} ${slow}`);
         frames = 0;
         longest = 0;
         slow = 0;

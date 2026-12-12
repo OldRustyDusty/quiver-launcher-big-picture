@@ -23,12 +23,14 @@ describe("setupFileText", () => {
     expect(await setupFileText({ setupFile: offline }, "port")).toBe('{"format":1}');
   });
 
-  it("has nothing for an app without one, and forgets one that was removed", async () => {
+  it("has nothing for an app without one, remembers that across sessions, and forgets one that was removed", async () => {
     await setupFileText({ setupFile: vi.fn().mockResolvedValue({ text: "x", changedAt: 1 }) }, "port");
     forgetSetupFiles();
     expect(await setupFileText({ setupFile: vi.fn().mockResolvedValue(null) }, "port")).toBeUndefined();
     forgetSetupFiles();
-    expect(await setupFileText({ setupFile: vi.fn().mockRejectedValue(new Error("offline")) }, "port")).toBeUndefined();
+    const again = vi.fn().mockRejectedValue(new Error("should not refetch within TTL"));
+    expect(await setupFileText({ setupFile: again }, "port")).toBeUndefined();
+    expect(again).not.toHaveBeenCalled();
     expect(await setupFileText({ setupFile: vi.fn() }, undefined)).toBeUndefined();
   });
 

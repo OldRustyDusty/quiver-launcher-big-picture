@@ -46,21 +46,16 @@ const FAILED: &str = "Couldn't back up your saves. Check the disk has space and 
 /// small one with each save.
 const NOT_SAVES: &[&str] = &[
     // Programs and libraries.
-    "exe", "dll", "so", "dylib", "msi", "apk", "appimage", "lib", "a", "o", "ilk", "exp", "pyc", "pyo", "node", "class",
-    // The game's own files.
-    "iso", "cue", "chd", "cso", "gcm", "rvz", "wbfs", "wad", "nsp", "xci", "xex", "xbe", "z64", "n64", "v64", "sfc", "smc", "gba", "gbc", "nds", "3ds", "elf", "rpx",
-    "otr", "o2r", "pak",
-    // Archives and installers.
-    "zip", "7z", "rar", "gz", "xz", "deb", "rpm", "dmg", "pkg", "msix", "appx", "flatpak", "snap",
-    // Logs, debugging and leftovers.
-    "pdb", "log", "tmp", "dmp", "mdmp", "lock", "pid",
-    // Sound and video.
+    "exe", "dll", "so", "dylib", "msi", "apk", "appimage", "lib", "a", "o", "ilk", "exp", "pyc", "pyo", "node", "class", // The game's own files.
+    "iso", "cue", "chd", "cso", "gcm", "rvz", "wbfs", "wad", "nsp", "xci", "xex", "xbe", "z64", "n64", "v64", "sfc", "smc", "gba", "gbc", "nds", "3ds", "elf",
+    "rpx", "otr", "o2r", "pak", // Archives and installers.
+    "zip", "7z", "rar", "gz", "xz", "deb", "rpm", "dmg", "pkg", "msix", "appx", "flatpak", "snap", // Logs, debugging and leftovers.
+    "pdb", "log", "tmp", "dmp", "mdmp", "lock", "pid", // Sound and video.
     "wav", "mp3", "ogg", "flac", "opus", "m4a", "aac", "wma", "mid", "midi", "mp4", "mkv", "webm", "avi", "mov", "wmv", "flv", "m4v", "bik", "bk2", "usm",
     // Fonts, textures and 3D models.
     "ttf", "otf", "woff", "woff2", "dds", "ktx", "ktx2", "astc", "pvr", "basis", "fbx", "obj", "mtl", "glb", "gltf", "blend", "dae",
     // Shader programs.
-    "spv", "dxbc", "dxil", "metallib", "glsl", "hlsl", "frag", "vert",
-    // Documents.
+    "spv", "dxbc", "dxil", "metallib", "glsl", "hlsl", "frag", "vert", // Documents.
     "pdf", "md", "htm", "html", "chm", "rtf", "doc", "docx",
 ];
 /// What recomp builders and downloads leave beside a game: source code they generate, profiling data from compiling it,
@@ -71,8 +66,8 @@ const BUILD_FILES: [&str; 8] = ["c", "cc", "cpp", "h", "hpp", "inl", "prof", "pa
 /// Studio build leftovers, a web view's usage stats, sound and video banks, games' data archives, disc tracks and
 /// compiled GPU or AI models. Left out like `BUILD_FILES`, so a backup made before still restores.
 const LATER_FILES: [&str; 33] = [
-    "pyd", "whl", "idl", "iobj", "ipdb", "pma", "xwb", "sfd", "m2v", "mpg", "pcm", "adx", "snu", "xmv", "big", "pac", "pck", "pkz",
-    "fpk", "forge", "fbrb", "hip", "pk3", "cvm", "xnb", "bfgrp", "raw2352", "xa2336", "cubin", "onnx", "wem",
+    "pyd", "whl", "idl", "iobj", "ipdb", "pma", "xwb", "sfd", "m2v", "mpg", "pcm", "adx", "snu", "xmv", "big", "pac", "pck", "pkz", "fpk", "forge", "fbrb",
+    "hip", "pk3", "cvm", "xnb", "bfgrp", "raw2352", "xa2336", "cubin", "onnx", "wem",
     // What a database keeps beside itself while it's open: gone, or folded in, once the app closes.
     "db-wal", "db-shm",
 ];
@@ -85,22 +80,55 @@ const BUILD_DIRS: [&str; 9] = ["build", "build-cache", "build-kits", "toolchains
 /// folder with "cache" in its name (`GPUCache`, `Code Cache`, `DawnWebGPUCache`) and an Apple `.framework` count too.
 /// A web view's `Local Storage` and `IndexedDB` stay: web games save there. Left out like `BUILD_DIRS`.
 const LATER_DIRS: [&str; 19] = [
-    "browsermetrics", "crashpad", "blob_storage", "service worker", "extracted", "romfs", "exefs", "nup_dump", "$systemupdate",
-    "dlc", "lift-store", "builds", "licenses", "lang", "locales", "msys64", "mingw64", "llvm", "bundled_mods",
+    "browsermetrics",
+    "crashpad",
+    "blob_storage",
+    "service worker",
+    "extracted",
+    "romfs",
+    "exefs",
+    "nup_dump",
+    "$systemupdate",
+    "dlc",
+    "lift-store",
+    "builds",
+    "licenses",
+    "lang",
+    "locales",
+    "msys64",
+    "mingw64",
+    "llvm",
+    "bundled_mods",
 ];
 /// Pictures: a save can keep one, but a backup that's mostly pictures is more likely screenshots or textures.
 const PICTURES: [&str; 9] = ["png", "jpg", "jpeg", "bmp", "gif", "webp", "tga", "tif", "tiff"];
 /// Folders that never hold saves.
 const NOT_SAVE_DIRS: [&str; 18] = [
-    "mods", "shadercache", "shader_cache", "shaders", "cache", "caches", "logs", "log", "crashdumps", "crashes", "dumps", "screenshots", "texture_packs", "textures", "temp", "tmp", ".git",
+    "mods",
+    "shadercache",
+    "shader_cache",
+    "shaders",
+    "cache",
+    "caches",
+    "logs",
+    "log",
+    "crashdumps",
+    "crashes",
+    "dumps",
+    "screenshots",
+    "texture_packs",
+    "textures",
+    "temp",
+    "tmp",
+    ".git",
     "__pycache__",
 ];
 /// Files a system runs by themselves or on a double click, or an app starts with: scripts, shortcuts and settings a
 /// system loads. No app keeps its saves as these, so they're never backed up, removed or put back: a backup that
 /// came from somewhere else can't swap an app's start script, or leave something to be run later.
 const SCRIPTS: [&str; 29] = [
-    "bat", "cmd", "ps1", "psm1", "psd1", "vbs", "vbe", "jse", "wsf", "wsh", "hta", "lnk", "scr", "com", "pif", "cpl", "reg", "sh", "bash", "zsh", "fish", "command", "desktop", "service", "jar", "url",
-    "inf", "py", "pyw",
+    "bat", "cmd", "ps1", "psm1", "psd1", "vbs", "vbe", "jse", "wsf", "wsh", "hta", "lnk", "scr", "com", "pif", "cpl", "reg", "sh", "bash", "zsh", "fish",
+    "command", "desktop", "service", "jar", "url", "inf", "py", "pyw",
 ];
 /// Places in one backup: more than the catalog lists for an app or the launcher finds.
 const MAX_PLACES: usize = 16;
@@ -110,7 +138,22 @@ const PROGRAMS: [&str; 6] = ["exe", "dll", "so", "dylib", "appimage", "msi"];
 /// keeps a copy of to read and write (android.rs `pull`, `push`). No computer has either.
 const ROOTS: [&str; 8] = ["app", "data", "config", "localData", "documents", "home", "storage", "picked"];
 /// Folders of an Android device's shared storage that every app and the player use.
-const ANDROID_SHARED: [&str; 14] = ["android", "download", "downloads", "documents", "dcim", "pictures", "movies", "music", "alarms", "audiobooks", "notifications", "podcasts", "recordings", "ringtones"];
+const ANDROID_SHARED: [&str; 14] = [
+    "android",
+    "download",
+    "downloads",
+    "documents",
+    "dcim",
+    "pictures",
+    "movies",
+    "music",
+    "alarms",
+    "audiobooks",
+    "notifications",
+    "podcasts",
+    "recordings",
+    "ringtones",
+];
 
 /// What counts as a save file in a folder the player picked on Android, for the copying there (SavesPlugin.kt): the
 /// same folders and kinds of file `walk` leaves out, and the same most.
@@ -217,7 +260,12 @@ pub fn catalog_templates(locations: &[Location], os: &str) -> Vec<String> {
 /// A name that means the same on every system. Windows drops a dot or a space from the end of one, so "Startup." there
 /// is "Startup": such a name is never followed, as it would get past every check made on how it's written.
 fn valid_part(part: &str) -> bool {
-    !part.is_empty() && part != "." && part != ".." && !part.ends_with(['.', ' ']) && !part.starts_with(' ') && !part.chars().any(|c| c.is_control() || "<>:\"|?\\".contains(c))
+    !part.is_empty()
+        && part != "."
+        && part != ".."
+        && !part.ends_with(['.', ' '])
+        && !part.starts_with(' ')
+        && !part.chars().any(|c| c.is_control() || "<>:\"|?\\/".contains(c))
 }
 
 /// Whether a folder's name could be Windows's short name for another ("MICROS~1" for "Microsoft"), which would get
@@ -232,17 +280,93 @@ fn short_name(part: &str) -> bool {
 /// here too so that a place listed there by mistake, or a backup made elsewhere, can't reach them. Lowercase.
 const NEVER_ANYWHERE: [&str; 7] = [".ssh", ".gnupg", "startup", "autostart", "keychains", "windowspowershell", "powershell"];
 const NEVER_IN_HOME: [&str; 35] = [
-    ".aws", ".azure", ".kube", ".docker", ".mozilla", ".thunderbird", ".password-store", ".pki", ".cert", ".putty", ".netrc", ".git-credentials", ".gitconfig", ".npmrc", ".profile", ".bashrc",
-    ".bash_profile", ".bash_history", ".zshrc", ".zsh_history", ".electrum", ".bitcoin", ".ethereum", "applications", ".zshenv", ".zprofile", ".zlogin", ".zlogout", ".bash_login", ".bash_logout", ".xprofile", ".xinitrc", ".xsession", ".xsessionrc",
+    ".aws",
+    ".azure",
+    ".kube",
+    ".docker",
+    ".mozilla",
+    ".thunderbird",
+    ".password-store",
+    ".pki",
+    ".cert",
+    ".putty",
+    ".netrc",
+    ".git-credentials",
+    ".gitconfig",
+    ".npmrc",
+    ".profile",
+    ".bashrc",
+    ".bash_profile",
+    ".bash_history",
+    ".zshrc",
+    ".zsh_history",
+    ".electrum",
+    ".bitcoin",
+    ".ethereum",
+    "applications",
+    ".zshenv",
+    ".zprofile",
+    ".zlogin",
+    ".zlogout",
+    ".bash_login",
+    ".bash_logout",
+    ".xprofile",
+    ".xinitrc",
+    ".xsession",
+    ".xsessionrc",
     ".pam_environment",
 ];
 const NEVER_IN_APP_DATA: [&str; 46] = [
-    "google", "google-chrome", "chromium", "mozilla", "firefox", "thunderbird", "microsoft", "microsoft edge", "bravesoftware", "opera software", "vivaldi", "apple", "apple computer", "packages",
-    "programs", "temp", "bitwarden", "1password", "keepass", "keepassxc", "keyrings", "kwalletd", "gnupg", "ssh", "signal", "discord", "telegram desktop", "slack", "code", "git", "gh", "gcloud",
-    "rclone", "systemd", "dconf", "exodus", "electrum", "bitcoin", "ethereum", "ledger live", "fish", "zsh", "nushell", "environment.d", "applications", "plasma-workspace",
+    "google",
+    "google-chrome",
+    "chromium",
+    "mozilla",
+    "firefox",
+    "thunderbird",
+    "microsoft",
+    "microsoft edge",
+    "bravesoftware",
+    "opera software",
+    "vivaldi",
+    "apple",
+    "apple computer",
+    "packages",
+    "programs",
+    "temp",
+    "bitwarden",
+    "1password",
+    "keepass",
+    "keepassxc",
+    "keyrings",
+    "kwalletd",
+    "gnupg",
+    "ssh",
+    "signal",
+    "discord",
+    "telegram desktop",
+    "slack",
+    "code",
+    "git",
+    "gh",
+    "gcloud",
+    "rclone",
+    "systemd",
+    "dconf",
+    "exodus",
+    "electrum",
+    "bitcoin",
+    "ethereum",
+    "ledger live",
+    "fish",
+    "zsh",
+    "nushell",
+    "environment.d",
+    "applications",
+    "plasma-workspace",
 ];
 /// Folders every program or the player shares: a place can be inside one, never the whole of it.
-const SHARED: [&str; 12] = ["documents", "desktop", "downloads", "pictures", "music", "videos", "onedrive", "dropbox", "google drive", "iclouddrive", "my games", "saved games"];
+const SHARED: [&str; 12] =
+    ["documents", "desktop", "downloads", "pictures", "music", "videos", "onedrive", "dropbox", "google drive", "iclouddrive", "my games", "saved games"];
 /// Where programs keep their data under the home folder. A place there is held to the rules for app data, and
 /// anywhere else under these folders' first parts is refused.
 const APP_DATA_IN_HOME: [&[&str]; 11] = [
@@ -319,7 +443,12 @@ pub fn valid_template(template: &str) -> bool {
     }
     let parts: Vec<&str> = path.split('/').collect();
     let last = parts[parts.len() - 1];
-    refused(root, path).is_none() && path.len() <= 200 && parts.iter().all(|p| valid_part(p) && !short_name(p)) && parts[..parts.len() - 1].iter().all(|p| !p.contains('*')) && last.matches('*').count() <= 1 && last != "*"
+    refused(root, path).is_none()
+        && path.len() <= 200
+        && parts.iter().all(|p| valid_part(p) && !short_name(p))
+        && parts[..parts.len() - 1].iter().all(|p| !p.contains('*'))
+        && last.matches('*').count() <= 1
+        && last != "*"
 }
 
 /// Android: a backup of a folder the player picked before they picked another.
@@ -533,7 +662,8 @@ fn all_files_in(place: &Place, kind: Kind, index: usize) -> Result<Vec<Found>, T
         Kind::File => Ok(one(&place.base).into_iter().collect()),
         Kind::Pattern => {
             let pattern = place.pattern.as_deref().unwrap_or("*");
-            let mut out: Vec<Found> = fs::read_dir(&place.base).into_iter().flatten().flatten().filter_map(|e| one(&e.path())).filter(|f| matches(pattern, &f.path)).collect();
+            let mut out: Vec<Found> =
+                fs::read_dir(&place.base).into_iter().flatten().flatten().filter_map(|e| one(&e.path())).filter(|f| matches(pattern, &f.path)).collect();
             if out.len() > MAX_FILES || out.iter().map(|f| f.size).sum::<u64>() > MAX_PLACE {
                 return Err(TooBig);
             }
@@ -676,7 +806,17 @@ pub fn list(store: &Path) -> Vec<Backup> {
             let name = e.file_name().to_string_lossy().into_owned();
             let path = backup_file(store, &name).ok()?;
             let m = read_manifest(&path)?;
-            Some(Backup { name, at: m.at, size: e.metadata().ok()?.len(), files: m.files.len(), version: m.version, reason: m.reason, device: m.device, os: m.os, hash: m.hash })
+            Some(Backup {
+                name,
+                at: m.at,
+                size: e.metadata().ok()?.len(),
+                files: m.files.len(),
+                version: m.version,
+                reason: m.reason,
+                device: m.device,
+                os: m.os,
+                hash: m.hash,
+            })
         })
         .collect();
     out.sort_by(|a, b| b.at.cmp(&a.at).then_with(|| b.name.cmp(&a.name)));
@@ -779,7 +919,17 @@ fn backup_as(store: &Path, templates: &[String], roots: &Roots, abs: &[String], 
     for old in before.iter().skip(KEEP - 1) {
         let _ = fs::remove_file(store.join(&old.name));
     }
-    Ok(Some(Backup { name, at, size, files: manifest.files.len(), version: manifest.version, reason: manifest.reason, device: manifest.device, os: manifest.os, hash }))
+    Ok(Some(Backup {
+        name,
+        at,
+        size,
+        files: manifest.files.len(),
+        version: manifest.version,
+        reason: manifest.reason,
+        device: manifest.device,
+        os: manifest.os,
+        hash,
+    }))
 }
 
 /// The checksum of the saves as they are now, as a backup of them would carry it. `None` when there are none.
@@ -820,7 +970,17 @@ pub fn adopt(store: &Path, downloaded: &Path, hash: &str) -> Result<Backup, Stri
         let _ = fs::remove_file(store.join(&old.name));
     }
     let size = fs::metadata(store.join(&name)).map(|m| m.len()).unwrap_or(0);
-    Ok(Backup { name, at: manifest.at, size, files: manifest.files.len(), version: manifest.version, reason: manifest.reason, device: manifest.device, os: manifest.os, hash: manifest.hash })
+    Ok(Backup {
+        name,
+        at: manifest.at,
+        size,
+        files: manifest.files.len(),
+        version: manifest.version,
+        reason: manifest.reason,
+        device: manifest.device,
+        os: manifest.os,
+        hash: manifest.hash,
+    })
 }
 
 /// A backup that is whole, from wherever it came: its manifest adds up, it holds no more than saves do, and every
@@ -894,7 +1054,11 @@ pub fn moves(locations: &[Location], os: &str, known: &[String]) -> Vec<Move> {
         .flat_map(|other| {
             let there = catalog_templates(locations, other);
             let pairs = if there.len() == here.len() { there.into_iter().zip(here.clone()).collect() } else { vec![] };
-            pairs.into_iter().filter(|(from, to)| from != to && from.contains('*') == to.contains('*')).map(|(from, to)| Move { os: other.to_string(), from, to })
+            pairs.into_iter().filter(|(from, to)| from != to && from.contains('*') == to.contains('*')).map(|(from, to)| Move {
+                os: other.to_string(),
+                from,
+                to,
+            })
         })
         .collect()
 }
@@ -913,7 +1077,8 @@ fn here(mut manifest: Manifest, trust: &Trust) -> Manifest {
     manifest
 }
 
-pub const WRONG_PLACE: &str = "This backup's saves were in a folder Quiver doesn't keep this app's saves in on this computer. Choose where the app saves first, then restore it.";
+pub const WRONG_PLACE: &str =
+    "This backup's saves were in a folder Quiver doesn't keep this app's saves in on this computer. Choose where the app saves first, then restore it.";
 const NOT_AGREED: &str = "This backup's saves go in a folder Quiver hasn't used for this app on this computer. Restore it from the app's Saves tab.";
 
 /// Whether a known place covers another: the same one, or a folder that holds it.
@@ -944,7 +1109,13 @@ fn unknown_places(manifest: &Manifest, roots: &Roots, abs: &[String], trust: &Tr
     let mut out = vec![];
     for info in &manifest.places {
         // A place that's refused by name is said the same way as any other the app doesn't save in.
-        let place = resolve(&info.template, roots, abs).map_err(|e| if info.template.starts_with("abs:") || valid_template(&info.template) { e } else { WRONG_PLACE.to_string() })?;
+        let place = resolve(&info.template, roots, abs).map_err(|e| {
+            if info.template.starts_with("abs:") || valid_template(&info.template) {
+                e
+            } else {
+                WRONG_PLACE.to_string()
+            }
+        })?;
         if known.iter().any(|k| covers(k, &place)) {
             continue;
         }
@@ -1063,6 +1234,7 @@ fn unpack(zip_file: &Path, manifest: &Manifest, places: &[Place], temp: &Path) -
         if !fits || !parts.iter().all(|p| valid_part(p)) || !is_save_file(name, info.size) || !seen.insert((info.place, info.path.to_lowercase())) {
             return Err(DAMAGED.into());
         }
+        debug_assert!(parts.iter().all(|p| valid_part(p)) && is_save_file(name, info.size));
         let mut entry = archive.by_name(&format!("{}/{}", info.place, info.path)).map_err(|_| DAMAGED)?;
         let target = temp.join(n.to_string());
         let mut file = fs::File::create(&target).map_err(|e| format!("Couldn't restore this backup: {e}"))?;
@@ -1359,7 +1531,8 @@ fn plain(name: &str) -> String {
 /// not to match by accident.
 fn named_like(folder: &str, names: &[String]) -> bool {
     let folder = plain(folder);
-    folder.len() >= 3 && names.iter().any(|n| *n == folder || (n.len() >= 6 && folder.contains(n.as_str())) || (folder.len() >= 6 && n.contains(folder.as_str())))
+    folder.len() >= 3
+        && names.iter().any(|n| *n == folder || (n.len() >= 6 && folder.contains(n.as_str())) || (folder.len() >= 6 && n.contains(folder.as_str())))
 }
 
 /// The folders an app might save in, as templates: its own, and ones named like it where apps keep their data.
@@ -1534,7 +1707,15 @@ mod tests {
             fs::create_dir_all(&path).unwrap();
             path
         };
-        let roots = Roots { app: at("apps/Game"), data: Some(at("data")), config: Some(at("config")), local_data: Some(at("local")), documents: Some(at("home/Documents")), home: Some(at("home")), ..Default::default() };
+        let roots = Roots {
+            app: at("apps/Game"),
+            data: Some(at("data")),
+            config: Some(at("config")),
+            local_data: Some(at("local")),
+            documents: Some(at("home/Documents")),
+            home: Some(at("home")),
+            ..Default::default()
+        };
         let store = dir.path().join("store");
         (dir, roots, store)
     }
@@ -1552,11 +1733,29 @@ mod tests {
         for good in ["storage/SOH/Save", "storage/games/Game/saves/*.sav", "picked", "picked/save", "picked/save/*.dat"] {
             assert!(valid_template(good), "{good}");
         }
-        for bad in ["storage", "storage/Android/data/com.game/files", "storage/android/OBB/x", "storage/Download", "storage/DCIM", "storage/../x", "picked/../x", "storage/Game/.ssh"] {
+        for bad in [
+            "storage",
+            "storage/Android/data/com.game/files",
+            "storage/android/OBB/x",
+            "storage/Download",
+            "storage/DCIM",
+            "storage/../x",
+            "picked/../x",
+            "storage/Game/.ssh",
+        ] {
             assert!(!valid_template(bad), "{bad}");
         }
-        let location = |root: &str, path: &str, os: Option<&[&str]>| Location { root: root.into(), path: path.into(), os: os.map(|o| o.iter().map(|s| s.to_string()).collect()) };
-        let catalog = [location("app", "save", None), location("storage", "SOH/Save", Some(&["android"])), location("picked", "save", Some(&["android"])), location("data", "Game", Some(&["windows", "android"]))];
+        let location = |root: &str, path: &str, os: Option<&[&str]>| Location {
+            root: root.into(),
+            path: path.into(),
+            os: os.map(|o| o.iter().map(|s| s.to_string()).collect()),
+        };
+        let catalog = [
+            location("app", "save", None),
+            location("storage", "SOH/Save", Some(&["android"])),
+            location("picked", "save", Some(&["android"])),
+            location("data", "Game", Some(&["windows", "android"])),
+        ];
         // A place with no systems named is the computers'; a computer's root is never Android's, whatever it names.
         assert_eq!(catalog_templates(&catalog, "android"), ["storage/SOH/Save", "picked/save"]);
         assert_eq!(catalog_templates(&catalog, "windows"), ["app/save", "data/Game"]);
@@ -1612,7 +1811,8 @@ mod tests {
     #[test]
     fn a_backup_from_android_goes_in_the_computers_place_for_the_same_saves_and_back() {
         let dir = tempfile::tempdir().unwrap();
-        let location = |root: &str, path: &str, os: &[&str]| Location { root: root.into(), path: path.into(), os: Some(os.iter().map(|o| o.to_string()).collect()) };
+        let location =
+            |root: &str, path: &str, os: &[&str]| Location { root: root.into(), path: path.into(), os: Some(os.iter().map(|o| o.to_string()).collect()) };
         let catalog = vec![location("storage", "Game/Save", &["android"]), location("app", "Save", &["windows", "linux", "macos"])];
         let phone = Roots { storage: Some(dir.path().join("sdcard")), ..Default::default() };
         let computer = Roots { app: dir.path().join("game"), ..Default::default() };
@@ -1669,7 +1869,9 @@ mod tests {
         for good in ["app", "app/saves", "localData/Game/saves", "app/save/*.sav", "home/.game", "documents/My Games/Game"] {
             assert!(valid_template(good), "{good}");
         }
-        for good in ["home/Saved Games/Game", "home/Desktop/saves", "home/AppData/LocalLow/Studio/Game", "home/.config/game", "app/microsoft/saves", "documents/Game"] {
+        for good in
+            ["home/Saved Games/Game", "home/Desktop/saves", "home/AppData/LocalLow/Studio/Game", "home/.config/game", "app/microsoft/saves", "documents/Game"]
+        {
             assert!(valid_template(good), "{good}");
         }
         // Keys, other programs' data and folders every app shares, wherever a place came from.
@@ -1696,7 +1898,9 @@ mod tests {
         ] {
             assert!(!valid_template(bad), "{bad}");
         }
-        for bad in ["", "app/", "data", "home", "temp/x", "app/../x", "app/a//b", "app/a\\b", "app/C:/x", "app/sa*ve/x", "app/*", "app/*.s*v", "/etc", "abs:/etc"] {
+        for bad in
+            ["", "app/", "data", "home", "temp/x", "app/../x", "app/a//b", "app/a\\b", "app/C:/x", "app/sa*ve/x", "app/*", "app/*.s*v", "/etc", "abs:/etc"]
+        {
             assert!(!valid_template(bad), "{bad}");
         }
     }
@@ -1741,8 +1945,19 @@ mod tests {
 
     #[test]
     fn reads_the_catalogs_places_for_this_system() {
-        let location = |root: &str, path: &str, os: Option<&[&str]>| Location { root: root.into(), path: path.into(), os: os.map(|o| o.iter().map(|s| s.to_string()).collect()) };
-        let all = [location("localData", "Game", Some(&["windows"])), location("config", "Game", Some(&["linux", "macos"])), location("app", "save.bin", None), location("app", "../x", None), location("home", ".ssh", None), location("config", "autostart", None)];
+        let location = |root: &str, path: &str, os: Option<&[&str]>| Location {
+            root: root.into(),
+            path: path.into(),
+            os: os.map(|o| o.iter().map(|s| s.to_string()).collect()),
+        };
+        let all = [
+            location("localData", "Game", Some(&["windows"])),
+            location("config", "Game", Some(&["linux", "macos"])),
+            location("app", "save.bin", None),
+            location("app", "../x", None),
+            location("home", ".ssh", None),
+            location("config", "autostart", None),
+        ];
         assert_eq!(catalog_templates(&all, "linux"), ["config/Game", "app/save.bin"]);
         assert_eq!(catalog_templates(&all, "windows"), ["localData/Game", "app/save.bin"]);
     }
@@ -1892,7 +2107,15 @@ mod tests {
     }
 
     fn manifest_of(places: &[(&str, Kind)], files: &[(usize, &str, &str)]) -> Manifest {
-        let files: Vec<FileInfo> = files.iter().map(|(place, path, text)| FileInfo { place: *place, path: path.to_string(), size: text.len() as u64, sha256: hex::encode(Sha256::digest(text.as_bytes())) }).collect();
+        let files: Vec<FileInfo> = files
+            .iter()
+            .map(|(place, path, text)| FileInfo {
+                place: *place,
+                path: path.to_string(),
+                size: text.len() as u64,
+                sha256: hex::encode(Sha256::digest(text.as_bytes())),
+            })
+            .collect();
         Manifest {
             v: 1,
             app: "game".into(),
@@ -1972,7 +2195,11 @@ mod tests {
         }
         assert_eq!(fs::read_to_string(dir.path().join("home/Documents/Taxes/2025.txt")).unwrap(), "the player's own");
         // One good place doesn't carry a bad one in with it.
-        let name = forged(&store, &manifest_of(&[("app/saves", Kind::Folder), ("documents/Notes", Kind::Folder)], &[(0, "slot.sav", "theirs"), (1, "a.txt", "x")]), &[("0/slot.sav", "theirs"), ("1/a.txt", "x")]);
+        let name = forged(
+            &store,
+            &manifest_of(&[("app/saves", Kind::Folder), ("documents/Notes", Kind::Folder)], &[(0, "slot.sav", "theirs"), (1, "a.txt", "x")]),
+            &[("0/slot.sav", "theirs"), ("1/a.txt", "x")],
+        );
         assert_eq!(restore(&store, &name, &roots, &[], &STAMP, &trust).unwrap_err(), WRONG_PLACE);
         assert_eq!(fs::read_to_string(roots.app.join("saves/slot.sav")).unwrap(), "mine");
     }
@@ -1983,7 +2210,11 @@ mod tests {
         // app, so it can be offered, and nothing is written until the player agrees to it.
         let (dir, roots, store) = world();
         let names = vec!["Game".to_string()];
-        let name = forged(&store, &manifest_of(&[("localData/Game/saves", Kind::Folder), ("app/data/*.sav", Kind::Pattern)], &[(0, "slot.sav", "progress"), (1, "a.sav", "more")]), &[("0/slot.sav", "progress"), ("1/a.sav", "more")]);
+        let name = forged(
+            &store,
+            &manifest_of(&[("localData/Game/saves", Kind::Folder), ("app/data/*.sav", Kind::Pattern)], &[(0, "slot.sav", "progress"), (1, "a.sav", "more")]),
+            &[("0/slot.sav", "progress"), ("1/a.sav", "more")],
+        );
         let trust = Trust { names: &names, ..Default::default() };
         let plan = restore_plan(&store, &name, &roots, &[], &trust).unwrap();
         assert_eq!(plan.iter().map(|p| p.template.as_str()).collect::<Vec<_>>(), ["localData/Game/saves", "app/data/*.sav"]);
@@ -2057,7 +2288,10 @@ mod tests {
         let entries = [("0/slot.sav", "two"), ("0/evil.cmd", "x"), ("0/link.desktop", "x"), ("1/slot.sav", "two"), ("1/start.sh", "theirs")];
         let name = forged(
             &store,
-            &manifest_of(&[("localData/Game", Kind::Folder), ("app/saves", Kind::Folder)], &[(0, "slot.sav", "two"), (0, "evil.cmd", "x"), (0, "link.desktop", "x"), (1, "slot.sav", "two"), (1, "start.sh", "theirs")]),
+            &manifest_of(
+                &[("localData/Game", Kind::Folder), ("app/saves", Kind::Folder)],
+                &[(0, "slot.sav", "two"), (0, "evil.cmd", "x"), (0, "link.desktop", "x"), (1, "slot.sav", "two"), (1, "start.sh", "theirs")],
+            ),
             &entries,
         );
         assert_eq!(restore(&store, &name, &roots, &[], &STAMP, &knowing(&places)).unwrap(), 2);
@@ -2116,7 +2350,20 @@ mod tests {
     fn leaves_out_files_no_game_saves_as() {
         let (_dir, roots, store) = world();
         let saves = roots.app.join("saves");
-        for name in ["slot.sav", "thumb.png", "options.ini", "data.bin", "music.ogg", "voice.wav", "font.ttf", "wall.dds", "shader.spv", "model.obj", "manual.pdf", "intro.bik"] {
+        for name in [
+            "slot.sav",
+            "thumb.png",
+            "options.ini",
+            "data.bin",
+            "music.ogg",
+            "voice.wav",
+            "font.ttf",
+            "wall.dds",
+            "shader.spv",
+            "model.obj",
+            "manual.pdf",
+            "intro.bik",
+        ] {
             write(&saves.join(name), name);
         }
         let made = backup(&store, &["app/saves".into()], &roots, &[], &STAMP).unwrap().unwrap();
@@ -2140,7 +2387,8 @@ mod tests {
         // An older backup that holds them still restores its saves, and leaves those out.
         let entries = [("0/slot.sav", "two"), ("0/gen/main.c", "x"), ("0/build/x.dat", "x")];
         let places = vec!["app/saves".to_string()];
-        let name = forged(&store, &manifest_of(&[("app/saves", Kind::Folder)], &[(0, "slot.sav", "two"), (0, "gen/main.c", "x"), (0, "build/x.dat", "x")]), &entries);
+        let name =
+            forged(&store, &manifest_of(&[("app/saves", Kind::Folder)], &[(0, "slot.sav", "two"), (0, "gen/main.c", "x"), (0, "build/x.dat", "x")]), &entries);
         assert_eq!(restore(&store, &name, &roots, &[], &STAMP, &knowing(&places)).unwrap(), 1);
         assert_eq!(fs::read_to_string(saves.join("slot.sav")).unwrap(), "two");
         assert_eq!(fs::read_to_string(saves.join("gen/main.c")).unwrap(), "gen/main.c");
@@ -2154,13 +2402,30 @@ mod tests {
         for name in kept {
             write(&saves.join(name), name);
         }
-        for name in ["lib/_ssl.pyd", "x64/main.iobj", "EBWebView/BrowserMetrics-1.pma", "sound/music.xwb", "movie/intro.sfd", "data/world.pac", "nv/kernels.cubin"] {
+        for name in
+            ["lib/_ssl.pyd", "x64/main.iobj", "EBWebView/BrowserMetrics-1.pma", "sound/music.xwb", "movie/intro.sfd", "data/world.pac", "nv/kernels.cubin"]
+        {
             write(&saves.join(name), "not saves");
         }
         for folder in [
-            "EBWebView/Default/GPUCache", "EBWebView/Default/Code Cache", "EBWebView/Default/DawnWebGPUCache", "Electron/Cache/Cache_Data",
-            "EBWebView/BrowserMetrics", "Electron/Crashpad", "Electron/Service Worker", "extracted/romfs", "exefs", "nup_dump/aoc",
-            "game/$systemupdate", "DLC", "work/lift-store", "versions/1/builds", "licenses", "lang/ca", "msys64", "Some.framework",
+            "EBWebView/Default/GPUCache",
+            "EBWebView/Default/Code Cache",
+            "EBWebView/Default/DawnWebGPUCache",
+            "Electron/Cache/Cache_Data",
+            "EBWebView/BrowserMetrics",
+            "Electron/Crashpad",
+            "Electron/Service Worker",
+            "extracted/romfs",
+            "exefs",
+            "nup_dump/aoc",
+            "game/$systemupdate",
+            "DLC",
+            "work/lift-store",
+            "versions/1/builds",
+            "licenses",
+            "lang/ca",
+            "msys64",
+            "Some.framework",
         ] {
             write(&saves.join(folder).join("x.dat"), "not saves");
         }
@@ -2174,8 +2439,11 @@ mod tests {
         // A backup made before these were left out still restores its saves, and leaves them out.
         let entries = [("0/slot.sav", "two"), ("0/lib/_ssl.pyd", "x"), ("0/Electron/GPUCache/data_1", "x")];
         let places = vec!["app/saves".to_string()];
-        let name =
-            forged(&store, &manifest_of(&[("app/saves", Kind::Folder)], &[(0, "slot.sav", "two"), (0, "lib/_ssl.pyd", "x"), (0, "Electron/GPUCache/data_1", "x")]), &entries);
+        let name = forged(
+            &store,
+            &manifest_of(&[("app/saves", Kind::Folder)], &[(0, "slot.sav", "two"), (0, "lib/_ssl.pyd", "x"), (0, "Electron/GPUCache/data_1", "x")]),
+            &entries,
+        );
         assert_eq!(restore(&store, &name, &roots, &[], &STAMP, &knowing(&places)).unwrap(), 1);
         assert_eq!(fs::read_to_string(saves.join("slot.sav")).unwrap(), "two");
         assert_eq!(fs::read_to_string(saves.join("lib/_ssl.pyd")).unwrap(), "not saves");
@@ -2331,5 +2599,109 @@ mod tests {
         assert_eq!(resolve("localData/Game/saves", &roots, &[]).unwrap().base, user.join("AppData/Local/Game/saves"));
         assert_eq!(resolve("data/Game", &roots, &[]).unwrap().base, user.join("AppData/Roaming/Game"));
         assert_eq!(resolve("documents/My Games/Game", &roots, &[]).unwrap().base, user.join("Documents/My Games/Game"));
+    }
+
+    #[test]
+    fn adversarial_paths_and_blocked_file_types_are_always_rejected() {
+        for bad in ["", ".", "..", "a/b", "a\\b", "foo\0bar", "C:", "save:stream"] {
+            assert!(!valid_part(bad), "valid_part unexpectedly accepted {bad:?}");
+        }
+        for raw_id in ["../etc/passwd", "..\\..\\win", "a/b/c", "x:y", "   ", "...."] {
+            let folder = store_name(raw_id);
+            assert!(
+                !folder.is_empty() && !folder.contains('/') && !folder.contains('\\') && !folder.contains(".."),
+                "unsafe store_name {folder:?} for {raw_id:?}"
+            );
+        }
+        for ext in SCRIPTS {
+            for variant in [ext.to_lowercase(), ext.to_uppercase()] {
+                let candidate = format!("payload.{variant}");
+                assert!(left_alone(&candidate), "left_alone unexpectedly allowed script {candidate:?}");
+            }
+        }
+        for ext in PROGRAMS.iter().chain(NOT_SAVES) {
+            for variant in [ext.to_lowercase(), ext.to_uppercase()] {
+                let candidate = format!("payload.{variant}");
+                assert!(!is_save_file(&candidate, 16), "is_save_file unexpectedly accepted {candidate:?}");
+            }
+        }
+        assert!(!is_save_file("slot1.sav", MAX_FILE + 1), "oversized save file accepted");
+        assert!(is_save_file("slot1.sav", 64));
+    }
+
+    #[test]
+    fn tampered_zip_manifest_or_payload_is_rejected_by_unpack() {
+        let (dir, roots, _) = world();
+        let store = dir.path().join("store");
+        let temp = dir.path().join("unpack");
+        fs::create_dir_all(&store).unwrap();
+        fs::create_dir_all(&temp).unwrap();
+        let place = resolve("app/saves", &roots, &[]).unwrap();
+
+        let write_archive = |path: &Path, entry_name: &str, bytes: &[u8], manifest: &Manifest| {
+            let file = fs::File::create(path).unwrap();
+            let mut zip = zip::ZipWriter::new(file);
+            let opts = zip::write::SimpleFileOptions::default();
+            zip.start_file("manifest.json", opts).unwrap();
+            io::Write::write_all(&mut zip, &serde_json::to_vec(manifest).unwrap()).unwrap();
+            zip.start_file(entry_name, opts).unwrap();
+            io::Write::write_all(&mut zip, bytes).unwrap();
+            zip.finish().unwrap();
+        };
+
+        let make_manifest = |file_path: &str, size: u64, sha: &str| {
+            let files = vec![FileInfo { place: 0, path: file_path.into(), size, sha256: sha.into() }];
+            let hash = set_hash(&files);
+            Manifest {
+                v: 1,
+                app: "app".into(),
+                at: 1,
+                os: "linux".into(),
+                device: "dev".into(),
+                version: None,
+                reason: "manual".into(),
+                tree: None,
+                places: vec![PlaceInfo { template: "app/saves".into(), kind: Kind::Folder }],
+                files,
+                hash,
+            }
+        };
+
+        let good_bytes = b"save-data";
+        let good_sha = {
+            let mut h = Sha256::new();
+            h.update(good_bytes);
+            format!("{:x}", h.finalize())
+        };
+
+        // 1. Path traversal in manifest path is rejected.
+        let p1 = store.join("traversal.zip");
+        let m1 = make_manifest("../escape.sav", good_bytes.len() as u64, &good_sha);
+        write_archive(&p1, "0/../escape.sav", good_bytes, &m1);
+        assert!(unpack(&p1, &m1, std::slice::from_ref(&place), &temp).is_err());
+
+        // 2a. Blocked script extension is never unpacked (skipped safely by left_alone).
+        let p2 = store.join("script.zip");
+        let m2 = make_manifest("evil.ps1", good_bytes.len() as u64, &good_sha);
+        write_archive(&p2, "0/evil.ps1", good_bytes, &m2);
+        assert!(unpack(&p2, &m2, std::slice::from_ref(&place), &temp).map_or(true, |files| files.is_empty()));
+
+        // 2b. Blocked executable binary in manifest is rejected outright.
+        let p2b = store.join("program.zip");
+        let m2b = make_manifest("evil.exe", good_bytes.len() as u64, &good_sha);
+        write_archive(&p2b, "0/evil.exe", good_bytes, &m2b);
+        assert!(unpack(&p2b, &m2b, std::slice::from_ref(&place), &temp).is_err());
+
+        // 3. Zip payload larger than manifest-declared size is rejected.
+        let p3 = store.join("bomb.zip");
+        let m3 = make_manifest("slot1.sav", 4, &good_sha);
+        write_archive(&p3, "0/slot1.sav", b"way more bytes than declared", &m3);
+        assert!(unpack(&p3, &m3, std::slice::from_ref(&place), &temp).is_err());
+
+        // 4. SHA-256 mismatch between manifest and archive bytes is rejected.
+        let p4 = store.join("tampered.zip");
+        let m4 = make_manifest("slot1.sav", good_bytes.len() as u64, &good_sha);
+        write_archive(&p4, "0/slot1.sav", b"EVIL-DATA", &m4);
+        assert!(unpack(&p4, &m4, std::slice::from_ref(&place), &temp).is_err());
     }
 }

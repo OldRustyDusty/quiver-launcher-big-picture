@@ -181,7 +181,13 @@ pub fn thunderstore(list: &serde_json::Value) -> Vec<Package> {
                 url: s(&p["package_url"]),
                 nsfw: p["has_nsfw_content"].as_bool().unwrap_or(false),
                 dependencies,
-                files: vec![ModFile { id: version.clone(), name: format!("{full}-{version}.zip"), url: s(&latest["download_url"]), size: latest["file_size"].as_u64().unwrap_or(0), description: String::new() }],
+                files: vec![ModFile {
+                    id: version.clone(),
+                    name: format!("{full}-{version}.zip"),
+                    url: s(&latest["download_url"]),
+                    size: latest["file_size"].as_u64().unwrap_or(0),
+                    description: String::new(),
+                }],
                 version,
             })
         })
@@ -266,7 +272,11 @@ fn save(app: &Path, mods: Vec<Installed>) -> Result<(), String> {
 fn folder_name(name: &str) -> String {
     let clean: String = name.chars().map(|c| if c.is_alphanumeric() || " -_.()".contains(c) { c } else { '_' }).collect();
     let clean = clean.trim().trim_end_matches('.').to_string();
-    if clean.is_empty() { "Mod".into() } else { clean }
+    if clean.is_empty() {
+        "Mod".into()
+    } else {
+        clean
+    }
 }
 
 /// Files Thunderstore puts in every package for itself, not for the game.
@@ -429,11 +439,29 @@ mod tests {
         ]});
         let packages = gamebanana(&list);
         assert_eq!(packages.len(), 1);
-        assert_eq!((packages[0].key.as_str(), packages[0].version.as_str(), packages[0].icon.as_deref()), ("gamebanana:7", "100000", Some("https://images/a.jpg")));
+        assert_eq!(
+            (packages[0].key.as_str(), packages[0].version.as_str(), packages[0].icon.as_deref()),
+            ("gamebanana:7", "100000", Some("https://images/a.jpg"))
+        );
     }
 
     fn package(key: &str, provider: &str, version: &str) -> Package {
-        Package { key: key.into(), provider: provider.into(), name: "Big Head".into(), author: String::new(), description: String::new(), version: version.into(), updated: 0, downloads: 0, rating: 0, icon: None, url: String::new(), nsfw: false, dependencies: vec![], files: vec![] }
+        Package {
+            key: key.into(),
+            provider: provider.into(),
+            name: "Big Head".into(),
+            author: String::new(),
+            description: String::new(),
+            version: version.into(),
+            updated: 0,
+            downloads: 0,
+            rating: 0,
+            icon: None,
+            url: String::new(),
+            nsfw: false,
+            dependencies: vec![],
+            files: vec![],
+        }
     }
 
     fn zip_of(dir: &Path, files: &[(&str, &str)]) -> PathBuf {

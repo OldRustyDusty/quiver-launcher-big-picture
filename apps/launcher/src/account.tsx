@@ -75,6 +75,8 @@ export type Account = {
    * browser that asked for it). False for older sites: accounts are created here.
    */
   emailLogin: boolean;
+  /** Checks whether the site offers email sign-in, lazily when the sign-in dialog opens. */
+  loadAuthProviders?: () => void;
   /** Resolves to an error message, or null when signed in. Signs in with an email or a username. */
   signIn: (username: string, password: string, create: boolean) => Promise<string | null>;
   /** Signs in with GitHub or Discord in the system browser; same result as signIn. */
@@ -292,8 +294,24 @@ function ConvexAccountState({
   const collections = useOptionalQuery<ServerCollection[]>(client, fns.collections, isAuthenticated);
   // New on the site: an older one has none.
   const correctionNotices = useOptionalQuery<OwnCorrection[]>(client, fns.correctionNotices, isAuthenticated);
-  // Both are new on the site; an older one has neither, and no email login.
-  const providers = useOptionalQuery<{ email?: boolean }>(client, fns.authProviders, true);
+  // Loaded once on demand (when signing in or checking a password account's email) rather than subscribing live on every signed-out launch.
+  const [providers, setProviders] = useState<{ email?: boolean } | undefined>();
+  const providersLoaded = useRef(false);
+  const loadAuthProviders = useMemo(
+    () => () => {
+      if (providersLoaded.current) return;
+      providersLoaded.current = true;
+      void (client.query(fns.authProviders, {}) as Promise<{ email?: boolean }>)
+        .then((p) => setProviders(p))
+        .catch(() => {
+          providersLoaded.current = false;
+        });
+    },
+    [client],
+  );
+  useEffect(() => {
+    if (isAuthenticated && me?.provider === "password") loadAuthProviders();
+  }, [isAuthenticated, me?.provider, loadAuthProviders]);
   const emailLogin = providers?.email === true;
   const myEmail = useOptionalQuery<string | null>(client, fns.myEmail, isAuthenticated && emailLogin && me?.provider === "password");
   const save = useMutation(fns.save);
@@ -325,6 +343,7 @@ function ConvexAccountState({
         }
       : null,
     emailLogin,
+    loadAuthProviders,
     items: me ? items : undefined,
     collections: me ? collections : undefined,
     saveCollections: (list) => saveCollections({ collections: list.map(toServer) }),

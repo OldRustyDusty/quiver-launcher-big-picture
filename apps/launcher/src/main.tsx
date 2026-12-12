@@ -1,3 +1,5 @@
+import { startCardTouch } from "./card-touch";
+import { startSliderSounds } from "./ui-sound";
 import "./polyfills";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -17,7 +19,7 @@ import "./app.css";
 import "./discussions.css";
 import { App } from "./App";
 import { LauncherProvider, startupFailed } from "./store";
-import { captureUncaught } from "./telemetry";
+import { captureUncaught, isBenignBrowserError } from "./telemetry";
 import { PadHints } from "./pad-hints";
 import { onBackButtonPress } from "@tauri-apps/api/app";
 import { goBack, startSpatialNavigation } from "./spatial";
@@ -28,7 +30,6 @@ import { native } from "./native";
 import { ErrorBoundary, errorText } from "./boundary";
 import { showTheme, systemTheme } from "./theme";
 import { startFpsProbe } from "./fps-probe";
-import { invoke } from "@tauri-apps/api/core";
 import { TvHost } from "./tv/TvHost";
 import { boxZoom, zoom } from "./zoom";
 
@@ -37,13 +38,15 @@ showTheme(systemTheme());
 // Every dropdown opens Quiver's own list (select-picker.ts), its keys before spatial navigation's.
 startSelectLists();
 startSpatialNavigation();
+startCardTouch();
+startSliderSounds();
 // Options' longer descriptions, on hover or focus (data-tip).
 startTooltips();
 startSegmented();
 startFpsProbe();
 // On CEF the window can't tell when it's in front (gamepad.rs), so controllers go by the page's focus.
-window.addEventListener("focus", () => void invoke("page_focus", { focused: true }).catch(() => {}));
-window.addEventListener("blur", () => void invoke("page_focus", { focused: false }).catch(() => {}));
+window.addEventListener("focus", () => void native.pageFocus(true).catch(() => {}));
+window.addEventListener("blur", () => void native.pageFocus(false).catch(() => {}));
 // Android's Back (its button or gesture, or a TV remote's) goes back in the launcher, as Escape does; its
 // own only knew the webview's history, which the launcher has none of, so it closed the launcher from any page. With
 // nothing left to go back from, it puts the launcher away as Home does, its downloads still going.
@@ -54,6 +57,7 @@ void native
   })
   .catch(() => {});
 window.addEventListener("error", (e) => {
+  if (isBenignBrowserError(e.message)) return;
   void native.logError(`ui: ${e.message} at ${e.filename}:${e.lineno}`).catch(() => {});
   captureUncaught(e.error ?? e.message);
 });

@@ -1,0 +1,29 @@
+{
+  "description": "Replay benchmark tasks for A/B evaluating AGENTS.md and .claude/skills/ changes in isolated git worktrees.",
+  "tasks": [
+    {
+      "id": "ipc-new-command",
+      "skill": "tauri-ipc-change",
+      "prompt": "Add a read-only Tauri command `ping_launcher` returning a string, expose it in native.ts, and add a stand-in mock.",
+      "verify": "pnpm verify:fast"
+    },
+    {
+      "id": "ui-perf-card-style",
+      "skill": "ui-performance",
+      "prompt": "Add a subtle hover outline on library cards during keyboard navigation without regressing restyle budgets.",
+      "verify": "pnpm --filter @quiver/launcher exec vitest run src/css-performance.test.ts"
+    },
+    {
+      "id": "shared-api-backwards-compat",
+      "skill": "cross-repo-shared-packages",
+      "prompt": "Add an optional metadata field to Entry in @quiverlauncher/api and add a boundary validation test.",
+      "verify": "pnpm verify:fast"
+    },
+    {
+      "id": "e2e-dialog-flow",
+      "skill": "e2e-web-testing",
+      "prompt": "Add a Playwright WebKit test verifying a settings toggle persists across page reloads.",
+      "verify": "pnpm build:web && QUIVER_E2E_DIST=1 pnpm e2e:web"
+    }
+  ]
+}

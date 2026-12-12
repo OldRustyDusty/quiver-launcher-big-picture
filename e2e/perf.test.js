@@ -13,16 +13,14 @@
  */
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 import { chromium } from "playwright";
 import { startMockApi } from "./mock-api.js";
+import { serveLauncher } from "./serve.js";
 import { standInForRust } from "./stand-in.js";
 
-const launcher = resolve(import.meta.dirname, "../apps/launcher");
 /** A library large enough that restyling all of it is far from restyling a card: about 14,000 elements. */
 const APPS = 300;
 /**
@@ -33,13 +31,11 @@ const APPS = 300;
  */
 const BUDGET = { step: 300, added: 1500, modeSwitch: 6000 };
 
-let vite, browser, api, page, emit;
+let server, browser, api, page, emit;
 const trace = join(mkdtempSync(join(tmpdir(), "quiver-perf-")), "trace.json");
 
 before(async () => {
-  const { createServer } = await import(pathToFileURL(createRequire(`${launcher}/`).resolve("vite")).href);
-  vite = await createServer({ root: launcher, configFile: `${launcher}/vite.config.ts`, logLevel: "error", server: { port: 0, strictPort: false } });
-  await vite.listen();
+  server = await serveLauncher();
   api = await startMockApi();
   api.addApps(APPS, (i) => ({ consoles: [["n64", "snes", "gba"][i % 3]] }));
   const library = [];
@@ -54,7 +50,7 @@ before(async () => {
   context.setDefaultNavigationTimeout(90000);
   page = await context.newPage();
   await page.addInitScript(standInForRust, { api: api.api, state: { library, installs, settings: {} }, config: { convex: api.convex, accountApi: api.account, githubApi: api.github, gitlabApi: api.gitlab } });
-  await page.goto(vite.resolvedUrls.local[0]);
+  await page.goto(server.url);
   await page.locator("article[data-slug]").first().waitFor({ timeout: 60000 });
   await page.waitForFunction((n) => document.querySelectorAll("article[data-slug]").length >= n, APPS, { timeout: 60000 });
   // Its pictures and first effects done with.
@@ -71,7 +67,7 @@ before(async () => {
 
 after(async () => {
   await browser?.close();
-  await vite?.close();
+  await server?.close();
   api?.close();
 });
 
