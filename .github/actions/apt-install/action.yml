@@ -15,7 +15,7 @@ runs:
     - id: key
       shell: bash
       env: { PACKAGES: "${{ inputs.packages }}" }
-      run: echo "prefix=apt-$ImageOS-$(printf %s "$PACKAGES" | sha256sum | cut -c1-16)-" >> "$GITHUB_OUTPUT"
+      run: echo "prefix=apt-$ImageOS-${{ runner.arch }}-$(printf %s "$PACKAGES" | sha256sum | cut -c1-16)-" >> "$GITHUB_OUTPUT"
     - uses: actions/cache/restore@v4
       with:
         path: ~/.cache/apt

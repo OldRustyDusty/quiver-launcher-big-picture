@@ -271,13 +271,13 @@ jobs:
         run: echo "rev=$(sed -n 's/^REV=//p' .github/cef-tools.sh)" >> "$GITHUB_OUTPUT"
       - id: cli
         uses: actions/cache/restore@v4
-        with: { path: ~/.cache/tauri-cef-cli, key: "tauri-cef-cli-${{ steps.cef.outputs.rev }}" }
+        with: { path: ~/.cache/tauri-cef-cli, key: "tauri-cef-cli-${{ runner.arch }}-${{ steps.cef.outputs.rev }}" }
       - id: tauri-tools
         uses: actions/cache@v4
-        with: { path: ~/.cache/tauri, key: "tauri-cef-tools-${{ steps.cef.outputs.rev }}" }
+        with: { path: ~/.cache/tauri, key: "tauri-cef-tools-${{ runner.arch }}-${{ steps.cef.outputs.rev }}" }
       - id: dist
         uses: actions/cache/restore@v4
-        with: { path: ~/.cache/cef, key: "cef-${{ hashFiles('apps/launcher/src-tauri/Cargo.cef.lock') }}" }
+        with: { path: ~/.cache/cef, key: "cef-${{ runner.arch }}-${{ hashFiles('apps/launcher/src-tauri/Cargo.cef.lock') }}" }
       # CEF builds link GTK3 (not WebKitGTK). Including patchelf, NSS, ALSA, libxkbcommon-x11 and lld here keeps
       # everything inside the cached apt layer so cef-tools.sh doesn't hit Ubuntu's mirror again.
       - name: System libraries

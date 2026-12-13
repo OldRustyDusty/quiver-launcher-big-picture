@@ -3974,6 +3974,7 @@ version = "4.3.0"
 dependencies = [
  "base64 0.22.1",
  "bzip2 0.6.1",
+ "bzip2-sys",
  "crc32fast",
  "dirs",
  "flate2",

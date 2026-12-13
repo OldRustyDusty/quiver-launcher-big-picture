@@ -165,10 +165,23 @@ jobs:
   # On the oldest supported Ubuntu, so it runs on older and newer distros alike.
   # Linux runs on Chromium (Tauri's CEF runtime, apps/launcher/CEF-SPIKE.md),
   # which draws the Steam Deck's shelves about three times as fast as
-  # WebKitGTK. The Flatpak is made here too, from the same program.
+  # WebKitGTK. The Flatpak is made here too, from the same program. Once for
+  # x86_64 and once, on GitHub's ARM runner, for aarch64 handhelds and boards.
+  # update.rs picks the file whose name holds its own architecture.
   appimage:
     needs: version
-    runs-on: ubuntu-22.04
+    strategy:
+      # One architecture failing leaves the other's build to finish.
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, appimage: amd64, flatpak: x86_64, asound: libasound2 }
+          # On 26.04: an aarch64 AppImage packed on 22.04 stops at start with GLib's "getauxval () failed"
+          # (pkgforge-dev/Anylinux-AppImages#1001), and the Mesa it bundles on 24.04 (25.2) has no Adreno 8xx, so
+          # Snapdragon 8 Elite handhelds fall back to llvmpipe. 26.04's Mesa (26.2) knows them. The AppImage brings its
+          # own glibc, so it still runs on older systems.
+          - { runner: ubuntu-26.04-arm, appimage: aarch64, flatpak: aarch64, asound: libasound2t64 }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     env:
       VERSION: ${{ needs.version.outputs.version }}
@@ -223,19 +236,19 @@ jobs:
         run: echo "rev=$(sed -n 's/^REV=//p' .github/cef-tools.sh)" >> "$GITHUB_OUTPUT"
       - id: cli
         uses: actions/cache/restore@v4
-        with: { path: ~/.cache/tauri-cef-cli, key: "tauri-cef-cli-${{ steps.cef.outputs.rev }}" }
+        with: { path: ~/.cache/tauri-cef-cli, key: "tauri-cef-cli-${{ runner.arch }}-${{ steps.cef.outputs.rev }}" }
       - id: tauri-tools
         uses: actions/cache@v4
-        with: { path: ~/.cache/tauri, key: "tauri-cef-tools-${{ steps.cef.outputs.rev }}" }
+        with: { path: ~/.cache/tauri, key: "tauri-cef-tools-${{ runner.arch }}-${{ steps.cef.outputs.rev }}" }
       - id: dist
         uses: actions/cache/restore@v4
-        with: { path: ~/.cache/cef, key: "cef-${{ hashFiles('apps/launcher/src-tauri/Cargo.cef.lock') }}" }
+        with: { path: ~/.cache/cef, key: "cef-${{ runner.arch }}-${{ hashFiles('apps/launcher/src-tauri/Cargo.cef.lock') }}" }
       # CEF builds link GTK3 (not WebKitGTK). Including patchelf, NSS, ALSA, libxkbcommon-x11 and lld here keeps
       # everything inside the cached apt layer so cef-tools.sh doesn't hit Ubuntu's mirror again.
       - name: System libraries
         timeout-minutes: 20
         uses: ./.github/actions/apt-install
-        with: { packages: libdbus-1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libudev-dev libfuse2 xvfb patchelf libnss3 libasound2 libxkbcommon-x11-0 lld }
+        with: { packages: "libdbus-1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libudev-dev libfuse2 xvfb patchelf libnss3 ${{ matrix.asound }} libxkbcommon-x11-0 lld" }
       - name: The CEF build's tools
         timeout-minutes: 25
         run: .github/cef-tools.sh
@@ -282,13 +295,13 @@ jobs:
       - name: AppImage
         run: |
           mkdir out
-          cp apps/launcher/src-tauri/target/release/bundle/appimage/*.AppImage "out/QuiverLauncher_${VERSION}_amd64.AppImage"
+          cp apps/launcher/src-tauri/target/release/bundle/appimage/*.AppImage "out/QuiverLauncher_${VERSION}_${{ matrix.appimage }}.AppImage"
       # Cache the Flathub GNOME Platform/SDK installation so release runs don't re-download ~1.5 GB every time.
       - id: flatpak-runtime
         uses: actions/cache/restore@v4
         with:
           path: ~/.local/share/flatpak
-          key: flatpak-runtime-${{ hashFiles('apps/launcher/flatpak/com.quiverlauncher.QuiverLauncher.yml') }}
+          key: flatpak-runtime-${{ runner.arch }}-${{ hashFiles('apps/launcher/flatpak/com.quiverlauncher.QuiverLauncher.yml') }}
       # The Flatpak packs the program and Chromium beside it, from the deb, on
       # the GNOME runtime (apps/launcher/flatpak). This Ubuntu's flatpak-builder
       # is too old for the runtime; Flatpak's PPA has a current one.
@@ -303,7 +316,7 @@ jobs:
           sed -i "s/@VERSION@/$VERSION/; s/@DATE@/$(date -u +%F)/" $dir/com.quiverlauncher.QuiverLauncher.metainfo.xml
           flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --repo=$RUNNER_TEMP/flatpak-repo --force-clean $RUNNER_TEMP/flatpak-build $dir/com.quiverlauncher.QuiverLauncher.yml
           # Its runtime comes from Flathub when it's installed.
-          flatpak build-bundle $RUNNER_TEMP/flatpak-repo "out/QuiverLauncher_${VERSION}_x86_64.flatpak" com.quiverlauncher.QuiverLauncher --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak build-bundle $RUNNER_TEMP/flatpak-repo "out/QuiverLauncher_${VERSION}_${{ matrix.flatpak }}.flatpak" com.quiverlauncher.QuiverLauncher --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
       # Save the cached GNOME runtime/SDK before installing our own app bundle into ~/.local/share/flatpak.
       - if: steps.flatpak-runtime.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -327,7 +340,7 @@ jobs:
         if: env.TAURI_SIGNING_PRIVATE_KEY == ''
         run: echo "::warning::TAURI_SIGNING_PRIVATE_KEY isn't set, so the AppImage and Flatpak aren't signed and can't update anyone."
       - uses: actions/upload-artifact@v4
-        with: { name: linux, path: out/* }
+        with: { name: "linux-${{ matrix.flatpak }}", path: out/* }
 
   # macOS: one universal DMG for Apple silicon and Intel, and the same app as
   # an .app.tar.gz, which update.rs swaps in when the launcher updates itself.
