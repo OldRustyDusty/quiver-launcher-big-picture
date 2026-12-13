@@ -40,11 +40,12 @@ export function topBarOrder(saved: string[] | undefined): TopBarItem[] {
 }
 
 /**
- * The buttons and dividers the player hid. Until they choose: Change layout, TV mode, Announcements and Community,
- * all in the top bar's right-click menu instead (they can be shown again in Settings → Top Bar). Account and Settings
+ * The buttons and dividers the player hid. Until they choose: Change layout, Announcements and Community, all in the
+ * top bar's right-click menu instead (they can be shown again in Settings → Top Bar). TV mode stays: it's the way into
+ * TV mode's own screens (tv/), which a player who never opened Settings must be able to find. Account and Settings
  * always stay visible in the header.
  */
-const DEFAULT_HIDDEN = ["layout", "grid", "tv", "announcements", "community"];
+const DEFAULT_HIDDEN = ["layout", "grid", "announcements", "community"];
 export const topBarHidden = (saved: string[] | undefined, _os: string): string[] => saved ?? DEFAULT_HIDDEN;
 /** What to save as the hidden buttons: none hidden is kept as an empty list, so the default ones stay shown. */
 const savedHidden = (list: string[], _os: string) => list;

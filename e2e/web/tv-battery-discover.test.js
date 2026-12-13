@@ -855,7 +855,7 @@ test("Get (A) from Discover adds the game and downloads it, staying put; it's ti
     await s.until(async () => (await tileNames(s)).length === 2);
     const before = await tileNames(s);
     await tileTo(s, "Tampered Port");
-    assert.match(await hints(s), /Get/);
+    await s.until(async () => /Get/.test(await hints(s)));
     await press(s, "South");
     await s.until(async () => (await downloading(s)).includes("entry_tampered-port"));
     await s.until(async () => (await inLibrary(s)).includes("entry_tampered-port"));
