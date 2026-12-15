@@ -12,6 +12,7 @@
 @import "@quiverlauncher/ui/catalog.css" layer(legacy);
 @import "./app.css" layer(legacy);
 @import "tailwindcss/utilities.css" layer(utilities);
+@source "../../../packages/ui/src";
 @import "@quiverlauncher/ui/theme.css";
 
 /* Inline icons inside text runs and legacy buttons stay inline (matching legacy non-preflight behavior). */

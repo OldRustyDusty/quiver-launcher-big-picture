@@ -86,7 +86,7 @@ export function MediaGallery({
           const name = video.title || i18n._(UNTITLED_VIDEO[video.kind]);
           return (
             <figure
-              className={`media-card panel m-0 overflow-hidden rounded-xl border border-line bg-panel ${heroFirst && pos === 0 ? "md:col-span-2" : ""}`}
+              className={`media-card panel m-0 overflow-hidden rounded-xl border border-line bg-panel p-0 ${heroFirst && pos === 0 ? "md:col-span-2" : ""}`}
               key={index}
             >
               <div className="media-frame relative aspect-video bg-black">
