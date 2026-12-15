@@ -40,6 +40,7 @@ import { WaysToPlay, prefetchWaysToPlay } from "./ways-to-play";
 import { DiscoverRowOptions } from "./discover-rows-ui";
 import { Discover, MoreLikeThis, launcherHero, prefetchBrowse, prefetchMoreLikeThis, type SeeAll } from "./discover";
 import { prefetchApp, prefetchGame, prefetchReviews } from "./app-memory";
+import { FOCUS_REST, POINTER_REST, aheadOn } from "./ahead";
 import { KeptScreen } from "./kept-screen";
 import { keepGames, keepGrid, keptEntry, keptGames, keptGrid } from "./browse-memory";
 import { ErrorBoundary } from "./boundary";
@@ -1758,7 +1759,7 @@ function AppPage({
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   if (tab === "releases" && historyFor !== entry.slug) setHistoryFor(entry.slug);
   const wantHistory = () => setHistoryFor(entry.slug);
-  // A tab's first answers asked for as the pointer or the focus comes to it, so it opens whole.
+  // A tab's first answers asked for once the pointer or the focus rests on it, so it opens whole.
   const discussionsAhead = useDiscussionsAhead();
   if (tab === "feedback" && releasesFor !== entry.slug) setReleasesFor(entry.slug);
   const tabAhead: Partial<Record<string, () => void>> = site
@@ -1780,8 +1781,9 @@ function AppPage({
     if (!user) onSignIn();
   };
   const said = entry.recommended + entry.reportIssues + entry.reportBroken;
-  // Live once the page is open; until that comes, the count the app's details carry, so the tab has it as it opens.
-  const threads = useDiscussionCount(entry.id, site) ?? detail?.discussionCount;
+  // The count the app's details carry; live only while its Discussions tab is open, where a new one shows at once.
+  // Each page opened used to watch it live, and the site answered again for every page left open.
+  const threads = useDiscussionCount(entry.id, site && tab === "discussions") ?? detail?.discussionCount;
   const checking = checkingOf(detail, entry);
   // Only when the app has videos, as on the website.
   const media = detail?.media ?? [];
@@ -2267,7 +2269,7 @@ function AppPage({
                 aria-selected={tab === key}
                 // The tab it's on, chosen again, goes back to its list from a discussion open in it.
                 onClick={() => (key === "discussions" && tab === key ? thread.close() : setTab(key))}
-                {...(tabAhead[key] ? { onPointerEnter: tabAhead[key], onFocus: tabAhead[key] } : {})}
+                {...(tabAhead[key] ? aheadOn(`tab:${entry.id}:${key}`, tabAhead[key]) : {})}
               >
                 <Icon className="tab-icon" size={19} aria-hidden="true" />
                 {label}
@@ -2334,15 +2336,6 @@ function AppPage({
 
 /** How wide an app's page is (not the window: in the library it shares it) before its tabs have a column beside them. */
 const RAIL_FROM = 1180;
-
-/** How long the pointer rests on a card before its page is asked for ahead. */
-const POINTER_REST = 150;
-/**
- * How long the focus does. A held direction steps every 120 ms after the first 300 (spatial.ts), and presses in a row
- * come about as fast, so at this only the card a controller or the keys stop on is asked for: each one passed used to
- * be, and asking is what the site pays for.
- */
-const FOCUS_REST = 350;
 
 /**
  * The column beside a wide page's tabs. It stays in view as the README scrolls by, when it fits the window
