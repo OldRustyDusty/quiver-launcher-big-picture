@@ -405,7 +405,7 @@ msgstr "{count, plural, other {# 个应用}}，{installed, plural, other {# 个�
 msgid "{count, plural, one {# backup} other {# backups}}"
 msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "{count, plural, one {# beta release} other {# beta releases}}"
 msgstr ""
 
@@ -417,7 +417,7 @@ msgstr "{count, plural, other {# 个副本}}"
 msgid "{count, plural, one {# discussion with new comments} other {# discussions with new comments}}"
 msgstr "{count, plural, other {# 个讨论有新评论}}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "{count, plural, one {# nightly build} other {# nightly builds}}"
 msgstr ""
 
@@ -642,10 +642,6 @@ msgstr "{kb} KB"
 msgid "{kept, plural, one {Include # app from your other apps folders} other {Include # apps from your other apps folders}}"
 msgstr "{kept, plural, one {从你的其他应用文件夹中包括 # 个应用} other {从你的其他应用文件夹中包括 # 个应用}}"
 
-#: ../../apps/launcher/src/media.tsx
-msgid "{kindName} video"
-msgstr "{kindName} 视频"
-
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{left, plural, one {# app can't come over, as Quiver Launcher 3 doesn't know where it comes from} other {# apps can't come over, as Quiver Launcher 3 doesn't know where they come from}}"
 msgstr "{left, plural, other {# 个应用无法迁移，因为 Quiver Launcher 3 不知道它们的来源}}"
@@ -741,7 +737,7 @@ msgstr ""
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr "{more, plural, one {还有 # 个} other {还有 # 个}}"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "{myOsLabel} only"
 msgstr ""
 
@@ -964,7 +960,7 @@ msgid "{put, plural, one {The saves of # app were copied in. New backups follow 
 msgstr ""
 
 #. The memory of the computer a player tried an app on
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "{ram} GB RAM"
 msgstr "{ram} GB 内存"
 
@@ -1596,7 +1592,7 @@ msgstr "添加不会移动任何内容：已安装的应用留在 Quiver Launche
 msgid "Adding to Steam: {done} of {total}…"
 msgstr "正在添加到 Steam：{done}/{total}…"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Additional feedback filters"
 msgstr ""
 
@@ -1621,7 +1617,7 @@ msgstr "AI 标签"
 msgid "AI use"
 msgstr "AI 使用情况"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 #: ../ui/src/index.tsx
 msgid "AI-assisted"
 msgstr "AI 辅助"
@@ -1632,13 +1628,13 @@ msgstr "AI 辅助"
 #. Shows mods from every site
 #. Shows videos of every kind
 #. The library's platform menu while it shows every platform's apps
-#: ../../apps/launcher/src/detail.tsx
-#: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/library.tsx
-#: ../../apps/launcher/src/media.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/view.ts
+#: ../ui/src/feedback.tsx
+#: ../ui/src/media.tsx
+#: ../ui/src/releases.tsx
 msgid "All"
 msgstr "全部"
 
@@ -2176,23 +2172,23 @@ msgstr ""
 msgid "Based on"
 msgstr "依据"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on a moderator, checked {date}"
 msgstr "依据版主意见，检查于 {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on repository signals, checked {date}"
 msgstr "依据代码仓库信号，检查于 {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on the developer's answer, checked {date}"
 msgstr "依据开发者答复，检查于 {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on the project's README, checked {date}"
 msgstr "依据项目 README，检查于 {date}"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Be the first to say how it runs"
 msgstr ""
 
@@ -2247,7 +2243,7 @@ msgstr "除了此设备，Quiver 还可以把你的应用的存档备份保存�
 msgid "Best first, by player feedback"
 msgstr "按玩家反馈从优到劣排序"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Beta"
 msgstr ""
 
@@ -3709,24 +3705,32 @@ msgstr ""
 
 #. Tag after the name of an app's developer
 #. Tag on a reply from the app's verified developer
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/discussions.tsx
 msgid "Developer"
 msgstr "开发者"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Developer replied"
 msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "Developer says: {says}"
-msgstr "开发者表示：{says}"
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: Mostly AI-generated"
+msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: No AI used"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: Some AI assistance"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
 msgid "Developer states no AI"
 msgstr "开发者声明未使用 AI"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Developer wasn't sure"
 msgstr "开发者不确定"
 
@@ -3819,6 +3823,7 @@ msgid "Divider"
 msgstr ""
 
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Doesn't run"
 msgstr "无法运行"
@@ -4126,7 +4131,7 @@ msgstr "所有标签都已隐藏。"
 msgid "Everything is up to date."
 msgstr "所有内容均为最新版本。"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Evidence"
 msgstr "证据"
 
@@ -4201,11 +4206,11 @@ msgstr ""
 msgid "Filter"
 msgstr "筛选"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Filter feedback by result"
 msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Filter releases"
 msgstr ""
 
@@ -4464,9 +4469,13 @@ msgid "Game's own"
 msgstr ""
 
 #. A kind of video
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Gameplay"
 msgstr "游戏体验"
+
+#: ../ui/src/media.tsx
+msgid "Gameplay video"
+msgstr ""
 
 #: ../../apps/launcher/src/game.tsx
 msgid "Games"
@@ -4478,9 +4487,9 @@ msgstr ""
 
 #. Community board category for anything about ports and games
 #. Library look window: title over the buttons for the library's layout, banners, search, playlists and background
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../ui/src/discussions.tsx
 msgid "General"
 msgstr "常规"
 
@@ -4652,7 +4661,7 @@ msgstr ""
 msgid "Group options"
 msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Group pre-releases"
 msgstr ""
 
@@ -4879,7 +4888,7 @@ msgid "How it runs"
 msgstr ""
 
 #. Heading beside an app's README: what players said of how it runs
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "HOW IT RUNS"
 msgstr ""
 
@@ -5965,7 +5974,7 @@ msgid "Lock"
 msgstr "锁定"
 
 #. A discussion that takes no new comments
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Locked"
 msgstr "已锁定"
 
@@ -6057,6 +6066,7 @@ msgstr "仅正式版本"
 #. Answer to “How did it run?”: it runs poorly, with major issues
 #. Verdict on an app: most players said it runs poorly, with major issues
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Major issues"
 msgstr "严重问题"
@@ -6141,7 +6151,7 @@ msgstr "最大化"
 
 #. Tab of an app's page, with its videos
 #: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Media"
 msgstr "媒体"
 
@@ -6177,6 +6187,7 @@ msgstr "最小化"
 #. Answer to “How did it run?”: it runs well, with minor issues
 #. Verdict on an app: most players said it runs well, with minor issues
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Minor issues"
 msgstr "小问题"
@@ -6272,7 +6283,7 @@ msgstr "最相关"
 msgid "Mostly AI"
 msgstr "主要使用 AI"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 #: ../ui/src/index.tsx
 msgid "Mostly AI-generated"
 msgstr "主要由 AI 生成"
@@ -6455,7 +6466,7 @@ msgstr ""
 msgid "Music file"
 msgstr ""
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "My version"
 msgstr ""
 
@@ -6599,7 +6610,7 @@ msgid "New badge"
 msgstr "新内容徽标"
 
 #. A followed discussion has comments the viewer hasn't seen
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "New comments"
 msgstr "新评论"
 
@@ -6653,7 +6664,7 @@ msgstr "新建播放列表…"
 msgid "New release: {version}"
 msgstr "新版本：{version}"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Newest first"
 msgstr ""
 
@@ -6696,7 +6707,7 @@ msgstr "下一个字母或页面"
 msgid "Next tab"
 msgstr "下一个标签页"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Nightly"
 msgstr ""
 
@@ -6704,13 +6715,9 @@ msgstr ""
 msgid "No {build} build"
 msgstr "没有 {build} 构建版本"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "No AI use found"
 msgstr "未发现 AI 使用情况"
-
-#: ../../apps/launcher/src/detail.tsx
-msgid "No AI used"
-msgstr "未使用 AI"
 
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
@@ -6951,7 +6958,7 @@ msgstr "不适用于 {os}"
 msgid "Not checked by Quiver"
 msgstr "未经 Quiver 检查"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Not checked yet"
 msgstr "尚未检查"
 
@@ -7065,7 +7072,7 @@ msgid "Not set"
 msgstr ""
 
 #. On PC specs only the app's developer and the player who shared them can see
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Not shown to other players"
 msgstr "其他玩家不可见"
 
@@ -7190,7 +7197,7 @@ msgstr "提供它们"
 msgid "OK"
 msgstr "确定"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Oldest first"
 msgstr ""
 
@@ -7372,7 +7379,7 @@ msgstr ""
 #. A kind of video
 #. Library section for apps with no console, maker, game or developer
 #: ../../apps/launcher/src/group.ts
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Other"
 msgstr "其他"
 
@@ -7396,6 +7403,10 @@ msgstr "其他代码仓库令牌"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Other versions"
 msgstr "其他版本"
+
+#: ../ui/src/media.tsx
+msgid "Other video"
+msgstr ""
 
 #: ../../apps/launcher/src/own.tsx
 msgid "Other ways to add"
@@ -7443,7 +7454,7 @@ msgid "Paste the playlist's link, like quiverlauncher.com/lists/…"
 msgstr "粘贴播放列表链接，例如 quiverlauncher.com/lists/…"
 
 #. Before the computer a player tried an app on
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "PC specs:"
 msgstr "电脑配置："
 
@@ -7494,7 +7505,7 @@ msgid "Pin version"
 msgstr ""
 
 #. A discussion kept at the top of the list
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Pinned"
 msgstr "已置顶"
 
@@ -7578,7 +7589,7 @@ msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-tile.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Play {name}"
 msgstr "游玩 {name}"
 
@@ -7737,7 +7748,7 @@ msgstr "多个系统的移植"
 msgid "Ports go in Ports{slash}{example}, or Ports{slash}Multi-system for several. Others get their own folders."
 msgstr "移植版放在 Ports{slash}{example}，多个系统的放在 Ports{slash}Multi-system。其他的各有自己的文件夹。"
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Ports, games, mods and anything else."
 msgstr "移植版、游戏、模组及其他一切。"
 
@@ -8119,11 +8130,11 @@ msgid "Quiver speaks ten languages. Choose yours below."
 msgstr "Quiver 支持十种语言。请在下方选择你的语言。"
 
 #. Tag after the name of someone who runs Quiver
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Quiver staff"
 msgstr "Quiver 工作人员"
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Quiver staff hid this, so others can't see it."
 msgstr "Quiver 工作人员隐藏了此内容，其他人看不到。"
 
@@ -8546,9 +8557,9 @@ msgstr "代码仓库"
 #. Puts a system's folder back where grouping by system puts it
 #. Puts the launch options back as Quiver chose them
 #: ../../apps/launcher/src/console-folders.tsx
-#: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/launch-options.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../ui/src/feedback.tsx
 msgid "Reset"
 msgstr "重置"
 
@@ -8679,9 +8690,13 @@ msgstr "返回目录"
 #. A kind of video
 #. Button: list the apps that have a Linux version now, to switch them
 #: ../../apps/launcher/src/linux-build-ui.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Review"
 msgstr "查看"
+
+#: ../ui/src/media.tsx
+msgid "Review video"
+msgstr ""
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Reviews"
@@ -8743,11 +8758,12 @@ msgid "Run with"
 msgstr "使用以下方式运行"
 
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Runs great"
 msgstr "运行完美"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Runs poorly, major issues"
 msgstr "运行较差，有严重问题"
 
@@ -8756,7 +8772,7 @@ msgstr "运行较差，有严重问题"
 msgid "Runs well"
 msgstr "运行良好"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Runs well, minor issues"
 msgstr "运行良好，有小问题"
 
@@ -9018,7 +9034,7 @@ msgstr "在目录中查看 {name}"
 msgid "See all"
 msgstr "查看全部"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "See all player feedback"
 msgstr ""
 
@@ -9540,7 +9556,7 @@ msgstr "显示这些"
 msgid "Show updates"
 msgstr ""
 
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Show videos"
 msgstr "显示视频"
 
@@ -9718,10 +9734,6 @@ msgstr "以便你忘记密码时可以重置"
 msgid "Soft low whoom"
 msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "Some AI assistance"
-msgstr "部分使用 AI"
-
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Some apps have their own launcher window for settings, controllers and mods."
 msgstr ""
@@ -9758,7 +9770,7 @@ msgstr ""
 msgid "Sort"
 msgstr "排序"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Sort feedback"
 msgstr ""
 
@@ -9811,7 +9823,7 @@ msgstr ""
 msgid "Square, about 512×512. The app's page, the Icon view and its shortcuts."
 msgstr "方形，约 512×512。应用页面、图标视图及其快捷方式。"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Stable"
 msgstr ""
 
@@ -10012,6 +10024,22 @@ msgstr "提交版本文件平台的更正"
 #: ../../apps/launcher/src/App.tsx
 msgid "Submit an app"
 msgstr "提交应用"
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: AI tools appear as contributors"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project mentions some AI assistance"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project says it's mostly AI-generated"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project says no AI was used"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Suggest an app for the catalog, on quiverlauncher.com"
@@ -10786,7 +10814,7 @@ msgstr "这个文件在应用文件夹之外，所以 Quiver 永远不会移动�
 msgid "This folder is too big to back up, so it likely holds more than saves, such as the game's own files."
 msgstr ""
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "This is waiting for Quiver staff to review it before others can see it."
 msgstr "此内容正在等待 Quiver 工作人员审核，审核后其他人才能看到。"
 
@@ -10947,9 +10975,13 @@ msgid "Top: the banners over the search. Middle: under the search, over the libr
 msgstr ""
 
 #. A kind of video
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Trailer"
 msgstr "预告片"
+
+#: ../ui/src/media.tsx
+msgid "Trailer video"
+msgstr ""
 
 #. Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Language
 #: ../../apps/launcher/src/settings-page.tsx
@@ -11494,7 +11526,7 @@ msgstr ""
 msgid "Verified by Quiver"
 msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Verified only"
 msgstr ""
 
@@ -11967,7 +11999,7 @@ msgstr "Windows 应用"
 msgid "Wine prefix"
 msgstr "Wine 前缀"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "With note"
 msgstr ""
 
@@ -12005,8 +12037,8 @@ msgstr ""
 
 #. Tag by the player's own name on their feedback
 #. Tag on the viewer's own post
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/discussions.tsx
 msgid "You"
 msgstr "你"
 

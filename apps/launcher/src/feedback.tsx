@@ -4,13 +4,22 @@
  * signing in comes first).
  */
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, BadgeCheck, ChevronDown, CircleCheck, CircleX, Cpu, MessageSquare, MessageSquarePlus, Monitor, PackageCheck, Pencil, TriangleAlert } from "lucide-react";
+import { BadgeCheck, ChevronDown, CircleCheck, MessageSquare, MessageSquarePlus, Pencil, TriangleAlert } from "lucide-react";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@quiverlauncher/i18n";
 import { tierOf, type Entry, type Feedback, type FeedbackSpecs, type FeedbackTier, type Page, type Release } from "@quiverlauncher/api";
-import { OS_ICONS, OS_NAMES, Score, fullDate } from "@quiverlauncher/ui";
+import { OS_NAMES, Score, fullDate } from "@quiverlauncher/ui";
+import {
+  FeedbackFilterBar,
+  HowItRunsCard,
+  REVIEW_RESULTS as RESULTS,
+  REVIEW_TIERS as TIERS,
+  ResultBadge,
+  ReviewAvatar,
+  SpecsLine,
+} from "@quiverlauncher/ui/feedback";
 import { useLauncher } from "./store";
 import { useAccount } from "./account";
 import { NOTE_LIMIT, NOT_SURE, clearDraft, missing, readDraft, saveDraft } from "./reviewDraft";
@@ -19,28 +28,10 @@ import { pcSpecs } from "./specs";
 import { FIRST_REVIEWS, answer, appKey, keptAnswer } from "./app-memory";
 import { bare, versionLabel } from "./versions";
 
+export { ResultBadge, SpecsLine };
 export type Result = FeedbackTier;
 /** What the player asked to do: give feedback with this answer, or edit what they gave. */
 export type Intent = Result | "edit";
-
-// The labels put in the language when shown, not here, where the module loads before any is picked.
-const RESULTS: Record<Result, { label: MessageDescriptor; tone: string; Icon: typeof CircleCheck }> = {
-  runs: { label: msg`Runs great`, tone: "positive", Icon: CircleCheck },
-  minor: { label: msg`Runs well, minor issues`, tone: "minor", Icon: CircleCheck },
-  major: { label: msg`Runs poorly, major issues`, tone: "caution", Icon: TriangleAlert },
-  broken: { label: msg`Doesn't run`, tone: "negative", Icon: CircleX },
-};
-/** The answers, best first. */
-const TIERS: readonly Result[] = ["runs", "minor", "major", "broken"];
-
-export function ResultBadge({ result }: { result: Result }) {
-  const { label, tone, Icon } = RESULTS[result];
-  return (
-    <span className={`result-badge ${tone}`}>
-      <Icon size={15} /> {i18n._(label)}
-    </span>
-  );
-}
 
 /** Why others can't see the player's own feedback, if they can't. */
 const ownStatus = (own: Feedback) =>
@@ -52,38 +43,6 @@ const ownStatus = (own: Feedback) =>
 
 /** The release a player tried, among the facts under their name. */
 const testedOn = (version: string) => t({ message: `tested on ${version}`, comment: "Under a player's name on their feedback, after the date and platform" });
-
-/**
- * The computer a piece of feedback was tried on, in one line: system, processor, graphics card, memory. Specs its
- * author kept from other players (only they, the developer and Quiver staff get them) say so.
- */
-export function SpecsLine({ specs, specsPublic }: { specs?: FeedbackSpecs; specsPublic?: boolean }) {
-  if (!specs) return null;
-  const ram = specs.ramGb === undefined ? undefined : i18n.number(specs.ramGb);
-  const parts = [
-    specs.osVersion,
-    specs.cpu,
-    specs.gpu,
-    ram !== undefined && t({ message: `${ram} GB RAM`, comment: "The memory of the computer a player tried an app on" }),
-  ].filter(Boolean);
-  if (!parts.length) return null;
-  return (
-    <p className="review-specs">
-      <Cpu size={13} aria-hidden />
-      <span>
-        <span className="sr-only">
-          <Trans comment="Before the computer a player tried an app on">PC specs:</Trans>
-        </span>
-        {parts.join(" · ")}
-        {specsPublic === false && (
-          <span className="chip">
-            <Trans comment="On PC specs only the app's developer and the player who shared them can see">Not shown to other players</Trans>
-          </span>
-        )}
-      </span>
-    </p>
-  );
-}
 
 /**
  * The player's own feedback on an app, one for each platform they said how it ran on, newest first (`mine`), and the
@@ -166,69 +125,18 @@ export function ReportPrompt({ entry, count, own, onShare }: { entry: Entry; cou
 }
 
 /**
- * Beside a wide page's tabs: what players said of how it runs, the four answers as one bar, and the way to all they
- * said (the Player feedback tab), or to be the first to say. On that tab (no `onOpen`), just what they said.
- */
-const DOT_CLASS: Record<Result, string> = {
-  runs: "bg-green",
-  minor: "bg-minor",
-  major: "bg-caution",
-  broken: "bg-danger",
-};
-
-const SHORT_RESULTS: Record<Result, MessageDescriptor> = {
-  runs: msg`Runs great`,
-  minor: msg`Minor issues`,
-  major: msg`Major issues`,
-  broken: msg`Doesn't run`,
-};
-
-/**
  * Beside an app's tabs, as on the website: what players said of how it runs,
  * drawn as a bar with clickable tier chips that jump straight to filtered feedback.
  */
 export function HowItRuns({ entry, onOpen }: { entry: Entry; onOpen?: (tier?: Result) => void }) {
-  // `reportIssues` counts minor and major issues; older sites don't tell them apart, so theirs read as major.
-  const issues = entry.reportIssues ?? 0;
-  const minor = entry.reportMinor ?? 0;
-  const said: Record<Result, number> = { runs: entry.recommended ?? 0, minor, major: issues - minor, broken: entry.reportBroken ?? 0 };
-  const total = said.runs + issues + said.broken;
-  const activeTiers = TIERS.filter((tier) => said[tier] > 0);
   return (
-    <section className="panel content-panel how-it-runs rounded-xl border border-line bg-panel p-4" aria-labelledby="how-it-runs-title">
-      <h2 id="how-it-runs-title" className="eyebrow m-0 mb-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted">
-        <Trans comment="Heading beside an app's README: what players said of how it runs">HOW IT RUNS</Trans>
-      </h2>
-      <Score runs={said.runs} issues={issues} minor={minor} broken={said.broken} />
-      {total > 0 && (
-        <div className="runs-bar mt-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-          {activeTiers.map((result) => (
-            <span key={result} className={`runs-${RESULTS[result].tone}`} style={{ flexGrow: said[result] }} />
-          ))}
-        </div>
-      )}
-      {onOpen && activeTiers.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {activeTiers.map((tier) => (
-            <button
-              key={tier}
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-field/70 px-2.5 py-1 text-[11px] font-medium text-text-2 transition-colors hover:border-line-strong hover:bg-field-hover hover:text-strong"
-              onClick={() => onOpen(tier)}
-            >
-              <span className={`h-2 w-2 rounded-full ${DOT_CLASS[tier]}`} aria-hidden="true" />
-              <span>{i18n._(SHORT_RESULTS[tier])}</span>
-              <span className="tabular-nums text-muted">{said[tier]}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {onOpen && (
-        <button type="button" className="text-button mt-2.5 block pb-0 text-[13px]" onClick={() => onOpen()}>
-          {total ? <Trans>See all player feedback</Trans> : <Trans>Be the first to say how it runs</Trans>}
-        </button>
-      )}
-    </section>
+    <HowItRunsCard
+      runs={entry.recommended ?? 0}
+      issues={entry.reportIssues ?? 0}
+      minor={entry.reportMinor ?? 0}
+      broken={entry.reportBroken ?? 0}
+      onOpen={onOpen}
+    />
   );
 }
 
@@ -385,8 +293,6 @@ export function FeedbackTab({
   const hasAnyFilter = tierFilter !== "all" || hasAnyExtraFilter;
   const showSmartFilters = Boolean((list && list.length >= 2) || hasAnyExtraFilter);
   const hasReplies = Boolean(list?.some((r) => r.replies?.length));
-  const MyOsIcon = OS_ICONS[config.os] ?? Monitor;
-  const myOsLabel = OS_NAMES[config.os];
   const resetFilters = () => {
     setTierFilter("all");
     setMyOsOnly(false);
@@ -438,114 +344,28 @@ export function FeedbackTab({
           </button>
         </div>
       )}
-      {totalReports > 0 && (
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Filter feedback by result`}>
-              <button
-                type="button"
-                aria-pressed={tierFilter === "all"}
-                onClick={() => setTierFilter("all")}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  tierFilter === "all"
-                    ? "border-accent bg-accent-soft text-strong"
-                    : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-                }`}
-              >
-                <Trans>All</Trans>
-                <span className="tabular-nums text-muted">{totalReports}</span>
-              </button>
-              {TIERS.filter((tier) => counts[tier] > 0).map((tier) => (
-                <button
-                  key={tier}
-                  type="button"
-                  aria-pressed={tierFilter === tier}
-                  onClick={() => setTierFilter((cur) => (cur === tier ? "all" : tier))}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    tierFilter === tier
-                      ? "border-accent bg-accent-soft text-strong"
-                      : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-                  }`}
-                >
-                  <span className={`h-2 w-2 rounded-full ${DOT_CLASS[tier]}`} aria-hidden="true" />
-                  <span>{i18n._(SHORT_RESULTS[tier])}</span>
-                  <span className="tabular-nums text-muted">{counts[tier]}</span>
-                </button>
-              ))}
-            </div>
-            {showSmartFilters && (
-              <span className="quiet-select inline-flex items-center">
-                {sortOrder === "newest" ? <ArrowDownWideNarrow size={14} className="quiet-select-icon" aria-hidden="true" /> : <ArrowUpNarrowWide size={14} className="quiet-select-icon" aria-hidden="true" />}
-                <select aria-label={t`Sort feedback`} value={sortOrder} onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}>
-                  <option value="newest">{t`Newest first`}</option>
-                  <option value="oldest">{t`Oldest first`}</option>
-                </select>
-                <ChevronDown size={13} aria-hidden="true" />
-              </span>
-            )}
-          </div>
-          {showSmartFilters && (
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Additional feedback filters`}>
-              {myOsLabel && (
-                <button
-                  type="button"
-                  aria-pressed={myOsOnly}
-                  onClick={() => setMyOsOnly((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                    myOsOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
-                  }`}
-                >
-                  <MyOsIcon size={12} aria-hidden="true" />
-                  <span>{t`${myOsLabel} only`}</span>
-                </button>
-              )}
-              {installedVersion && (
-                <button
-                  type="button"
-                  aria-pressed={myVersionOnly}
-                  onClick={() => setMyVersionOnly((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                    myVersionOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
-                  }`}
-                >
-                  <PackageCheck size={12} aria-hidden="true" />
-                  <span>{t`My version`}</span>
-                  <span className="tabular-nums text-muted">{versionLabel(installedVersion)}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                aria-pressed={writtenOnly}
-                onClick={() => setWrittenOnly((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                  writtenOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
-                }`}
-              >
-                <MessageSquare size={12} aria-hidden="true" />
-                <Trans>With note</Trans>
-              </button>
-              {hasReplies && (
-                <button
-                  type="button"
-                  aria-pressed={repliedOnly}
-                  onClick={() => setRepliedOnly((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
-                    repliedOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
-                  }`}
-                >
-                  <BadgeCheck size={12} aria-hidden="true" />
-                  <Trans>Developer replied</Trans>
-                </button>
-              )}
-              {hasAnyFilter && (
-                <button type="button" className="text-button px-1.5 py-1 text-xs" onClick={resetFilters}>
-                  <Trans>Reset</Trans>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      <FeedbackFilterBar
+        counts={counts}
+        total={totalReports}
+        tierFilter={tierFilter}
+        onTierChange={setTierFilter}
+        showSmartFilters={showSmartFilters}
+        sortOrder={sortOrder}
+        onSortChange={setSortOrder}
+        myOs={config.os}
+        myOsOnly={myOsOnly}
+        onMyOsToggle={() => setMyOsOnly((v) => !v)}
+        myVersionLabel={installedVersion ? versionLabel(installedVersion) : undefined}
+        myVersionOnly={myVersionOnly}
+        onMyVersionToggle={installedVersion ? () => setMyVersionOnly((v) => !v) : undefined}
+        writtenOnly={writtenOnly}
+        onWrittenToggle={() => setWrittenOnly((v) => !v)}
+        hasReplies={hasReplies}
+        repliedOnly={repliedOnly}
+        onRepliedToggle={() => setRepliedOnly((v) => !v)}
+        hasAnyFilter={hasAnyFilter}
+        onReset={resetFilters}
+      />
       {list === undefined ? (
         <div className="more" role="status" aria-label={t`Loading player notes`}>
           <span className="spinner" />
@@ -587,23 +407,12 @@ export function FeedbackTab({
     </section>
   );
   function card(review: Feedback) {
-    const AVATAR_TONES = [
-      "bg-sky-500/15 text-sky-400 border-sky-500/25",
-      "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
-      "bg-violet-500/15 text-violet-400 border-violet-500/25",
-      "bg-amber-500/15 text-amber-400 border-amber-500/25",
-      "bg-rose-500/15 text-rose-400 border-rose-500/25",
-      "bg-cyan-500/15 text-cyan-400 border-cyan-500/25",
-    ];
-    let hash = 0;
-    for (let i = 0; i < review.author.length; i++) hash = (hash * 31 + review.author.charCodeAt(i)) | 0;
-    const tone = AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
     return (
           // A stop of its own, for a controller's d-pad (and Tab) to read down the list, which has no buttons.
           <article key={review.id} className="review panel" tabIndex={0}>
             <div className="review-header">
               <div className="review-author">
-                <span className={`avatar border ${tone}`}>{review.author.slice(0, 1).toUpperCase()}</span>
+                <ReviewAvatar name={review.author} />
                 <div>
                   <strong>
                     {review.author}

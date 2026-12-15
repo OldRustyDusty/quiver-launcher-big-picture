@@ -5,13 +5,15 @@
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, BadgeCheck, Ban, Check, ChevronDown, ChevronRight, CircleCheck, CircleX, Copy, Download, ExternalLink, FlaskConical, GitBranch, Github, Gitlab, History, Layers, Monitor, Moon, Package, Pin, ShieldAlert, ShieldCheck, ShieldX, Tag, ThumbsUp, TriangleAlert, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Ban, Check, ChevronDown, CircleCheck, CircleX, Copy, Download, ExternalLink, GitBranch, Github, Gitlab, History, Monitor, Package, Pin, ShieldAlert, ShieldCheck, ShieldX, ThumbsUp, TriangleAlert, X } from "lucide-react";
 import { FaSteam } from "react-icons/fa6";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { MessageDescriptor } from "@lingui/core";
-import { ApiError, providerFor, type AiUse, type Asset, type Checking, type Client, type DeveloperProfile, type Detail, type Entry, type HistoryRelease, type Os, type Page, type Readme as ReadmeText, type Release, type ReleaseScan, type RepositoryRef, type Withdrawn } from "@quiverlauncher/api";
+import { ApiError, providerFor, type Asset, type Checking, type Client, type DeveloperProfile, type Detail, type Entry, type HistoryRelease, type Os, type Page, type Readme as ReadmeText, type Release, type ReleaseScan, type RepositoryRef, type Withdrawn } from "@quiverlauncher/api";
 import { EasySetupChip, OS_NAMES, ReleaseBadge, alertTitles, badgeState, hasEasySetup, fullDate, platformList, relativeTime, tagLabel } from "@quiverlauncher/ui";
+import { AiUseCompactRow, AiUseEvidencePanel } from "@quiverlauncher/ui/ai-use";
+import { ReleaseFilterBar, ReleaseRunGroup, ReleaseTimelineItem, buildReleaseTimeline, groupReleaseRuns, releaseKindOf, type ReleaseKind } from "@quiverlauncher/ui/releases";
 import { hiddenOnApp, hideOnApp, hideableTags } from "./catalog-tags";
 import { Markdown, readmeImages } from "@quiverlauncher/ui/markdown";
 import { cacheOf, keepsReadme } from "./cache";
@@ -914,72 +916,6 @@ function changedFile(checkEndsAt?: number) {
  * website's Releases tab. Each but the installed one installs from here, or
  * one of its files does, asking first as Change version does.
  */
-type ReleaseKind = "stable" | "beta" | "nightly";
-
-const NIGHTLY_RE = /(?:^|[^a-z])(nightly|nightlies|daily|dev|snapshot|canary|wip|experimental|unstable)(?:[^a-z]|$)/i;
-const BETA_RE = /(?:^|[^a-z])(beta|rc|alpha|preview|prerelease)(?:[^a-z]|$)/i;
-
-function releaseKindOf(r: { prerelease: boolean; version: string }): ReleaseKind {
-  if (NIGHTLY_RE.test(r.version)) return "nightly";
-  if (BETA_RE.test(r.version) || r.prerelease) return "beta";
-  return "stable";
-}
-
-type TimelineMark = { day: number; month: string; year?: string; first: boolean; last: boolean; sameDay: boolean };
-
-function buildTimeline<T>(items: T[], atOf: (item: T) => number | undefined): { item: T; mark?: TimelineMark }[] {
-  const thisYear = new Date().getFullYear();
-  const monthKey = (ms: number) => {
-    const d = new Date(ms);
-    return d.getFullYear() * 12 + d.getMonth();
-  };
-  const dayKey = (ms: number) => {
-    const d = new Date(ms);
-    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-  };
-  return items.map((item, i) => {
-    const ms = atOf(item);
-    if (!ms) return { item };
-    const prevMs = i > 0 ? atOf(items[i - 1]) : undefined;
-    const nextMs = i < items.length - 1 ? atOf(items[i + 1]) : undefined;
-    const d = new Date(ms);
-    const shortMonth = new Intl.DateTimeFormat(i18n.locale, { month: "short" }).format(d).toUpperCase();
-    return {
-      item,
-      mark: {
-        day: d.getDate(),
-        month: shortMonth,
-        year: d.getFullYear() !== thisYear ? String(d.getFullYear()) : undefined,
-        first: !prevMs || monthKey(prevMs) !== monthKey(ms),
-        last: !nextMs || monthKey(nextMs) !== monthKey(ms),
-        sameDay: Boolean(prevMs && dayKey(prevMs) === dayKey(ms)),
-      },
-    };
-  });
-}
-
-function TimelineItem({ mark, showRail, children }: { mark?: TimelineMark; showRail: boolean; children: ReactNode }) {
-  if (!showRail) return <>{children}</>;
-  return (
-    <div className="release-timeline-row grid grid-cols-1 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-3">
-      <div className="hidden flex-col items-center sm:flex" aria-hidden="true">
-        <span className={`w-px ${mark?.first ? "h-4 bg-transparent" : "h-4 bg-line"}`} />
-        {mark && !mark.sameDay ? (
-          <div className="flex w-11 flex-col items-center rounded-lg border border-line bg-panel px-1 py-1 text-center leading-none">
-            <span className="text-[13px] font-bold tabular-nums text-strong">{mark.day}</span>
-            <span className="mt-0.5 text-[9px] font-semibold tracking-[0.06em] text-muted">{mark.month}</span>
-            {mark.year && <span className="mt-0.5 text-[9px] tabular-nums text-text-3">{mark.year}</span>}
-          </div>
-        ) : (
-          <span className="my-2 size-2 rounded-full border border-line-strong bg-panel" />
-        )}
-        <span className={`w-px flex-1 ${mark?.last ? "bg-transparent" : "bg-line"}`} />
-      </div>
-      <div className="min-w-0 pb-2.5">{children}</div>
-    </div>
-  );
-}
-
 export function ReleasesTab({
   entry,
   detail,
@@ -1034,42 +970,15 @@ export function ReleasesTab({
 
   const kindCounts: Record<ReleaseKind, number> = { stable: 0, beta: 0, nightly: 0 };
   for (const r of releases ?? []) kindCounts[releaseKindOf(r)]++;
-  const presentKinds = (["stable", "beta", "nightly"] as const).filter((k) => kindCounts[k] > 0);
   const hasMixedStates = Boolean(releases && releases.some((r) => r.state === "verified") && releases.some((r) => r.state !== "verified"));
 
   const filtered = (releases ?? []).filter(
     (r) => (kindFilter === "all" || releaseKindOf(r) === kindFilter) && (!verifiedOnly || r.state === "verified"),
   );
 
-  // Group consecutive non-stable releases (2+ nightlies or betas in a row) when grouping is enabled
-  type RowItem =
-    | { kind: "single"; release: HistoryRelease & { withdrawn?: Withdrawn } }
-    | { kind: "run"; runKind: ReleaseKind; items: (HistoryRelease & { withdrawn?: Withdrawn })[] };
-  const hasAnyRuns = (() => {
-    for (let i = 1; i < filtered.length; i++) {
-      const k = releaseKindOf(filtered[i]);
-      if (k !== "stable" && releaseKindOf(filtered[i - 1]) === k) return true;
-    }
-    return false;
-  })();
-  const rows: RowItem[] = [];
-  if (groupRuns && hasAnyRuns) {
-    for (let i = 0; i < filtered.length; ) {
-      const k = releaseKindOf(filtered[i]);
-      let j = i + 1;
-      while (j < filtered.length && releaseKindOf(filtered[j]) === k) j++;
-      const slice = filtered.slice(i, j);
-      if (k !== "stable" && slice.length > 1) rows.push({ kind: "run", runKind: k, items: slice });
-      else for (const r of slice) rows.push({ kind: "single", release: r });
-      i = j;
-    }
-  } else {
-    for (const r of filtered) rows.push({ kind: "single", release: r });
-  }
-
-  const showFilterBar = Boolean(releases && releases.length >= 2 && (presentKinds.length > 1 || hasMixedStates || hasAnyRuns));
+  const { rows, hasRuns: hasAnyRuns } = groupReleaseRuns(filtered, groupRuns);
   const showTimeline = Boolean(releases && releases.length >= 2);
-  const timelineRows = buildTimeline(rows, (row) => (row.kind === "single" ? row.release.releasedAt : row.items[0]?.releasedAt));
+  const timelineRows = buildReleaseTimeline(rows, (row) => (row.kind === "single" ? row.release.releasedAt : row.items[0]?.releasedAt));
 
   const renderReleaseCard = (release: HistoryRelease & { withdrawn?: Withdrawn }) => {
     // The newest verified release starts open; the others fold.
@@ -1118,69 +1027,19 @@ export function ReleasesTab({
           <Trans>This project only publishes pre-releases, so Quiver Launcher offers its newest one.</Trans>
         </div>
       )}
-      {showFilterBar && (
-        <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Filter releases`}>
-          {presentKinds.length > 1 && (
-            <>
-              <button
-                type="button"
-                aria-pressed={kindFilter === "all"}
-                onClick={() => setKindFilter("all")}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                  kindFilter === "all" ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-                }`}
-              >
-                <Trans>All</Trans>
-                <span className="tabular-nums text-muted">{releases?.length ?? 0}</span>
-              </button>
-              {presentKinds.map((kind) => {
-                const Icon = kind === "stable" ? Tag : kind === "beta" ? FlaskConical : Moon;
-                const label = kind === "stable" ? t`Stable` : kind === "beta" ? t`Beta` : t`Nightly`;
-                return (
-                  <button
-                    key={kind}
-                    type="button"
-                    aria-pressed={kindFilter === kind}
-                    onClick={() => setKindFilter((cur) => (cur === kind ? "all" : kind))}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                      kindFilter === kind ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-                    }`}
-                  >
-                    <Icon size={12} aria-hidden="true" />
-                    <span>{label}</span>
-                    <span className="tabular-nums text-muted">{kindCounts[kind]}</span>
-                  </button>
-                );
-              })}
-            </>
-          )}
-          {hasMixedStates && (
-            <button
-              type="button"
-              aria-pressed={verifiedOnly}
-              onClick={() => setVerifiedOnly((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                verifiedOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-              }`}
-            >
-              <ShieldCheck size={12} aria-hidden="true" />
-              <Trans>Verified only</Trans>
-            </button>
-          )}
-          {hasAnyRuns && (
-            <button
-              type="button"
-              aria-pressed={groupRuns}
-              onClick={() => setGroupRuns((g) => !g)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                groupRuns ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-              }`}
-            >
-              <Layers size={12} aria-hidden="true" />
-              <Trans>Group pre-releases</Trans>
-            </button>
-          )}
-        </div>
+      {releases && releases.length >= 2 && (
+        <ReleaseFilterBar
+          total={releases.length}
+          kindCounts={kindCounts}
+          kindFilter={kindFilter}
+          onKindChange={setKindFilter}
+          showVerifiedToggle={hasMixedStates}
+          verifiedOnly={verifiedOnly}
+          onVerifiedToggle={() => setVerifiedOnly((v) => !v)}
+          showGroupToggle={hasAnyRuns}
+          groupRuns={groupRuns}
+          onGroupToggle={() => setGroupRuns((g) => !g)}
+        />
       )}
       {releases === undefined ? (
         <div className="more" role="status" aria-label={t`Loading releases`}>
@@ -1217,9 +1076,9 @@ export function ReleasesTab({
           {timelineRows.map(({ item, mark }) => {
             if (item.kind === "single") {
               return (
-                <TimelineItem key={item.release.releaseId} mark={mark} showRail={showTimeline}>
+                <ReleaseTimelineItem key={item.release.releaseId} mark={mark} showRail={showTimeline}>
                   {renderReleaseCard(item.release)}
-                </TimelineItem>
+                </ReleaseTimelineItem>
               );
             }
             const runId = `run-${item.items[0].releaseId}`;
@@ -1230,35 +1089,22 @@ export function ReleasesTab({
                 if (!next.delete(runId)) next.add(runId);
                 return next;
               });
-            const RunIcon = item.runKind === "nightly" ? Moon : FlaskConical;
             const count = item.items.length;
             const firstVer = versionLabel(item.items[0].version);
             const lastVer = versionLabel(item.items[count - 1].version);
             return (
-              <TimelineItem key={runId} mark={mark} showRail={showTimeline}>
-                <div className="rounded-xl border border-line bg-panel/70">
-                  <button
-                    type="button"
-                    aria-expanded={runOpen}
-                    onClick={toggleRun}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-field/60"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <RunIcon size={15} className="shrink-0 text-muted" aria-hidden="true" />
-                      <span className="text-sm font-semibold text-strong">
-                        {item.runKind === "nightly"
-                          ? plural(count, { one: "# nightly build", other: "# nightly builds" })
-                          : plural(count, { one: "# beta release", other: "# beta releases" })}
-                      </span>
-                      <span className="truncate text-xs text-muted">
-                        {firstVer} → {lastVer}
-                      </span>
-                    </span>
-                    <ChevronDown size={15} className={`shrink-0 text-muted transition-transform ${runOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-                  </button>
-                  {runOpen && <div className="flex flex-col gap-2 border-t border-line p-2.5">{item.items.map(renderReleaseCard)}</div>}
-                </div>
-              </TimelineItem>
+              <ReleaseTimelineItem key={runId} mark={mark} showRail={showTimeline}>
+                <ReleaseRunGroup
+                  runKind={item.runKind}
+                  count={count}
+                  firstVersion={firstVer}
+                  lastVersion={lastVer}
+                  open={runOpen}
+                  onToggle={toggleRun}
+                >
+                  {item.items.map(renderReleaseCard)}
+                </ReleaseRunGroup>
+              </ReleaseTimelineItem>
             );
           })}
         </div>
@@ -1421,67 +1267,6 @@ function SaidLine({ said }: { said: Said }) {
           </span>
         ))}
     </span>
-  );
-}
-
-const DEVELOPER_SAYS: Record<string, MessageDescriptor> = { none: msg`No AI used`, assisted: msg`Some AI assistance`, generated: msg`Mostly AI-generated` };
-/** Where the AI use row's finding came from, each a whole sentence: {date} is when it was checked. */
-const AI_SOURCES: Record<AiUse["source"], MessageDescriptor> = {
-  developer: msg({ message: "Based on the developer's answer, checked {date}" }),
-  readme: msg({ message: "Based on the project's README, checked {date}" }),
-  signals: msg({ message: "Based on repository signals, checked {date}" }),
-  admin: msg({ message: "Based on a moderator, checked {date}" }),
-};
-
-/** How much AI wrote it, as the website's AI use row says it: the finding, where it came from, and what the developer says. */
-function aiFindings(ai?: AiUse) {
-  const label = !ai || ai.level === "none"
-    ? ai?.source === "readme" || (ai?.developerAnswer === "none" && ai.answeredBy === "developer") ? t`Developer states no AI` : t`No AI use found`
-    : ai.level === "assisted" ? t`AI-assisted` : t`Mostly AI-generated`;
-  const answer = ai?.developerAnswer && ai.developerAnswer !== "unknown" && ai.source !== "developer" ? ai.developerAnswer : undefined;
-  const says = answer && answer !== "credited" ? i18n._(DEVELOPER_SAYS[answer]) : "";
-  return {
-    label,
-    from: ai ? i18n._({ ...AI_SOURCES[ai.source], values: { date: fullDate(ai.checkedAt) } }) : t`Not checked yet`,
-    developer: answer && (answer === "credited" ? t`Developer wasn't sure` : t`Developer says: ${says}`),
-  };
-}
-
-/**
- * The AI use's finding alone, and the way to the rest (AiEvidence), which shows under all the facts: down this narrow
- * column it ran a few words a line, far past the others. Not checked yet, it says so here.
- */
-function AiUseSummary({ ai, evidence, onEvidence }: { ai?: AiUse; evidence: boolean; onEvidence: () => void }) {
-  const { label, from } = aiFindings(ai);
-  return (
-    <div className="ai-use">
-      <strong>{label}</strong>
-      {ai ? (
-        <button type="button" className="ai-evidence-toggle" aria-expanded={evidence} aria-controls="ai-evidence" onClick={onEvidence}>
-          <ChevronRight size={14} aria-hidden="true" />
-          <Trans>Evidence</Trans>
-        </button>
-      ) : (
-        <span className="muted"> · {from}</span>
-      )}
-    </div>
-  );
-}
-
-/** Where the AI use's finding came from, what the developer says, and the evidence, across the panel. */
-function AiEvidence({ ai }: { ai: AiUse }) {
-  const { from, developer } = aiFindings(ai);
-  return (
-    <div className="ai-evidence" id="ai-evidence">
-      <p className="muted">{developer ? `${from} · ${developer}` : from}</p>
-      {ai.evidence.length > 0 && (
-        <ul>
-          {ai.evidence.map((e, i) => (
-            <li key={i}>{e.url ? <a href={e.url}>{e.detail}</a> : e.detail}</li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
 
@@ -1662,11 +1447,13 @@ export function ProjectDetails({
             <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted">
               <Trans>AI use</Trans>
             </dt>
-            <dd className="m-0 font-medium text-fg">{detail === undefined ? <span className="muted">…</span> : <AiUseSummary ai={ai} evidence={evidence} onEvidence={() => setEvidence(!evidence)} />}</dd>
+            <dd className="m-0 font-medium text-fg">
+              {detail === undefined ? <span className="muted">…</span> : <AiUseCompactRow ai={ai} evidenceOpen={evidence} onToggleEvidence={() => setEvidence(!evidence)} />}
+            </dd>
           </div>
         </dl>
       )}
-      {open && evidence && ai && <AiEvidence ai={ai} />}
+      {open && evidence && ai && <AiUseEvidencePanel ai={ai} />}
       {open && !hideFeatures && entry.projectType === "port" && <Features entry={entry} />}
     </section>
   );

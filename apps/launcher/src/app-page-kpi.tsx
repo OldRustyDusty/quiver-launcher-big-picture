@@ -8,6 +8,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Entry, HistoryRelease, Os } from "@quiverlauncher/api";
 import { Score, fullDate, hasEasySetup, platformList, relativeTime } from "@quiverlauncher/ui";
+import { KpiCard, KpiStrip } from "@quiverlauncher/ui/kpi";
 import type { Install, LibraryItem } from "./store";
 import { sizeLabel } from "./downloads";
 import { playTimeLabel } from "./sidebar";
@@ -58,10 +59,6 @@ export function AppKpiStrip({
   };
   const totalReports = said.runs + issues + said.broken;
 
-  const cardBase =
-    "group flex flex-col justify-between gap-1.5 rounded-xl border border-line bg-panel px-4 py-3.5 text-left transition-colors";
-  const interactiveCard = `${cardBase} cursor-pointer hover:border-line-strong hover:bg-field/45`;
-
   const versionPrimary = updateVersion
     ? t`Update ${updateVersion}`
     : installedVersion ?? verifiedVersion ?? (entry.lastReleaseVersion ? versionLabel(entry.lastReleaseVersion) : t`No release`);
@@ -84,102 +81,65 @@ export function AppKpiStrip({
   const hasPlayed = playedSeconds > 0 || Boolean(install?.lastPlayed);
 
   return (
-    <section
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      aria-label={t`App summary`}
-    >
+    <KpiStrip label={t`App summary`}>
       {/* 1. Version & safety */}
-      <button
-        type="button"
-        className={onOpenReleases ? interactiveCard : cardBase}
-        disabled={!onOpenReleases}
-        onClick={onOpenReleases}
-      >
-        <span className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          <Trans>Version</Trans>
-          {withdrawn ? (
+      <KpiCard
+        label={<Trans>Version</Trans>}
+        icon={
+          withdrawn ? (
             <ShieldX size={14} className="text-danger" aria-hidden="true" />
           ) : updateVersion ? (
             <ArrowUpCircle size={14} className="text-accent" aria-hidden="true" />
           ) : (
             <ShieldCheck size={14} className={entry.verified ? "text-green" : "text-muted"} aria-hidden="true" />
-          )}
-        </span>
-        <span className="truncate text-[16px] font-semibold tracking-tight text-strong tabular-nums">
-          {versionPrimary}
-        </span>
-        <span className="truncate text-xs text-muted">{versionSub}</span>
-      </button>
+          )
+        }
+        primary={versionPrimary}
+        subtitle={versionSub}
+        onClick={onOpenReleases}
+      />
 
       {/* 2. Download size / Latest release */}
-      <button
-        type="button"
-        className={onOpenReleases ? interactiveCard : cardBase}
-        disabled={!onOpenReleases}
+      <KpiCard
+        label={downloadSize ? <Trans>Download size</Trans> : <Trans>Latest release</Trans>}
+        icon={<Download size={14} className="text-muted transition-colors group-hover:text-strong" aria-hidden="true" />}
+        primary={downloadSize ? sizeLabel(downloadSize) : latestAt ? relativeTime(latestAt) : t`None yet`}
+        subtitle={downloadSize && latestAt ? t`Released ${relativeTime(latestAt)}` : latestAt ? fullDate(latestAt) : t`No release files yet`}
+        title={latestAt ? fullDate(latestAt) : undefined}
         onClick={onOpenReleases}
-      >
-        <span className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          {downloadSize ? <Trans>Download size</Trans> : <Trans>Latest release</Trans>}
-          <Download size={14} className="text-muted transition-colors group-hover:text-strong" aria-hidden="true" />
-        </span>
-        <span
-          className="truncate text-[16px] font-semibold tracking-tight text-strong tabular-nums"
-          title={latestAt ? fullDate(latestAt) : undefined}
-        >
-          {downloadSize
-            ? sizeLabel(downloadSize)
-            : latestAt
-              ? relativeTime(latestAt)
-              : t`None yet`}
-        </span>
-        <span className="truncate text-xs text-muted">
-          {downloadSize && latestAt
-            ? t`Released ${relativeTime(latestAt)}`
-            : latestAt
-              ? fullDate(latestAt)
-              : t`No release files yet`}
-        </span>
-      </button>
+      />
 
       {/* 3. Player health (clickable → Player feedback) */}
-      <button
-        type="button"
-        className={onOpenFeedback ? interactiveCard : cardBase}
-        disabled={!onOpenFeedback}
-        onClick={onOpenFeedback}
-      >
-        <span className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          <Trans>How it runs</Trans>
-          <span className="text-[11px] font-medium normal-case tracking-normal text-link opacity-0 transition-opacity group-hover:opacity-100">
+      <KpiCard
+        label={<Trans>How it runs</Trans>}
+        icon={
+          <span className="text-[11px] font-medium tracking-normal text-link normal-case opacity-0 transition-opacity group-hover:opacity-100">
             <Trans>Reviews</Trans>
           </span>
-        </span>
+        }
+        onClick={onOpenFeedback}
+      >
         <div className="min-w-0 truncate text-[15px] font-semibold text-strong [&_.score]:text-[15px] [&_.score]:font-semibold">
           <Score runs={said.runs} issues={issues} minor={minor} broken={said.broken} />
         </div>
         {totalReports > 0 ? (
           <div className="runs-bar mt-0.5 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-            {said.runs > 0 && <span className="runs-positive" style={{ flexGrow: said.runs }} />}
+            {said.runs > 0 && <span className="runs-positive runs-runs" style={{ flexGrow: said.runs }} />}
             {said.minor > 0 && <span className="runs-minor" style={{ flexGrow: said.minor }} />}
-            {said.major > 0 && <span className="runs-caution" style={{ flexGrow: said.major }} />}
-            {said.broken > 0 && <span className="runs-negative" style={{ flexGrow: said.broken }} />}
+            {said.major > 0 && <span className="runs-caution runs-major" style={{ flexGrow: said.major }} />}
+            {said.broken > 0 && <span className="runs-negative runs-broken" style={{ flexGrow: said.broken }} />}
           </div>
         ) : (
           <span className="truncate text-xs text-muted">
             <Trans>Be the first to share</Trans>
           </span>
         )}
-      </button>
+      </KpiCard>
 
       {/* 4. Play time / Library / Platforms */}
-      <button
-        type="button"
-        className={onOpenManage ? interactiveCard : cardBase}
-        disabled={!onOpenManage}
-        onClick={onOpenManage}
-      >
-        <span className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          {hasPlayed ? (
+      <KpiCard
+        label={
+          hasPlayed ? (
             <Trans>Play time</Trans>
           ) : install ? (
             <Trans>Installed</Trans>
@@ -187,17 +147,19 @@ export function AppKpiStrip({
             <Trans>Library</Trans>
           ) : (
             <Trans>Platforms</Trans>
-          )}
-          {hasPlayed ? (
+          )
+        }
+        icon={
+          hasPlayed ? (
             <Clock size={14} className="text-muted" aria-hidden="true" />
           ) : install ? (
             <HardDrive size={14} className="text-green" aria-hidden="true" />
           ) : (
             <Sparkles size={14} className="text-muted" aria-hidden="true" />
-          )}
-        </span>
-        <span className="truncate text-[16px] font-semibold tracking-tight text-strong tabular-nums">
-          {hasPlayed
+          )
+        }
+        primary={
+          hasPlayed
             ? playedSeconds > 0
               ? playTimeLabel(playedSeconds)
               : t`Played`
@@ -205,10 +167,10 @@ export function AppKpiStrip({
               ? t`Ready to play`
               : item
                 ? t`In your library`
-                : platformList(entry.supportedOS)}
-        </span>
-        <span className="truncate text-xs text-muted">
-          {install?.lastPlayed
+                : platformList(entry.supportedOS)
+        }
+        subtitle={
+          install?.lastPlayed
             ? t`Last played ${relativeTime(install.lastPlayed)}`
             : install
               ? t`Not played yet`
@@ -216,9 +178,10 @@ export function AppKpiStrip({
                 ? t`Added ${relativeTime(item.addedAt)}`
                 : hasEasySetup(entry)
                   ? t`Easy setup supported`
-                  : t`Not in library yet`}
-        </span>
-      </button>
-    </section>
+                  : t`Not in library yet`
+        }
+        onClick={onOpenManage}
+      />
+    </KpiStrip>
   );
 }

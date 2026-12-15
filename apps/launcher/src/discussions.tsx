@@ -12,9 +12,19 @@ import { ConvexError } from "convex/values";
 import { ArrowLeft, Bell, ChevronRight, BellOff, Eye, EyeOff, Flag, Lock, LockOpen, MessageSquare, MessagesSquare, Pencil, Pin, PinOff, Search, X } from "lucide-react";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@quiverlauncher/i18n";
 import { Artwork, SourcedImage, fullDate, heroSources, iconSources, relativeTime } from "@quiverlauncher/ui";
+import {
+  DISCUSSION_CATEGORY_HINTS as CATEGORY_HINTS,
+  DISCUSSION_CATEGORY_LABELS as CATEGORY_LABELS,
+  DiscussionAuthorName,
+  DiscussionAvatar,
+  DiscussionFlags,
+  DiscussionHiddenNote,
+  Linkified as SharedLinkified,
+  type DiscussionAuthor as Author,
+  type DiscussionCategory as Category,
+} from "@quiverlauncher/ui/discussions";
 import { useAccount, useLive } from "./account";
 import { aheadOn, watchAhead } from "./ahead";
 import { ErrorBoundary } from "./boundary";
@@ -29,20 +39,11 @@ export const BODY_LIMIT = 4000;
 export const COMMENT_LIMIT = 2000;
 
 /** The Community board's one category: help with Quiver Launcher goes to Discord and GitHub Issues. */
-export type Category = "general";
-
-// Put in the language when shown, not here, where the module loads before any is picked.
-export const CATEGORY_LABELS: Record<Category, MessageDescriptor> = {
-  general: msg({ message: "General", comment: "Community board category for anything about ports and games" }),
-};
-const CATEGORY_HINTS: Record<Category, MessageDescriptor> = {
-  general: msg`Ports, games, mods and anything else.`,
-};
+export { CATEGORY_LABELS, type Category };
 
 const DISCORD_URL = "https://discord.gg/5XRThpWHGk";
 const ISSUES_URL = "https://github.com/QuiverLauncher/quiver-launcher/issues";
 
-type Author = { userId: string; author: string; avatar?: string; badge?: "developer" | "staff"; developerKey?: string };
 type Hidden = { underReview?: boolean; moderatorHidden?: boolean };
 export type Summary = Author &
   Hidden & {
@@ -206,68 +207,24 @@ function Live({ children }: { children: ReactNode }) {
 
 /** Text with its web addresses made into links (main.tsx opens them in the browser). */
 export function Linkified({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/g);
-  return <>{parts.map((part, i) => (i % 2 ? <a key={i} href={part} rel="noopener noreferrer nofollow ugc">{part}</a> : part))}</>;
+  return <SharedLinkified text={text} external={false} />;
 }
 
 function Avatar({ author }: { author: Author }) {
-  return author.avatar ? <img className="avatar object-cover" src={author.avatar} alt="" /> : <span className="avatar" aria-hidden="true">{author.author.slice(0, 1).toUpperCase()}</span>;
+  return <DiscussionAvatar author={author} />;
 }
 
 function Name({ author }: { author: Author }) {
   const { user } = useAccount();
-  return (
-    <span className="discussion-name flex flex-wrap items-center gap-2 text-[13px]">
-      <strong>{author.author}</strong>
-      {author.badge === "developer" && (
-        <span className="developer-tag">
-          <Trans comment="Tag after the name of an app's developer">Developer</Trans>
-        </span>
-      )}
-      {author.badge === "staff" && (
-        <span className="developer-tag">
-          <Trans comment="Tag after the name of someone who runs Quiver">Quiver staff</Trans>
-        </span>
-      )}
-      {user?.id === author.userId && (
-        <span className="you-tag ml-0">
-          <Trans comment="Tag on the viewer's own post">You</Trans>
-        </span>
-      )}
-    </span>
-  );
+  return <DiscussionAuthorName author={author} me={user?.id} />;
 }
 
 function HiddenNote({ post }: { post: Hidden }) {
-  if (!post.underReview && !post.moderatorHidden) return null;
-  return (
-    <p className="discussion-hidden mt-3 mb-0 flex items-center gap-2 text-[13px] text-caution" role="note">
-      <EyeOff size={16} aria-hidden="true" />{" "}
-      {post.moderatorHidden ? t`Quiver staff hid this, so others can't see it.` : t`This is waiting for Quiver staff to review it before others can see it.`}
-    </p>
-  );
+  return <DiscussionHiddenNote post={post} />;
 }
 
 function Flags({ thread }: { thread: Summary }) {
-  return (
-    <>
-      {thread.unseen && (
-        <span className="discussion-flag new inline-flex items-center gap-1 rounded-full border border-accent px-2 py-0 text-[11px] font-medium text-accent">
-          <Trans comment="A followed discussion has comments the viewer hasn't seen">New comments</Trans>
-        </span>
-      )}
-      {thread.pinned && (
-        <span className="discussion-flag inline-flex items-center gap-1 rounded-full border border-line px-2 py-0 text-[11px] font-medium text-muted">
-          <Pin size={12} aria-hidden="true" /> <Trans comment="A discussion kept at the top of the list">Pinned</Trans>
-        </span>
-      )}
-      {thread.locked && (
-        <span className="discussion-flag inline-flex items-center gap-1 rounded-full border border-line px-2 py-0 text-[11px] font-medium text-muted">
-          <Lock size={12} aria-hidden="true" /> <Trans comment="A discussion that takes no new comments">Locked</Trans>
-        </span>
-      )}
-    </>
-  );
+  return <DiscussionFlags unseen={thread.unseen} pinned={thread.pinned} locked={thread.locked} />;
 }
 
 function Row({ thread }: { thread: Summary }) {

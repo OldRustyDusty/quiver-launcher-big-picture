@@ -404,7 +404,7 @@ msgstr "{count, plural, one {# app} other {# apps}}, {installed, plural, one {# 
 msgid "{count, plural, one {# backup} other {# backups}}"
 msgstr "{count, plural, one {# backup} other {# backups}}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "{count, plural, one {# beta release} other {# beta releases}}"
 msgstr "{count, plural, one {# beta release} other {# beta releases}}"
 
@@ -416,7 +416,7 @@ msgstr "{count, plural, one {# copy} other {# copies}}"
 msgid "{count, plural, one {# discussion with new comments} other {# discussions with new comments}}"
 msgstr "{count, plural, one {# discussion with new comments} other {# discussions with new comments}}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "{count, plural, one {# nightly build} other {# nightly builds}}"
 msgstr "{count, plural, one {# nightly build} other {# nightly builds}}"
 
@@ -641,10 +641,6 @@ msgstr "{kb} KB"
 msgid "{kept, plural, one {Include # app from your other apps folders} other {Include # apps from your other apps folders}}"
 msgstr "{kept, plural, one {Include # app from your other apps folders} other {Include # apps from your other apps folders}}"
 
-#: ../../apps/launcher/src/media.tsx
-msgid "{kindName} video"
-msgstr "{kindName} video"
-
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{left, plural, one {# app can't come over, as Quiver Launcher 3 doesn't know where it comes from} other {# apps can't come over, as Quiver Launcher 3 doesn't know where they come from}}"
 msgstr "{left, plural, one {# app can't come over, as Quiver Launcher 3 doesn't know where it comes from} other {# apps can't come over, as Quiver Launcher 3 doesn't know where they come from}}"
@@ -740,7 +736,7 @@ msgstr "{more, plural, one {# more way to play} other {# more ways to play}}"
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr "{more, plural, one {and # more} other {and # more}}"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "{myOsLabel} only"
 msgstr "{myOsLabel} only"
 
@@ -963,7 +959,7 @@ msgid "{put, plural, one {The saves of # app were copied in. New backups follow 
 msgstr "{put, plural, one {The saves of # app were copied in. New backups follow after you play.} other {The saves of # apps were copied in. New backups follow after you play.}}"
 
 #. The memory of the computer a player tried an app on
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "{ram} GB RAM"
 msgstr "{ram} GB RAM"
 
@@ -1595,7 +1591,7 @@ msgstr "Adding them moves nothing: your installed apps stay where Quiver Launche
 msgid "Adding to Steam: {done} of {total}…"
 msgstr "Adding to Steam: {done} of {total}…"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Additional feedback filters"
 msgstr "Additional feedback filters"
 
@@ -1620,7 +1616,7 @@ msgstr "AI label"
 msgid "AI use"
 msgstr "AI use"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 #: ../ui/src/index.tsx
 msgid "AI-assisted"
 msgstr "AI-assisted"
@@ -1631,13 +1627,13 @@ msgstr "AI-assisted"
 #. Shows mods from every site
 #. Shows videos of every kind
 #. The library's platform menu while it shows every platform's apps
-#: ../../apps/launcher/src/detail.tsx
-#: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/library.tsx
-#: ../../apps/launcher/src/media.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/view.ts
+#: ../ui/src/feedback.tsx
+#: ../ui/src/media.tsx
+#: ../ui/src/releases.tsx
 msgid "All"
 msgstr "All"
 
@@ -2175,23 +2171,23 @@ msgstr "Banners above the library, sliding from one app to the next, to start it
 msgid "Based on"
 msgstr "Based on"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on a moderator, checked {date}"
 msgstr "Based on a moderator, checked {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on repository signals, checked {date}"
 msgstr "Based on repository signals, checked {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on the developer's answer, checked {date}"
 msgstr "Based on the developer's answer, checked {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on the project's README, checked {date}"
 msgstr "Based on the project's README, checked {date}"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Be the first to say how it runs"
 msgstr "Be the first to say how it runs"
 
@@ -2246,7 +2242,7 @@ msgstr "Besides this device, Quiver can keep your apps' save backups with your Q
 msgid "Best first, by player feedback"
 msgstr "Best first, by player feedback"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Beta"
 msgstr "Beta"
 
@@ -3708,24 +3704,32 @@ msgstr "Dev"
 
 #. Tag after the name of an app's developer
 #. Tag on a reply from the app's verified developer
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/discussions.tsx
 msgid "Developer"
 msgstr "Developer"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Developer replied"
 msgstr "Developer replied"
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "Developer says: {says}"
-msgstr "Developer says: {says}"
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: Mostly AI-generated"
+msgstr "Developer says: Mostly AI-generated"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: No AI used"
+msgstr "Developer says: No AI used"
+
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: Some AI assistance"
+msgstr "Developer says: Some AI assistance"
+
+#: ../ui/src/ai-use.tsx
 msgid "Developer states no AI"
 msgstr "Developer states no AI"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Developer wasn't sure"
 msgstr "Developer wasn't sure"
 
@@ -3818,6 +3822,7 @@ msgid "Divider"
 msgstr "Divider"
 
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Doesn't run"
 msgstr "Doesn't run"
@@ -4125,7 +4130,7 @@ msgstr "Every tag is hidden."
 msgid "Everything is up to date."
 msgstr "Everything is up to date."
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Evidence"
 msgstr "Evidence"
 
@@ -4200,11 +4205,11 @@ msgstr "Files Quiver doesn't offer"
 msgid "Filter"
 msgstr "Filter"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Filter feedback by result"
 msgstr "Filter feedback by result"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Filter releases"
 msgstr "Filter releases"
 
@@ -4463,9 +4468,13 @@ msgid "Game's own"
 msgstr "Game's own"
 
 #. A kind of video
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Gameplay"
 msgstr "Gameplay"
+
+#: ../ui/src/media.tsx
+msgid "Gameplay video"
+msgstr "Gameplay video"
 
 #: ../../apps/launcher/src/game.tsx
 msgid "Games"
@@ -4477,9 +4486,9 @@ msgstr "Games you change on their pages, such as their name, pictures, folder or
 
 #. Community board category for anything about ports and games
 #. Library look window: title over the buttons for the library's layout, banners, search, playlists and background
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../ui/src/discussions.tsx
 msgid "General"
 msgstr "General"
 
@@ -4651,7 +4660,7 @@ msgstr "Group colour"
 msgid "Group options"
 msgstr "Group options"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Group pre-releases"
 msgstr "Group pre-releases"
 
@@ -4878,7 +4887,7 @@ msgid "How it runs"
 msgstr "How it runs"
 
 #. Heading beside an app's README: what players said of how it runs
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "HOW IT RUNS"
 msgstr "HOW IT RUNS"
 
@@ -5964,7 +5973,7 @@ msgid "Lock"
 msgstr "Lock"
 
 #. A discussion that takes no new comments
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Locked"
 msgstr "Locked"
 
@@ -6056,6 +6065,7 @@ msgstr "Main releases only"
 #. Answer to “How did it run?”: it runs poorly, with major issues
 #. Verdict on an app: most players said it runs poorly, with major issues
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Major issues"
 msgstr "Major issues"
@@ -6140,7 +6150,7 @@ msgstr "Maximize"
 
 #. Tab of an app's page, with its videos
 #: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Media"
 msgstr "Media"
 
@@ -6176,6 +6186,7 @@ msgstr "Minimize"
 #. Answer to “How did it run?”: it runs well, with minor issues
 #. Verdict on an app: most players said it runs well, with minor issues
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Minor issues"
 msgstr "Minor issues"
@@ -6271,7 +6282,7 @@ msgstr "Most relevant"
 msgid "Mostly AI"
 msgstr "Mostly AI"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 #: ../ui/src/index.tsx
 msgid "Mostly AI-generated"
 msgstr "Mostly AI-generated"
@@ -6454,7 +6465,7 @@ msgstr "Music"
 msgid "Music file"
 msgstr "Music file"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "My version"
 msgstr "My version"
 
@@ -6598,7 +6609,7 @@ msgid "New badge"
 msgstr "New badge"
 
 #. A followed discussion has comments the viewer hasn't seen
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "New comments"
 msgstr "New comments"
 
@@ -6652,7 +6663,7 @@ msgstr "New playlist…"
 msgid "New release: {version}"
 msgstr "New release: {version}"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Newest first"
 msgstr "Newest first"
 
@@ -6695,7 +6706,7 @@ msgstr "Next letter or page"
 msgid "Next tab"
 msgstr "Next tab"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Nightly"
 msgstr "Nightly"
 
@@ -6703,13 +6714,9 @@ msgstr "Nightly"
 msgid "No {build} build"
 msgstr "No {build} build"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "No AI use found"
 msgstr "No AI use found"
-
-#: ../../apps/launcher/src/detail.tsx
-msgid "No AI used"
-msgstr "No AI used"
 
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
@@ -6950,7 +6957,7 @@ msgstr "Not available for {os}"
 msgid "Not checked by Quiver"
 msgstr "Not checked by Quiver"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Not checked yet"
 msgstr "Not checked yet"
 
@@ -7064,7 +7071,7 @@ msgid "Not set"
 msgstr "Not set"
 
 #. On PC specs only the app's developer and the player who shared them can see
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Not shown to other players"
 msgstr "Not shown to other players"
 
@@ -7189,7 +7196,7 @@ msgstr "Offer them"
 msgid "OK"
 msgstr "OK"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Oldest first"
 msgstr "Oldest first"
 
@@ -7371,7 +7378,7 @@ msgstr "Orange"
 #. A kind of video
 #. Library section for apps with no console, maker, game or developer
 #: ../../apps/launcher/src/group.ts
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Other"
 msgstr "Other"
 
@@ -7395,6 +7402,10 @@ msgstr "Other repository tokens"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Other versions"
 msgstr "Other versions"
+
+#: ../ui/src/media.tsx
+msgid "Other video"
+msgstr "Other video"
 
 #: ../../apps/launcher/src/own.tsx
 msgid "Other ways to add"
@@ -7442,7 +7453,7 @@ msgid "Paste the playlist's link, like quiverlauncher.com/lists/…"
 msgstr "Paste the playlist's link, like quiverlauncher.com/lists/…"
 
 #. Before the computer a player tried an app on
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "PC specs:"
 msgstr "PC specs:"
 
@@ -7493,7 +7504,7 @@ msgid "Pin version"
 msgstr "Pin version"
 
 #. A discussion kept at the top of the list
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Pinned"
 msgstr "Pinned"
 
@@ -7577,7 +7588,7 @@ msgstr "Play {0}"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-tile.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Play {name}"
 msgstr "Play {name}"
 
@@ -7736,7 +7747,7 @@ msgstr "Ports for more than one system"
 msgid "Ports go in Ports{slash}{example}, or Ports{slash}Multi-system for several. Others get their own folders."
 msgstr "Ports go in Ports{slash}{example}, or Ports{slash}Multi-system for several. Others get their own folders."
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Ports, games, mods and anything else."
 msgstr "Ports, games, mods and anything else."
 
@@ -8118,11 +8129,11 @@ msgid "Quiver speaks ten languages. Choose yours below."
 msgstr "Quiver speaks ten languages. Choose yours below."
 
 #. Tag after the name of someone who runs Quiver
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Quiver staff"
 msgstr "Quiver staff"
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Quiver staff hid this, so others can't see it."
 msgstr "Quiver staff hid this, so others can't see it."
 
@@ -8545,9 +8556,9 @@ msgstr "Repository"
 #. Puts a system's folder back where grouping by system puts it
 #. Puts the launch options back as Quiver chose them
 #: ../../apps/launcher/src/console-folders.tsx
-#: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/launch-options.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../ui/src/feedback.tsx
 msgid "Reset"
 msgstr "Reset"
 
@@ -8678,9 +8689,13 @@ msgstr "Return to catalog"
 #. A kind of video
 #. Button: list the apps that have a Linux version now, to switch them
 #: ../../apps/launcher/src/linux-build-ui.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Review"
 msgstr "Review"
+
+#: ../ui/src/media.tsx
+msgid "Review video"
+msgstr "Review video"
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Reviews"
@@ -8742,11 +8757,12 @@ msgid "Run with"
 msgstr "Run with"
 
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Runs great"
 msgstr "Runs great"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Runs poorly, major issues"
 msgstr "Runs poorly, major issues"
 
@@ -8755,7 +8771,7 @@ msgstr "Runs poorly, major issues"
 msgid "Runs well"
 msgstr "Runs well"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Runs well, minor issues"
 msgstr "Runs well, minor issues"
 
@@ -9017,7 +9033,7 @@ msgstr "See {name} in the catalog"
 msgid "See all"
 msgstr "See all"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "See all player feedback"
 msgstr "See all player feedback"
 
@@ -9539,7 +9555,7 @@ msgstr "Show these"
 msgid "Show updates"
 msgstr "Show updates"
 
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Show videos"
 msgstr "Show videos"
 
@@ -9717,10 +9733,6 @@ msgstr "So you can reset your password if you forget it"
 msgid "Soft low whoom"
 msgstr "Soft low whoom"
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "Some AI assistance"
-msgstr "Some AI assistance"
-
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Some apps have their own launcher window for settings, controllers and mods."
 msgstr "Some apps have their own launcher window for settings, controllers and mods."
@@ -9757,7 +9769,7 @@ msgstr "Something else ({0})"
 msgid "Sort"
 msgstr "Sort"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Sort feedback"
 msgstr "Sort feedback"
 
@@ -9810,7 +9822,7 @@ msgstr "Split-screen co-op"
 msgid "Square, about 512×512. The app's page, the Icon view and its shortcuts."
 msgstr "Square, about 512×512. The app's page, the Icon view and its shortcuts."
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Stable"
 msgstr "Stable"
 
@@ -10011,6 +10023,22 @@ msgstr "Submit a correction for a release file's platform"
 #: ../../apps/launcher/src/App.tsx
 msgid "Submit an app"
 msgstr "Submit an app"
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: AI tools appear as contributors"
+msgstr "Submitter: AI tools appear as contributors"
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project mentions some AI assistance"
+msgstr "Submitter: the project mentions some AI assistance"
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project says it's mostly AI-generated"
+msgstr "Submitter: the project says it's mostly AI-generated"
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project says no AI was used"
+msgstr "Submitter: the project says no AI was used"
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Suggest an app for the catalog, on quiverlauncher.com"
@@ -10785,7 +10813,7 @@ msgstr "This file is outside the app's folder, so Quiver never moves or deletes 
 msgid "This folder is too big to back up, so it likely holds more than saves, such as the game's own files."
 msgstr "This folder is too big to back up, so it likely holds more than saves, such as the game's own files."
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "This is waiting for Quiver staff to review it before others can see it."
 msgstr "This is waiting for Quiver staff to review it before others can see it."
 
@@ -10946,9 +10974,13 @@ msgid "Top: the banners over the search. Middle: under the search, over the libr
 msgstr "Top: the banners over the search. Middle: under the search, over the library, as Discover has its featured apps. It needs Banners."
 
 #. A kind of video
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Trailer"
 msgstr "Trailer"
+
+#: ../ui/src/media.tsx
+msgid "Trailer video"
+msgstr "Trailer video"
 
 #. Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Language
 #: ../../apps/launcher/src/settings-page.tsx
@@ -11493,7 +11525,7 @@ msgstr "Verified · Up to date"
 msgid "Verified by Quiver"
 msgstr "Verified by Quiver"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/releases.tsx
 msgid "Verified only"
 msgstr "Verified only"
 
@@ -11966,7 +11998,7 @@ msgstr "Windows apps"
 msgid "Wine prefix"
 msgstr "Wine prefix"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "With note"
 msgstr "With note"
 
@@ -12004,8 +12036,8 @@ msgstr "yet"
 
 #. Tag by the player's own name on their feedback
 #. Tag on the viewer's own post
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/discussions.tsx
 msgid "You"
 msgstr "You"
 
