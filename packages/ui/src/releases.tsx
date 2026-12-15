@@ -247,7 +247,7 @@ export function ReleaseRunGroup({
       >
         <span className="flex min-w-0 items-center gap-2.5">
           <RunIcon size={15} className="shrink-0 text-muted" aria-hidden="true" />
-          <span className="text-sm font-semibold text-strong">
+          <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-strong">
             {runKind === "nightly"
               ? plural(count, { one: "# nightly build", other: "# nightly builds" })
               : plural(count, { one: "# beta release", other: "# beta releases" })}
