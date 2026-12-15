@@ -1085,22 +1085,20 @@
   overflow-wrap: anywhere;
   border-radius: 12px;
 }
-/* The app's icon pinned beside line 1 of the name so long unbroken words never wrap below the icon alone on line 1. */
+/* The app's icon floated at the start of line 1 so line 2 wraps flush left under the icon with no left indent,
+   while long unbroken titles still start right beside the icon on line 1. */
 .wrap-names .card-body .card-title.with-icon {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-.wrap-names .card-body .card-title.with-icon .card-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-  margin-right: 0;
-}
-.wrap-names .card-body .card-title.with-icon .scrolling-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  min-width: 0;
+}
+.wrap-names .card-body .card-title.with-icon .card-icon {
+  float: left;
+  margin-top: 2px;
+  margin-right: 6px;
+}
+.wrap-names .card-body .card-title.with-icon .scrolling-text {
+  display: inline;
 }
