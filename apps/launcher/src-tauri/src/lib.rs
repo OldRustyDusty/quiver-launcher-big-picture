@@ -41,6 +41,8 @@ mod snapshots;
 mod specs;
 mod steam;
 mod sync_folder;
+#[cfg(desktop)]
+mod test_control;
 #[cfg(windows)]
 mod tray;
 mod update;
@@ -4066,8 +4068,13 @@ fn main_window(
     webview_cache_mb: u64,
     debug_port: Option<&str>,
     disable_gpu: bool,
+    init_script: Option<&str>,
 ) -> tauri::Result<bool> {
     let builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &app.config().app.windows[0])?.theme(theme);
+    let builder = match init_script {
+        Some(script) => builder.initialization_script(script),
+        None => builder,
+    };
     #[cfg(desktop)]
     let builder = builder.decorations(system_title_bar(title_bar));
     #[cfg(mobile)]
@@ -4294,6 +4301,12 @@ pub fn run() {
             let full = settings["fullscreen"] == true || std::env::args().any(|a| a == "--fullscreen") || in_game_mode();
             let disable_gpu = settings["hardwareAcceleration"] == false || std::env::args().any(|a| a == "--disable-gpu");
             append_log(&dir.join("quiver.log"), &startup_log_line(&app.package_info().version.to_string(), disable_gpu));
+            #[cfg(desktop)]
+            let tc_config = test_control::take_config(&dir.join("quiver.log"));
+            #[cfg(desktop)]
+            let tc_script = tc_config.as_ref().map(|_| test_control::init_script());
+            #[cfg(not(desktop))]
+            let tc_script: Option<&str> = None;
             // Started by Windows as the player signs in: in the tray, the window unseen till they open it.
             #[cfg(windows)]
             let unseen = std::env::args().any(|a| a == tray::ARG);
@@ -4336,6 +4349,7 @@ pub fn run() {
                 webview_cache_mb,
                 debug_port.as_deref(),
                 disable_gpu,
+                tc_script,
             )?;
             #[cfg(not(windows))]
             let _ = maximize;
@@ -4376,7 +4390,14 @@ pub fn run() {
             // The games' own logs, kept from growing without end (game_log.rs).
             #[cfg(desktop)]
             game_log::keep_small(&dir);
+            #[cfg(desktop)]
+            let tc_dir = dir.clone();
             app.manage(Data(dir, std::sync::Mutex::new(apps)));
+            #[cfg(desktop)]
+            if let Some(tc) = tc_config {
+                let tc_log = tc_dir.join("quiver.log");
+                test_control::start(app.handle().clone(), tc, tc_dir, tc_log);
+            }
             app.manage(Snapshotted(Default::default()));
             app.manage(gamepad::Pads::default());
             app.manage(Installing::default());

@@ -14,8 +14,9 @@ Deterministic checks enforce types, lint, dead code, IPC parity, CSS performance
 
 Read the relevant doc/skill before modifying its domain:
 - Product, voice, and UI tokens: `PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`, `CONTRIBUTING.md`.
-- Domain architecture docs: `docs/ui-performance.md`, `docs/cloud-saves.md`, `docs/sync-folder.md`, `docs/providers.md`, `docs/usage-data.md`.
+- Domain architecture docs: `docs/ui-performance.md`, `docs/cloud-saves.md`, `docs/sync-folder.md`, `docs/providers.md`, `docs/usage-data.md`, `docs/test-control.md`.
 - Project skills in `.claude/skills/`:
+  - `ui-design` — **before designing, changing, or reviewing any UI, layout, or component** (restraint rules + live visual screenshot loop via `docs/test-control.md`).
   - `ui-performance` — before touching CSS, cards, library rendering, or `spatial.ts`.
   - `tauri-ipc-change` — when adding, renaming, or changing a Tauri command.
   - `e2e-web-testing` — when adding or debugging Playwright WebKit tests.

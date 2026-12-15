@@ -25,7 +25,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["fs", "io-util", "net", "sync"] }
+tokio = { version = "1", features = ["fs", "io-util", "net", "sync", "time"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
 futures-util = "0.3"
 sha2 = "0.10"
@@ -96,6 +96,8 @@ winreg = "0.55"
 # WebView2's own menu for selected text, without the item that copies a link to the launcher's page (lib.rs).
 webview2-com = "0.39"
 windows-core = "0.62"
+# Native WebView2 CapturePreview stream for opt-in local MCP visual inspection (test_control/page.rs).
+windows = { version = "0.62", default-features = false, features = ["Win32_System_Com", "Win32_UI_Shell"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # The system's proxy (net.rs). Windows asks WinHTTP for its own instead: this feature reads it from the registry there.
