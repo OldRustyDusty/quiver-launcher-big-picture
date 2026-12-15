@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ArrowUpDown, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock3, Cloud, Disc3, Download, FolderSearch, Gamepad2, Languages, Laptop, ListPlus, ListVideo, Maximize, MessageSquare, Monitor, Music, RefreshCw, Save, Share2, ShieldCheck, Sofa, Sparkles, Tv, UserRound, Users, VolumeX, type LucideIcon } from "lucide-react";
+import { ArrowUpDown, BarChart3, Bug, Check, ChevronLeft, ChevronRight, CircleCheck, Clock3, Cloud, Disc3, Download, FolderDown, FolderSearch, Gamepad2, Hand, History, Languages, Laptop, ListPlus, ListVideo, Maximize, MessageSquare, Monitor, Music, RefreshCw, Save, Share2, ShieldCheck, SkipForward, Sofa, Sparkles, Tv, UserRound, Users, VolumeX, type LucideIcon } from "lucide-react";
 import { useLauncher, type Settings } from "./store";
 import { useAccount } from "./account";
 import { AppsFolder, LanguageSetting, MoveOldApps } from "./settings-page";
@@ -89,86 +89,146 @@ export function Setup({ onClose, onSignIn }: { onClose: (brought: boolean) => vo
     usage: t`Usage data`,
     account: t`Sign in to sync your library`,
   };
+  const marks: Record<Step, [string, LucideIcon]> = {
+    welcome: [t({ message: "Welcome", comment: "The setup's timeline: the first step" }), Hand],
+    apps: [t({ message: "Apps folder", comment: "The setup's timeline: where apps install" }), FolderDown],
+    v3: [t({ message: "Quiver 3", comment: "The setup's timeline: bringing apps over from Quiver Launcher 3" }), History],
+    copies: [t({ message: "Game copies", comment: "The setup's timeline: where the player's games are" }), Disc3],
+    updates: [t({ message: "Updates", comment: "The setup's timeline: how apps update" }), ShieldCheck],
+    music: [t({ message: "Music", comment: "The setup's timeline: background music" }), Music],
+    usage: [t({ message: "Usage data", comment: "The setup's timeline: usage data" }), BarChart3],
+    account: [t({ message: "Account", comment: "The setup's timeline: signing in" }), UserRound],
+  };
+  const jumpTo = (index: number) => {
+    if (busy || index === at) return;
+    if (index > at) setSettings((st) => ({ ...st, ...answered(step) }));
+    setOffering(false);
+    setAt(index);
+  };
   const n = at + 1;
   const total = steps.length;
+  const StepIcon = marks[step][1];
   return (
-    <div className="overlay">
-      <section
-        ref={dialog}
-        className="detail choose setup w-[min(680px,100%)] rounded-xl border border-line bg-raised [&_.settings-section]:border-t-0 [&_.settings-section]:pt-0"
-        role="dialog"
-        aria-label={t`Set up Quiver Launcher`}
-      >
-        <div className="detail-body flex flex-col gap-3 px-6 pb-6 pt-5">
-          <p className="muted setup-count -mb-1.5 text-xs text-muted">
-            <Trans>
-              Step {n} of {total}
-            </Trans>
-          </p>
-          <h2 className="m-0 text-balance text-xl font-semibold text-strong">{titles[step]}</h2>
-          <div className="setup-step flex flex-col gap-3" key={step}>
-            {step === "welcome" && <Welcome />}
-            {step === "v3" && imported && (
-              <>
-                {imported.missing.length > 0 && (
-                  <p className="m-0 text-sm text-fg" role="status">
-                    {notImported(imported.missing)}
+    <div className="overlay setup-overlay flex-col gap-3.5 bg-overlay backdrop-blur-sm">
+      <div className="setup-frame flex w-[min(760px,100%)] max-h-full flex-col gap-3">
+        {/* Clickable horizontal step timeline above the setup window */}
+        <ol className="setup-timeline m-0 flex list-none flex-wrap items-center justify-center gap-1.5 p-0" aria-label={t`Setup steps`}>
+          {steps.map((s, i) => {
+            const [name, Icon] = marks[s];
+            const current = i === at;
+            const done = i < at;
+            return (
+              <li key={s} aria-current={current ? "step" : undefined}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => jumpTo(i)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    current
+                      ? "border-accent bg-accent text-on-accent shadow-sm"
+                      : done
+                        ? "border-accent/40 bg-accent-soft text-strong hover:border-accent"
+                        : "border-line bg-raised/90 text-muted hover:border-line-strong hover:text-fg"
+                  }`}
+                >
+                  {done ? <Check size={13} strokeWidth={2.5} className="shrink-0 text-accent" aria-hidden="true" /> : <Icon size={13} className="shrink-0" aria-hidden="true" />}
+                  <span>{name}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <section
+          ref={dialog}
+          className="detail choose setup w-full rounded-2xl border border-line-strong bg-raised shadow-2xl [&_.settings-section]:border-t-0 [&_.settings-section]:pt-0"
+          role="dialog"
+          aria-label={t`Set up Quiver Launcher`}
+        >
+          <div className="detail-body flex min-h-[440px] flex-col gap-3.5 px-7 pb-6 pt-6">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+                  <StepIcon size={20} />
+                </span>
+                <div className="min-w-0">
+                  <p className="muted setup-count m-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
+                    <Trans>
+                      Step {n} of {total}
+                    </Trans>
                   </p>
+                  <h2 className="m-0 text-balance text-xl font-semibold leading-tight text-strong">{titles[step]}</h2>
+                </div>
+              </div>
+            </div>
+            <div className="setup-step flex flex-1 flex-col gap-3 [&_.add-choice]:ml-0" key={step}>
+              {step === "welcome" && <Welcome />}
+              {step === "v3" && imported && (
+                <>
+                  {imported.missing.length > 0 && (
+                    <p className="m-0 text-sm text-fg" role="status">
+                      {notImported(imported.missing)}
+                    </p>
+                  )}
+                  <MoveOldApps dirs={imported.dirs} onBusy={setBusy} onKeep={() => onward.current()} />
+                </>
+              )}
+              {step === "v3" && !imported && (
+                <OldLibraryStep
+                  onOffer={setOffering}
+                  onBusy={setBusy}
+                  onImported={(missing, dirs) => {
+                    // The step stays, to say what came and offer to move its installs. Here, not by the step's onBusy,
+                    // which goes with the step.
+                    setImported({ missing, dirs });
+                    setOffering(false);
+                    setBusy(false);
+                  }}
+                />
+              )}
+              {step === "apps" && <AppsStep onBusy={setBusy} />}
+              {step === "copies" && <CopiesStep />}
+              {step === "updates" && <AppUpdatesSetting inSetup />}
+              {step === "music" && <MusicStep />}
+              {step === "usage" && <TelemetrySetting />}
+              {step === "account" && <AccountStep onSignIn={onSignIn} />}
+            </div>
+            <div className="setup-nav mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+              <div className="flex items-center gap-2">
+                {at > 0 && (
+                  <button
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                    disabled={busy}
+                    onClick={back}
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" />
+                    <Trans comment="The setup's previous step">Back</Trans>
+                  </button>
                 )}
-                <MoveOldApps dirs={imported.dirs} onBusy={setBusy} onKeep={() => onward.current()} />
-              </>
-            )}
-            {step === "v3" && !imported && (
-              <OldLibraryStep
-                onOffer={setOffering}
-                onBusy={setBusy}
-                onImported={(missing, dirs) => {
-                  // The step stays, to say what came and offer to move its installs. Here, not by the step's onBusy,
-                  // which goes with the step.
-                  setImported({ missing, dirs });
-                  setOffering(false);
-                  setBusy(false);
-                }}
-              />
-            )}
-            {step === "apps" && <AppsStep onBusy={setBusy} />}
-            {step === "copies" && <CopiesStep />}
-            {step === "updates" && <AppUpdatesSetting inSetup />}
-            {step === "music" && <MusicStep />}
-            {step === "usage" && <TelemetrySetting />}
-            {step === "account" && <AccountStep onSignIn={onSignIn} />}
-          </div>
-          <div className="setup-nav mt-2 flex flex-wrap items-center justify-end gap-2">
-            <button
-              className="setup-skip mr-auto bg-transparent px-0 py-2 text-sm font-normal text-muted shadow-none transition-colors hover:text-strong"
-              disabled={busy}
-              onClick={() => finish(true)}
-            >
-              <Trans>Skip setup</Trans>
-            </button>
-            {at > 0 && (
+                <button
+                  className="setup-skip inline-flex items-center gap-1.5 bg-transparent px-2 py-2 text-sm font-normal text-muted shadow-none transition-colors hover:text-strong"
+                  disabled={busy}
+                  onClick={() => finish(true)}
+                >
+                  <SkipForward size={15} aria-hidden="true" />
+                  <Trans>Skip setup</Trans>
+                </button>
+              </div>
               <button
-                className="rounded-lg border border-line bg-field px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                className={
+                  offering
+                    ? "setup-next inline-flex items-center gap-1.5 rounded-lg border border-line bg-field px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                    : "setup-next primary inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+                }
                 disabled={busy}
-                onClick={back}
+                onClick={next}
               >
-                <Trans comment="The setup's previous step">Back</Trans>
+                {offering ? t`Not now` : at < steps.length - 1 ? t({ message: "Next", comment: "The setup's next step" }) : t`Start using Quiver`}
+                {at < steps.length - 1 || offering ? <ChevronRight size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
               </button>
-            )}
-            <button
-              className={
-                offering
-                  ? "setup-next rounded-lg border border-line bg-field px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
-                  : "setup-next primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
-              }
-              disabled={busy}
-              onClick={next}
-            >
-              {offering ? t`Not now` : at < steps.length - 1 ? t({ message: "Next", comment: "The setup's next step" }) : t`Start using Quiver`}
-            </button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

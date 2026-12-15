@@ -4,19 +4,20 @@
  * signing in comes first).
  */
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, ChevronDown, CircleCheck, CircleX, Cpu, MessageSquare, MessageSquarePlus, Pencil, TriangleAlert } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, BadgeCheck, ChevronDown, CircleCheck, CircleX, Cpu, MessageSquare, MessageSquarePlus, Monitor, PackageCheck, Pencil, TriangleAlert } from "lucide-react";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@quiverlauncher/i18n";
 import { tierOf, type Entry, type Feedback, type FeedbackSpecs, type FeedbackTier, type Page, type Release } from "@quiverlauncher/api";
-import { OS_NAMES, Score, fullDate } from "@quiverlauncher/ui";
+import { OS_ICONS, OS_NAMES, Score, fullDate } from "@quiverlauncher/ui";
 import { useLauncher } from "./store";
 import { useAccount } from "./account";
 import { NOTE_LIMIT, NOT_SURE, clearDraft, missing, readDraft, saveDraft } from "./reviewDraft";
 import { moveFocus } from "./spatial";
 import { pcSpecs } from "./specs";
 import { FIRST_REVIEWS, answer, appKey, keptAnswer } from "./app-memory";
+import { bare, versionLabel } from "./versions";
 
 export type Result = FeedbackTier;
 /** What the player asked to do: give feedback with this answer, or edit what they gave. */
@@ -310,11 +311,23 @@ export function FeedbackTab({
   /** Pre-selected compatibility tier filter (e.g. from clicking a health breakdown pill). */
   initialFilter?: Result | "all";
 }) {
-  const { client } = useLauncher();
+  const { client, config, installs } = useLauncher();
   const { user } = useAccount();
+  const install = installs[entry.id];
+  const installedVersion = install && !install.local && install.version ? install.version : undefined;
   const [tierFilter, setTierFilter] = useState<Result | "all">(initialFilter);
+  const [myOsOnly, setMyOsOnly] = useState(false);
+  const [myVersionOnly, setMyVersionOnly] = useState(false);
+  const [writtenOnly, setWrittenOnly] = useState(false);
+  const [repliedOnly, setRepliedOnly] = useState(false);
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   useEffect(() => {
     setTierFilter(initialFilter);
+    setMyOsOnly(false);
+    setMyVersionOnly(false);
+    setWrittenOnly(false);
+    setRepliedOnly(false);
+    setSortOrder("newest");
   }, [initialFilter, entry.slug]);
   // The first page, when it was asked ahead (app-memory.ts's prefetchReviews), drawn as the tab opens.
   const kept = keptAnswer<Page<Feedback>>(appKey.reviews(entry.slug));
@@ -357,9 +370,30 @@ export function FeedbackTab({
   const minor = entry.reportMinor ?? 0;
   const counts: Record<Result, number> = { runs: entry.recommended ?? 0, minor, major: issues - minor, broken: entry.reportBroken ?? 0 };
   const totalReports = counts.runs + issues + counts.broken;
-  const matchesFilter = (review: Feedback) => tierFilter === "all" || tierOf(review) === tierFilter;
-  const activeReviews = list?.filter((r) => !r.fixed && matchesFilter(r)) ?? [];
-  const fixedReviews = list?.filter((r) => r.fixed && matchesFilter(r)) ?? [];
+  const matchesFilter = (review: Feedback) => {
+    if (tierFilter !== "all" && tierOf(review) !== tierFilter) return false;
+    if (myOsOnly && review.platform !== config.os) return false;
+    if (myVersionOnly && (!installedVersion || bare(review.version ?? "") !== bare(installedVersion))) return false;
+    if (writtenOnly && !review.body.trim()) return false;
+    if (repliedOnly && !review.replies?.length) return false;
+    return true;
+  };
+  const ordered = (items: Feedback[]) => (sortOrder === "oldest" ? [...items].sort((a, b) => a.createdAt - b.createdAt) : items);
+  const activeReviews = ordered(list?.filter((r) => !r.fixed && matchesFilter(r)) ?? []);
+  const fixedReviews = ordered(list?.filter((r) => r.fixed && matchesFilter(r)) ?? []);
+  const hasAnyExtraFilter = myOsOnly || myVersionOnly || writtenOnly || repliedOnly;
+  const hasAnyFilter = tierFilter !== "all" || hasAnyExtraFilter;
+  const showSmartFilters = Boolean((list && list.length >= 2) || hasAnyExtraFilter);
+  const hasReplies = Boolean(list?.some((r) => r.replies?.length));
+  const MyOsIcon = OS_ICONS[config.os] ?? Monitor;
+  const myOsLabel = OS_NAMES[config.os];
+  const resetFilters = () => {
+    setTierFilter("all");
+    setMyOsOnly(false);
+    setMyVersionOnly(false);
+    setWrittenOnly(false);
+    setRepliedOnly(false);
+  };
   return (
     <section className="feedback" aria-label={t`Player feedback`}>
       {user && form ? (
@@ -405,37 +439,111 @@ export function FeedbackTab({
         </div>
       )}
       {totalReports > 0 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t`Filter feedback by result`}>
-          <button
-            type="button"
-            aria-pressed={tierFilter === "all"}
-            onClick={() => setTierFilter("all")}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-              tierFilter === "all"
-                ? "border-accent bg-accent-soft text-strong"
-                : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-            }`}
-          >
-            <Trans>All</Trans>
-            <span className="tabular-nums text-muted">{totalReports}</span>
-          </button>
-          {TIERS.filter((tier) => counts[tier] > 0).map((tier) => (
-            <button
-              key={tier}
-              type="button"
-              aria-pressed={tierFilter === tier}
-              onClick={() => setTierFilter((cur) => (cur === tier ? "all" : tier))}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                tierFilter === tier
-                  ? "border-accent bg-accent-soft text-strong"
-                  : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
-              }`}
-            >
-              <span className={`h-2 w-2 rounded-full ${DOT_CLASS[tier]}`} aria-hidden="true" />
-              <span>{i18n._(SHORT_RESULTS[tier])}</span>
-              <span className="tabular-nums text-muted">{counts[tier]}</span>
-            </button>
-          ))}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Filter feedback by result`}>
+              <button
+                type="button"
+                aria-pressed={tierFilter === "all"}
+                onClick={() => setTierFilter("all")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  tierFilter === "all"
+                    ? "border-accent bg-accent-soft text-strong"
+                    : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+                }`}
+              >
+                <Trans>All</Trans>
+                <span className="tabular-nums text-muted">{totalReports}</span>
+              </button>
+              {TIERS.filter((tier) => counts[tier] > 0).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  aria-pressed={tierFilter === tier}
+                  onClick={() => setTierFilter((cur) => (cur === tier ? "all" : tier))}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    tierFilter === tier
+                      ? "border-accent bg-accent-soft text-strong"
+                      : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${DOT_CLASS[tier]}`} aria-hidden="true" />
+                  <span>{i18n._(SHORT_RESULTS[tier])}</span>
+                  <span className="tabular-nums text-muted">{counts[tier]}</span>
+                </button>
+              ))}
+            </div>
+            {showSmartFilters && (
+              <span className="quiet-select inline-flex items-center">
+                {sortOrder === "newest" ? <ArrowDownWideNarrow size={14} className="quiet-select-icon" aria-hidden="true" /> : <ArrowUpNarrowWide size={14} className="quiet-select-icon" aria-hidden="true" />}
+                <select aria-label={t`Sort feedback`} value={sortOrder} onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}>
+                  <option value="newest">{t`Newest first`}</option>
+                  <option value="oldest">{t`Oldest first`}</option>
+                </select>
+                <ChevronDown size={13} aria-hidden="true" />
+              </span>
+            )}
+          </div>
+          {showSmartFilters && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Additional feedback filters`}>
+              {myOsLabel && (
+                <button
+                  type="button"
+                  aria-pressed={myOsOnly}
+                  onClick={() => setMyOsOnly((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    myOsOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
+                  }`}
+                >
+                  <MyOsIcon size={12} aria-hidden="true" />
+                  <span>{t`${myOsLabel} only`}</span>
+                </button>
+              )}
+              {installedVersion && (
+                <button
+                  type="button"
+                  aria-pressed={myVersionOnly}
+                  onClick={() => setMyVersionOnly((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    myVersionOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
+                  }`}
+                >
+                  <PackageCheck size={12} aria-hidden="true" />
+                  <span>{t`My version`}</span>
+                  <span className="tabular-nums text-muted">{versionLabel(installedVersion)}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                aria-pressed={writtenOnly}
+                onClick={() => setWrittenOnly((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                  writtenOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
+                }`}
+              >
+                <MessageSquare size={12} aria-hidden="true" />
+                <Trans>With note</Trans>
+              </button>
+              {hasReplies && (
+                <button
+                  type="button"
+                  aria-pressed={repliedOnly}
+                  onClick={() => setRepliedOnly((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    repliedOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel/70 text-text-2 hover:border-line-strong hover:text-strong"
+                  }`}
+                >
+                  <BadgeCheck size={12} aria-hidden="true" />
+                  <Trans>Developer replied</Trans>
+                </button>
+              )}
+              {hasAnyFilter && (
+                <button type="button" className="text-button px-1.5 py-1 text-xs" onClick={resetFilters}>
+                  <Trans>Reset</Trans>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
       {list === undefined ? (
@@ -446,16 +554,21 @@ export function FeedbackTab({
         <>
           {activeReviews.length > 0 ? (
             activeReviews.map(card)
-          ) : tierFilter !== "all" && fixedReviews.length === 0 ? (
+          ) : hasAnyFilter && fixedReviews.length === 0 ? (
             <div className="panel rounded-xl border border-line bg-panel p-5 text-center text-sm text-muted">
-              <p>
-                <Trans>No loaded feedback matches this filter yet.</Trans>
+              <p className="m-0">
+                <Trans>No loaded feedback matches these filters yet.</Trans>
               </p>
-              {next && (
-                <button type="button" className="text-button mt-2" onClick={() => load(next)}>
-                  <Trans>Load more feedback</Trans>
+              <div className="mt-2.5 flex items-center justify-center gap-3">
+                <button type="button" className="text-button" onClick={resetFilters}>
+                  <Trans>Reset filters</Trans>
                 </button>
-              )}
+                {next && (
+                  <button type="button" className="text-button" onClick={() => load(next)}>
+                    <Trans>Load more feedback</Trans>
+                  </button>
+                )}
+              </div>
             </div>
           ) : null}
           {fixedReviews.length > 0 && (
@@ -474,12 +587,23 @@ export function FeedbackTab({
     </section>
   );
   function card(review: Feedback) {
+    const AVATAR_TONES = [
+      "bg-sky-500/15 text-sky-400 border-sky-500/25",
+      "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
+      "bg-violet-500/15 text-violet-400 border-violet-500/25",
+      "bg-amber-500/15 text-amber-400 border-amber-500/25",
+      "bg-rose-500/15 text-rose-400 border-rose-500/25",
+      "bg-cyan-500/15 text-cyan-400 border-cyan-500/25",
+    ];
+    let hash = 0;
+    for (let i = 0; i < review.author.length; i++) hash = (hash * 31 + review.author.charCodeAt(i)) | 0;
+    const tone = AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
     return (
           // A stop of its own, for a controller's d-pad (and Tab) to read down the list, which has no buttons.
           <article key={review.id} className="review panel" tabIndex={0}>
             <div className="review-header">
               <div className="review-author">
-                <span className="avatar">{review.author.slice(0, 1).toUpperCase()}</span>
+                <span className={`avatar border ${tone}`}>{review.author.slice(0, 1).toUpperCase()}</span>
                 <div>
                   <strong>
                     {review.author}

@@ -5,7 +5,7 @@
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, BadgeCheck, Ban, Check, ChevronDown, ChevronRight, CircleCheck, CircleX, Copy, Download, ExternalLink, GitBranch, Github, Gitlab, History, Monitor, Package, Pin, ShieldAlert, ShieldCheck, ShieldX, ThumbsUp, TriangleAlert, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Ban, Check, ChevronDown, ChevronRight, CircleCheck, CircleX, Copy, Download, ExternalLink, FlaskConical, GitBranch, Github, Gitlab, History, Layers, Monitor, Moon, Package, Pin, ShieldAlert, ShieldCheck, ShieldX, Tag, ThumbsUp, TriangleAlert, X } from "lucide-react";
 import { FaSteam } from "react-icons/fa6";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -914,6 +914,72 @@ function changedFile(checkEndsAt?: number) {
  * website's Releases tab. Each but the installed one installs from here, or
  * one of its files does, asking first as Change version does.
  */
+type ReleaseKind = "stable" | "beta" | "nightly";
+
+const NIGHTLY_RE = /(?:^|[^a-z])(nightly|nightlies|daily|dev|snapshot|canary|wip|experimental|unstable)(?:[^a-z]|$)/i;
+const BETA_RE = /(?:^|[^a-z])(beta|rc|alpha|preview|prerelease)(?:[^a-z]|$)/i;
+
+function releaseKindOf(r: { prerelease: boolean; version: string }): ReleaseKind {
+  if (NIGHTLY_RE.test(r.version)) return "nightly";
+  if (BETA_RE.test(r.version) || r.prerelease) return "beta";
+  return "stable";
+}
+
+type TimelineMark = { day: number; month: string; year?: string; first: boolean; last: boolean; sameDay: boolean };
+
+function buildTimeline<T>(items: T[], atOf: (item: T) => number | undefined): { item: T; mark?: TimelineMark }[] {
+  const thisYear = new Date().getFullYear();
+  const monthKey = (ms: number) => {
+    const d = new Date(ms);
+    return d.getFullYear() * 12 + d.getMonth();
+  };
+  const dayKey = (ms: number) => {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  };
+  return items.map((item, i) => {
+    const ms = atOf(item);
+    if (!ms) return { item };
+    const prevMs = i > 0 ? atOf(items[i - 1]) : undefined;
+    const nextMs = i < items.length - 1 ? atOf(items[i + 1]) : undefined;
+    const d = new Date(ms);
+    const shortMonth = new Intl.DateTimeFormat(i18n.locale, { month: "short" }).format(d).toUpperCase();
+    return {
+      item,
+      mark: {
+        day: d.getDate(),
+        month: shortMonth,
+        year: d.getFullYear() !== thisYear ? String(d.getFullYear()) : undefined,
+        first: !prevMs || monthKey(prevMs) !== monthKey(ms),
+        last: !nextMs || monthKey(nextMs) !== monthKey(ms),
+        sameDay: Boolean(prevMs && dayKey(prevMs) === dayKey(ms)),
+      },
+    };
+  });
+}
+
+function TimelineItem({ mark, showRail, children }: { mark?: TimelineMark; showRail: boolean; children: ReactNode }) {
+  if (!showRail) return <>{children}</>;
+  return (
+    <div className="release-timeline-row grid grid-cols-1 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-3">
+      <div className="hidden flex-col items-center sm:flex" aria-hidden="true">
+        <span className={`w-px ${mark?.first ? "h-4 bg-transparent" : "h-4 bg-line"}`} />
+        {mark && !mark.sameDay ? (
+          <div className="flex w-11 flex-col items-center rounded-lg border border-line bg-panel px-1 py-1 text-center leading-none">
+            <span className="text-[13px] font-bold tabular-nums text-strong">{mark.day}</span>
+            <span className="mt-0.5 text-[9px] font-semibold tracking-[0.06em] text-muted">{mark.month}</span>
+            {mark.year && <span className="mt-0.5 text-[9px] tabular-nums text-text-3">{mark.year}</span>}
+          </div>
+        ) : (
+          <span className="my-2 size-2 rounded-full border border-line-strong bg-panel" />
+        )}
+        <span className={`w-px flex-1 ${mark?.last ? "bg-transparent" : "bg-line"}`} />
+      </div>
+      <div className="min-w-0 pb-2.5">{children}</div>
+    </div>
+  );
+}
+
 export function ReleasesTab({
   entry,
   detail,
@@ -930,6 +996,10 @@ export function ReleasesTab({
   openVersion?: string;
 }) {
   const [toggled, setToggled] = useState<Set<string>>(new Set());
+  const [expandedRuns, setExpandedRuns] = useState<Set<string>>(new Set());
+  const [kindFilter, setKindFilter] = useState<ReleaseKind | "all">("all");
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [groupRuns, setGroupRuns] = useState(true);
   const { items } = history;
   const { client, installs, jobs, catalog, config, settings, library } = useLauncher();
   const install = installs[entry.id];
@@ -961,6 +1031,64 @@ export function ReleasesTab({
   const early = earlyHereFor(catalog[entry.id] ?? entry, install)?.version;
   const isChecking = (r: HistoryRelease & { withdrawn?: Withdrawn }) => Boolean(checking && r.state === "unverified" && !r.withdrawn && bare(r.version) === bare(checking.version));
   const checkingListed = Boolean(releases?.some(isChecking));
+
+  const kindCounts: Record<ReleaseKind, number> = { stable: 0, beta: 0, nightly: 0 };
+  for (const r of releases ?? []) kindCounts[releaseKindOf(r)]++;
+  const presentKinds = (["stable", "beta", "nightly"] as const).filter((k) => kindCounts[k] > 0);
+  const hasMixedStates = Boolean(releases && releases.some((r) => r.state === "verified") && releases.some((r) => r.state !== "verified"));
+
+  const filtered = (releases ?? []).filter(
+    (r) => (kindFilter === "all" || releaseKindOf(r) === kindFilter) && (!verifiedOnly || r.state === "verified"),
+  );
+
+  // Group consecutive non-stable releases (2+ nightlies or betas in a row) when grouping is enabled
+  type RowItem =
+    | { kind: "single"; release: HistoryRelease & { withdrawn?: Withdrawn } }
+    | { kind: "run"; runKind: ReleaseKind; items: (HistoryRelease & { withdrawn?: Withdrawn })[] };
+  const hasAnyRuns = (() => {
+    for (let i = 1; i < filtered.length; i++) {
+      const k = releaseKindOf(filtered[i]);
+      if (k !== "stable" && releaseKindOf(filtered[i - 1]) === k) return true;
+    }
+    return false;
+  })();
+  const rows: RowItem[] = [];
+  if (groupRuns && hasAnyRuns) {
+    for (let i = 0; i < filtered.length; ) {
+      const k = releaseKindOf(filtered[i]);
+      let j = i + 1;
+      while (j < filtered.length && releaseKindOf(filtered[j]) === k) j++;
+      const slice = filtered.slice(i, j);
+      if (k !== "stable" && slice.length > 1) rows.push({ kind: "run", runKind: k, items: slice });
+      else for (const r of slice) rows.push({ kind: "single", release: r });
+      i = j;
+    }
+  } else {
+    for (const r of filtered) rows.push({ kind: "single", release: r });
+  }
+
+  const showFilterBar = Boolean(releases && releases.length >= 2 && (presentKinds.length > 1 || hasMixedStates || hasAnyRuns));
+  const showTimeline = Boolean(releases && releases.length >= 2);
+  const timelineRows = buildTimeline(rows, (row) => (row.kind === "single" ? row.release.releasedAt : row.items[0]?.releasedAt));
+
+  const renderReleaseCard = (release: HistoryRelease & { withdrawn?: Withdrawn }) => {
+    // The newest verified release starts open; the others fold.
+    const open = (release === newestVerified || (openVersion !== undefined && bare(release.version) === bare(openVersion))) !== toggled.has(release.releaseId);
+    // A fresh set each time: React may run this twice, so it mustn't change the one it's given.
+    const flip = () =>
+      setToggled((prev) => {
+        const next = new Set(prev);
+        if (!next.delete(release.releaseId)) next.add(release.releaseId);
+        return next;
+      });
+    const installed = Boolean(install && !install.local && bare(install.version) === bare(release.version));
+    const offered = Boolean(early && release.state === "unverified" && bare(early) === bare(release.version));
+    const facts = { installed, offered, checking: !offered && isChecking(release) ? checking : undefined, said: said.get(bare(release.version)) };
+    const onInstall = canInstall ? (asset?: string) => setChosen({ version: release.version, ...(asset ? { asset } : {}) }) : undefined;
+    const onPickFile = canInstall ? () => setChosen({ version: release.version, pickFile: true }) : undefined;
+    return <ReleaseCard key={release.releaseId} entryId={entry.id} release={release} open={open} onToggle={flip} host={host} onInstall={onInstall} onPickFile={onPickFile} runsHere={fits} canInstallFile={canInstallFile} {...facts} />;
+  };
+
   return (
     <section className="release-section">
       {/* As on the website: a newer release the site is still checking. */}
@@ -990,6 +1118,70 @@ export function ReleasesTab({
           <Trans>This project only publishes pre-releases, so Quiver Launcher offers its newest one.</Trans>
         </div>
       )}
+      {showFilterBar && (
+        <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Filter releases`}>
+          {presentKinds.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-pressed={kindFilter === "all"}
+                onClick={() => setKindFilter("all")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  kindFilter === "all" ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+                }`}
+              >
+                <Trans>All</Trans>
+                <span className="tabular-nums text-muted">{releases?.length ?? 0}</span>
+              </button>
+              {presentKinds.map((kind) => {
+                const Icon = kind === "stable" ? Tag : kind === "beta" ? FlaskConical : Moon;
+                const label = kind === "stable" ? t`Stable` : kind === "beta" ? t`Beta` : t`Nightly`;
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    aria-pressed={kindFilter === kind}
+                    onClick={() => setKindFilter((cur) => (cur === kind ? "all" : kind))}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      kindFilter === kind ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+                    }`}
+                  >
+                    <Icon size={12} aria-hidden="true" />
+                    <span>{label}</span>
+                    <span className="tabular-nums text-muted">{kindCounts[kind]}</span>
+                  </button>
+                );
+              })}
+            </>
+          )}
+          {hasMixedStates && (
+            <button
+              type="button"
+              aria-pressed={verifiedOnly}
+              onClick={() => setVerifiedOnly((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                verifiedOnly ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+              }`}
+            >
+              <ShieldCheck size={12} aria-hidden="true" />
+              <Trans>Verified only</Trans>
+            </button>
+          )}
+          {hasAnyRuns && (
+            <button
+              type="button"
+              aria-pressed={groupRuns}
+              onClick={() => setGroupRuns((g) => !g)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                groupRuns ? "border-accent bg-accent-soft text-strong" : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+              }`}
+            >
+              <Layers size={12} aria-hidden="true" />
+              <Trans>Group pre-releases</Trans>
+            </button>
+          )}
+        </div>
+      )}
       {releases === undefined ? (
         <div className="more" role="status" aria-label={t`Loading releases`}>
           <span className="spinner" />
@@ -1004,30 +1196,76 @@ export function ReleasesTab({
             <Trans>There are no releases yet. Check the upstream project for downloads.</Trans>
           </p>
         </div>
+      ) : timelineRows.length === 0 ? (
+        <div className="panel rounded-xl border border-line bg-panel p-5 text-center text-sm text-muted">
+          <p className="m-0">
+            <Trans>No loaded releases match these filters.</Trans>
+          </p>
+          <button
+            type="button"
+            className="text-button mt-2"
+            onClick={() => {
+              setKindFilter("all");
+              setVerifiedOnly(false);
+            }}
+          >
+            <Trans>Reset filters</Trans>
+          </button>
+        </div>
       ) : (
-        <>
-          {releases.map((release) => {
-            // The newest verified release starts open; the others fold.
-            const open = (release === newestVerified || (openVersion !== undefined && bare(release.version) === bare(openVersion))) !== toggled.has(release.releaseId);
-            // A fresh set each time: React may run this twice, so it mustn't change the one it's given.
-            const flip = () =>
-              setToggled((t) => {
-                const next = new Set(t);
-                if (!next.delete(release.releaseId)) next.add(release.releaseId);
+        <div className={showTimeline ? "flex flex-col" : "flex flex-col gap-2.5"}>
+          {timelineRows.map(({ item, mark }) => {
+            if (item.kind === "single") {
+              return (
+                <TimelineItem key={item.release.releaseId} mark={mark} showRail={showTimeline}>
+                  {renderReleaseCard(item.release)}
+                </TimelineItem>
+              );
+            }
+            const runId = `run-${item.items[0].releaseId}`;
+            const runOpen = expandedRuns.has(runId);
+            const toggleRun = () =>
+              setExpandedRuns((prev) => {
+                const next = new Set(prev);
+                if (!next.delete(runId)) next.add(runId);
                 return next;
               });
-            const installed = Boolean(install && !install.local && bare(install.version) === bare(release.version));
-            const offered = Boolean(early && release.state === "unverified" && bare(early) === bare(release.version));
-            const facts = { installed, offered, checking: !offered && isChecking(release) ? checking : undefined, said: said.get(bare(release.version)) };
-            const onInstall = canInstall ? (asset?: string) => setChosen({ version: release.version, ...(asset ? { asset } : {}) }) : undefined;
-            const onPickFile = canInstall ? () => setChosen({ version: release.version, pickFile: true }) : undefined;
-            return <ReleaseCard key={release.releaseId} entryId={entry.id} release={release} open={open} onToggle={flip} host={host} onInstall={onInstall} onPickFile={onPickFile} runsHere={fits} canInstallFile={canInstallFile} {...facts} />;
+            const RunIcon = item.runKind === "nightly" ? Moon : FlaskConical;
+            const count = item.items.length;
+            const firstVer = versionLabel(item.items[0].version);
+            const lastVer = versionLabel(item.items[count - 1].version);
+            return (
+              <TimelineItem key={runId} mark={mark} showRail={showTimeline}>
+                <div className="rounded-xl border border-line bg-panel/70">
+                  <button
+                    type="button"
+                    aria-expanded={runOpen}
+                    onClick={toggleRun}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-field/60"
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <RunIcon size={15} className="shrink-0 text-muted" aria-hidden="true" />
+                      <span className="text-sm font-semibold text-strong">
+                        {item.runKind === "nightly"
+                          ? plural(count, { one: "# nightly build", other: "# nightly builds" })
+                          : plural(count, { one: "# beta release", other: "# beta releases" })}
+                      </span>
+                      <span className="truncate text-xs text-muted">
+                        {firstVer} → {lastVer}
+                      </span>
+                    </span>
+                    <ChevronDown size={15} className={`shrink-0 text-muted transition-transform ${runOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                  </button>
+                  {runOpen && <div className="flex flex-col gap-2 border-t border-line p-2.5">{item.items.map(renderReleaseCard)}</div>}
+                </div>
+              </TimelineItem>
+            );
           })}
-        </>
+        </div>
       )}
       {chosen && <VersionsDialog entry={catalog[entry.id] ?? entry} start={chosen} onClose={() => setChosen(null)} />}
       {history.more && (
-        <button className="button secondary" disabled={history.loading} onClick={history.loadMore}>
+        <button className="button secondary mt-2" disabled={history.loading} onClick={history.loadMore}>
           <Trans>Show older releases</Trans>
         </button>
       )}

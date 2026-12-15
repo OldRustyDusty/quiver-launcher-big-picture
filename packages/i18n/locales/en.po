@@ -404,6 +404,10 @@ msgstr "{count, plural, one {# app} other {# apps}}, {installed, plural, one {# 
 msgid "{count, plural, one {# backup} other {# backups}}"
 msgstr "{count, plural, one {# backup} other {# backups}}"
 
+#: ../../apps/launcher/src/detail.tsx
+msgid "{count, plural, one {# beta release} other {# beta releases}}"
+msgstr "{count, plural, one {# beta release} other {# beta releases}}"
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "{count, plural, one {# copy} other {# copies}}"
 msgstr "{count, plural, one {# copy} other {# copies}}"
@@ -411,6 +415,10 @@ msgstr "{count, plural, one {# copy} other {# copies}}"
 #: ../../apps/launcher/src/discussions.tsx
 msgid "{count, plural, one {# discussion with new comments} other {# discussions with new comments}}"
 msgstr "{count, plural, one {# discussion with new comments} other {# discussions with new comments}}"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "{count, plural, one {# nightly build} other {# nightly builds}}"
+msgstr "{count, plural, one {# nightly build} other {# nightly builds}}"
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "{count, plural, one {# orphaned file was removed.} other {# orphaned files were removed.}}"
@@ -731,6 +739,10 @@ msgstr "{more, plural, one {# more way to play} other {# more ways to play}}"
 #: ../../apps/launcher/src/library.tsx
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr "{more, plural, one {and # more} other {and # more}}"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "{myOsLabel} only"
+msgstr "{myOsLabel} only"
 
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
@@ -1326,7 +1338,9 @@ msgstr "Abuse"
 msgid "Accent"
 msgstr "Accent"
 
+#. The setup's timeline: signing in
 #. Top bar button, in Settings → Top Bar
+#: ../../apps/launcher/src/setup.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Account"
 msgstr "Account"
@@ -1555,11 +1569,6 @@ msgstr "Add your games folder…"
 msgid "Add your own app"
 msgstr "Add your own app"
 
-#. When the player added an app to their library, then a date
-#: ../../apps/launcher/src/library-sidebar.tsx
-msgid "Added"
-msgstr "Added"
-
 #. placeholder {0}: relativeTime(item.addedAt)
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Added {0}"
@@ -1585,6 +1594,10 @@ msgstr "Adding them moves nothing: your installed apps stay where Quiver Launche
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Adding to Steam: {done} of {total}…"
 msgstr "Adding to Steam: {done} of {total}…"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Additional feedback filters"
+msgstr "Additional feedback filters"
 
 #. Settings → Sounds, a group of sounds: a button that shows its sounds, each set on its own
 #: ../../apps/launcher/src/settings-page.tsx
@@ -1618,6 +1631,7 @@ msgstr "AI-assisted"
 #. Shows mods from every site
 #. Shows videos of every kind
 #. The library's platform menu while it shows every platform's apps
+#: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/media.tsx
@@ -1891,6 +1905,11 @@ msgstr "Apps are set to update to the newest release right away, and {release} i
 #: ../../apps/launcher/src/detail.tsx
 msgid "Apps are set to update to the newest release right away, so Quiver Launcher offers this one now"
 msgstr "Apps are set to update to the newest release right away, so Quiver Launcher offers this one now"
+
+#. The setup's timeline: where apps install
+#: ../../apps/launcher/src/setup.tsx
+msgid "Apps folder"
+msgstr "Apps folder"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Apps folders"
@@ -2226,6 +2245,10 @@ msgstr "Besides this device, Quiver can keep your apps' save backups with your Q
 #: ../../apps/launcher/src/game.tsx
 msgid "Best first, by player feedback"
 msgstr "Best first, by player feedback"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Beta"
+msgstr "Beta"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Between {WEBVIEW_CACHE_MIN_MB} and {WEBVIEW_CACHE_MAX_MB} MB (default {WEBVIEW_CACHE_DEFAULT_MB} MB). Applies on restart; WebView2's own profile files still use around 30–50 MB."
@@ -3690,6 +3713,10 @@ msgstr "Dev"
 msgid "Developer"
 msgstr "Developer"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Developer replied"
+msgstr "Developer replied"
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Developer says: {says}"
 msgstr "Developer says: {says}"
@@ -4177,6 +4204,10 @@ msgstr "Filter"
 msgid "Filter feedback by result"
 msgstr "Filter feedback by result"
 
+#: ../../apps/launcher/src/detail.tsx
+msgid "Filter releases"
+msgstr "Filter releases"
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -4411,8 +4442,10 @@ msgstr "Fullscreen"
 msgid "Game"
 msgstr "Game"
 
+#. The setup's timeline: where the player's games are
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/setup.tsx
 msgid "Game copies"
 msgstr "Game copies"
 
@@ -4617,6 +4650,10 @@ msgstr "Group colour"
 #: ../../apps/launcher/src/library.tsx
 msgid "Group options"
 msgstr "Group options"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Group pre-releases"
+msgstr "Group pre-releases"
 
 #. Library Group by menu: a drop shadow behind each group's box
 #: ../../apps/launcher/src/library-view.tsx
@@ -5178,11 +5215,9 @@ msgctxt "badge"
 msgid "Installed"
 msgstr "Installed"
 
-#. The version installed, then a version
 #. This release is the one on this computer
 #. This version is the one on this computer
 #: ../../apps/launcher/src/detail.tsx
-#: ../../apps/launcher/src/library-sidebar.tsx
 msgctxt "release"
 msgid "Installed"
 msgstr "Installed"
@@ -5627,10 +5662,6 @@ msgstr "Last backed up {hereWhen}. The saves in your sync folder stay there as a
 #: ../../apps/launcher/src/App.tsx
 msgid "Last backed up {hereWhen}. Your cloud saves stay in your account as a backup. These become your newest."
 msgstr "Last backed up {hereWhen}. Your cloud saves stay in your account as a backup. These become your newest."
-
-#: ../../apps/launcher/src/library-sidebar.tsx
-msgid "Last played"
-msgstr "Last played"
 
 #. placeholder {0}: relativeTime(install.lastPlayed)
 #: ../../apps/launcher/src/app-page-kpi.tsx
@@ -6412,11 +6443,20 @@ msgstr "Moving apps… {0} of {1}"
 msgid "Moving…"
 msgstr "Moving…"
 
+#. The setup's timeline: background music
+#: ../../apps/launcher/src/setup.tsx
+msgid "Music"
+msgstr "Music"
+
 #. Setting: the music file played behind Quiver
 #. Setting: the music file played behind Quiver
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Music file"
 msgstr "Music file"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "My version"
+msgstr "My version"
 
 #. Library view option: which name the sidebar shows, the game's or the app's
 #. Settings → Saves → Custom games: what the player changed of an app
@@ -6535,11 +6575,6 @@ msgstr "Needs your {label}"
 msgid "Neutral"
 msgstr "Neutral"
 
-#. Last played: never
-#: ../../apps/launcher/src/library-sidebar.tsx
-msgid "Never"
-msgstr "Never"
-
 #. Badge on an app added to the catalog lately
 #: ../ui/src/index.tsx
 msgid "New"
@@ -6617,6 +6652,10 @@ msgstr "New playlist…"
 msgid "New release: {version}"
 msgstr "New release: {version}"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Newest first"
+msgstr "Newest first"
+
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "Newest from {device}, {date}"
 msgstr "Newest from {device}, {date}"
@@ -6655,6 +6694,10 @@ msgstr "Next letter or page"
 #: ../../apps/launcher/src/spatial.ts
 msgid "Next tab"
 msgstr "Next tab"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Nightly"
+msgstr "Nightly"
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "No {build} build"
@@ -6731,8 +6774,12 @@ msgid "No installed apps to check."
 msgstr "No installed apps to check."
 
 #: ../../apps/launcher/src/feedback.tsx
-msgid "No loaded feedback matches this filter yet."
-msgstr "No loaded feedback matches this filter yet."
+msgid "No loaded feedback matches these filters yet."
+msgstr "No loaded feedback matches these filters yet."
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "No loaded releases match these filters."
+msgstr "No loaded releases match these filters."
 
 #: ../../apps/launcher/src/mods.tsx
 msgid "No mods are installed yet. Find some under Browse."
@@ -7141,6 +7188,10 @@ msgstr "Offer them"
 #: ../../apps/launcher/src/telemetry-ui.tsx
 msgid "OK"
 msgstr "OK"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Oldest first"
+msgstr "Oldest first"
 
 #. Settings → Sounds, Advanced: a sound's level
 #: ../../apps/launcher/src/settings-page.tsx
@@ -7560,7 +7611,6 @@ msgid "Play music in the background?"
 msgstr "Play music in the background?"
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
-#: ../../apps/launcher/src/library-sidebar.tsx
 msgid "Play time"
 msgstr "Play time"
 
@@ -7801,6 +7851,11 @@ msgstr "Quick action"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Quit"
 msgstr "Quit"
+
+#. The setup's timeline: bringing apps over from Quiver Launcher 3
+#: ../../apps/launcher/src/setup.tsx
+msgid "Quiver 3"
+msgstr "Quiver 3"
 
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Quiver already sets this app up this way. Thanks for checking."
@@ -8490,6 +8545,7 @@ msgstr "Repository"
 #. Puts a system's folder back where grouping by system puts it
 #. Puts the launch options back as Quiver chose them
 #: ../../apps/launcher/src/console-folders.tsx
+#: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/launch-options.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Reset"
@@ -8515,6 +8571,11 @@ msgstr "Reset everything to default?"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Reset everything to default…"
 msgstr "Reset everything to default…"
+
+#: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Reset filters"
+msgstr "Reset filters"
 
 #. Button under the list of Discover's rows: shows every row again, in the usual order
 #: ../../apps/launcher/src/discover-rows-ui.tsx
@@ -9164,6 +9225,10 @@ msgstr "Setup"
 msgid "Setup couldn't use the one you chose."
 msgstr "Setup couldn't use the one you chose."
 
+#: ../../apps/launcher/src/setup.tsx
+msgid "Setup steps"
+msgstr "Setup steps"
+
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
 msgid "several engines flag one of its files."
@@ -9692,6 +9757,10 @@ msgstr "Something else ({0})"
 msgid "Sort"
 msgstr "Sort"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Sort feedback"
+msgstr "Sort feedback"
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "Sort mods"
 msgstr "Sort mods"
@@ -9740,6 +9809,10 @@ msgstr "Split-screen co-op"
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "Square, about 512×512. The app's page, the Icon view and its shortcuts."
 msgstr "Square, about 512×512. The app's page, the Icon view and its shortcuts."
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Stable"
+msgstr "Stable"
 
 #. Project type
 #: ../../apps/launcher/src/App.tsx
@@ -11205,9 +11278,11 @@ msgstr "Updated yesterday"
 #. How an installed app gets new releases
 #. Library view option, Banners: show the apps updated lately or with an update
 #. Settings → Saves → Custom games: what the player changed of an app
+#. The setup's timeline: how apps update
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/custom-games.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/setup.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Updates"
 msgstr "Updates"
@@ -11268,6 +11343,7 @@ msgstr "Updating to {version}… Quiver Launcher restarts when it's done."
 msgid "Updating…"
 msgstr "Updating…"
 
+#. The setup's timeline: usage data
 #: ../../apps/launcher/src/setup.tsx
 #: ../../apps/launcher/src/telemetry-ui.tsx
 msgid "Usage data"
@@ -11416,6 +11492,10 @@ msgstr "Verified · Up to date"
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Verified by Quiver"
 msgstr "Verified by Quiver"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Verified only"
+msgstr "Verified only"
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Version"
@@ -11576,6 +11656,11 @@ msgstr "Ways to play {title}"
 #: ../../apps/launcher/src/account.tsx
 msgid "We're getting a lot of new accounts right now. Try again in a few minutes."
 msgstr "We're getting a lot of new accounts right now. Try again in a few minutes."
+
+#. The setup's timeline: the first step
+#: ../../apps/launcher/src/setup.tsx
+msgid "Welcome"
+msgstr "Welcome"
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Welcome to Quiver Launcher!"
@@ -11881,6 +11966,10 @@ msgstr "Windows apps"
 msgid "Wine prefix"
 msgstr "Wine prefix"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "With note"
+msgstr "With note"
+
 #. A release that was taken back
 #: ../../apps/launcher/src/detail.tsx
 msgid "Withdrawn"
@@ -12128,10 +12217,6 @@ msgstr "Your own folders and programs"
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Your own tags, which you can rename or delete on every app at once, and the tags your apps have from the catalog, which you can hide on this computer."
 msgstr "Your own tags, which you can rename or delete on every app at once, and the tags your apps have from the catalog, which you can hide on this computer."
-
-#: ../../apps/launcher/src/library-sidebar.tsx
-msgid "Your play"
-msgstr "Your play"
 
 #: ../../apps/launcher/src/announcements-ui.tsx
 #: ../../apps/launcher/src/correction.tsx
