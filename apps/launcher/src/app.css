@@ -477,8 +477,8 @@ main.app-main { padding: 0 0 40px; }
 /* The way back, and beside it the app's console and kind. */
 .app-path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; align-self: flex-start; }
 .app-path .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; color: var(--muted); }
-/* A slash before it, as a path: Library / its console / its kind. */
-.app-path .eyebrow::before { content: "/"; margin-right: 10px; }
+/* A slash before it, as a path: Library / its console / its kind (omitted when there is no leading Back link, e.g. List layout). */
+.app-path .eyebrow:not(:first-child)::before { content: "/"; margin-right: 10px; }
 .app-hero .hero-tags-icon { flex: none; color: var(--muted); }
 .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 13px; font-weight: 500; background: none; padding: 4px 0; }
 .back-link:hover, .back-link:focus-visible { color: var(--strong); }
@@ -912,12 +912,14 @@ main.app-main { padding: 0 0 40px; }
 .clip-fold { position: absolute; left: 0; right: 0; height: 0; outline: none; }
 /* Release notes: greyer text, headings as big stops, and what's under a heading set in from it. */
 /* A release's notes over the page (NotesDialog, detail.tsx): its heading and buttons stay in sight as the notes scroll under them, and a link the d-pad lands on isn't left under either. */
-.detail.choose.changelog { width: min(680px, 100%); scroll-padding-block: 64px 72px; }
+.detail.choose.changelog { width: min(680px, 100%); overflow-x: hidden; scroll-padding-block: 64px 72px; }
 .changelog-head, .changelog-foot { position: sticky; z-index: 1; padding-inline: 24px; background: var(--raised); }
 .changelog-head { top: 0; padding-block: 18px 12px; border-bottom: 1px solid var(--line); font-size: 18px; }
 .changelog-foot { bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-block: 12px; border-top: 1px solid var(--line); }
 .changelog-foot .changelog-other { margin-right: auto; }
-.changelog-notes { display: grid; gap: 24px; min-height: 96px; padding: 16px 24px 20px; }
+.changelog-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; min-height: 96px; padding: 16px 24px 20px; overflow-wrap: anywhere; }
+.changelog-notes article, .changelog-notes .release-notes, .changelog-notes .markdown { min-width: 0; max-width: 100%; }
+.changelog-notes img { max-width: 100%; height: auto; }
 .changelog-notes article > h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 16px; font-weight: 700; }
 .changelog-notes article > h3 small { color: var(--muted); font-size: 12px; font-weight: 400; }
 .changelog-notes .release-notes { margin-top: 8px; }
@@ -3112,16 +3114,7 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
  */
 .settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all) { position: relative; color: var(--text-3); transition: background-color 0.18s ease, color 0.18s ease; }
 .settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all) svg { color: color-mix(in srgb, var(--muted) 80%, transparent); transition: color 0.18s ease; }
-.settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all):hover { background: var(--field); color: var(--strong); }
-.settings-page[data-side-by-side] .settings-nav button[aria-current="page"] { background: var(--field); color: var(--strong); box-shadow: none; }
-.settings-page[data-side-by-side] .settings-nav button[aria-current="page"] svg { color: var(--accent); }
-.settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all)::after {
-  content: ""; position: absolute; left: 12px; right: 12px; bottom: 1px; height: 2px; border-radius: 4px; background: var(--accent);
-  transform: scaleX(0); opacity: 0; transition: transform 0.18s ease, opacity 0.18s ease;
-}
-.settings-page[data-side-by-side] .settings-nav button[aria-current="page"]::after { transform: scaleX(1); opacity: 1; }
-/* The picked one's line stops short of its Collapse all button. */
-.settings-page[data-side-by-side] .settings-nav button[aria-current="page"]::after { right: 44px; }
+/* Settings side-nav active indicator is styled directly in settings-page.tsx via Tailwind utilities. */
 /*
  * Settings → Top Bar's row: icons alone, all on one line, their names in a rounded tooltip above each on hover or
  * focus, fading in.
@@ -3137,11 +3130,7 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 }
 .top-bar-chips [data-tooltip]:is(:hover, :focus-visible)::after { opacity: 1; transform: translate(-50%, 0); }
 .top-bar-chips .top-bar-chip.held::after { opacity: 0; }
-/* The picked section's line at its left edge instead, upright and centred, growing from its middle. */
-.settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all)::after {
-  left: 4px; right: auto; top: 50%; bottom: auto; width: 3px; height: 18px; border-radius: 3px; transform: translateY(-50%) scaleY(0);
-}
-.settings-page[data-side-by-side] .settings-nav button[aria-current="page"]::after { right: auto; transform: translateY(-50%) scaleY(1); }
+/* Left accent indicator handled cleanly by Tailwind utilities in settings-page.tsx (avoids double -50% translate). */
 /* A section just picked (settings-page.tsx): nothing in it eases or fades by itself, under the page's one fade. */
 .settings-page[data-switching] .settings-pane *, .settings-page[data-switching] .settings-pane *::before, .settings-page[data-switching] .settings-pane *::after { transition: none !important; animation: none !important; }
 /* Each section's pane, new as it's picked (settings-page.tsx), fades in: the one animation of a change of section. */
@@ -3307,11 +3296,6 @@ button.group-by-button.on, button.group-by-button.on > svg { color: var(--link);
  */
 .settings-page[data-side-by-side] .settings-columns { margin-left: calc(16px - var(--gutter)); }
 .settings-page[data-side-by-side] .settings-side { flex-basis: 240px; }
-.settings-page[data-side-by-side] .settings-nav { gap: 4px; }
-.settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all) { gap: 14px; padding: 13px 16px; border-radius: 10px; font-size: 15px; }
-.settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all) > svg:first-child { width: 20px; height: 20px; }
-.settings-page[data-side-by-side] .settings-nav button[aria-current="page"] { padding-right: 48px; }
-.settings-page[data-side-by-side] .settings-nav button:not(.settings-fold-all)::after { left: 5px; height: 22px; }
 
 /*
  * Opening or folding a part never moves its heading, icon, chevron or box: folded parts keep the pane's usual gap
@@ -4740,9 +4724,10 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 
 :root[data-library-swap] :is(.group-row, .library-grid, .console-section, .library-sticky, .library-unstuck, .library-panelled, .library-unpanelled, .banner-slides, .continue, .library-sidebar) { opacity: 0; }
 /* The Single row layout's page in a short window: the banner shorter, however tall it's set (group-row.tsx). */
-.banner-slides.fit-banner, .continue.fit-banner { height: var(--fit-h); }
-.banner-slides.fit-banner .continue-inner, .continue.fit-banner .continue-inner { min-height: 0; height: 100%; }
-.banner-slides.fit-banner .banner-slide > .continue { height: 100%; }
+.banner-slides.fit-banner, .continue.fit-banner { height: var(--fit-h); overflow: hidden; border-radius: 14px; }
+.banner-slides.fit-banner .banner-slide { min-height: 0; overflow: hidden; }
+.banner-slides.fit-banner .continue-inner, .continue.fit-banner .continue-inner { min-height: 0; height: 100%; overflow: hidden; }
+.banner-slides.fit-banner .banner-slide > .continue { min-height: 0; height: 100%; overflow: hidden; }
 /* Using the keys or a controller, the Single row layout's cards show no buttons: what they do is in the controller's hints at the window's foot. */
 /* Set on the row, not on every card's buttons from the root's flag: that had the mouse and the keys taking over restyle
    each card's buttons in every layout, the grid's too (docs/ui-performance.md). */

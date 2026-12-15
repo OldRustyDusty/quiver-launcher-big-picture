@@ -115,6 +115,9 @@ export function startTooltips() {
   const show = (el: HTMLElement) => {
     const text = el.dataset.tip;
     if (!text || !el.isConnected) return;
+    // Never render a tooltip from an element sitting behind an open modal dialog.
+    const openModal = document.querySelector(".overlay, [role='dialog']");
+    if (openModal && !el.closest(".overlay, [role='dialog']")) return;
     const { box, parts } = made();
     say(parts.text, text);
     // An icon before its words (data-tip-icon): a card's Play, Install or App page.
@@ -201,6 +204,7 @@ export function startTooltips() {
   document.addEventListener("focusin", (e) => soon(e.target instanceof Element && e.target.matches(".library-tile .card-open") ? null : tipped(e.target)), true);
   document.addEventListener("focusout", () => hide(), true);
   document.addEventListener("pointerdown", hide, true);
+  document.addEventListener("click", hide, true);
   document.addEventListener("scroll", hide, true);
   window.addEventListener("blur", hide);
 }

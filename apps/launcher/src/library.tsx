@@ -2506,7 +2506,7 @@ export function Popover({
                   : at.above !== undefined
                     ? { ...(align === "center" ? { left: at.center, transform: "translateX(-50%)" } : align ? { left: "auto", right: Math.max(8, at.right) } : { left: at.left }), bottom: at.bottom, maxHeight: at.above, overflowY: "auto" }
                     : at.over !== undefined
-                      ? { ...(align === "center" ? { left: at.center, transform: "translateX(-50%)" } : align ? { left: "auto", right: Math.max(8, at.right) } : { left: at.left }), top: at.over, maxHeight: window.innerHeight / zoom() - at.over - 8, overflowY: "auto" }
+                      ? { ...(align === "center" ? { left: at.center, transform: "translateX(-50%)" } : align ? { left: "auto", right: Math.max(8, at.right) } : { left: at.left }), top: at.over, maxHeight: `calc(${window.innerHeight / zoom() - at.over - 8}px - max(env(safe-area-inset-bottom, 0px), var(--pad-hints, 0px)))`, overflowY: "auto" }
                       : {
                           ...(align === "center" ? { left: at.center, transform: "translateX(-50%)" } : align ? { left: "auto", right: Math.max(8, at.right) } : { left: at.left }),
                           top: at.top,

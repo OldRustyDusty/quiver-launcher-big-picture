@@ -38,6 +38,8 @@ function libraryBoxes(el: Element): HTMLElement[] {
   );
 }
 
+let fadedBoxes: HTMLElement[] = [];
+
 /**
  * The library's contents fading out (and [data-library-swap] on the root, which keeps what the new layout brings
  * hidden, app.css), or back in once it's changed: each box's opacity, so the background behind them stays.
@@ -46,12 +48,18 @@ function fadeLibrary(way: "out" | "in") {
   const root = document.documentElement;
   const main = document.querySelector(".shell > main");
   const boxes = main ? libraryBoxes(main) : [];
-  for (const box of boxes) Object.assign(box.style, { transition: "opacity 0.25s ease", opacity: "0" });
-  if (way === "out") return void (root.dataset.librarySwap = "");
+  if (way === "out") {
+    fadedBoxes = boxes;
+    for (const box of boxes) Object.assign(box.style, { transition: "opacity 0.25s ease", opacity: "0" });
+    return void (root.dataset.librarySwap = "");
+  }
+  const restore = [...new Set([...fadedBoxes, ...boxes])];
+  fadedBoxes = [];
+  for (const box of restore) Object.assign(box.style, { transition: "opacity 0.25s ease", opacity: "0" });
   delete root.dataset.librarySwap;
   requestAnimationFrame(() => {
-    for (const box of boxes) box.style.opacity = "";
-    setTimeout(() => boxes.forEach((box) => box.style.opacity || (box.style.transition = "")), 300);
+    for (const box of restore) box.style.opacity = "";
+    setTimeout(() => restore.forEach((box) => box.style.opacity || (box.style.transition = "")), 300);
   });
 }
 

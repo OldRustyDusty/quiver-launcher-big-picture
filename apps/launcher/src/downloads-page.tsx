@@ -284,17 +284,17 @@ export function DownloadsPage({
                   ) : (
                     <span className="download-buttons flex w-full flex-wrap gap-2 md:w-auto md:flex-nowrap">
                       <button
-                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                        className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
                         onClick={() => setLauncherNotes(true)}
                       >
                         <ScrollText size={15} /> <Trans>See changelog</Trans>
                       </button>
                       {launcher.available.manual ? (
-                        <button className="primary wide min-w-[140px] whitespace-nowrap" onClick={() => void native.openUrl(launcher.available!.url)}>
+                        <button className="primary flex-1 min-w-[140px] whitespace-nowrap md:flex-none" onClick={() => void native.openUrl(launcher.available!.url)}>
                           <Trans>Open the release page</Trans>
                         </button>
                       ) : (
-                        <button className="primary wide min-w-[140px] whitespace-nowrap" onClick={() => void launcher.install(launcher.available!.version)}>
+                        <button className="primary flex-1 min-w-[140px] whitespace-nowrap md:flex-none" onClick={() => void launcher.install(launcher.available!.version)}>
                           {launcher.error ? t`Try again` : t`Update and restart`}
                         </button>
                       )}
@@ -313,14 +313,14 @@ export function DownloadsPage({
                 <span className="download-buttons flex w-full flex-wrap gap-2 md:w-auto md:flex-nowrap">
                   {entry && catalog[id]?.verified && (
                     <button
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                      className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
                       onClick={() => seeChangelog(entry, catalog[id].verified!.version, installs[id]?.version)}
                     >
                       <ScrollText size={15} /> <Trans>See changelog</Trans>
                     </button>
                   )}
                   <button
-                    className={`${downloads.updates.length > 1 ? "wide inline-flex items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium text-text-2 transition-colors hover:bg-field-hover hover:text-strong" : "primary wide"} min-w-[140px] whitespace-nowrap`}
+                    className={`${downloads.updates.length > 1 ? "inline-flex items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium text-text-2 transition-colors hover:bg-field-hover hover:text-strong" : "primary"} flex-1 min-w-[140px] whitespace-nowrap md:flex-none`}
                     onClick={() => void get(catalog[id])}
                   >
                     <Download size={15} /> <Trans>Update to {out}</Trans>
@@ -361,14 +361,14 @@ export function DownloadsPage({
                 <span className="download-buttons flex w-full flex-wrap gap-2 md:w-auto md:flex-nowrap">
                   {f.update && entry && (
                     <button
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                      className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
                       onClick={() => seeChangelog(entry, f.version)}
                     >
                       <ScrollText size={15} /> <Trans>See changelog</Trans>
                     </button>
                   )}
                   <button
-                    className="wide inline-flex min-w-[120px] items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                    className="inline-flex flex-1 min-w-[120px] items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
                     onClick={() => void play(f.id)}
                   >
                     <Play size={15} /> <Trans comment="Button: start the app">Play</Trans>

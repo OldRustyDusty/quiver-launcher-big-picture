@@ -8,11 +8,10 @@ import { Check, EyeOff, Pin, X } from "lucide-react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Entry } from "@quiverlauncher/api";
-import { hasUpdate, useJob, useLauncher, type Install, type LibraryItem } from "./store";
+import { hasUpdate, useJob, useLauncher } from "./store";
 import { CardArt, useLibraryView } from "./library-view";
 import { namesOf } from "./library-tile";
-import { SIDEBAR_WIDTHS, dayLabel, playTimeLabel, sidebarWidth } from "./sidebar";
-import { versionLabel } from "./versions";
+import { SIDEBAR_WIDTHS, sidebarWidth } from "./sidebar";
 import { GameMenu } from "./card-menu";
 import { useTicked } from "./library-ticking";
 import { pageArea } from "./spatial";
@@ -295,29 +294,5 @@ function SidebarRow({
       {/* Its page is the one beside the sidebar: App page picks it. */}
       {menu && <GameMenu entry={entry} onOpen={onSelect} target={() => row.current} bare where="sidebar" />}
     </>
-  );
-}
-
-/** What this computer knows of the player and an app, under its page's buttons: when they last played it, for how long, when they added it, and what's installed. */
-export function PlayStats({ install, item, added = true }: { install?: Install; item?: LibraryItem; /** When it came to the library too. */ added?: boolean }) {
-  const stats: [string, string][] = [
-    ...(install
-      ? ([[t`Last played`, install.lastPlayed ? dayLabel(install.lastPlayed) : t({ message: "Never", comment: "Last played: never" })]] as [string, string][])
-      : []),
-    // Counted from this launcher's Play button, since play time came in.
-    ...(install?.playTime !== undefined ? ([[t`Play time`, playTimeLabel(install.playTime)]] as [string, string][]) : []),
-    ...(added && item?.addedAt ? ([[t({ message: "Added", comment: "When the player added an app to their library, then a date" }), dayLabel(item.addedAt)]] as [string, string][]) : []),
-    ...(install && !install.local ? ([[t({ message: "Installed", context: "release", comment: "The version installed, then a version" }), versionLabel(install.version)]] as [string, string][]) : []),
-  ];
-  if (!stats.length) return null;
-  return (
-    <dl className="play-stats m-0 flex flex-wrap gap-x-8 gap-y-2" aria-label={t`Your play`}>
-      {stats.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">{label}</dt>
-          <dd className="m-0 text-sm text-text-2">{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
