@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { getConfig } from "@lingui/conf";
 import linguiMacro from "@lingui/babel-plugin-lingui-macro";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
@@ -16,6 +17,7 @@ const { version } = JSON.parse(readFileSync(new URL("./src-tauri/tauri.conf.json
 
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     // Translations: the macros turn `t` and <Trans> into catalog lookups, keeping the English so a string not yet
     // translated still shows.
     react({ babel: { plugins: [[linguiMacro, { descriptorFields: "message", linguiConfig }]] } }),

@@ -168,27 +168,63 @@ export function ReportPrompt({ entry, count, own, onShare }: { entry: Entry; cou
  * Beside a wide page's tabs: what players said of how it runs, the four answers as one bar, and the way to all they
  * said (the Player feedback tab), or to be the first to say. On that tab (no `onOpen`), just what they said.
  */
-export function HowItRuns({ entry, onOpen }: { entry: Entry; onOpen?: () => void }) {
+const DOT_CLASS: Record<Result, string> = {
+  runs: "bg-green",
+  minor: "bg-minor",
+  major: "bg-caution",
+  broken: "bg-danger",
+};
+
+const SHORT_RESULTS: Record<Result, MessageDescriptor> = {
+  runs: msg`Runs great`,
+  minor: msg`Minor issues`,
+  major: msg`Major issues`,
+  broken: msg`Doesn't run`,
+};
+
+/**
+ * Beside an app's tabs, as on the website: what players said of how it runs,
+ * drawn as a bar with clickable tier chips that jump straight to filtered feedback.
+ */
+export function HowItRuns({ entry, onOpen }: { entry: Entry; onOpen?: (tier?: Result) => void }) {
   // `reportIssues` counts minor and major issues; older sites don't tell them apart, so theirs read as major.
   const issues = entry.reportIssues ?? 0;
   const minor = entry.reportMinor ?? 0;
   const said: Record<Result, number> = { runs: entry.recommended ?? 0, minor, major: issues - minor, broken: entry.reportBroken ?? 0 };
   const total = said.runs + issues + said.broken;
+  const activeTiers = TIERS.filter((tier) => said[tier] > 0);
   return (
-    <section className="panel content-panel how-it-runs" aria-labelledby="how-it-runs-title">
-      <h2 id="how-it-runs-title" className="eyebrow">
+    <section className="panel content-panel how-it-runs rounded-xl border border-line bg-panel p-4" aria-labelledby="how-it-runs-title">
+      <h2 id="how-it-runs-title" className="eyebrow m-0 mb-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted">
         <Trans comment="Heading beside an app's README: what players said of how it runs">HOW IT RUNS</Trans>
       </h2>
       <Score runs={said.runs} issues={issues} minor={minor} broken={said.broken} />
-      {/* The split the words beside it give, drawn. */}
       {total > 0 && (
-        <div className="runs-bar" aria-hidden="true">
-          {TIERS.map((result) => said[result] > 0 && <span key={result} className={`runs-${RESULTS[result].tone}`} style={{ flexGrow: said[result] }} />)}
+        <div className="runs-bar mt-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+          {activeTiers.map((result) => (
+            <span key={result} className={`runs-${RESULTS[result].tone}`} style={{ flexGrow: said[result] }} />
+          ))}
+        </div>
+      )}
+      {onOpen && activeTiers.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {activeTiers.map((tier) => (
+            <button
+              key={tier}
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-field/70 px-2.5 py-1 text-[11px] font-medium text-text-2 transition-colors hover:border-line-strong hover:bg-field-hover hover:text-strong"
+              onClick={() => onOpen(tier)}
+            >
+              <span className={`h-2 w-2 rounded-full ${DOT_CLASS[tier]}`} aria-hidden="true" />
+              <span>{i18n._(SHORT_RESULTS[tier])}</span>
+              <span className="tabular-nums text-muted">{said[tier]}</span>
+            </button>
+          ))}
         </div>
       )}
       {onOpen && (
-        <button type="button" className="text-button" onClick={onOpen}>
-          {total ? <Trans>See what players said</Trans> : <Trans>Be the first to say how it runs</Trans>}
+        <button type="button" className="text-button mt-2.5 block pb-0 text-[13px]" onClick={() => onOpen()}>
+          {total ? <Trans>See all player feedback</Trans> : <Trans>Be the first to say how it runs</Trans>}
         </button>
       )}
     </section>
@@ -259,6 +295,7 @@ export function FeedbackTab({
   intent,
   onIntentDone,
   onShare,
+  initialFilter = "all",
 }: {
   entry: Entry;
   /** The releases loaded so far, to say which one was tested. */
@@ -270,9 +307,15 @@ export function FeedbackTab({
   intent: Intent | null;
   onIntentDone: () => void;
   onShare: (intent: Intent) => void;
+  /** Pre-selected compatibility tier filter (e.g. from clicking a health breakdown pill). */
+  initialFilter?: Result | "all";
 }) {
   const { client } = useLauncher();
   const { user } = useAccount();
+  const [tierFilter, setTierFilter] = useState<Result | "all">(initialFilter);
+  useEffect(() => {
+    setTierFilter(initialFilter);
+  }, [initialFilter, entry.slug]);
   // The first page, when it was asked ahead (app-memory.ts's prefetchReviews), drawn as the tab opens.
   const kept = keptAnswer<Page<Feedback>>(appKey.reviews(entry.slug));
   const [list, setList] = useState<Feedback[] | undefined>(() => kept?.items);
@@ -310,6 +353,13 @@ export function FeedbackTab({
     if (user && readDraft(user.id, entry.id)) setForm((f) => f ?? { asked: 0 });
   }, [user?.id, entry.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const empty = list !== undefined && list.length === 0 && !next;
+  const issues = entry.reportIssues ?? 0;
+  const minor = entry.reportMinor ?? 0;
+  const counts: Record<Result, number> = { runs: entry.recommended ?? 0, minor, major: issues - minor, broken: entry.reportBroken ?? 0 };
+  const totalReports = counts.runs + issues + counts.broken;
+  const matchesFilter = (review: Feedback) => tierFilter === "all" || tierOf(review) === tierFilter;
+  const activeReviews = list?.filter((r) => !r.fixed && matchesFilter(r)) ?? [];
+  const fixedReviews = list?.filter((r) => r.fixed && matchesFilter(r)) ?? [];
   return (
     <section className="feedback" aria-label={t`Player feedback`}>
       {user && form ? (
@@ -354,17 +404,64 @@ export function FeedbackTab({
           </button>
         </div>
       )}
+      {totalReports > 0 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t`Filter feedback by result`}>
+          <button
+            type="button"
+            aria-pressed={tierFilter === "all"}
+            onClick={() => setTierFilter("all")}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              tierFilter === "all"
+                ? "border-accent bg-accent-soft text-strong"
+                : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+            }`}
+          >
+            <Trans>All</Trans>
+            <span className="tabular-nums text-muted">{totalReports}</span>
+          </button>
+          {TIERS.filter((tier) => counts[tier] > 0).map((tier) => (
+            <button
+              key={tier}
+              type="button"
+              aria-pressed={tierFilter === tier}
+              onClick={() => setTierFilter((cur) => (cur === tier ? "all" : tier))}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                tierFilter === tier
+                  ? "border-accent bg-accent-soft text-strong"
+                  : "border-line bg-panel text-text-2 hover:border-line-strong hover:text-strong"
+              }`}
+            >
+              <span className={`h-2 w-2 rounded-full ${DOT_CLASS[tier]}`} aria-hidden="true" />
+              <span>{i18n._(SHORT_RESULTS[tier])}</span>
+              <span className="tabular-nums text-muted">{counts[tier]}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {list === undefined ? (
         <div className="more" role="status" aria-label={t`Loading player notes`}>
           <span className="spinner" />
         </div>
       ) : (
         <>
-          {list.filter((r) => !r.fixed).map(card)}
-          {list.some((r) => r.fixed) && (
+          {activeReviews.length > 0 ? (
+            activeReviews.map(card)
+          ) : tierFilter !== "all" && fixedReviews.length === 0 ? (
+            <div className="panel rounded-xl border border-line bg-panel p-5 text-center text-sm text-muted">
+              <p>
+                <Trans>No loaded feedback matches this filter yet.</Trans>
+              </p>
+              {next && (
+                <button type="button" className="text-button mt-2" onClick={() => load(next)}>
+                  <Trans>Load more feedback</Trans>
+                </button>
+              )}
+            </div>
+          ) : null}
+          {fixedReviews.length > 0 && (
             <details className="fixed-reviews">
-              <summary>{t`Fixed in an update (${list.filter((r) => r.fixed).length})`}</summary>
-              {list.filter((r) => r.fixed).map(card)}
+              <summary>{t`Fixed in an update (${fixedReviews.length})`}</summary>
+              {fixedReviews.map(card)}
             </details>
           )}
         </>

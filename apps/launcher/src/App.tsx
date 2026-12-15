@@ -11,27 +11,28 @@ import { setMusic } from "./music";
 import { forLayout } from "./layout-settings";
 import { abbreviatedConsole } from "./group";
 import { isDivider, isPageButton, TopBarMenu, topBarHidden, topBarLabel, topBarOrder, topBarShows, type TopBarButton } from "./top-bar-buttons";
-import { GalleryHorizontal, ArrowUpDown, Filter, ArrowLeft, ArrowUp, BookOpen, Save, ChevronDown, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Palette, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Share2, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun, SquareMenu } from "lucide-react";
+import { GalleryHorizontal, ArrowUpDown, Filter, ArrowLeft, ArrowUp, BookOpen, Save, ChevronDown, ChevronLeft, ChevronRight, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Palette, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Share2, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun, SquareMenu } from "lucide-react";
 import { ApiError, type AppQuery, type Asset, type Entry, type GameMatch, type Os, type Page, type ProjectType } from "@quiverlauncher/api";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import { i18n } from "@quiverlauncher/i18n";
 import type { MessageDescriptor } from "@lingui/core";
-import { Artwork, OS_NAMES, PlatformIcons, ReleaseBadge, SourcedImage, cardSources, warmImage } from "@quiverlauncher/ui";
+import { Artwork, EasySetupChip, OS_NAMES, PlatformIcons, ReleaseBadge, SourcedImage, cardSources, hasEasySetup, platformList, warmImage } from "@quiverlauncher/ui";
 import { PORTABLE_FILE, availableOn, canGet, catalogOs, declinedUpdate, earlyGetOffer, earlyOffer, filesAddable, folderNameOf, hasUpdate, locatable, movable, noProgram, pulledVerified, renamable, rootOf, samePath, setupBatch, skipped, stillWaiting, tvModeOn, updateFor, updatesByItself, updatesOf, useJob, useLauncher, KeptLauncher, versionKnown, type AppMove, type Install, type Choice, type SetupAsking } from "./store";
 import { TabPrompt } from "./pad-hints";
 import { TabScroller } from "./tab-scroller";
 import { Dialog, FilterPill, LibraryPage, MultiPill, Popover, consoleOptions, filterLabel, pickedLabel, projectTypeOptions, withOverrides, type MultiOption } from "./library";
 import { BrowseCardOptions, browseCardSource, useBrowseCards, useLibraryView, useSidebarFits } from "./library-view";
 import { DownloadsButton, DownloadsPage, DownloadsStrip, SidebarDownloads } from "./downloads-page";
-import { VersionsDialog, PanelFormHead, ProjectDetails, Readme, ReleasesTab, RepositoryLink, Shortcuts, SuggestPlatform, Consoles, Tags, Versions, checkingOf, foldersOn, hoursFrom, scanText, useAppDetail, useListed, useReleaseHistory, useReleases } from "./detail";
+import { ChangelogDialog, DeveloperLink, VersionsDialog, PanelFormHead, ProjectDetails, Readme, ReleasesTab, RepositoryLink, Shortcuts, SuggestPlatform, Consoles, Tags, Versions, checkingOf, foldersOn, hoursFrom, portFeatures, scanText, useAppDetail, useListed, useReleaseHistory, useReleases } from "./detail";
 import { UpdateBanner, useUpdateCheck } from "./update";
 import { useAnnouncementsCheck } from "./announcements";
 import { AnnouncementBanner, AnnouncementsButton, AnnouncementsDialog, useTidyDismissals } from "./announcements-ui";
 import { LaunchOptionsButton, opensOwnLauncher, outsideFolder, ownLauncherAction, useOwnLauncher } from "./launch-options";
 import { AddFilesButton, AddFilesDialogBody } from "./app-files";
 import { versionLabel, wayOffLabel } from "./versions";
-import { FeedbackBox, FeedbackTab, HowItRuns, useOwnFeedback, type Intent } from "./feedback";
+import { FeedbackBox, FeedbackTab, HowItRuns, useOwnFeedback, type Intent, type Result } from "./feedback";
+import { AppKpiStrip } from "./app-page-kpi";
 import { CommunityButton, CommunityPage, DiscussionNavProvider, DiscussionsTab, ThreadDetails, useDiscussionCount, useDiscussionsAhead, useThread } from "./discussions";
 import { useWiderThan } from "./wide";
 import { CorrectionStatusPanel, useReportProblem } from "./correction";
@@ -154,6 +155,11 @@ export function App() {
     [push],
   );
   const openApp = useCallback((entry: Entry, at?: PageAt) => open({ kind: "app", entry, at }), [open]);
+  const replaceTopApp = useCallback((entry: Entry) => {
+    ahead.current = [];
+    setStack((s) => (s.length ? [...s.slice(0, -1), { kind: "app", entry }] : [{ kind: "app", entry }]));
+    pageArea().scrollTo({ top: 0 });
+  }, []);
   const openGame = useCallback((game: GameLink) => open({ kind: "game", game }), [open]);
   const openDownloads = useCallback(() => open({ kind: "downloads" }), [open]);
   const openSettings = useCallback(() => open({ kind: "settings" }), [open]);
@@ -653,7 +659,19 @@ export function App() {
               <KeptLauncher shown={i === stack.length - 1}>
                 <ErrorBoundary fallback={(error) => <PageProblem error={error} back={backFrom(i)} onBack={goBack} />}>
                   {view.kind === "app" ? (
-                    <AppPage entry={view.entry} at={view.at} tv={tv} back={backFrom(i)} toLibrary={!stack[i - 1] && tab === "library"} toDiscover={!stack[i - 1] && tab === "browse" && !query} onClose={goBack} onOpenGame={openGame} onOpenApp={openApp} onSignIn={() => setSigningIn(true)} />
+                    <AppPage
+                      entry={view.entry}
+                      at={view.at}
+                      tv={tv}
+                      back={backFrom(i)}
+                      toLibrary={!stack[i - 1] && tab === "library"}
+                      toDiscover={!stack[i - 1] && tab === "browse" && !query}
+                      onClose={goBack}
+                      onReplaceApp={!stack[i - 1] && tab === "library" ? replaceTopApp : undefined}
+                      onOpenGame={openGame}
+                      onOpenApp={openApp}
+                      onSignIn={() => setSigningIn(true)}
+                    />
                   ) : view.kind === "downloads" ? (
                     <DownloadsPage back={backFrom(i)} onBack={goBack} onOpen={openApp} action={downloadAction} />
                   ) : view.kind === "settings" ? (
@@ -1651,6 +1669,7 @@ function AppPage({
   at,
   tv = false,
   onClose,
+  onReplaceApp,
   onOpenGame,
   onOpenApp,
   onSignIn,
@@ -1670,6 +1689,8 @@ function AppPage({
    */
   tv?: boolean;
   onClose?: () => void;
+  /** Replaces the current app in-place (Previous / Next in library without growing Back history). */
+  onReplaceApp?: (entry: Entry) => void;
   onOpenGame: (game: GameLink) => void;
   /** Opens another app's page, from More like this. */
   onOpenApp: (entry: Entry, at?: PageAt) => void;
@@ -1775,11 +1796,38 @@ function AppPage({
   const history = useReleaseHistory(entry, site && historyFor === entry.slug);
   // Sharing feedback asked for here; signing in comes first when needed.
   const [intent, setIntent] = useState<Intent | null>(null);
+  const [feedbackFilter, setFeedbackFilter] = useState<Result | "all">("all");
+  const [changelogOpen, setChangelogOpen] = useState(false);
+  const openFeedback = (tier?: Result) => {
+    setFeedbackFilter(tier ?? "all");
+    setTab("feedback");
+  };
   const share = (next: Intent) => {
     setTab("feedback");
     setIntent(next);
     if (!user) onSignIn();
   };
+  // Previous / Next library sibling navigation when opened from Library (#550).
+  const librarySiblings = useMemo(() => {
+    if (!onReplaceApp || !toLibrary) return null;
+    const hidden = new Set(settings.hidden ?? []);
+    const ordered = library
+      .filter((i) => !hidden.has(i.id))
+      .map((i) => {
+        const base = catalog[i.id];
+        return base ? withOverrides(base, i.overrides) : null;
+      })
+      .filter((e): e is Entry => Boolean(e))
+      .sort((a, b) => a.projectName.localeCompare(b.projectName, i18n.locale));
+    const idx = ordered.findIndex((e) => e.id === entry.id);
+    if (idx < 0 || ordered.length < 2) return null;
+    return {
+      prev: ordered[(idx - 1 + ordered.length) % ordered.length],
+      next: ordered[(idx + 1) % ordered.length],
+    };
+  }, [onReplaceApp, toLibrary, library, catalog, settings.hidden, entry.id]);
+  const features = useMemo(() => portFeatures(entry), [entry]);
+  const developer = detail?.entry.developer ?? entry.developer;
   const said = entry.recommended + entry.reportIssues + entry.reportBroken;
   // The count the app's details carry; live only while its Discussions tab is open, where a new one shows at once.
   // Each page opened used to watch it live, and the site answered again for every page left open.
@@ -1850,100 +1898,130 @@ function AppPage({
   const pulledVersion = versionLabel(pulled ? pulled.version : undefined);
   const blockedWhy = install?.blocked ?? "";
   const app = entry.projectName;
-  // What this computer has of the app, and its setup: a tab of its own, or the page itself for a local app.
+  // What this computer has of the app, and its setup: a clean 2-column card grid on desktop.
   const computer = (item || install) && (
-    <section className="app-panel computer-panel" aria-label={t({ message: "Manage", comment: "Tab of an app's page: its shortcuts, setup and place in the library" })}>
+    <section
+      className="computer-panel flex flex-col gap-4"
+      aria-label={t({ message: "Manage", comment: "Tab of an app's page: its shortcuts, setup and place in the library" })}
+    >
       {/* A tab shows it already, so then it's for screen readers and heading lists only. */}
-      <h2 className={tabs.length ? "sr-only" : undefined}>
+      <h2 className={tabs.length ? "sr-only" : "text-lg font-semibold text-strong"}>
         <Trans comment="Tab of an app's page: its shortcuts, setup and place in the library">Manage</Trans>
       </h2>
-      {/* A group with nothing in it for this app (no shortcuts on macOS, say) doesn't show. */}
-      <div className="panel-group">
-        <h3>
-          <Trans>Shortcuts</Trans>
-        </h3>
-        <Shortcuts entry={entry} />
-      </div>
-      <div className="panel-group">
-        <h3>
-          <Trans comment="Heading over an app's mods, launch options, versions and updates">Setup</Trans>
-        </h3>
-        <ModsButton entry={entry} />
-        {install && foldersOn(config.os) && <LaunchOptionsButton id={entry.id} />}
-        {filesAddable(install) && foldersOn(config.os) && !(job && !("error" in job)) && <AddFilesButton entry={entry} />}
-        {install?.installer && !job && <ReinstallButton id={entry.id} />}
-        {renamable(install) && foldersOn(config.os) && !(job && !("error" in job)) && (
-          <button className="panel-action opens" onClick={() => askRename(entry)}>
-            <FolderPen size={16} aria-hidden="true" /> <Trans>Rename folder</Trans>
-          </button>
-        )}
-        {/* Its own folder somewhere else, as its menu's Move to… and Install to… do. */}
-        {foldersOn(config.os) && !isLocal(entry.id) && !(job && !("error" in job)) &&
-          (appMoves[entry.id] ? (
-            <button className="panel-action" disabled>
-              <FolderInput size={16} aria-hidden="true" /> <Trans>Moving…</Trans>
-            </button>
-          ) : movable(install) ? (
-            <button className="panel-action opens" onClick={() => askPlace(entry)}>
-              <FolderInput size={16} aria-hidden="true" /> <Trans>Move to…</Trans>
-            </button>
-          ) : (
-            !install &&
-            canGet(known, config.os) &&
-            !pulledVerified(known) && (
-              <button className="panel-action opens" onClick={() => askPlace(entry)}>
-                <FolderInput size={16} aria-hidden="true" /> <Trans>Install to…</Trans>
-              </button>
-            )
-          ))}
-        {item && !isLocal(item.id) && <Versions entry={entry} source={source} />}
-        {locatable(entry.id, install, job) && foldersOn(config.os) && (
-          <button className="panel-action opens" onClick={() => void locateInstall(entry)}>
-            <FolderSearch size={16} aria-hidden="true" /> <Trans>Locate existing install…</Trans>
-          </button>
-        )}
-        {item && <UpdatesChoice id={item.id} />}
-        {item && <PrereleasesChoice id={item.id} />}
-        {item && <FormatChoice id={item.id} />}
-        <CacheChoice entry={entry} />
-        {item && !isLocal(item.id) && <ReleaseFiles entry={entry} source={source} />}
-      </div>
-      {item && (
-        <div className="panel-group">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* Card 1: Setup & files */}
+        <div className="panel-group rounded-xl border border-line bg-panel p-5">
           <h3>
-            <Trans>Library</Trans>
+            <Trans comment="Heading over an app's mods, launch options, versions and updates">Setup</Trans>
           </h3>
-          <Customize id={item.id} />
-          {isOwn(item.id) && <ChangeGame id={item.id} />}
-          {isLocal(item.id) && <LinkToCatalog id={item.id} />}
-          <HideButton id={item.id} />
-          <Consoles id={item.id} />
-          <Tags id={item.id} />
-          <button
-            className="panel-action danger"
-            onClick={() => {
-              // Deleting its files asks first; taking it out of the library alone doesn't.
-              if (install && !install.local) return confirmUninstall({ entry, remove: true, then: onClose });
-              remove(entry.id);
-              onClose?.();
-            }}
-          >
-            <Trash2 size={16} aria-hidden="true" />
-            {install && !install.local ? t`Remove from library…` : t`Remove from library`}
-          </button>
-          {install?.local && (
-            <p className="muted small">
-              <Trans>Removing it from your library leaves its files where they are.</Trans>
-            </p>
+          <ModsButton entry={entry} />
+          {install && foldersOn(config.os) && <LaunchOptionsButton id={entry.id} />}
+          {filesAddable(install) && foldersOn(config.os) && !(job && !("error" in job)) && <AddFilesButton entry={entry} />}
+          {install?.installer && !job && <ReinstallButton id={entry.id} />}
+          {renamable(install) && foldersOn(config.os) && !(job && !("error" in job)) && (
+            <button className="panel-action opens" onClick={() => askRename(entry)}>
+              <FolderPen size={16} aria-hidden="true" /> <Trans>Rename folder</Trans>
+            </button>
+          )}
+          {foldersOn(config.os) && !isLocal(entry.id) && !(job && !("error" in job)) &&
+            (appMoves[entry.id] ? (
+              <button className="panel-action" disabled>
+                <FolderInput size={16} aria-hidden="true" /> <Trans>Moving…</Trans>
+              </button>
+            ) : movable(install) ? (
+              <button className="panel-action opens" onClick={() => askPlace(entry)}>
+                <FolderInput size={16} aria-hidden="true" /> <Trans>Move to…</Trans>
+              </button>
+            ) : (
+              !install &&
+              canGet(known, config.os) &&
+              !pulledVerified(known) && (
+                <button className="panel-action opens" onClick={() => askPlace(entry)}>
+                  <FolderInput size={16} aria-hidden="true" /> <Trans>Install to…</Trans>
+                </button>
+              )
+            ))}
+          {locatable(entry.id, install, job) && foldersOn(config.os) && (
+            <button className="panel-action opens" onClick={() => void locateInstall(entry)}>
+              <FolderSearch size={16} aria-hidden="true" /> <Trans>Locate existing install…</Trans>
+            </button>
           )}
         </div>
-      )}
+
+        {/* Card 2: Updates & versions */}
+        <div className="panel-group rounded-xl border border-line bg-panel p-5">
+          <h3>
+            <Trans>Updates &amp; versions</Trans>
+          </h3>
+          {item && !isLocal(item.id) && <Versions entry={entry} source={source} />}
+          {item && <UpdatesChoice id={item.id} />}
+          {item && <PrereleasesChoice id={item.id} />}
+          {item && <FormatChoice id={item.id} />}
+          <CacheChoice entry={entry} />
+          {item && !isLocal(item.id) && <ReleaseFiles entry={entry} source={source} />}
+        </div>
+
+        {/* Card 3: Shortcuts (auto-hidden when empty via :not(:has(> :not(h3)))) */}
+        <div className="panel-group rounded-xl border border-line bg-panel p-5">
+          <h3>
+            <Trans>Shortcuts</Trans>
+          </h3>
+          <Shortcuts entry={entry} />
+        </div>
+
+        {/* Card 4: Library & metadata */}
+        {item && (
+          <div className="panel-group rounded-xl border border-line bg-panel p-5">
+            <h3>
+              <Trans>Library</Trans>
+            </h3>
+            <Customize id={item.id} />
+            {isOwn(item.id) && <ChangeGame id={item.id} />}
+            {isLocal(item.id) && <LinkToCatalog id={item.id} />}
+            <HideButton id={item.id} />
+            <Consoles id={item.id} />
+            <Tags id={item.id} />
+            <button
+              className="panel-action danger"
+              onClick={() => {
+                if (install && !install.local) return confirmUninstall({ entry, remove: true, then: onClose });
+                remove(entry.id);
+                onClose?.();
+              }}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              {install && !install.local ? t`Remove from library…` : t`Remove from library`}
+            </button>
+            {install?.local && (
+              <p className="muted small">
+                <Trans>Removing it from your library leaves its files where they are.</Trans>
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
   const panel = (
     <>
       {tab === "overview" && (
         <>
+          {/* Zero-scroll KPI strip: version, download/recency, clickable health, playtime/library. */}
+          {!tv && (
+            <AppKpiStrip
+              entry={entry}
+              install={install}
+              item={item}
+              os={config.os}
+              arch={config.arch}
+              updateVersion={update && hasUpdate(known, install) ? updateVersion : undefined}
+              withdrawn={Boolean(pulled || (entry.verified && pulledVerified(catalog[entry.id])))}
+              latestHistory={history.items?.[0]}
+              onOpenReleases={site ? () => setTab("releases") : undefined}
+              onOpenFeedback={site ? () => openFeedback() : undefined}
+              onOpenManage={item || install ? () => setTab("computer") : undefined}
+            />
+          )}
           {/* A Linux build came out since the player installed Windows' through Wine: first, as it changes how it plays. */}
           {site && <LinuxBuildNotice entry={entry} />}
           {/* Short, general facts first, over the README, which can run long: beside it, with the column. */}
@@ -1977,6 +2055,7 @@ function AppPage({
           intent={intent}
           onIntentDone={() => setIntent(null)}
           onShare={share}
+          initialFilter={feedbackFilter}
         />
       )}
     </>
@@ -1985,21 +2064,42 @@ function AppPage({
     <section ref={page} className="app-page" data-tv={tv || undefined} aria-label={entry.projectName}>
       <div className={`app-backdrop${hero ? " has-art" : ""}`}>
         {hero && <SourcedImage key={hero} className="backdrop-art" sources={launcherHero(hero)} alt="" priority onFail={() => {}} />}
-        <div className="backdrop-inner">
-          {/* The way back, and beside it where the app is: its console and kind. */}
-          <div className="app-path">
+        <div className={`backdrop-inner mx-auto w-[min(100%,max(1200px,82%),1600px)] ${tv ? "" : "flex flex-col gap-4 py-4 pb-5"}`}>
+          {/* Top breadcrumb bar: Back + Prev/Next library switcher + console eyebrow + game/Ways to play pill */}
+          <div className="app-path flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {onClose && (
               <button className="back-link" onClick={onClose}>
                 <ArrowLeft size={tv ? 18 : 15} />
                 {toLibrary && <Library size={tv ? 16 : 13} aria-hidden="true" />}
                 {toDiscover && <Compass size={tv ? 16 : 13} aria-hidden="true" />}
                 {back}
-                {/* Over TV mode, the controller's button that goes back too. */}
                 {tv && <TabPrompt step="back" />}
               </button>
             )}
+            {librarySiblings && onReplaceApp && !tv && (
+              <div className="inline-flex items-center overflow-hidden rounded-lg border border-line-strong/80 bg-panel/75" role="group" aria-label={t`Library navigation`}>
+                <button
+                  type="button"
+                  className="inline-flex h-6 w-6 items-center justify-center text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                  aria-label={t`Previous app: ${librarySiblings.prev.projectName}`}
+                  title={librarySiblings.prev.projectName}
+                  onClick={() => onReplaceApp(librarySiblings.prev)}
+                >
+                  <ChevronLeft size={14} aria-hidden="true" />
+                </button>
+                <span className="h-3.5 w-px bg-line-strong/70" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="inline-flex h-6 w-6 items-center justify-center text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                  aria-label={t`Next app: ${librarySiblings.next.projectName}`}
+                  title={librarySiblings.next.projectName}
+                  onClick={() => onReplaceApp(librarySiblings.next)}
+                >
+                  <ChevronRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <div className="eyebrow">{[eyebrow, entry.games.length === 0 && PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])].filter(Boolean).join(" / ").toLocaleUpperCase(i18n.locale)}</div>
-            {/* The games it's based on, in place of its kind: each opens the game's page; one game also lists the other ways to play it. */}
             {entry.games.length > 0 && (
               <div className="app-path-games">
                 {site && entry.games.length === 1 ? (
@@ -2007,7 +2107,6 @@ function AppPage({
                 ) : (
                   entry.games.map((g) => (
                     <button key={g.id} type="button" className="game-chip" data-game={g.slug} onClick={() => onOpenGame(g)}>
-                      {/* A disc: one game (no stack of ways to play here), as WaysToPlay's pill has. */}
                       <Disc3 size={13} className="game-chip-disc" aria-hidden="true" />
                       {g.title}
                     </button>
@@ -2016,35 +2115,77 @@ function AppPage({
               </div>
             )}
           </div>
-          <div className="app-hero">
-            <Artwork src={entry.artwork ?? entry.libraryArt?.logo} name={entry.projectName} />
-            <div className="app-heading">
-              {/* In the library: a double click on its name, or the pencil beside it, renames it. */}
-              <div className="app-title">
-                <h1 onDoubleClick={item && !tv ? () => askName(item.id) : undefined}>{entry.projectName}</h1>
-                {item && !tv && (
-                  <button type="button" className="title-rename" aria-label={t`Rename ${app}`} title={t({ message: "Rename", comment: "Button beside an app's name on its page: gives it a name of the player's own" })} onClick={() => askName(item.id)}>
-                    <Pencil size={15} aria-hidden="true" />
-                  </button>
+
+          {/* Compact identity row: Icon + Title/Byline/Tagline/Features on left, Version badge on right */}
+          <div className="app-hero flex flex-wrap items-start justify-between gap-4 md:flex-nowrap md:gap-5">
+            <div className="flex min-w-0 flex-1 items-start gap-4">
+              <Artwork src={entry.artwork ?? entry.libraryArt?.logo} name={entry.projectName} />
+              <div className="app-heading flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="app-title flex items-center gap-2">
+                  <h1 className="m-0 text-[26px] font-semibold leading-[1.15] tracking-tight text-strong sm:text-[32px]" onDoubleClick={item && !tv ? () => askName(item.id) : undefined}>
+                    {entry.projectName}
+                  </h1>
+                  {item && !tv && (
+                    <button type="button" className="title-rename" aria-label={t`Rename ${app}`} title={t({ message: "Rename", comment: "Button beside an app's name on its page: gives it a name of the player's own" })} onClick={() => askName(item.id)}>
+                      <Pencil size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                  {site && !tv && managesCatalog(user) && (
+                    <button
+                      type="button"
+                      className="title-rename title-admin"
+                      aria-label={t({ message: "Edit in admin", comment: "Button beside an app's name on its page, only for catalog maintainers and admins: opens the app's entry on the website's admin pages" })}
+                      title={t`Open ${app} in the catalog's admin pages on quiverlauncher.com`}
+                      onClick={() => void native.openUrl(`${SITE}/admin/entries/${encodeURIComponent(entry.id)}/overview`)}
+                    >
+                      <Wrench size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                {/* High-signal byline above the fold: Developer + Platforms + Easy setup (#564) */}
+                {!tv && (developer || entry.supportedOS.length > 0 || hasEasySetup(entry)) && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-text-2">
+                    {developer && (
+                      <span className="inline-flex flex-wrap items-center gap-1.5">
+                        <span className="text-muted">
+                          <Trans comment="Before a developer's name in the app hero">by</Trans>
+                        </span>
+                        <DeveloperLink developer={developer} name={detail?.project.author || developer.name} own={!detail} badges={detail?.developerBadges} />
+                      </span>
+                    )}
+                    {developer && entry.supportedOS.length > 0 && <span className="text-muted/60" aria-hidden="true">·</span>}
+                    {entry.supportedOS.length > 0 && (
+                      <span className="inline-flex items-center gap-1.5 text-text-3">
+                        <PlatformIcons os={entry.supportedOS} />
+                        <span className="hidden sm:inline">{platformList(entry.supportedOS)}</span>
+                      </span>
+                    )}
+                    {hasEasySetup(entry) && <EasySetupChip />}
+                  </div>
                 )}
-                {/* Signed in as one who looks after the catalog: its entry on the website's admin pages, to change it there. */}
-                {site && !tv && managesCatalog(user) && (
-                  <button
-                    type="button"
-                    className="title-rename title-admin"
-                    aria-label={t({ message: "Edit in admin", comment: "Button beside an app's name on its page, only for catalog maintainers and admins: opens the app's entry on the website's admin pages" })}
-                    title={t`Open ${app} in the catalog's admin pages on quiverlauncher.com`}
-                    onClick={() => void native.openUrl(`${SITE}/admin/entries/${encodeURIComponent(entry.id)}/overview`)}
-                  >
-                    <Wrench size={15} aria-hidden="true" />
-                  </button>
+
+                {entry.description && <Tagline text={entry.description} />}
+
+                {/* Compact inline feature pills directly above the fold */}
+                {!tv && features.length > 0 && (
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5" aria-label={t`Features`}>
+                    {features.slice(0, 6).map((f) => (
+                      <span
+                        key={f.tag}
+                        className="inline-flex items-center rounded-full border border-line-strong/75 bg-panel/75 px-2.5 py-0.5 text-[11px] font-medium text-text-2"
+                      >
+                        {f.label}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
-            {/* The version, apart from the rest at the top right. */}
+
+            {/* Compact version & safety pill on top right */}
             {(entry.verified || install || early) && (
-              <div className="app-version">
-                {/* A withdrawn one says so, never "verified" (the site should have moved verified back). */}
+              <div className="app-version shrink-0">
                 {entry.verified && pulledVerified(catalog[entry.id]) ? (
                   <span className="verified withdrawn" title={pulledVerified(catalog[entry.id])?.reason}>
                     <ShieldX size={15} />
@@ -2060,10 +2201,8 @@ function AppPage({
                         : t`${verifiedVersion} · downloads can't be checked`}
                   </span>
                 )}
-                {/* Not where the green version above it is the same one. */}
                 {install && !install.local && !(entry.verified && !pulledVerified(catalog[entry.id]) && versionKnown(install) && versionLabel(install.version) === verifiedVersion) && (
                   <span className="muted">
-                    {/* Not 3.x's 0.0.0, which every release is newer than: the update line asks which it is. */}
                     {versionKnown(install) ? (() => {
                       const installedVersion = boxVersion(versionLabel(install.version));
                       return <Trans>Installed {installedVersion}</Trans>;
@@ -2076,7 +2215,6 @@ function AppPage({
                   ) : (
                     <ReleaseBadge state="unverified" title={t`Installed before Quiver offered it`} />
                   ))}
-                {/* A newer release Quiver isn't offering yet: with the version, at the top right. */}
                 {early && (
                   <p className="release-pinned-line early-line">
                     <span>
@@ -2094,196 +2232,210 @@ function AppPage({
               </div>
             )}
           </div>
-          <div className="app-main-actions">
-            {pulled && (
-              <div className="withdrawn-notice" role="alert">
-                <ShieldX size={18} aria-hidden="true" />
-                <p>
-                  <strong>
-                    <Trans>{pulledVersion} was withdrawn</Trans>
-                  </strong>
-                  <span>{pulled.reason}</span>
+
+          {/* Primary action row + compact feedback quick-pill cleanly aligned on the same horizontal band */}
+          <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
+            <div className="app-main-actions flex min-w-0 flex-1 flex-col items-start gap-2.5">
+              {pulled && (
+                <div className="withdrawn-notice" role="alert">
+                  <ShieldX size={18} aria-hidden="true" />
+                  <p>
+                    <strong>
+                      <Trans>{pulledVersion} was withdrawn</Trans>
+                    </strong>
+                    <span>{pulled.reason}</span>
+                  </p>
+                </div>
+              )}
+              <div className="app-actions" data-autofocus={tv || undefined}>
+                <Action entry={entry} apart />
+                {!install && locatable(entry.id, install, job) && foldersOn(config.os) && !(job && "error" in job) && (
+                  <button onClick={() => void locateInstall(entry)}>
+                    <FolderSearch size={17} /> <Trans>Locate existing install…</Trans>
+                  </button>
+                )}
+                {install && foldersOn(config.os) && !tv && (
+                  <button className="grow-label" aria-label={t`Open folder`} onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}>
+                    <FolderOpen size={17} />
+                    <span className="grow-text" aria-hidden="true">
+                      <Trans>Open folder</Trans>
+                    </span>
+                  </button>
+                )}
+                {install && ownLauncher && !(job && !("error" in job)) && (
+                  <button className="grow-label" aria-label={ownAction.text} onClick={() => void play(entry.id, undefined, undefined, undefined, ownAction.own)}>
+                    {ownAction.own ? <SquareMenu size={17} /> : <Play size={17} />}
+                    <span className="grow-text" aria-hidden="true">
+                      {ownAction.text}
+                    </span>
+                  </button>
+                )}
+                {install && !install.local && !(job && !("error" in job)) && !tv && (
+                  <button className="danger grow-label" aria-label={t`Uninstall`} onClick={() => confirmUninstall({ entry })}>
+                    <Trash2 size={17} />
+                    <span className="grow-text" aria-hidden="true">
+                      <Trans>Uninstall</Trans>
+                    </span>
+                  </button>
+                )}
+                {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} onSignIn={onSignIn} />}
+                {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
+              </div>
+              {!onClose && <PlayStats install={install} item={item} added={false} />}
+              {problem && (
+                <p className="job-error" role="status">
+                  {problem}
                 </p>
+              )}
+              {switchable.length > 0 && (
+                <p className="release-pinned-line">
+                  <ShieldCheck size={14} aria-hidden="true" />
+                  <span>
+                    {install ? (
+                      <Trans>Quiver&apos;s catalog lists this app now, and checks its releases. Switching keeps its files, play time and your settings.</Trans>
+                    ) : (
+                      <Trans>Quiver&apos;s catalog lists this app now, and checks its releases.</Trans>
+                    )}
+                  </span>
+                  {switchable.length === 1 ? (
+                    <button type="button" className="link-button" onClick={() => switchToCatalog(entry.id, switchable[0])}>
+                      <Trans>Switch to the catalog&apos;s</Trans>
+                    </button>
+                  ) : (
+                    switchable.map((app) => {
+                      const name = app.projectName;
+                      return (
+                        <button type="button" key={app.id} className="link-button" onClick={() => switchToCatalog(entry.id, app)}>
+                          <Trans>Switch to {name}</Trans>
+                        </button>
+                      );
+                    })
+                  )}
+                </p>
+              )}
+              {install?.differs && (
+                <p className="release-pinned-line differs" role="alert">
+                  <ShieldAlert size={14} aria-hidden="true" />
+                  <span>
+                    <Trans>The {installedVersion} Quiver offers isn&apos;t the file you installed.</Trans>
+                  </span>
+                  <button type="button" className="link-button" onClick={() => get(entry)}>
+                    <Trans>Reinstall {installedVersion}</Trans>
+                  </button>
+                </p>
+              )}
+              {install && !install.local && install.updates === "pinned" && (
+                <p className="release-pinned-line">
+                  <Pin size={14} aria-hidden="true" />
+                  <span>
+                    {update ? (
+                      <Trans>Pinned to {installedVersion}. {updateVersion} is available.</Trans>
+                    ) : (
+                      <Trans>Pinned to {installedVersion}.</Trans>
+                    )}
+                  </span>
+                  <button type="button" className="link-button" onClick={() => setUpdates(entry.id, undefined)}>
+                    <Trans>Unpin</Trans>
+                  </button>
+                </p>
+              )}
+              {update && hasUpdate(known, install) && (
+                <p className="release-pinned-line">
+                  <span>
+                    {versionKnown(install) ? (
+                      <Trans>{updateVersion} is available.</Trans>
+                    ) : (
+                      <Trans>Quiver Launcher doesn&apos;t know which version this is. {updateVersion} is available.</Trans>
+                    )}
+                  </span>
+                  {site && (
+                    <button type="button" className="link-button" onClick={() => setChangelogOpen(true)}>
+                      <Trans>See changelog</Trans>
+                    </button>
+                  )}
+                  <button type="button" className="link-button" onClick={() => declineUpdate(entry.id, update.version)}>
+                    <Trans>Skip this update</Trans>
+                  </button>
+                  <button type="button" className="link-button" onClick={() => haveUpdate(entry.id, update)}>
+                    <Trans>I have {updateVersion}</Trans>
+                  </button>
+                </p>
+              )}
+              {update && install?.updates !== "pinned" && declinedUpdate(known, install) && (
+                <p className="release-pinned-line">
+                  <span>
+                    <Trans>You skipped {updateVersion}. Quiver Launcher offers the next new release.</Trans>
+                  </span>
+                  <button type="button" className="link-button" onClick={() => get(known)}>
+                    <Trans>Update to {updateVersion}</Trans>
+                  </button>
+                </p>
+              )}
+              {install && !install.local && updatesOf(settings, install) === "auto" && skipped(known, install) && (
+                <p className="release-pinned-line">
+                  <span>
+                    <Trans>Auto Update won&apos;t put {updateVersion} back. It installs the next new release.</Trans>
+                  </span>
+                  <button type="button" className="link-button" onClick={() => setUpdates(entry.id, "pinned")}>
+                    <Trans>Always stay on {installedVersion}</Trans>
+                  </button>
+                </p>
+              )}
+            </div>
+            {site && (
+              <div className="app-feedback-spot shrink-0">
+                <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
               </div>
             )}
-            <div className="app-actions" data-autofocus={tv || undefined}>
-              <Action entry={entry} apart />
-              {/* Already on this computer: an app needn't be in the library, or downloaded, for this. */}
-              {!install && locatable(entry.id, install, job) && foldersOn(config.os) && !(job && "error" in job) && (
-                <button onClick={() => void locateInstall(entry)}>
-                  <FolderSearch size={17} /> <Trans>Locate existing install…</Trans>
-                </button>
-              )}
-              {install && foldersOn(config.os) && !tv && (
-                // A square with its icon; its name opens out under the pointer (app.css).
-                <button className="grow-label" aria-label={t`Open folder`} onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}>
-                  <FolderOpen size={17} />
-                  <span className="grow-text" aria-hidden="true">
-                    <Trans>Open folder</Trans>
-                  </span>
-                </button>
-              )}
-              {/* Its own launcher window, which Play skips, or straight in when Play opens that window (launch-options.tsx). */}
-              {install && ownLauncher && !(job && !("error" in job)) && (
-                <button className="grow-label" aria-label={ownAction.text} onClick={() => void play(entry.id, undefined, undefined, undefined, ownAction.own)}>
-                  {ownAction.own ? <SquareMenu size={17} /> : <Play size={17} />}
-                  <span className="grow-text" aria-hidden="true">
-                    {ownAction.text}
-                  </span>
-                </button>
-              )}
-              {/* Its files go; the app stays in the library to get again. Taking it out is under Manage. */}
-              {install && !install.local && !(job && !("error" in job)) && !tv && (
-                <button className="danger grow-label" aria-label={t`Uninstall`} onClick={() => confirmUninstall({ entry })}>
-                  <Trash2 size={17} />
-                  <span className="grow-text" aria-hidden="true">
-                    <Trans>Uninstall</Trans>
-                  </span>
-                </button>
-              )}
-              {/* What's seldom wanted, in a menu at the end so the buttons stay few: hiding it from Discover, as its card's menu has it, and telling the maintainers something on the page is wrong or missing. */}
-              {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} onSignIn={onSignIn} />}
-              {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
-            </div>
-            {/* When it was added to the library is the sidebar's to say; here, what playing it has come to. */}
-            {!onClose && <PlayStats install={install} item={item} added={false} />}
-            {problem && (
-              <p className="job-error" role="status">
-                {problem}
-              </p>
-            )}
-            {switchable.length > 0 && (
-              <p className="release-pinned-line">
-                <ShieldCheck size={14} aria-hidden="true" />
-                <span>
-                  {install ? (
-                    <Trans>Quiver&apos;s catalog lists this app now, and checks its releases. Switching keeps its files, play time and your settings.</Trans>
-                  ) : (
-                    <Trans>Quiver&apos;s catalog lists this app now, and checks its releases.</Trans>
-                  )}
-                </span>
-                {switchable.length === 1 ? (
-                  <button type="button" className="link-button" onClick={() => switchToCatalog(entry.id, switchable[0])}>
-                    <Trans>Switch to the catalog&apos;s</Trans>
-                  </button>
-                ) : (
-                  // One repository's several apps: the player says which this is.
-                  switchable.map((app) => {
-                    const name = app.projectName;
-                    return (
-                      <button type="button" key={app.id} className="link-button" onClick={() => switchToCatalog(entry.id, app)}>
-                        <Trans>Switch to {name}</Trans>
-                      </button>
-                    );
-                  })
-                )}
-              </p>
-            )}
-            {install?.differs && (
-              <p className="release-pinned-line differs" role="alert">
-                <ShieldAlert size={14} aria-hidden="true" />
-                <span>
-                  <Trans>The {installedVersion} Quiver offers isn&apos;t the file you installed.</Trans>
-                </span>
-                <button type="button" className="link-button" onClick={() => get(entry)}>
-                  <Trans>Reinstall {installedVersion}</Trans>
-                </button>
-              </p>
-            )}
-            {install && !install.local && install.updates === "pinned" && (
-              <p className="release-pinned-line">
-                <Pin size={14} aria-hidden="true" />
-                <span>
-                  {/* Quietly: no badge or count, but a pin never hides that there's more. */}
-                  {update ? (
-                    <Trans>Pinned to {installedVersion}. {updateVersion} is available.</Trans>
-                  ) : (
-                    <Trans>Pinned to {installedVersion}.</Trans>
-                  )}
-                </span>
-                <button type="button" className="link-button" onClick={() => setUpdates(entry.id, undefined)}>
-                  <Trans>Unpin</Trans>
-                </button>
-              </p>
-            )}
-            {update && hasUpdate(known, install) && (
-              <p className="release-pinned-line">
-                <span>
-                  {versionKnown(install) ? (
-                    <Trans>{updateVersion} is available.</Trans>
-                  ) : (
-                    <Trans>Quiver Launcher doesn&apos;t know which version this is. {updateVersion} is available.</Trans>
-                  )}
-                </span>
-                <button type="button" className="link-button" onClick={() => declineUpdate(entry.id, update.version)}>
-                  <Trans>Skip this update</Trans>
-                </button>
-                {/* A copy unzipped by hand, or an app that updated itself: the player tells Quiver once, nothing downloaded. */}
-                <button type="button" className="link-button" onClick={() => haveUpdate(entry.id, update)}>
-                  <Trans>I have {updateVersion}</Trans>
-                </button>
-              </p>
-            )}
-            {update && install?.updates !== "pinned" && declinedUpdate(known, install) && (
-              <p className="release-pinned-line">
-                <span>
-                  <Trans>You skipped {updateVersion}. Quiver Launcher offers the next new release.</Trans>
-                </span>
-                <button type="button" className="link-button" onClick={() => get(known)}>
-                  <Trans>Update to {updateVersion}</Trans>
-                </button>
-              </p>
-            )}
-            {install && !install.local && updatesOf(settings, install) === "auto" && skipped(known, install) && (
-              <p className="release-pinned-line">
-                <span>
-                  <Trans>Auto Update won&apos;t put {updateVersion} back. It installs the next new release.</Trans>
-                </span>
-                <button type="button" className="link-button" onClick={() => setUpdates(entry.id, "pinned")}>
-                  <Trans>Always stay on {installedVersion}</Trans>
-                </button>
-              </p>
-            )}
           </div>
-          {/* What players said, at the foot of the art across from the buttons; opened, the player's own say. */}
-          {site && (
-            <div className="app-feedback-spot">
-              <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
-            </div>
-          )}
-          {entry.description && <Tagline text={entry.description} />}
         </div>
       </div>
+      {changelogOpen && update && (
+        <ChangelogDialog
+          entry={entry}
+          to={update.version}
+          have={install && versionKnown(install) ? install.version : undefined}
+          onUpdate={() => {
+            setChangelogOpen(false);
+            void get(known);
+          }}
+          onAll={() => {
+            setChangelogOpen(false);
+            setTab("releases");
+          }}
+          onClose={() => setChangelogOpen(false)}
+        />
+      )}
       <div className="detail-bar">
         {tabs.length > 0 && (
-          <TabScroller open={tab}>
-          <div className="detail-tabs" role="tablist" aria-label={t`App sections`}>
-            <TabPrompt step="prevTab" />
-            {tabs.map(([key, label, count]) => {
-              const Icon = TAB_ICONS[key];
-              return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                // The tab it's on, chosen again, goes back to its list from a discussion open in it.
-                onClick={() => (key === "discussions" && tab === key ? thread.close() : setTab(key))}
-                {...(tabAhead[key] ? aheadOn(`tab:${entry.id}:${key}`, tabAhead[key]) : {})}
-              >
-                <Icon className="tab-icon" size={19} aria-hidden="true" />
-                {label}
-                {count !== undefined && <span className="tab-count">{count}</span>}
-              </button>
-              );
-            })}
-            <TabPrompt step="nextTab" />
+          <div className="mx-auto flex w-[min(100%,max(1200px,82%),1600px)] min-w-0 items-center">
+            <TabScroller open={tab}>
+              <div className="detail-tabs" role="tablist" aria-label={t`App sections`}>
+                <TabPrompt step="prevTab" />
+                {tabs.map(([key, label, count]) => {
+                  const Icon = TAB_ICONS[key];
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={tab === key}
+                      onClick={() => (key === "discussions" && tab === key ? thread.close() : setTab(key))}
+                      {...(tabAhead[key] ? aheadOn(`tab:${entry.id}:${key}`, tabAhead[key]) : {})}
+                    >
+                      <Icon className="tab-icon" size={18} aria-hidden="true" />
+                      {label}
+                      {count !== undefined && <span className="tab-count">{count}</span>}
+                    </button>
+                  );
+                })}
+                <TabPrompt step="nextTab" />
+              </div>
+            </TabScroller>
           </div>
-          </TabScroller>
         )}
-        {/* A catalog app's platforms and repository are in its Project details, beside every tab. */}
         {!site && (
-          <div className="app-links">
+          <div className="app-links mx-auto w-[min(100%,max(1200px,82%),1600px)]">
             <PlatformIcons os={entry.supportedOS} />
             {source && <RepositoryLink source={source} />}
           </div>
@@ -2296,23 +2448,20 @@ function AppPage({
               <div className="app-split-main" role={tabs.length ? "tabpanel" : undefined}>
                 {panel}
               </div>
-              {/* Beside every tab: what the app is and how it runs, wherever the player is on its page. */}
-              {/* A discussion open in its tab has its own facts there instead: who started it, when, and following it. */}
               <Rail label={tab === "discussions" && thread.id ? t`About this discussion` : t`About ${app}`}>
                 {tab === "discussions" && thread.id ? (
                   <ThreadDetails id={thread.id} />
                 ) : (
                   <>
-                    {/* Its cover first, as the website's column has it. */}
                     {entry.libraryArt?.header && (
-                      <div className="panel rail-cover">
+                      <div className="panel rail-cover rounded-xl border border-line bg-panel">
                         <Artwork src={entry.libraryArt.header} sources={cardSources(entry.libraryArt.header, "300px")} name={entry.projectName} />
                       </div>
                     )}
-                    <ProjectDetails entry={entry} detail={detail} source={source} />
+                    <ProjectDetails entry={entry} detail={detail} source={source} compact hideFeatures={features.length > 0} />
                     <CorrectionStatusPanel entry={entry} />
                     <ShareSetupPrompt entry={entry} install={install} onSignIn={onSignIn} />
-                    <HowItRuns entry={entry} onOpen={tab === "feedback" ? undefined : () => setTab("feedback")} />
+                    {tab !== "overview" && tab !== "feedback" && <HowItRuns entry={entry} onOpen={openFeedback} />}
                   </>
                 )}
               </Rail>

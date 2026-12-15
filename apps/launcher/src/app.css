@@ -155,7 +155,7 @@ button.danger { color: var(--danger); }
 :where(.row) button:where(:not(.primary, .chosen, :disabled)):hover { background: var(--field-hover); color: var(--strong); }
 .progress { position: relative; height: 32px; border-radius: 8px; background: var(--field); overflow: hidden; }
 .progress .bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent) 33%, transparent); transition: width 0.2s; }
-.progress span { position: relative; display: flex; height: 100%; align-items: center; justify-content: center; font-size: 12px; }
+.progress span { position: relative; display: block; width: 100%; height: 100%; padding: 0 8px; line-height: 32px; text-align: center; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .progress-row { flex-wrap: nowrap; gap: 6px; }
 .progress-row .progress { flex: 1; min-width: 0; }
 .progress-row > .cancel-download { flex: none; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
@@ -494,28 +494,31 @@ p.job-error { color: var(--danger); font-size: 13px; }
 main.app-main { padding: 0 0 40px; }
 /* Not clipped (its art and shade fill it exactly): the rating box's drop-down hangs out of it, over the tabs. */
 .app-backdrop { position: relative; z-index: 2; isolation: isolate; background: radial-gradient(120% 90% at 20% 0%, var(--backdrop-1) 0%, var(--backdrop-2) 55%, var(--bg) 100%); }
-.app-backdrop .backdrop-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: var(--backdrop-art); }
-/* The picture as it is, only blended into the page at its foot (the sides' dark fades are ::before). */
-.app-backdrop::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 0%, transparent 65%, var(--bg) 100%); }
-/* Darker at the left, fading out, and a little at the right. */
-.app-backdrop::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.6) 36%, rgb(0 0 0 / 0.2) 58%, transparent 75%, transparent 75%, rgb(0 0 0 / 0.22) 100%); }
-.backdrop-inner { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: 20px var(--gutter) 32px; }
-.app-backdrop.has-art .backdrop-inner { min-height: 360px; }
+.app-backdrop .backdrop-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; opacity: var(--backdrop-art); }
+/* Top edge scrim + bottom blend into the page background (works cleanly in both Dark and Light mode). */
+.app-backdrop::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 28%, transparent 58%, var(--bg) 100%);
+}
+/* Theme-aware directional left scrim so long titles, byline, and buttons stay WCAG AA legible over bright artwork in both Dark and Light mode. */
+.app-backdrop::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 46%, color-mix(in srgb, var(--bg) 52%, transparent) 72%, color-mix(in srgb, var(--bg) 22%, transparent) 100%);
+}
+.backdrop-inner { position: relative; padding: 18px var(--gutter) 22px; }
+.app-page[data-tv] .app-backdrop.has-art .backdrop-inner { min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
 /* The way back, and beside it the app's console and kind. */
-.app-path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; align-self: flex-start; }
-.app-path .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: var(--muted); }
+.app-path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; align-self: flex-start; }
+.app-path .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; color: var(--muted); }
 /* A slash before it, as a path: Library / its console / its kind. */
 .app-path .eyebrow::before { content: "/"; margin-right: 10px; }
 .app-hero .hero-tags-icon { flex: none; color: var(--muted); }
-.back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 13px; background: none; padding: 4px 0; }
+.back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 13px; font-weight: 500; background: none; padding: 4px 0; }
 .back-link:hover, .back-link:focus-visible { color: var(--strong); }
-.app-hero { display: flex; align-items: flex-start; gap: 26px; }
-.app-hero > .artwork { flex-shrink: 0; width: 72px; height: 72px; padding: 9px; border: 1px solid var(--line-strong); border-radius: 16px; background: color-mix(in srgb, var(--panel) 85%, transparent); box-shadow: 0 10px 30px var(--shadow); }
-.app-hero .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: var(--muted); }
-.app-hero h1 { font-size: 38px; font-weight: 600; margin: 6px 0 8px; text-shadow: var(--hero-shadow); }
-.app-tagline { max-width: 720px; color: var(--text-2); font-size: 14px; line-height: 1.6; margin: 0 0 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* A click opens the rest of it, downward, and folds it again. */
-.app-tagline { cursor: pointer; }
+.app-hero .artwork { flex-shrink: 0; width: 68px; height: 68px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 14px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: 0 8px 24px var(--shadow); }
+.app-hero .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; color: var(--muted); }
+.app-hero h1 { text-shadow: var(--hero-shadow); }
+.app-tagline { max-width: 660px; color: var(--text-2); font-size: 14px; line-height: 1.5; margin: 2px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
 .app-tagline[data-open] { display: block; -webkit-line-clamp: unset; overflow: hidden; animation: tagline-open 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes tagline-open { from { max-height: 3.2em; } to { max-height: 40em; } }
 /* Room inside its clipping for a chip's focus ring (3px out, 2px wide). */
@@ -523,95 +526,25 @@ main.app-main { padding: 0 0 40px; }
 .app-hero .based-on > * { flex-shrink: 0; }
 .app-hero .based-on > .game-chip { flex-shrink: 1; min-width: 0; }
 .app-hero .game-chip { white-space: normal; }
-/* The version it's based on and its tags the header doesn't already say, quiet after the games; long, it wraps. */
 .app-hero .based-on > .based-on-version { flex-shrink: 1; min-width: 0; }
 .app-page[data-tv] .app-hero .based-on-version { font-size: 15px; }
 /* The app's cover over its details in the column beside its tabs, as the website's. */
 .rail-cover { padding: 0; overflow: hidden; }
 .rail-cover .artwork { display: block; width: 100%; aspect-ratio: 460 / 215; padding: 0; border-radius: 0; }
 .rail-cover .artwork img { width: 100%; height: 100%; object-fit: cover; }
-/* The app's header (the designer's mockup): what it is, its version apart at the right, then how it runs and large buttons. */
 .app-heading { flex: 1; min-width: 0; }
-/* Its name, with a pencil beside it to rename it: faint until the pointer is on the name or the focus on the pencil. */
+/* Its name, with a pencil beside it to rename it: subtle until hovered or focused. */
 .app-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .app-title h1 { min-width: 0; }
-.title-rename { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); opacity: 0.45; cursor: pointer; }
+.title-rename { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); opacity: 0.55; cursor: pointer; }
 .app-title:hover .title-rename, .title-rename:focus-visible { opacity: 1; }
-.title-rename:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
-.app-version { flex-shrink: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 18px; max-width: 40%; padding: 9px 16px; border: 1px solid var(--line-strong); border-radius: 8px; background: color-mix(in srgb, var(--panel) 80%, transparent); font-size: 14px; backdrop-filter: blur(6px); }
-.app-version .muted { font-size: 14px; }
+.title-rename:hover { background: color-mix(in srgb, var(--fg) 12%, transparent); color: var(--strong); }
+.app-version { flex-shrink: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 14px; max-width: 320px; padding: 7px 13px; border: 1px solid var(--line-strong); border-radius: 10px; background: color-mix(in srgb, var(--panel) 84%, transparent); font-size: 13px; backdrop-filter: blur(6px); }
+.app-version .muted { font-size: 13px; }
 .app-version .verified.withdrawn { color: var(--danger); }
-.app-main-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-/* What players said (FeedbackBox), as wide as it needs: at the foot of the art across from the buttons, wide enough; else under them. */
-.backdrop-inner { position: relative; }
-.app-feedback-spot { width: fit-content; max-width: min(440px, 100%); }
-@media (min-width: 1100px) {
-  .app-feedback-spot { position: absolute; right: var(--gutter); bottom: 32px; }
-}
-/*
- * An app's page's header where there's the width for it (not TV mode's, read from across a room, nor a game's): the
- * icon at the left of the name, its details and its buttons, which sit beside the icon rather than in a row of their
- * own under it, with what players said at the right, as tall as the buttons and level with them; and only as tall as
- * that, not a set height for its art. Beside the library's sidebar, from a wider window, as the page is narrower there.
- */
-@media (min-width: 980px) {
-  .page-layer > .app-page:not(.game-page, [data-tv]) .backdrop-inner {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 24px; row-gap: 10px; align-items: start;
-    padding: 14px var(--gutter) 22px;
-  }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-backdrop.has-art .backdrop-inner { min-height: 0; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-path { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-hero { display: contents; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-hero > .artwork { grid-column: 1; grid-row: 2; align-self: center; width: 64px; height: 64px; padding: 8px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading { grid-column: 2; grid-row: 2; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-hero h1 { font-size: 38px; margin: 4px 0 6px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > :last-child { margin-bottom: 0; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .based-on:last-child { margin-bottom: 3px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-version { grid-column: 3; grid-row: 2 / span 3; align-self: start; justify-self: end; max-width: 320px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-main-actions { grid-column: 1 / 3; grid-row: 6; gap: 12px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-feedback-spot { position: static; grid-column: 3; grid-row: 6; justify-self: end; }
-  /* What it is: under the icon, from its left edge. */
-  .page-layer > .app-page:not(.game-page, [data-tv]) .backdrop-inner > .app-tagline { grid-column: 1 / -1; grid-row: 5; max-width: 560px; margin: 0 0 88px; }
-  /* The buttons on one line, under the rest. */
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-main-actions .app-actions { flex-wrap: nowrap; }
-  /* The name beside the icon, level with it; under the icon, from its left edge: what it's based on, then its console. */
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading { display: contents; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .app-title { grid-column: 2; grid-row: 2; align-self: center; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .app-title h1 { margin: 0; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .based-on { grid-column: 1 / 3; grid-row: 3; margin: -10px -5px -5px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .based-on.hero-tags { grid-row: 4; margin: -10px -5px -5px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .based-on.hero-tags:first-child, .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .app-title + .based-on.hero-tags { grid-row: 3; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .feedback-box { padding: 7px 7px 7px 14px; }
-}
-@media (min-width: 1400px) {
-  .library-pane .app-page:not(.game-page) .backdrop-inner {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 24px; row-gap: 10px; align-items: start;
-    padding: 14px var(--gutter) 22px;
-  }
-  .library-pane .app-page:not(.game-page) .app-backdrop.has-art .backdrop-inner { min-height: 0; }
-  .library-pane .app-page:not(.game-page) .app-path { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
-  .library-pane .app-page:not(.game-page) .app-hero { display: contents; }
-  .library-pane .app-page:not(.game-page) .app-hero > .artwork { grid-column: 1; grid-row: 2; align-self: center; width: 64px; height: 64px; padding: 8px; }
-  .library-pane .app-page:not(.game-page) .app-heading { grid-column: 2; grid-row: 2; }
-  .library-pane .app-page:not(.game-page) .app-hero h1 { font-size: 38px; margin: 4px 0 6px; }
-  .library-pane .app-page:not(.game-page) .app-heading > :last-child { margin-bottom: 0; }
-  .library-pane .app-page:not(.game-page) .app-heading > .based-on:last-child { margin-bottom: 3px; }
-  .library-pane .app-page:not(.game-page) .app-version { grid-column: 3; grid-row: 2 / span 3; align-self: start; justify-self: end; max-width: 320px; }
-  .library-pane .app-page:not(.game-page) .app-main-actions { grid-column: 1 / 3; grid-row: 6; gap: 12px; }
-  .library-pane .app-page:not(.game-page) .app-feedback-spot { position: static; grid-column: 3; grid-row: 6; justify-self: end; }
-  .library-pane .app-page:not(.game-page) .backdrop-inner > .app-tagline { grid-column: 1 / -1; grid-row: 5; max-width: 560px; margin: 0 0 88px; }
-  /* The buttons on one line, under the rest. */
-  .library-pane .app-page:not(.game-page) .app-main-actions .app-actions { flex-wrap: nowrap; }
-  /* The name beside the icon, level with it; under the icon, from its left edge: what it's based on, then its console. */
-  .library-pane .app-page:not(.game-page) .app-heading { display: contents; }
-  .library-pane .app-page:not(.game-page) .app-heading > .app-title { grid-column: 2; grid-row: 2; align-self: center; }
-  .library-pane .app-page:not(.game-page) .app-heading > .app-title h1 { margin: 0; }
-  .library-pane .app-page:not(.game-page) .app-heading > .based-on { grid-column: 1 / 3; grid-row: 3; margin: -10px -5px -5px; }
-  .library-pane .app-page:not(.game-page) .app-heading > .based-on.hero-tags { grid-row: 4; margin: -10px -5px -5px; }
-  .library-pane .app-page:not(.game-page) .app-heading > .based-on.hero-tags:first-child, .library-pane .app-page:not(.game-page) .app-heading > .app-title + .based-on.hero-tags { grid-row: 3; }
-  .library-pane .app-page:not(.game-page) .feedback-box { padding: 7px 7px 7px 14px; }
-}
-.feedback-box { padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); }
+.app-main-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.app-feedback-spot { width: fit-content; max-width: min(400px, 100%); }
+.feedback-box { padding: 6px 8px 6px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); }
 /* What was said wraps within its own room, so the arrow stays at its first line's end. */
 .feedback-box-head { display: flex; align-items: center; gap: 12px; }
 .feedback-box-head .score { flex: 1; min-width: 0; font-size: 13px; }
@@ -634,26 +567,28 @@ main.app-main { padding: 0 0 40px; }
 .project-details dl { display: flex; flex-wrap: wrap; gap: 0 26px; }
 .project-details dl > div { min-width: 0; max-width: 100%; }
 .app-main-actions .score-link .score, .app-main-actions .score-link-text { font-size: 14px; }
-.app-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.app-actions button, .app-actions .row > button { min-height: 46px; padding: 0 22px; border-radius: 8px; font-size: 16px; gap: 9px; }
-/* Open folder, Uninstall: no fill until hovered, so Play leads; their padding spaces them from it. */
-.app-actions > button:not(.primary, .own-copy-chip) { padding: 0 16px; color: var(--text-2); transition: background 0.12s, color 0.12s; }
-.app-actions > button:not(.primary, .own-copy-chip):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--button) 75%, transparent); color: var(--strong); backdrop-filter: blur(6px); }
-/* More (⋯): as tall as the rest, square, its dots in the middle (a Popover button is a block, its icon on the text baseline). */
-.app-actions > button.more-actions { display: inline-flex; align-items: center; justify-content: center; width: 46px; padding: 0; }
+.app-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.app-actions button, .app-actions .row > button { min-height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; gap: 8px; }
+/* Secondary hero controls (Open folder, Uninstall, More): framed surface so they stay crisp over bright hero artwork. */
+.app-actions > button:not(.primary, .own-copy-chip) {
+  padding: 0 14px; border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  color: var(--text-2); backdrop-filter: blur(6px); transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.app-actions > button:not(.primary, .own-copy-chip):is(:hover, :focus-visible) { background: var(--button-hover); color: var(--strong); border-color: var(--line-strong); }
+/* More (⋯): as tall as the rest, square, its dots in the middle. */
+.app-actions > button.more-actions { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; }
 .app-page[data-tv] .app-actions > button.more-actions { width: 54px; padding: 0; }
 .app-actions > button.danger { color: var(--danger); }
-.app-actions > button.danger:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--red-strong); }
+.app-actions > button.danger:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--danger) 16%, var(--panel)); color: var(--red-strong); border-color: color-mix(in srgb, var(--danger) 45%, var(--line-strong)); }
 /* The buttons on one line each, side by side. */
 .app-actions button { white-space: nowrap; }
 /* Open folder and Uninstall: a square with the icon; the name opens out under the pointer. */
-.app-actions > button.grow-label { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; padding: 0 14px; gap: 0; overflow: hidden; }
+.app-actions > button.grow-label { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 0 13px; gap: 0; overflow: hidden; }
 .app-actions > button.grow-label .grow-text { display: inline-block; max-width: 0; overflow: hidden; opacity: 0; transition: max-width 0.25s ease, margin-left 0.25s ease, opacity 0.2s ease; }
 .app-actions > button.grow-label:is(:hover, :focus-visible) .grow-text { max-width: 180px; margin-left: 8px; opacity: 1; }
-/* Bigger: the squares and their icons. */
-.app-actions > :is(button.grow-label, button.more-actions) { min-width: 54px; min-height: 54px; }
-.app-actions > button.grow-label { padding: 0 17px; }
-.app-actions > :is(button.grow-label, button.more-actions) svg { width: 21px; height: 21px; }
+.app-actions > :is(button.grow-label, button.more-actions) { min-width: 44px; min-height: 44px; }
+.app-actions > :is(button.grow-label, button.more-actions) svg { width: 18px; height: 18px; }
 .app-actions .row { gap: 12px; flex-wrap: nowrap; }
 .app-actions .row > button { flex: none; }
 /* On an app's page, the shield (and pin) before Play rather than after it. */
@@ -690,13 +625,13 @@ main.app-main { padding: 0 0 40px; }
  * rather than the window's whole width: easier to read. 1200px on most windows; on a large one, more of it (four
  * fifths, up to 1600px), still with room either side to keep the eye to the middle.
  */
-.detail-tabs { margin-inline: auto; }
+.detail-tabs { margin-inline: 0; }
 /*
  * Tabs too many for the window scroll sideways (tab-scroller.tsx): an arrow at the end there are more past, over a
  * fade of the band, so it's plain that the row goes on and where. The arrows are the mouse's; LB/RB and the keys move
  * along the tabs themselves.
  */
-.tab-scroller { --tab-scroll-room: 64px; position: relative; display: flex; min-width: 0; margin-inline: auto; }
+.tab-scroller { --tab-scroll-room: 64px; position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
 .tab-scroller > .detail-tabs { flex: 1 1 auto; }
 .tab-scroll {
   position: absolute; top: 6px; bottom: 0; z-index: 1; display: flex; align-items: center; width: var(--tab-scroll-room); padding: 0;
@@ -751,8 +686,7 @@ main.app-main { padding: 0 0 40px; }
  * button with its icon (a chevron when it opens something), and what opens
  * as an inset card with its own title and close button.
  */
-.computer-panel { gap: 0; }
-.app-content > .computer-panel { width: min(760px, 100%); align-self: center; }
+.computer-panel { gap: 16px; }
 .computer-panel > h2 { margin-bottom: 4px; }
 /* A port's own settings (port-settings.tsx): a column of labelled rows, as the Manage tab's. */
 .app-content > .port-settings { width: min(760px, 100%); align-self: center; gap: 14px; }
@@ -762,10 +696,9 @@ main.app-main { padding: 0 0 40px; }
 .port-slider > input { flex: 1; }
 .port-slider > output { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
 .port-settings-advanced { align-self: flex-start; }
-.panel-group { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.panel-group:last-child { padding-bottom: 0; border-bottom: 0; }
+.panel-group { display: flex; flex-direction: column; gap: 8px; }
 .panel-group:not(:has(> :not(h3))) { display: none; }
-.panel-group > h3 { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.panel-group > h3 { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .panel-action {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 8px 12px;
   border-radius: 8px; background: var(--field); font-size: 14px; font-weight: 500; text-align: left; white-space: nowrap;
@@ -1176,22 +1109,21 @@ main.app-main { padding: 0 0 40px; }
  * it (Panel Navy), where the header over the art ends and what the tabs show begins. They head what they switch,
  * rather than floating between the two.
  */
-.detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; padding: 0 var(--gutter); background: var(--panel); }
+.detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; padding: 0 var(--gutter); background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 /* Room above the tabs for the raised LB and RB, and under them for the open one's bar. */
-.detail-tabs { display: flex; align-items: center; gap: 12px; min-width: 0; padding-top: 6px; overflow: auto hidden; scrollbar-width: none; }
+.detail-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; padding-top: 4px; overflow: auto hidden; scrollbar-width: none; }
 .app-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-width: 0; margin-left: auto; padding: 8px 0; font-size: 14px; }
 /* A long repository name wraps on a phone rather than running off the screen. */
 .app-links .repo-link { min-width: 0; overflow-wrap: anywhere; }
 .app-links .platform-icons { font-size: 14px; }
 /*
- * The tabs: large, apart, each with its icon. The open one's words are the accent's and bolder, with a thick rounded
- * bar under it, and its icon is filled in the accent with its inner lines cut out of it; the rest are grey outlines.
+ * The tabs: calm, flush-aligned, each with its icon and crisp underline indicator.
  */
 .detail-tabs > button {
-  position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 14px 18px 16px; border-radius: 12px 12px 0 0;
-  color: var(--muted); font-size: 16px; font-weight: 600; white-space: nowrap;
+  position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 12px 14px 13px; border-radius: 10px 10px 0 0;
+  color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap;
 }
-.detail-tabs > button::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 4px; border-radius: 4px; background: transparent; }
+.detail-tabs > button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; }
 .detail-tabs > button:hover { color: var(--fg); }
 .detail-tabs > button[aria-selected="true"] { color: var(--accent); font-weight: 600; }
 .detail-tabs > button[aria-selected="true"]::after { background: var(--accent); }

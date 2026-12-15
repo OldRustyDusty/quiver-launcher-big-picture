@@ -1561,6 +1561,11 @@ msgstr "Adicionar seu próprio app"
 msgid "Added"
 msgstr "Adicionado"
 
+#. placeholder {0}: relativeTime(item.addedAt)
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Added {0}"
+msgstr ""
+
 #: ../../apps/launcher/src/custom.ts
 msgid "Added from {site}. Quiver hasn't checked this app."
 msgstr "Adicionado de {site}. O Quiver não verificou este app."
@@ -1614,6 +1619,7 @@ msgstr "Com ajuda de IA"
 #. Shows mods from every site
 #. Shows videos of every kind
 #. The library's platform menu while it shows every platform's apps
+#: ../../apps/launcher/src/feedback.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/media.tsx
 #: ../../apps/launcher/src/mods.tsx
@@ -1847,6 +1853,10 @@ msgstr "Página do app"
 msgid "App sections"
 msgstr "Seções do app"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "App summary"
+msgstr ""
+
 #: ../../apps/launcher/src/app-updates.tsx
 msgid "App updates"
 msgstr "Atualizações de apps"
@@ -2052,6 +2062,10 @@ msgstr "Disponível"
 msgid "Available {availableLabel}"
 msgstr "Disponível: {availableLabel}"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Available to install"
+msgstr ""
+
 #. Controller hint: what Back does, closing or going back
 #. The setup's previous step
 #: ../../apps/launcher/src/App.tsx
@@ -2166,6 +2180,10 @@ msgstr ""
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Be the first to say how it went."
 msgstr "Seja o primeiro a dizer como foi."
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Be the first to share"
+msgstr ""
 
 #. Why a save backup was made: it holds what was there before another backup was put back
 #: ../../apps/launcher/src/saves-tab.tsx
@@ -2339,6 +2357,11 @@ msgstr ""
 #: ../../apps/launcher/src/controls.tsx
 msgid "Buttons that close a game"
 msgstr "Botões que fecham um jogo"
+
+#. Before a developer's name in the app hero
+#: ../../apps/launcher/src/App.tsx
+msgid "by"
+msgstr ""
 
 #. Who made a mod
 #: ../../apps/launcher/src/mods.tsx
@@ -2634,6 +2657,10 @@ msgstr "Procurar atualizações"
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "Check now"
 msgstr "Verificar agora"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Check Releases tab"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Check your folders for moved or missing apps."
@@ -3301,11 +3328,16 @@ msgstr ""
 msgid "Controller-specific"
 msgstr ""
 
+#: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
 #: ../../apps/launcher/src/game-report-prompt.tsx
 #: ../../apps/launcher/src/port-prepare.tsx
 msgid "Copied"
 msgstr "Copiado"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Copied repository link"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Copied to your sync folder."
@@ -3320,9 +3352,14 @@ msgstr ""
 msgid "Copy details"
 msgstr "Copiar detalhes"
 
+#: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Copy link"
 msgstr "Copiar link"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Copy repository link"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Copy the newest backup there now"
@@ -3809,6 +3846,10 @@ msgstr "Cache de downloads em uso"
 msgid "Download format"
 msgstr "Formato do download"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Download size"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
@@ -3944,6 +3985,10 @@ msgstr "Configuração fácil"
 #: ../../apps/launcher/src/App.tsx
 msgid "Easy setup only"
 msgstr "Só configuração fácil"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Easy setup supported"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 #: ../ui/src/index.tsx
@@ -4094,6 +4139,10 @@ msgstr "Destaques"
 msgid "Featured apps"
 msgstr ""
 
+#: ../../apps/launcher/src/App.tsx
+msgid "Features"
+msgstr ""
+
 #. Heading over a port's features, as Widescreen or Controller support
 #: ../../apps/launcher/src/detail.tsx
 msgid "FEATURES"
@@ -4124,6 +4173,10 @@ msgstr ""
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Filter"
 msgstr "Filtro"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Filter feedback by result"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
@@ -4156,7 +4209,7 @@ msgstr "Termine seu feedback"
 msgid "Fit the window"
 msgstr "Ajustar à janela"
 
-#. placeholder {0}: list.filter((r) => r.fixed).length
+#. placeholder {0}: fixedReviews.length
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Fixed in an update ({0})"
 msgstr "Corrigido em uma atualização ({0})"
@@ -4784,6 +4837,10 @@ msgstr "Como rodou"
 msgid "How fast the mouse wheel scrolls, and how it moves along the library's rows."
 msgstr ""
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "How it runs"
+msgstr ""
+
 #. Heading beside an app's README: what players said of how it runs
 #: ../../apps/launcher/src/feedback.tsx
 msgid "HOW IT RUNS"
@@ -4924,6 +4981,10 @@ msgstr "No Modo de Jogo do Steam"
 #: ../../apps/launcher/src/file-picker.tsx
 msgid "In this folder"
 msgstr "Nesta pasta"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "In your library"
+msgstr ""
 
 #: ../../apps/launcher/src/mods.tsx
 msgid "Include NSFW"
@@ -5104,6 +5165,7 @@ msgstr "Instalar atualizações automaticamente"
 #. Filter by whether an app is installed
 #. Filter by whether an app is installed
 #. Library section, Group by status: apps installed on this computer
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/group.ts
 #: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -5137,6 +5199,7 @@ msgstr "Instalados"
 msgid "Installed {installedLabel}"
 msgstr "{installedLabel} instalada"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/App.tsx
 msgid "Installed {installedVersion}"
 msgstr "{installedVersion} instalada"
@@ -5168,6 +5231,10 @@ msgstr "Instalado em {dir}"
 #: ../../apps/launcher/src/mods.tsx
 msgid "Installed mods"
 msgstr "Mods instalados"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Installed on this device"
+msgstr ""
 
 #. Download cache mode
 #: ../../apps/launcher/src/cache.ts
@@ -5566,6 +5633,11 @@ msgstr ""
 msgid "Last played"
 msgstr "Jogado por último"
 
+#. placeholder {0}: relativeTime(install.lastPlayed)
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Last played {0}"
+msgstr ""
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Last synced {date} from {lastDevice}"
 msgstr "Última sincronização: {date} de {lastDevice}"
@@ -5577,6 +5649,7 @@ msgstr "Última sincronização: {date} de {lastDevice}"
 msgid "Last updated"
 msgstr "Última atualização"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../ui/src/index.tsx
 msgid "Latest release"
@@ -5673,6 +5746,7 @@ msgid "Level of {name}"
 msgstr ""
 
 #. Menu from a right-click on the library's page
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -5706,6 +5780,10 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Library look"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Library navigation"
 msgstr ""
 
 #. Title at the top of the library page's right-click menu
@@ -5796,6 +5874,10 @@ msgstr "Lista, inspirada no Steam, e Grade, com box art, capas ou ícones, e sua
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Load more"
 msgstr "Carregar mais"
+
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Load more feedback"
+msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Loading comments…"
@@ -6552,6 +6634,11 @@ msgstr "A mais nova na hora"
 msgid "Next"
 msgstr "Próximo"
 
+#. placeholder {0}: librarySiblings.next.projectName
+#: ../../apps/launcher/src/App.tsx
+msgid "Next app: {0}"
+msgstr ""
+
 #: ../../apps/launcher/src/setup.tsx
 msgid "Next feature"
 msgstr "Próximo recurso"
@@ -6644,6 +6731,10 @@ msgstr "Sem grupos"
 msgid "No installed apps to check."
 msgstr ""
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "No loaded feedback matches this filter yet."
+msgstr ""
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "No mods are installed yet. Find some under Browse."
 msgstr "Nenhum mod instalado ainda. Encontre alguns em Explorar."
@@ -6665,9 +6756,17 @@ msgstr "Nenhuma playlist ainda. Adicione uma com + ou salve seus filtros como um
 msgid "No programs found in its folder."
 msgstr "Nenhum programa encontrado na pasta dele."
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "No release"
+msgstr ""
+
 #: ../../apps/launcher/src/release-files.tsx
 msgid "No release files to show yet."
 msgstr "Ainda não há arquivos de versão para mostrar."
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "No release files yet"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "No release notes provided."
@@ -6774,6 +6873,10 @@ msgstr "Nenhum arquivo desta versão é para este dispositivo."
 msgid "None of this release's files match your release files filter \"{filter}\". Change it under Release files, on the app's Manage tab."
 msgstr "Nenhum arquivo desta versão corresponde ao seu filtro de arquivos de versão \"{filter}\". Altere-o em Arquivos de versão, na aba Gerenciar do app."
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "None yet"
+msgstr ""
+
 #. Library view option, Padding
 #. Mouse wheel speed: the system's
 #: ../../apps/launcher/src/library-view.tsx
@@ -6825,6 +6928,10 @@ msgstr "Não encontrado no catálogo"
 #: ../../apps/launcher/src/library.tsx
 msgid "Not in a playlist"
 msgstr "Em nenhuma playlist"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Not in library yet"
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Not in your library"
@@ -6892,6 +6999,7 @@ msgstr "ainda não oferecida · em verificação"
 msgid "not offered yet · waiting for a maintainer"
 msgstr "ainda não oferecida · aguardando um mantenedor"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/sidebar.ts
 msgid "Not played yet"
 msgstr "Ainda não jogado"
@@ -7383,6 +7491,7 @@ msgid "Platform unspecified"
 msgstr "Plataforma não especificada"
 
 #. Browse card detail: icons for Windows, Linux, macOS, Android
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/browse-cards.ts
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/settings-page.tsx
@@ -7451,6 +7560,7 @@ msgstr ""
 msgid "Play music in the background?"
 msgstr ""
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
 msgid "Play time"
 msgstr "Tempo de jogo"
@@ -7470,6 +7580,10 @@ msgstr ""
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Play without it"
 msgstr "Jogar sem ela"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Played"
+msgstr ""
 
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Played it? How did it run?"
@@ -7621,6 +7735,11 @@ msgstr "Prévia"
 #. A library group on one row: the big arrow at its left end, sliding it back
 #: ../../apps/launcher/src/group-row.tsx
 msgid "Previous"
+msgstr ""
+
+#. placeholder {0}: librarySiblings.prev.projectName
+#: ../../apps/launcher/src/App.tsx
+msgid "Previous app: {0}"
 msgstr ""
 
 #: ../../apps/launcher/src/setup.tsx
@@ -8047,6 +8166,7 @@ msgstr ""
 msgid "Ready"
 msgstr "Pronta"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Ready to play"
 msgstr "Pronto para jogar"
@@ -8126,6 +8246,15 @@ msgstr "Arquivos de versão"
 #. Over a release's notes
 #: ../../apps/launcher/src/detail.tsx
 msgid "Release notes"
+msgstr ""
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Release withdrawn"
+msgstr ""
+
+#. placeholder {0}: relativeTime(latestAt)
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Released {0}"
 msgstr ""
 
 #. Tab of an app's page
@@ -8493,6 +8622,10 @@ msgstr "Voltar ao catálogo"
 msgid "Review"
 msgstr "Análise"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Reviews"
+msgstr ""
+
 #. In Group by's tooltip, beside a mouse: right-clicking the button…
 #. In a tooltip, beside a mouse: right-clicking the button…
 #: ../../apps/launcher/src/library-view.tsx
@@ -8824,6 +8957,10 @@ msgstr "Ver {name} no catálogo"
 msgid "See all"
 msgstr "Ver tudo"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "See all player feedback"
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "See all releases"
 msgstr "Ver todas as versões"
@@ -8832,6 +8969,7 @@ msgstr "Ver todas as versões"
 msgid "See all: {title}"
 msgstr "Ver tudo: {title}"
 
+#: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "See changelog"
 msgstr "Ver novidades"
@@ -8852,10 +8990,6 @@ msgstr "Ver o relatório"
 #: ../../apps/launcher/src/App.tsx
 msgid "See what each app keeps in your account, and remove copies you don't need."
 msgstr "Veja o que cada app mantém na sua conta e remova as cópias de que não precisa."
-
-#: ../../apps/launcher/src/feedback.tsx
-msgid "See what players said"
-msgstr ""
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "See which apps"
@@ -10950,6 +11084,10 @@ msgctxt "button"
 msgid "Update"
 msgstr "Atualizar"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Update {updateVersion}"
+msgstr ""
+
 #: ../../apps/launcher/src/downloads-page.tsx
 #: ../../apps/launcher/src/mods.tsx
 msgid "Update all"
@@ -11079,6 +11217,10 @@ msgstr "Atualizações"
 #: ../../apps/launcher/src/library.tsx
 msgid "Updates ({updateCount})"
 msgstr "Atualizações ({updateCount})"
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Updates & versions"
+msgstr ""
 
 #: ../../apps/launcher/src/app-updates.tsx
 msgid "Updates arrive 48 hours after they come out. That gives Quiver time to withdraw a harmful release before it reaches you. You can still update an app early yourself."
@@ -11267,6 +11409,18 @@ msgstr "Nome de usuário"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Verified"
 msgstr "Verificado"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Verified · Up to date"
+msgstr ""
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Verified by Quiver"
+msgstr ""
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Version"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Version {checkingVersion} is <0/>"

@@ -5,7 +5,7 @@
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, BadgeCheck, Ban, Check, ChevronDown, ChevronRight, CircleCheck, CircleX, Download, ExternalLink, GitBranch, Github, Gitlab, History, Monitor, Package, Pin, ShieldAlert, ShieldCheck, ShieldX, ThumbsUp, TriangleAlert, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Ban, Check, ChevronDown, ChevronRight, CircleCheck, CircleX, Copy, Download, ExternalLink, GitBranch, Github, Gitlab, History, Monitor, Package, Pin, ShieldAlert, ShieldCheck, ShieldX, ThumbsUp, TriangleAlert, X } from "lucide-react";
 import { FaSteam } from "react-icons/fa6";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -1247,13 +1247,39 @@ function AiEvidence({ ai }: { ai: AiUse }) {
   );
 }
 
+/** Copies a repository's address to the clipboard, confirming briefly with a tick. */
+function CopyUrlButton({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  return (
+    <button
+      type="button"
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted transition-colors hover:border-line-strong hover:bg-field hover:text-strong"
+      aria-label={copied ? t`Copied repository link` : t`Copy repository link`}
+      title={copied ? t`Copied` : t`Copy link`}
+      onClick={() => {
+        void navigator.clipboard?.writeText(url).then(
+          () => setCopied(true),
+          () => {},
+        );
+      }}
+    >
+      {copied ? <Check size={13} className="text-green" aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+    </button>
+  );
+}
+
 /**
  * Who made it: a link to their profile on the website, with the badges it gives them (Trusted creator, Verified
  * developer). The app's details say which (`badges`), so they show with the page. A site whose details don't yet is
  * asked for the profile, as before; an older site still, or an app the player added, has no profile, and the name is
  * plain.
  */
-function DeveloperLink({ developer, name, own, badges }: { developer: { key: string; name: string }; name: string; own: boolean; badges?: Detail["developerBadges"] }) {
+export function DeveloperLink({ developer, name, own, badges }: { developer: { key: string; name: string }; name: string; own: boolean; badges?: Detail["developerBadges"] }) {
   const { client } = useLauncher();
   const ask = !own && !badges;
   // One asked for before (app-memory.ts) shows with the page, not a moment after.
@@ -1289,10 +1315,25 @@ function DeveloperLink({ developer, name, own, badges }: { developer: { key: str
 }
 
 /**
- * The app's facts at the top of its page's Overview: who made it, where it runs and its repository, its latest
- * release and its use of AI. It folds away to a line, and stays folded for every app once the player folds it.
+ * The app's facts: who made it, where it runs and its repository, its latest
+ * release and its use of AI. Flat hairline rows in the sticky rail; folds away
+ * to a line and remembers the choice across apps.
  */
-export function ProjectDetails({ entry, detail, source }: { entry: Entry; detail: Detail | null | undefined; source: Source | null | undefined }) {
+export function ProjectDetails({
+  entry,
+  detail,
+  source,
+  compact = false,
+  hideFeatures = false,
+}: {
+  entry: Entry;
+  detail: Detail | null | undefined;
+  source: Source | null | undefined;
+  /** In the sticky right rail: flat key-value rows separated by crisp hairlines. */
+  compact?: boolean;
+  /** Skip the Features subsection when the hero already shows them inline. */
+  hideFeatures?: boolean;
+}) {
   const { settings, setSettings } = useLauncher();
   const open = !settings.projectDetailsClosed;
   const latest = entry.verified
@@ -1304,50 +1345,71 @@ export function ProjectDetails({ entry, detail, source }: { entry: Entry; detail
   const developer = detail?.entry.developer ?? entry.developer;
   const ai = detail?.project.aiUse;
   const [evidence, setEvidence] = useState(false);
+  const rowClass = compact
+    ? "flex flex-col gap-0.5 py-2.5 first:pt-1 last:pb-0"
+    : "min-w-0 max-w-full py-1.5";
   return (
-    <section className="panel content-panel project-details" data-open={open || undefined} aria-label={t`App details`}>
-      <button type="button" className="eyebrow project-details-toggle" aria-expanded={open} onClick={() => setSettings({ ...settings, projectDetailsClosed: open || undefined })}>
+    <section
+      className={`panel content-panel project-details rounded-xl border border-line bg-panel ${compact ? "p-4" : "p-5"}`}
+      data-open={open || undefined}
+      aria-label={t`App details`}
+    >
+      <button
+        type="button"
+        className="eyebrow project-details-toggle flex w-full items-center justify-between text-[11px] font-semibold tracking-[0.08em] text-muted"
+        aria-expanded={open}
+        onClick={() => setSettings({ ...settings, projectDetailsClosed: open || undefined })}
+      >
         <Trans>APP DETAILS</Trans>
-        <ChevronDown size={16} aria-hidden="true" />
+        <ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && (
-        <dl>
+        <dl className={compact ? "mt-2.5 flex flex-col divide-y divide-line text-[13px]" : "mt-3 flex flex-wrap gap-x-7 gap-y-2 text-[13px]"}>
           {developer && (
-            <div>
-              <dt>
+            <div className={rowClass}>
+              <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted">
                 <Trans>Made by</Trans>
               </dt>
-              <dd>
+              <dd className="m-0 flex flex-wrap items-center gap-1.5 font-medium text-fg">
                 <DeveloperLink developer={developer} name={detail?.project.author || developer.name} own={!detail} badges={detail?.developerBadges} />
               </dd>
             </div>
           )}
-          <div>
-            <dt>
+          <div className={rowClass}>
+            <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted">
               <Trans>Supported platforms</Trans>
             </dt>
-            <dd>{platformList(entry.supportedOS)}</dd>
-            {/* Not a cell of its own, which would take a row more. Its title says what it means. */}
+            <dd className="m-0 font-medium text-fg">{platformList(entry.supportedOS)}</dd>
             {hasEasySetup(entry) && (
-              <dd className="easy-setup">
+              <dd className="easy-setup m-0 mt-1">
                 <EasySetupChip />
               </dd>
             )}
           </div>
-          {/* Its row there while the site's answer is on its way, as AI use's is, so the list doesn't grow when it comes. */}
           {source !== null && (
-            <div>
-              <dt>
+            <div className={rowClass}>
+              <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted">
                 <Trans comment="Where an app's code is: a link to its repository">Source</Trans>
               </dt>
-              <dd>{source ? <RepositoryLink source={source} /> : <span className="muted">…</span>}</dd>
+              <dd className="m-0 flex items-center justify-between gap-2 font-medium text-fg">
+                {source ? (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      <RepositoryLink source={source} />
+                    </span>
+                    <CopyUrlButton url={source.url} />
+                  </>
+                ) : (
+                  <span className="muted">…</span>
+                )}
+              </dd>
             </div>
           )}
-          <div>
-            <dt>
+          <div className={rowClass}>
+            <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted">
               <Trans>Latest release</Trans>
             </dt>
-            <dd>
+            <dd className="m-0 font-medium text-fg tabular-nums">
               {latest ? (
                 <span className={stale ? "release-age stale" : ""} title={fullDate(latest.at)}>
                   {latest.version ? `${latest.version} · ` : ""}
@@ -1358,16 +1420,16 @@ export function ProjectDetails({ entry, detail, source }: { entry: Entry; detail
               )}
             </dd>
           </div>
-          <div>
-            <dt>
+          <div className={rowClass}>
+            <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted">
               <Trans>AI use</Trans>
             </dt>
-            <dd>{detail === undefined ? <span className="muted">…</span> : <AiUseSummary ai={ai} evidence={evidence} onEvidence={() => setEvidence(!evidence)} />}</dd>
+            <dd className="m-0 font-medium text-fg">{detail === undefined ? <span className="muted">…</span> : <AiUseSummary ai={ai} evidence={evidence} onEvidence={() => setEvidence(!evidence)} />}</dd>
           </div>
         </dl>
       )}
       {open && evidence && ai && <AiEvidence ai={ai} />}
-      {open && entry.projectType === "port" && <Features entry={entry} />}
+      {open && !hideFeatures && entry.projectType === "port" && <Features entry={entry} />}
     </section>
   );
 }
@@ -1392,6 +1454,13 @@ const FEATURES: [string, MessageDescriptor][] = [
 
 /** A port's feature (Widescreen, say): listed under Features in App details, so not among its tags. */
 export const isFeatureTag = (tag: string) => FEATURES.some(([feature]) => feature === tag);
+
+/** The localized feature list for an entry (shared between hero chips and App details). */
+export function portFeatures(entry: Entry): { tag: string; label: string }[] {
+  if (entry.projectType !== "port") return [];
+  const has = new Set([...(entry.tags ?? []), ...(entry.launcher?.mods ? ["mod support"] : [])]);
+  return FEATURES.filter(([tag]) => has.has(tag)).map(([tag, name]) => ({ tag, label: i18n._(name) }));
+}
 
 function Features({ entry }: { entry: Entry }) {
   const has = new Set([...(entry.tags ?? []), ...(entry.launcher?.mods ? ["mod support"] : [])]);

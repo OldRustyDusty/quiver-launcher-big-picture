@@ -335,7 +335,12 @@
   async function scrollToY(args = {}) {
     const main = document.querySelector(".shell > main");
     if (!main) return { scrollTop: 0 };
-    main.scrollTo({ top: Number(args.y ?? 0), behavior: "instant" });
+    const y = Number(args.y ?? 0);
+    // Unstick sticky side rails while stitching scrolled slices so they don't repeat down the stitched PNG.
+    for (const rail of document.querySelectorAll(".app-rail[data-fits]")) {
+      rail.style.position = y > 0 ? "static" : "";
+    }
+    main.scrollTo({ top: y, behavior: "instant" });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return { scrollTop: main.scrollTop };
   }
