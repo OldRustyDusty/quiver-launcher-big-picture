@@ -577,6 +577,13 @@ export { ApiError } from "./errors";
 
 export const DEFAULT_API = "https://api.quiverlauncher.com/api/v1";
 /**
+ * Public static R2 CDN (`cdn.quiverlauncher.com`) serving pre-rendered JSON
+ * snapshots directly from Cloudflare's edge with zero Worker or KV overhead.
+ * Used automatically for read-only endpoints when `base === DEFAULT_API`,
+ * falling back transparently to `DEFAULT_API` on miss or error.
+ */
+export const DEFAULT_CDN = "https://cdn.quiverlauncher.com";
+/**
  * The same API on the Convex deployment's own host. api.quiverlauncher.com is
  * a custom domain behind Cloudflare's cache in front of it; when a player
  * can't reach that, the deployment's host still answers, uncached.
@@ -588,6 +595,8 @@ export const FALLBACK_COOLDOWN_MS = 5 * 60_000;
 export type ClientOptions = {
   /** For tests. */
   fetch?: typeof globalThis.fetch;
+  /** Static R2 CDN origin for read-only snapshots; defaults to DEFAULT_CDN when base === DEFAULT_API, null otherwise. */
+  cdn?: string | null;
   /** Called once, when the default address can't be reached and FALLBACK_API answered instead. */
   onFallback?: (error: unknown) => void;
   /** Called once, the first time neither the default address nor FALLBACK_API answered. */
@@ -597,6 +606,45 @@ export type ClientOptions = {
   /** How long after a transport failure on DEFAULT_API calls stay on FALLBACK_API before retrying DEFAULT_API. */
   fallbackCooldownMs?: number;
 };
+
+const CDN_MAKERS = new Set(["Nintendo", "PlayStation", "Xbox", "Sega", "OtherPlatforms"]);
+const CDN_TYPES = new Set(["port", "tool", "emulator", "game"]);
+const CDN_PLATFORMS = new Set(["windows", "linux", "macos", "android", "ios"]);
+const CDN_PORTABLE = new Set(["psp", "vita", "nds", "3ds", "gb", "gbc", "gba"]);
+
+/**
+ * Returns the static R2 CDN key for a pre-rendered catalog shelf/first-page
+ * query (matching `convex/cdnPaths.ts`), or null to fall back to the API.
+ */
+function cdnShelfKey(q: AppQuery): string | null {
+  if (q.fresh || q.cursor || q.search?.trim() || q.ai || q.setup || q.developer || q.hideDevelopers?.length) return null;
+  const limit = q.limit ?? 48;
+  if (limit !== 20 && limit !== 24) return null;
+  const sort = q.sort ?? "added";
+  const oses = q.platforms ?? (q.os ? [q.os] : []);
+  const types = q.projectTypes ?? (q.projectType ? [q.projectType] : []);
+  const systems = q.consoles ?? (q.console ? [q.console] : []);
+  const makers = systems.filter((s) => s.startsWith("maker:")).map((s) => s.slice(6));
+  const consoles = systems.filter((s) => !s.startsWith("maker:"));
+  const filterCount = (oses.length ? 1 : 0) + (types.length ? 1 : 0) + (makers.length ? 1 : 0) + (consoles.length ? 1 : 0);
+
+  if (limit === 20) {
+    if (filterCount === 0) return sort === "added" || sort === "updated" || sort === "rating" ? `v1/shelves/${sort}-20.json` : null;
+    if (filterCount === 1 && sort === "added") {
+      if (makers.length === 1 && CDN_MAKERS.has(makers[0]!)) return `v1/shelves/maker-${makers[0]!}-20.json`;
+      if (consoles.length === CDN_PORTABLE.size && consoles.every((c) => CDN_PORTABLE.has(c))) return "v1/shelves/portable-20.json";
+    }
+    return null;
+  }
+
+  if (filterCount === 0)
+    return sort === "added" || sort === "updated" || sort === "rating" || sort === "name" ? `v1/shelves/${sort}-24.json` : null;
+  if (filterCount === 1 && sort === "added") {
+    if (types.length === 1 && CDN_TYPES.has(types[0]!)) return `v1/shelves/type-${types[0]!}-24.json`;
+    if (oses.length === 1 && CDN_PLATFORMS.has(oses[0]!)) return `v1/shelves/os-${oses[0]!}-24.json`;
+  }
+  return null;
+}
 
 /** The catalog API, the same one Cloudflare caches for every player. */
 export type Client = {
@@ -670,9 +718,36 @@ export function createClient(base: string = DEFAULT_API, options: ClientOptions 
     }
   }
   const cooldown = options.fallbackCooldownMs ?? FALLBACK_COOLDOWN_MS;
+  const cdn = (options.cdn !== undefined ? options.cdn : base === DEFAULT_API ? DEFAULT_CDN : null)?.replace(/\/+$/, "") || null;
+  let cdnCooldownUntil = 0;
   let fallbackUntil = 0;
   let notifiedFallback = false;
   let unreachable = false;
+  /**
+   * Attempts to read a static JSON snapshot from the R2 CDN (`cdn.quiverlauncher.com`).
+   * On any HTTP miss/error or validation mismatch, silently returns `{ hit: false }`
+   * so the caller falls back to `DEFAULT_API`. Transport failures activate a temporary
+   * cooldown so blocked networks don't stall repeated calls.
+   */
+  async function tryCdn<T>(key: string, parse: (data: unknown) => T | undefined): Promise<{ hit: true; value: T } | { hit: false }> {
+    if (!cdn || Date.now() < cdnCooldownUntil) return { hit: false };
+    let response: Response;
+    try {
+      response = await fetchOnce(`${cdn}/${key}`);
+    } catch {
+      if (cooldown > 0) cdnCooldownUntil = Date.now() + cooldown;
+      return { hit: false };
+    }
+    cdnCooldownUntil = 0;
+    if (!response.ok) return { hit: false };
+    try {
+      const parsed = parse(await response.json());
+      if (parsed === undefined) return { hit: false };
+      return { hit: true, value: parsed };
+    } catch {
+      return { hit: false };
+    }
+  }
   /**
    * When api.quiverlauncher.com gives no answer at all (no connection, a failed
    * TLS handshake, no answer in time, or the 499 its proxy sometimes sends) or
@@ -744,7 +819,12 @@ export function createClient(base: string = DEFAULT_API, options: ClientOptions 
     throw e;
   };
   return {
-    apps(q: AppQuery = {}) {
+    async apps(q: AppQuery = {}) {
+      const shelfKey = cdnShelfKey(q);
+      if (shelfKey) {
+        const hit = await tryCdn(shelfKey, (d) => expectPage<Entry>(d, "apps"));
+        if (hit.hit) return hit.value;
+      }
       const params = new URLSearchParams({ limit: String(q.limit ?? 48) });
       if (q.search?.trim()) params.set("search", q.search.trim());
       // One of each goes as the older single parameter, the same address (and cached page) as before.
@@ -774,35 +854,86 @@ export function createClient(base: string = DEFAULT_API, options: ClientOptions 
     // entry in it (that page, or anything else) isn't the app either.
     app: async (slug: string) => {
       if (!slug) throw new ApiError(404, "App not found");
+      const hit = await tryCdn(`v1/apps/${encodeURIComponent(slug)}.json`, (d) => {
+        const detail = d as Detail;
+        return Array.isArray(detail?.entry?.games) ? detail : undefined;
+      });
+      if (hit.hit) return hit.value;
       const detail = await get<Detail>(app(slug));
       if (!Array.isArray(detail?.entry?.games)) throw new ApiError(404, "App not found");
       return detail;
     },
-    facets: () => get<Facets>("/facets", undefined, expectFacets),
-    readme: (slug: string) => get<Readme>(`${app(slug)}/readme`, undefined, expectReadme).catch(notFound<Readme>),
-    setupFile: (slug: string) => get<PortSetupFile>(`${app(slug)}/setup-file`, undefined, expectSetupFile).catch(notFound<PortSetupFile>),
-    releaseStatus: (cursor?: string | null) =>
-      get<Page<ReleaseStatus>>(`/release-status?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, undefined, (d) =>
+    facets: async () => {
+      const hit = await tryCdn("v1/facets.json", expectFacets);
+      if (hit.hit) return hit.value;
+      return get<Facets>("/facets", undefined, expectFacets);
+    },
+    readme: async (slug: string) => {
+      const hit = await tryCdn<Readme | null>(`v1/apps/${encodeURIComponent(slug)}/readme.json`, (d) =>
+        d === null ? null : expectReadme(d),
+      );
+      if (hit.hit) return hit.value;
+      return get<Readme>(`${app(slug)}/readme`, undefined, expectReadme).catch(notFound<Readme>);
+    },
+    setupFile: async (slug: string) => {
+      const hit = await tryCdn<PortSetupFile | null>(`v1/apps/${encodeURIComponent(slug)}/setup-file.json`, (d) =>
+        d === null ? null : expectSetupFile(d),
+      );
+      if (hit.hit) return hit.value;
+      return get<PortSetupFile>(`${app(slug)}/setup-file`, undefined, expectSetupFile).catch(notFound<PortSetupFile>);
+    },
+    releaseStatus: async (cursor?: string | null) => {
+      if (!cursor) {
+        const hit = await tryCdn("v1/release-status.json", (d) => expectPage<ReleaseStatus>(d, "release-status"));
+        if (hit.hit) return hit.value;
+      }
+      return get<Page<ReleaseStatus>>(`/release-status?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, undefined, (d) =>
         expectPage<ReleaseStatus>(d, "release-status"),
-      ),
-    releases: (slug: string, limit = 5, cursor?: string | null, prereleases?: boolean) =>
-      get<Page<Release>>(
+      );
+    },
+    releases: async (slug: string, limit = 5, cursor?: string | null, prereleases?: boolean) => {
+      if (!cursor && limit >= 1 && limit <= 100) {
+        const file = prereleases ? "releases-prereleases.json" : "releases.json";
+        const hit = await tryCdn(`v1/apps/${encodeURIComponent(slug)}/${file}`, (d) => {
+          const page = expectPage<Release>(d, "releases");
+          return limit === 100 || page.items.length <= limit ? page : undefined;
+        });
+        if (hit.hit) return hit.value;
+      }
+      return get<Page<Release>>(
         `${app(slug)}/releases?limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}${prereleases ? "&prereleases=include" : ""}`,
         undefined,
         (d) => expectPage<Release>(d, "releases"),
-      ),
+      );
+    },
     unverifiedReleases: (slug: string) =>
       get<UnverifiedRelease[]>(`${app(slug)}/unverified-releases`, undefined, (d) => expectItems<UnverifiedRelease>(d, "unverified-releases")),
-    releaseHistory: (slug: string, limit = 10, cursor?: string | null) =>
-      get<Page<HistoryRelease>>(
+    releaseHistory: async (slug: string, limit = 10, cursor?: string | null) => {
+      if (!cursor && limit >= 1 && limit <= 100) {
+        const hit = await tryCdn(`v1/apps/${encodeURIComponent(slug)}/release-history.json`, (d) => {
+          const page = expectPage<HistoryRelease>(d, "release-history");
+          return limit === 100 || page.items.length <= limit ? page : undefined;
+        });
+        if (hit.hit) return hit.value;
+      }
+      return get<Page<HistoryRelease>>(
         `${app(slug)}/release-history?limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
         undefined,
         (d) => expectPage<HistoryRelease>(d, "release-history"),
-      ),
-    reviews: (slug: string, cursor?: string | null, limit = 12) =>
-      get<Page<Feedback>>(`${app(slug)}/reviews?limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, undefined, (d) =>
+      );
+    },
+    reviews: async (slug: string, cursor?: string | null, limit = 12) => {
+      if (!cursor && limit >= 1 && limit <= 10) {
+        const hit = await tryCdn(`v1/apps/${encodeURIComponent(slug)}/reviews.json`, (d) => {
+          const page = expectPage<Feedback>(d, "reviews");
+          return limit === 10 || page.items.length <= limit ? page : undefined;
+        });
+        if (hit.hit) return hit.value;
+      }
+      return get<Page<Feedback>>(`${app(slug)}/reviews?limit=${limit}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, undefined, (d) =>
         expectPage<Feedback>(d, "reviews"),
-      ),
+      );
+    },
     developer: (key: string) => get<DeveloperProfile>(`/developers/${encodeURIComponent(key)}`, undefined, expectDeveloper).catch(notFound<DeveloperProfile>),
     async matchingGames(search: string) {
       const text = search.trim().slice(0, 200);
@@ -811,13 +942,20 @@ export function createClient(base: string = DEFAULT_API, options: ClientOptions 
       // A site without game search lists every game instead, which aren't matches.
       return items.filter((g) => typeof g.apps === "number");
     },
-    game: (slug: string) => get<GameDetail>(`/games/${encodeURIComponent(slug)}`, undefined, expectGameDetail).catch(notFound<GameDetail>),
+    game: async (slug: string) => {
+      const hit = await tryCdn(`v1/games/${encodeURIComponent(slug)}.json`, expectGameDetail);
+      if (hit.hit) return hit.value;
+      return get<GameDetail>(`/games/${encodeURIComponent(slug)}`, undefined, expectGameDetail).catch(notFound<GameDetail>);
+    },
     sharedList: (slug: string) => get<SharedList>(`/lists/${encodeURIComponent(slug)}`, undefined, expectSharedList).catch(notFound<SharedList>),
     // One address for every player, so Cloudflare answers them all from one copy.
-    announcements: () =>
-      get<Announcement[]>("/announcements", undefined, (d) => expectItems<Announcement>(d, "announcements")).catch(
+    announcements: async () => {
+      const hit = await tryCdn("v1/announcements.json", (d) => expectItems<Announcement>(d, "announcements"));
+      if (hit.hit) return hit.value;
+      return get<Announcement[]>("/announcements", undefined, (d) => expectItems<Announcement>(d, "announcements")).catch(
         (e) => notFound<Announcement[]>(e) ?? [],
-      ),
+      );
+    },
     async downloadProblem({ slug, catalogId }, report) {
       // By its catalog id, which doesn't change when the app is renamed.
       const path = `${catalogId ? `/catalog-entries/${encodeURIComponent(catalogId)}` : app(slug)}/download-problem`;
