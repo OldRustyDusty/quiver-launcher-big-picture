@@ -189,7 +189,7 @@ test("when api.quiverlauncher.com can't be reached, it falls back for the cooldo
     if (url.startsWith(DEFAULT_API) && down) throw new TypeError("Failed to fetch");
     return new Response(JSON.stringify({ total: 1, consoles: [] }), { status: 200 });
   }) as typeof globalThis.fetch;
-  const client = createClient(DEFAULT_API, { fetch, fallbackCooldownMs: 25, onFallback: (e) => fell.push(e) });
+  const client = createClient(DEFAULT_API, { fetch, cdn: null, fallbackCooldownMs: 25, onFallback: (e) => fell.push(e) });
   expect(await client.facets()).toEqual({ total: 1, consoles: [] });
   down = false;
   await client.facets();
@@ -206,7 +206,7 @@ test("calls already on their way when it falls back tell about it once", async (
     if (url.startsWith(DEFAULT_API)) throw new TypeError("Failed to fetch");
     return new Response(JSON.stringify({ total: 1, consoles: [] }), { status: 200 });
   }) as typeof globalThis.fetch;
-  const client = createClient(DEFAULT_API, { fetch, onFallback: (e) => fell.push(e) });
+  const client = createClient(DEFAULT_API, { fetch, cdn: null, onFallback: (e) => fell.push(e) });
   await Promise.all([client.facets(), client.facets(), client.facets()]);
   expect(fell).toHaveLength(1);
 });
@@ -222,14 +222,14 @@ test("the proxy's 499 falls back for that request only, without stranding subseq
     }
     return new Response(JSON.stringify({ total: 0, consoles: [] }), { status: 200 });
   }) as typeof globalThis.fetch;
-  const proxyClient = createClient(DEFAULT_API, { fetch: proxy });
+  const proxyClient = createClient(DEFAULT_API, { fetch: proxy, cdn: null });
   expect(await proxyClient.facets()).toEqual({ total: 0, consoles: [] });
   expect(await proxyClient.facets()).toEqual({ total: 0, consoles: [] });
   expect(proxyAsked).toEqual([`${DEFAULT_API}/facets`, `${FALLBACK_API}/facets`, `${DEFAULT_API}/facets`]);
 
   const asked: string[] = [];
   const missing = (async (url: string) => (asked.push(url), new Response("{}", { status: 404 }))) as typeof globalThis.fetch;
-  await expect(createClient(DEFAULT_API, { fetch: missing }).facets()).rejects.toSatisfy((e) => e instanceof ApiError && e.status === 404);
+  await expect(createClient(DEFAULT_API, { fetch: missing, cdn: null }).facets()).rejects.toSatisfy((e) => e instanceof ApiError && e.status === 404);
   expect(asked).toEqual([`${DEFAULT_API}/facets`]);
 
   const offline = (async () => {
@@ -248,11 +248,11 @@ test("a server error falls back to the deployment's own host, and keeps the site
       ? new Response(JSON.stringify({ error: { message: "Unable to load catalog" } }), { status: 500 })
       : new Response(JSON.stringify({ total: 1, consoles: [] }), { status: 200 })
   )) as typeof globalThis.fetch;
-  expect(await createClient(DEFAULT_API, { fetch: error }).facets()).toEqual({ total: 1, consoles: [] });
+  expect(await createClient(DEFAULT_API, { fetch: error, cdn: null }).facets()).toEqual({ total: 1, consoles: [] });
   expect(asked).toEqual([`${DEFAULT_API}/facets`, `${FALLBACK_API}/facets`]);
 
   const down = (async () => new Response(JSON.stringify({ error: { message: "Unable to load catalog" } }), { status: 503 })) as typeof globalThis.fetch;
-  await expect(createClient(DEFAULT_API, { fetch: down }).facets()).rejects.toSatisfy(
+  await expect(createClient(DEFAULT_API, { fetch: down, cdn: null }).facets()).rejects.toSatisfy(
     (e) => e instanceof ApiError && e.status === 503 && e.message === "Unable to load catalog",
   );
 });

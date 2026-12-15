@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, createClient, DEFAULT_API, FALLBACK_API } from "./index";
+import { ApiError, createClient, DEFAULT_API, DEFAULT_CDN, FALLBACK_API } from "./index";
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -63,7 +63,7 @@ describe("@quiverlauncher/api client", () => {
       return jsonResponse({ error: { message: "bad gateway" } }, 502);
     });
 
-    const client = createClient(DEFAULT_API, { fetch: fetchMock, onUnreachable });
+    const client = createClient(DEFAULT_API, { fetch: fetchMock, onUnreachable, cdn: null });
     await expect(client.facets()).rejects.toMatchObject({ status: 502, message: "bad gateway" });
     await expect(client.facets()).rejects.toBeInstanceOf(ApiError);
     expect(onUnreachable).toHaveBeenCalledTimes(1);
@@ -178,5 +178,66 @@ describe("@quiverlauncher/api client", () => {
     await expect(client.sharedList("top")).rejects.toMatchObject({ status: 502 });
     await expect(client.developer("dev")).rejects.toMatchObject({ status: 502 });
     await expect(client.announcements()).rejects.toMatchObject({ status: 502 });
+  });
+
+  it("reads static snapshots from DEFAULT_CDN first, handles null readme/setupFile, and falls back to DEFAULT_API on 404 or fresh", async () => {
+    const calls: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      calls.push(url);
+      if (url === `${DEFAULT_CDN}/v1/facets.json`) return jsonResponse({ total: 42, consoles: [] });
+      if (url === `${DEFAULT_CDN}/v1/announcements.json`) return jsonResponse({ items: [{ id: "a1", message: "hi", parts: [{ text: "hi" }], publishedAt: 1 }] });
+      if (url === `${DEFAULT_CDN}/v1/release-status.json`) return jsonResponse({ items: [{ slug: "zelda" }], nextCursor: null, isDone: true });
+      if (url === `${DEFAULT_CDN}/v1/apps/zelda/readme.json`) return jsonResponse(null);
+      if (url === `${DEFAULT_CDN}/v1/apps/zelda/setup-file.json`) return jsonResponse(null);
+      if (url === `${DEFAULT_CDN}/v1/apps/zelda/releases.json`) return jsonResponse({ items: [{ id: "r1" }], nextCursor: null, isDone: true });
+      if (url === `${DEFAULT_CDN}/v1/shelves/added-20.json`) return jsonResponse({ items: [{ id: "e1" }], nextCursor: "c1", isDone: false });
+      if (url === `${DEFAULT_CDN}/v1/apps/brand-new.json`) return new Response("missing", { status: 404 });
+      if (url === `${DEFAULT_API}/apps/brand-new`) return jsonResponse({ entry: { slug: "brand-new", games: [] }, project: { slug: "brand-new" } });
+      if (url.startsWith(`${DEFAULT_API}/apps?`)) return jsonResponse({ items: [{ id: "fresh1" }], nextCursor: null, isDone: true });
+      return new Response("unexpected", { status: 500 });
+    });
+
+    const client = createClient(DEFAULT_API, { fetch: fetchMock });
+
+    expect((await client.facets()).total).toBe(42);
+    expect(await client.announcements()).toHaveLength(1);
+    expect((await client.releaseStatus()).isDone).toBe(true);
+    expect(await client.readme("zelda")).toBeNull();
+    expect(await client.setupFile("zelda")).toBeNull();
+    expect((await client.releases("zelda", 5)).items).toHaveLength(1);
+    expect((await client.apps({ sort: "added", limit: 20 })).items).toHaveLength(1);
+    // Zero DEFAULT_API calls so far!
+    expect(calls.filter((u) => u.startsWith(DEFAULT_API))).toHaveLength(0);
+
+    // 404 on CDN falls back cleanly to DEFAULT_API.
+    expect((await client.app("brand-new")).entry.slug).toBe("brand-new");
+    expect(calls.slice(-2)).toEqual([`${DEFAULT_CDN}/v1/apps/brand-new.json`, `${DEFAULT_API}/apps/brand-new`]);
+
+    // `fresh: true` bypasses CDN and goes straight to DEFAULT_API.
+    await client.apps({ sort: "added", limit: 20, fresh: true });
+    expect(calls.at(-1)).toMatch(/^https:\/\/api\.quiverlauncher\.com\/api\/v1\/apps\?/);
+  });
+
+  it("cools down CDN on transport failure so blocked networks don't stall repeated calls", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.UTC(2026, 5, 1));
+    const calls: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      calls.push(url);
+      if (url.startsWith(DEFAULT_CDN)) throw new TypeError("blocked");
+      return jsonResponse({ total: 10, consoles: [] });
+    });
+
+    const client = createClient(DEFAULT_API, { fetch: fetchMock, fallbackCooldownMs: 60_000 });
+    expect((await client.facets()).total).toBe(10);
+    expect(calls).toEqual([`${DEFAULT_CDN}/v1/facets.json`, `${DEFAULT_API}/facets`]);
+
+    // Second call skips CDN while in cooldown.
+    calls.length = 0;
+    vi.advanceTimersByTime(30_000);
+    expect((await client.facets()).total).toBe(10);
+    expect(calls).toEqual([`${DEFAULT_API}/facets`]);
   });
 });

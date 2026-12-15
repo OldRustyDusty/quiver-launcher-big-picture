@@ -67,9 +67,25 @@ export type ImageSource = { src: string; srcSet?: string; sizes?: string };
 const RESIZER = "https://quiverlauncher.com/cdn-cgi/image";
 /** SteamGridDB's grids and heroes, which it keeps a small JPEG of too. */
 const STEAMGRIDDB = /^https:\/\/cdn2\.steamgriddb\.com\/(?:grid|hero)\/([0-9a-f]+)\.\w+$/i;
-const resizable = (url: string) => /^https:\/\//i.test(url) && !/\.(ico|svg)(?:[?#]|$)/i.test(url);
+/**
+ * Hosts that either already serve pre-sized WebP from our R2 CDN (`art.quiverlauncher.com`)
+ * or refuse Cloudflare's image fetcher with 403/hotlink blocks, so routing them through
+ * `/cdn-cgi/image/` only wastes transformation quota and slows loads.
+ */
+const SKIP_RESIZE_HOST =
+  /^(?:(?:art|cdn)\.quiverlauncher\.com|encrypted-tbn\d*\.gstatic\.com|gamesdb-images\.launchbox\.gg|static\.wikia\.nocookie\.net)$/i;
+function resizable(url: string): boolean {
+  if (!/^https:\/\//i.test(url) || /\.(ico|svg)(?:[?#]|$)/i.test(url)) return false;
+  try {
+    return !SKIP_RESIZE_HOST.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
 const resized = (url: string, width: number, quality = 85) => `${RESIZER}/width=${Math.min(width, 3840)},quality=${quality},format=auto,fit=scale-down/${url}`;
-const CARD_WIDTHS = [240, 360, 480, 720, 960];
+// Keep width buckets tight (matching quiverlauncher.com/src/images.ts) to avoid
+// multiplying Cloudflare Image Transformations across 5+ widths per image.
+const CARD_WIDTHS = [360, 720];
 
 /**
  * A card's picture at about the size it shows (`sizes`, as an img's), as the
@@ -79,7 +95,7 @@ const CARD_WIDTHS = [240, 360, 480, 720, 960];
  */
 export function cardSources(url: string, sizes: string): ImageSource[] {
   const sources: ImageSource[] = [];
-  if (resizable(url)) sources.push({ src: resized(url, 480, 70), srcSet: CARD_WIDTHS.map((w) => `${resized(url, w, 70)} ${w}w`).join(", "), sizes });
+  if (resizable(url)) sources.push({ src: resized(url, 360, 70), srcSet: CARD_WIDTHS.map((w) => `${resized(url, w, 70)} ${w}w`).join(", "), sizes });
   const thumb = STEAMGRIDDB.exec(url);
   if (thumb) sources.push({ src: `https://cdn2.steamgriddb.com/thumb/${thumb[1]}.jpg` });
   sources.push({ src: url });
@@ -97,8 +113,8 @@ export const tinySource = (url: string, width = 64) => (resizable(url) ? resized
  */
 export function heroSources(url: string, sizes = "100vw"): ImageSource[] {
   if (!resizable(url)) return [{ src: url }];
-  const widths = [1280, 1920, 2560, 3840];
-  return [{ src: resized(url, 1920), srcSet: widths.map((w) => `${resized(url, w)} ${w}w`).join(", "), sizes }, { src: url }];
+  const widths = [1280, 1920];
+  return [{ src: resized(url, 1280), srcSet: widths.map((w) => `${resized(url, w)} ${w}w`).join(", "), sizes }, { src: url }];
 }
 
 /**
