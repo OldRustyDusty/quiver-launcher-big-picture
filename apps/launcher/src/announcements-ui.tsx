@@ -136,7 +136,7 @@ export function AnnouncementBanner({ onOpen, onOpenApp, edge = false }: { onOpen
     return (
       <div className={`banner announcement-banner correction-notice${edge ? " edge" : " rounded-xl"}`} role="status" aria-label={t`Your problem report`}>
         <Flag size={18} className="shrink-0 text-accent" aria-hidden="true" />
-        <div className="grid min-w-0 flex-1 gap-1">
+        <div className="grid min-w-0 flex-[1_1_200px] gap-1">
           <Decided notice={notice} />
         </div>
         {notice.entrySlug && (
@@ -160,7 +160,7 @@ export function AnnouncementBanner({ onOpen, onOpenApp, edge = false }: { onOpen
   return (
     <div className={`banner announcement-banner${edge ? " edge" : " rounded-xl"}`} role="status" aria-label={t`Announcement`}>
       <Megaphone size={18} className="shrink-0 text-accent" aria-hidden="true" />
-      <p className="m-0 min-w-0 flex-1 whitespace-pre-line text-sm text-fg [overflow-wrap:break-word]">
+      <p className="m-0 min-w-0 flex-[1_1_200px] whitespace-pre-line text-sm text-fg [overflow-wrap:break-word]">
         <Message announcement={newest} />
       </p>
       {list.length > 1 && (
@@ -247,7 +247,7 @@ export function AnnouncementsDialog({ onClose }: { onClose: () => void }) {
               <ul className="announcement-list m-0 flex list-none flex-col gap-2 p-0">
                 {notices.map((n) => (
                   <li key={n.id} className="announcement correction-notice flex items-start gap-3 rounded-xl border border-line bg-panel px-3.5 py-3 text-sm">
-                    <div className="grid min-w-0 flex-1 gap-1">
+                    <div className="grid min-w-0 flex-[1_1_200px] gap-1">
                       <p className="muted m-0 text-xs text-muted">{n.resolvedAt ? dayLabel(n.resolvedAt) : null}</p>
                       <Decided notice={n} />
                     </div>
