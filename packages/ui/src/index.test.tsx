@@ -122,6 +122,7 @@ describe("resized pictures", () => {
       "https://example.com/logo.svg?v=2",
       "http://127.0.0.1:4000/cover.png",
       "https://art.quiverlauncher.com/v1/abc-card.webp",
+      "https://cdn.quiverlauncher.com/art/v1/abc-capsule.webp",
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:123",
       "https://gamesdb-images.launchbox.gg/r2/cover.png",
       "https://static.wikia.nocookie.net/zelda/images/cover.png",

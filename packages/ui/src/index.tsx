@@ -73,7 +73,7 @@ const STEAMGRIDDB = /^https:\/\/cdn2\.steamgriddb\.com\/(?:grid|hero)\/([0-9a-f]
  * `/cdn-cgi/image/` only wastes transformation quota and slows loads.
  */
 const SKIP_RESIZE_HOST =
-  /^(?:art\.quiverlauncher\.com|encrypted-tbn\d*\.gstatic\.com|gamesdb-images\.launchbox\.gg|static\.wikia\.nocookie\.net)$/i;
+  /^(?:(?:art|cdn)\.quiverlauncher\.com|encrypted-tbn\d*\.gstatic\.com|gamesdb-images\.launchbox\.gg|static\.wikia\.nocookie\.net)$/i;
 function resizable(url: string): boolean {
   if (!/^https:\/\//i.test(url) || /\.(ico|svg)(?:[?#]|$)/i.test(url)) return false;
   try {
