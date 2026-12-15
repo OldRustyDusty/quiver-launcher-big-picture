@@ -826,6 +826,11 @@ function BrowsePage({
   const showOwned = Boolean(settings.browseShowsLibrary);
   const setShowOwned = (on: boolean) => setSettings({ ...settings, browseShowsLibrary: on || undefined });
   const looks = useBrowseCards();
+  // The search takes the focus as Browse comes, but not from a dialog over it: the first start's setup, open before
+  // Browse has drawn, keeps it on its Next. Not on a phone, where the focus brings up the keyboard over the page each time.
+  const takeFocus = useCallback((el: HTMLInputElement | null) => {
+    if (el && config.os !== "android" && config.os !== "ios" && !document.querySelector('[role="dialog"]')) el.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Apps the player hid from Browse (browse-hidden.ts): out of it as soon as they're hidden, unlike the library's.
   const hidden = useMemo(() => new Set(settings.browseHidden?.map((h) => h.id)), [settings.browseHidden]);
   const [hiddenView, setHiddenView] = useState<HiddenView>("hide");
@@ -1118,8 +1123,7 @@ function BrowsePage({
           <label className="search browse-search">
             <Search size={17} />
             <input
-              // Not on a phone, where the focus brings up the keyboard over the page each time Browse opens.
-              autoFocus={config.os !== "android" && config.os !== "ios"}
+              ref={takeFocus}
               aria-label={t`Search the catalog`}
               placeholder={t`Search ports, games and tools`}
               value={search}

@@ -2237,15 +2237,23 @@ export function Popover({
   // What had focus when it opened at a point.
   const back = useRef<HTMLElement | null>(null);
   // Library look's window slides out to the right as it fades (down on phones, matching app.css's view-panel-in-phone), then goes.
-  const leaving = useRef(false);
+  const leaving = useRef<Animation | null>(null);
   const close = () => {
     const el = panel.current;
     if (!el?.classList.contains("view-panel") || matchMedia("(prefers-reduced-motion: reduce)").matches) return (reopen && (reopen.pin = null), setAt(null));
     if (leaving.current) return;
-    leaving.current = true;
-    const done = () => ((leaving.current = false), reopen && (reopen.pin = null), setAt(null));
     const out = matchMedia("(max-width: 600px)").matches ? "0 12px" : "24px 0";
-    el.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: out }], { duration: 160, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }).finished.then(done, done);
+    const going = el.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: out }], { duration: 160, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+    leaving.current = going;
+    const done = () => leaving.current === going && ((leaving.current = null), reopen && (reopen.pin = null), setAt(null));
+    going.finished.then(done, done);
+  };
+  // Opened again as it slides out (its button pressed again at once, after Escape): it stays, rather than the press
+  // being lost to the closing and the panel going after all.
+  const stay = () => {
+    const going = leaving.current;
+    leaving.current = null;
+    going?.cancel();
   };
   const refocus = () => (at?.point ? (back.current ?? button.current) : (button.current ?? back.current))?.focus({ preventScroll: true });
   const done = () => {
@@ -2334,6 +2342,7 @@ export function Popover({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (opener)
     opener.current = (x, y) => {
+      stay();
       if (!at) back.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       // A point on the screen, as the pointer's is.
       const z = zoom();
@@ -2390,7 +2399,7 @@ export function Popover({
           aria-haspopup={role === "menu" ? "menu" : "true"}
           aria-expanded={Boolean(at)}
           // No mouse's click has a count of 0: Enter, Space, or a controller's Confirm (spatial.ts) pressed it.
-          onClick={(e) => (at ? close() : (reopen && (reopen.pin = null), open(e.detail === 0)))}
+          onClick={(e) => (at && !leaving.current ? close() : (stay(), reopen && (reopen.pin = null), open(e.detail === 0)))}
         >
           {icon}
         </button>
