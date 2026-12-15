@@ -199,7 +199,16 @@ function LookLink({ group }: { group: "general" | "cards" }) {
     setSettings({ ...out, lookByLayout: by, lookCustom: Object.keys(customs).length ? customs : undefined, library: savedView({ ...next, layout: viewOf(settings.library).layout }) });
   };
   return (
-    <button type="button" className={`look-link${custom ? " on" : ""}`} aria-pressed={custom} aria-label={label} data-tip={label} onClick={toggle}>
+    <button
+      type="button"
+      className={`look-link mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border-0 bg-transparent p-0 transition-[background-color,color,opacity] duration-[180ms] hover:bg-field hover:text-strong hover:opacity-100 focus-visible:bg-field focus-visible:text-strong focus-visible:opacity-100 ${
+        custom ? "on text-accent opacity-100" : "text-muted opacity-70"
+      }`}
+      aria-pressed={custom}
+      aria-label={label}
+      data-tip={label}
+      onClick={toggle}
+    >
       {/* Shared: a globe; custom: the layout's own icon, as on Grid, List and Simple. */}
       {custom ? LAYOUT_ICONS[view.layout] : <Globe size={15} aria-hidden="true" />}
     </button>
@@ -242,7 +251,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
   };
   return (
     <span
-      className="group-by-toggle"
+      className={`group-by-toggle ${inSearch && groupBy ? "inline-flex h-full items-center" : "contents"}`}
       onClickCapture={toggle}
       // A right-click: its options, as the button's own click (with a count of 0) opens them.
       onContextMenu={(e) => {
@@ -258,13 +267,21 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
       tipKey2={t({ message: "Right-click", comment: "In Group by's tooltip, beside a mouse: right-clicking the button…" })}
       tipHint2={t({ message: "Options", comment: "In Group by's tooltip, after Right-click: opens Group by's options" })}
       role="group"
-      className={inSearch ? `search-filters search-groups${groupBy ? " on filled with-word" : ""}` : `group-by-button${groupBy ? " on" : ""}`}
+      className={
+        inSearch
+          ? `search-filters search-groups relative mr-0 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border-0 bg-transparent p-0 text-text-3 transition-colors duration-200 hover:text-strong ${
+              groupBy ? "on filled with-word w-auto gap-[5px] px-2" : "w-8"
+            }`
+          : `group-by-button inline-flex cursor-pointer items-center gap-[7px] rounded-lg border-0 bg-transparent text-[13px] font-medium transition-colors duration-[60ms] hover:bg-field hover:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong [&>svg]:shrink-0 ${
+              groupBy ? "on text-link [&>svg]:text-link" : "text-text-2 [&>svg]:text-muted"
+            }`
+      }
       panel="view-panel group-by-panel"
       icon={
         inSearch ? (
           <>
             {/* How they're grouped, in a word, after the icon (app.css): part of the same button, so a right-click on it opens the options too. */}
-            {groupBy && <span className="group-word">{i18n._(GROUP_WORDS[groupBy])}</span>}
+            {groupBy && <span className="group-word order-1 translate-y-px font-[inherit] text-[13px] leading-none font-normal whitespace-nowrap text-text-2 opacity-65">{i18n._(GROUP_WORDS[groupBy])}</span>}
             <Folder size={16} aria-hidden="true" />
           </>
         ) : (
@@ -277,29 +294,37 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
       }
     >
       {(close) => (
-        <div className="view-options">
+        <div className="view-options grid gap-0.5">
           {/* A title with an icon, as the other menus have. */}
-          <div className="menu-title" aria-hidden="true">
+          <div className="menu-title flex items-center gap-1.5 px-2.5 pt-1.5 pb-1 text-[11px] font-[650] tracking-[0.05em] whitespace-nowrap text-muted uppercase" aria-hidden="true">
             <Folder size={13} aria-hidden="true" />
             {t({ message: "Group options", comment: "Title at the top of the library's Group by menu" })}
           </div>
-          <hr className="menu-divider" />
+          <hr className="menu-divider my-1 w-full border-0 border-t border-line" />
           {options.map(([value, label], i) => {
             const on = (groupBy ?? "") === value;
             return [
               // No groups, then a line, then the ways to group.
-              value === "" ? null : i === 1 ? <hr key="no-groups-divider" className="view-divider" /> : null,
-              <button key={value} type="button" className={`group-choice${on ? " on" : ""}`} aria-pressed={on} onClick={() => (set({ groupBy: isGroupBy(value) ? value : null }), close())}>
-                {on ? <Check size={15} aria-hidden="true" /> : <span className="menu-check-space" aria-hidden="true" />}
+              value === "" ? null : i === 1 ? <hr key="no-groups-divider" className="view-divider my-0.5 border-0 border-t border-line" /> : null,
+              <button
+                key={value}
+                type="button"
+                className={`group-choice -mx-2 flex cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent p-2 text-left text-[13px] hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-strong ${
+                  on ? "on text-strong [&>svg]:text-accent" : "text-text-2"
+                }`}
+                aria-pressed={on}
+                onClick={() => (set({ groupBy: isGroupBy(value) ? value : null }), close())}
+              >
+                {on ? <Check size={15} aria-hidden="true" /> : <span className="menu-check-space w-4 shrink-0" aria-hidden="true" />}
                 {i18n._(label)}
               </button>,
             ];
           })}
-          {grid && <hr className="view-divider" />}
+          {grid && <hr className="view-divider my-0.5 border-0 border-t border-line" />}
           {grid && (
             <label className="toggle" data-tip={t({ message: "Each first letter starts a row of its own, in each group. It needs the library sorted by a name, so turning it on sorts it by the game's name.", comment: "Tooltip in the library's View options: A new row for each letter, in Group by" })}>
               <input type="checkbox" checked={view.letterRows} onChange={(e) => letterRows(e.target.checked)} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <CaseSensitive size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: sorted by name, each first letter starts a row of its own">A new row for each letter</Trans>
               </span>
@@ -309,7 +334,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
           {grid && (
             <label className="toggle" data-tip={t({ message: "Each group's apps on one row, cut at the edges where there are more: the arrows at its ends slide it along.", comment: "Tooltip in the library's Group by menu: Single row groups" })}>
               <input type="checkbox" checked={view.groupRow} onChange={(e) => set({ groupRow: e.target.checked })} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <GalleryHorizontal size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: each group's apps on one row that slides sideways">Single row groups</Trans>
               </span>
@@ -319,7 +344,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
           {grid && (
             <label className="toggle" data-tip={t({ message: "An icon before each group's name. For now every group has the same one.", comment: "Tooltip in the library's Group by menu: Show group icons" })}>
               <input type="checkbox" checked={view.groupIcons} onChange={(e) => set({ groupIcons: e.target.checked })} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <Folder size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: an icon before each group's name">Show group icons</Trans>
               </span>
@@ -328,7 +353,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
           {grid && (
             <label className="toggle" data-tip={t({ message: "A rounded box behind each group, its name and all its apps, so the groups stand apart.", comment: "Tooltip in the library's Group by menu: Group backgrounds" })}>
               <input type="checkbox" checked={view.groupBoxes} onChange={(e) => set({ groupBoxes: e.target.checked })} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <SquareDashed size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: a box behind each group, its name and its apps">Group backgrounds</Trans>
               </span>
@@ -337,7 +362,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
           {grid && (
             <label className="toggle" data-tip={t({ message: "A drop shadow behind each group's box. Not on Transparent groups, which have none.", comment: "Tooltip in the library's Group by menu: Group shadows" })}>
               <input type="checkbox" checked={view.groupShadow} onChange={(e) => set({ groupShadow: e.target.checked })} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <Layers2 size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: a drop shadow behind each group's box">Group shadows</Trans>
               </span>
@@ -346,7 +371,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
           {grid && (
             <label className="toggle" data-tip={t({ message: "Pointing anywhere on a group's name row lights the group. Off, only its icon, name, number and arrow do.", comment: "Tooltip in the library's Group by menu: Name row hover" })}>
               <input type="checkbox" checked={view.groupRowHover} onChange={(e) => set({ groupRowHover: e.target.checked })} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <MousePointer2 size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: the whole of a group's name row reacts to the pointer, not only its name">Name row hover</Trans>
               </span>
@@ -355,7 +380,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
           {grid && (
             <label className="toggle" data-tip={t({ message: "Consoles' groups under their short names: Nintendo DS is DS, Nintendo 64 is N64, PlayStation 2 is PS2.", comment: "Tooltip in the library's Group by menu: Shorten names" })}>
               <input type="checkbox" checked={view.shortNames} onChange={(e) => set({ shortNames: e.target.checked })} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <Type size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: consoles' groups under their short names (DS, N64, PS2)">Shorten names</Trans>
               </span>
@@ -364,7 +389,7 @@ export function GroupBySelect({ grid, inSearch }: { grid?: boolean; inSearch?: b
           {grid && (
             <label className="toggle" data-tip={t({ message: "How many apps each group has, in a circle after its name.", comment: "Tooltip in the library's Group by menu: Show number of titles" })}>
               <input type="checkbox" checked={view.groupCounts} onChange={(e) => set({ groupCounts: e.target.checked })} />
-              <span className="toggle-text">
+              <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                 <Hash size={15} aria-hidden="true" />
                 <Trans comment="Library Group by menu: how many apps each group has, in a circle after its name">Show number of titles</Trans>
               </span>
@@ -439,14 +464,14 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
     <>
       <label className="toggle" data-tip={t({ message: "A small tick beside the name of an app installed on this computer.", comment: "Tooltip in the library's View options: Show installed" })}>
         <input type="checkbox" checked={view.installedMarks} onChange={(e) => set({ installedMarks: e.target.checked })} />
-        <span className="toggle-text">
+        <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-current">
           <CircleCheck size={14} aria-hidden="true" />
           <Trans comment="Library view option: a small tick beside the name of an app installed on this computer">Show installed</Trans>
         </span>
       </label>
       <label className="toggle" data-tip={t({ message: "A small mark beside the name of an app with an update waiting.", comment: "Tooltip in the library's View options: Show updates" })}>
         <input type="checkbox" checked={view.marks} onChange={(e) => set({ marks: e.target.checked })} />
-        <span className="toggle-text">
+        <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-current">
           <CircleArrowUp size={14} aria-hidden="true" />
           <Trans comment="Library view option: a small mark beside the name of an app with an update waiting">Show updates</Trans>
         </span>
@@ -455,7 +480,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
   );
   const details = cards && (
     // Show installed and Show updates last in the same list, as rows like the rest (they don't need Names).
-    <fieldset className="view-fieldset" data-tip={t({ message: "What shows with a card's name, such as its icon, subtitle or rating. It needs Names.", comment: "Tooltip in the library's View options: Show on cards" })}>
+    <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" data-tip={t({ message: "What shows with a card's name, such as its icon, subtitle or rating. It needs Names.", comment: "Tooltip in the library's View options: Show on cards" })}>
       <DetailChoice options={LIBRARY_DETAILS} value={view.details} onChange={(details) => set({ details })} names={LIBRARY_DETAIL_NAMES} icons={LIBRARY_DETAIL_ICONS} titleIcon={<ListChecks size={13} aria-hidden="true" />} noTitle off={namesOff}>
         {marks}
       </DetailChoice>
@@ -464,7 +489,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
   // Off, on the card's picture, or under it: as the card's picture is picked, three side by side.
   const namesPlace = !view.names ? "off" : view.namesInside ? "inside" : "below";
   const showNames = cards && (
-    <fieldset className="view-fieldset" disabled={simple}>
+    <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={simple}>
     <Choice
       label={t({ message: "Names", comment: "Library view option: where cards show their names: Off, Inside (on the picture) or Below (under it)" })}
       labelIcon={<Type size={15} aria-hidden="true" />}
@@ -478,7 +503,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
   );
   // Under Names: how many lines a name takes.
   const nameOptions = cards && (
-    <fieldset className="view-fieldset" disabled={namesOff || simple}>
+    <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={namesOff || simple}>
       <Choice
         labelIcon={<WrapText size={15} aria-hidden="true" />}
         label={t({ message: "Name lines", comment: "Library view option: a card's name on one line, two, or in full" })}
@@ -502,12 +527,12 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
   );
   // The font of the cards' names, in a dropdown: each choice written in its own font.
   const fontChoice = cards && (
-    <div className="view-choice inline-choice">
-      <span className="view-label with-icon">
+    <div className="view-choice inline-choice flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
+      <span className="view-label with-icon inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase [&>svg]:shrink-0">
         <CaseSensitive size={15} aria-hidden="true" />
         <Trans comment="Library view option: the font of the cards' names">Font</Trans>
       </span>
-      <select className="view-select card-fonts" aria-label={t({ message: "Font", comment: "Library view option: the font of the cards' names" })} value={view.cardFont} style={{ fontFamily: cardFontFamily(view.cardFont) }} onChange={(e) => set({ cardFont: e.target.value as LibraryView["cardFont"] })}>
+      <select className="view-select card-fonts h-[34px] min-w-0 flex-[0_1_180px] cursor-pointer rounded-lg border border-line bg-field px-3 text-[13px] text-fg outline-0 hover:border-muted focus-visible:border-accent focus-visible:shadow-[0_0_0_1px_var(--accent)]" aria-label={t({ message: "Font", comment: "Library view option: the font of the cards' names" })} value={view.cardFont} style={{ fontFamily: cardFontFamily(view.cardFont) }} onChange={(e) => set({ cardFont: e.target.value as LibraryView["cardFont"] })}>
         {CARD_FONTS.map(([font, name]) => (
           <option key={font} value={font} style={{ fontFamily: cardFontFamily(font) }}>
             {name}
@@ -517,8 +542,8 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
     </div>
   );
   const sectionsPicker = groups && (
-    <div className="view-choice">
-      <span className="view-label">
+    <div className="view-choice grid gap-1.5">
+      <span className="view-label shrink-0 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
         <Trans comment="Library view option: how the library is split into sections">Sections</Trans>
       </span>
       <GroupBySelect grid={cards} />
@@ -550,8 +575,8 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
       {/* The window's title, with its icon, over its sections' buttons (a sheet has its own title bar instead: app.css). */}
       {!inSettings && (
         <div className="view-options-title">
-          <span className="view-options-name" aria-hidden="true">
-            <span className="view-options-icon">
+          <span className="view-options-name flex items-center gap-2.5 text-[17px] leading-none font-medium tracking-[-0.01em] text-strong" aria-hidden="true">
+            <span className="view-options-icon grid size-7 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-accent">
               <SlidersHorizontal size={15} />
             </span>
             {t({ message: "Library look", comment: "The library's button, and the window it opens, for how the library looks: as Settings' Library look" })}
@@ -566,13 +591,13 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
       {inSettings && part === "cards" && cards && <LibraryCardSample />}
       {/* In the window, its buttons in two rows, each under a title as Settings' groups have: General, then Cards (app.css orders them). */}
       {!inSettings && (
-        <div className="view-row-title" data-row="general">
+        <div className="view-row-title col-span-full -order-9 flex items-center gap-1.5 min-[601px]:col-start-1" data-row="general">
           <SettingsGroup icon={<LayoutGrid size={16} aria-hidden="true" />} title={t({ message: "General", comment: "Library look window: title over the buttons for the library's layout, banners, search, playlists and background" })} />
           {cards && <LookLink group="general" />}
         </div>
       )}
       {!inSettings && showCards && cards && (
-        <div className="view-row-title" data-row="cards">
+        <div className="view-row-title col-span-full -order-7 mt-2.5 flex items-center gap-1.5 min-[601px]:col-start-1" data-row="cards">
           <SettingsGroup icon={<SquareStack size={16} aria-hidden="true" />} title={t({ message: "Cards", comment: "Library look window: title over the buttons for how the library's cards look" })} />
           <LookLink group="cards" />
         </div>
@@ -590,12 +615,12 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
               {/* Simple's own: greyed out in Grid. */}
               <label className="toggle" data-tip={t({ message: "In Simple, resting the pointer on the arrow at either end of the row slides it on, every second, until the pointer leaves.", comment: "Tooltip in the library's View options: Scroll on arrow hover" })}>
                 <input type="checkbox" checked={view.arrowScroll} disabled={layout !== "row"} onChange={(e) => set({ arrowScroll: e.target.checked })} />
-                <span className="toggle-text">
+                <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
                   <Repeat size={15} aria-hidden="true" />
                   <Trans comment="Library View options, Simple only: resting the pointer on the row's side arrow scrolls it every second">Scroll on arrow hover</Trans>
                 </span>
               </label>
-              <fieldset className="view-fieldset" disabled={view.layout === "row"}>
+              <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={view.layout === "row"}>
                 <Choice labelIcon={<SquareDashed size={15} aria-hidden="true" />} label={t({ message: "Padding", comment: "Library view option: the room between the banners, the search bar's row and the games (Compact, Normal or Comfortable)" })} options={PADDINGS} value={String(view.padding) as "0" | "1" | "2"} onChange={(padding) => set({ padding: Number(padding) })} tip={t({ message: "The room between the banners, the search bar's row and the games below.", comment: "Tooltip in the library's View options: Padding" })} />
               </fieldset>
             </>
@@ -614,7 +639,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
             onChange={(size) => set({ continuePlaying: size !== "off", tallBanner: size === "tall" })}
             tip={t({ message: "Banners above the library, sliding from one app to the next, to start it again in one press. Tall makes them taller.", comment: "Tooltip in the library's View options: Banners" })}
           />
-          <fieldset className="view-fieldset" disabled={!view.continuePlaying}>
+          <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={!view.continuePlaying}>
             <Choice
               labelIcon={<PanelTop size={15} aria-hidden="true" />}
               label={t({ message: "Place", comment: "Library view option: where the banners go (Top or Middle)" })}
@@ -656,7 +681,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
         <label className="toggle" data-tip={t({ message: "The search bar and its filters stay at the top as you scroll down the library, over a dark shade.", comment: "Tooltip in the library's View options: Sticky search bar" })}>
           {/* Simple doesn't scroll: greyed out there. */}
           <input type="checkbox" checked={view.stickySearch} disabled={layout === "row"} onChange={(e) => set({ stickySearch: e.target.checked })} />
-          <span className="toggle-text">
+          <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
             <Pin size={15} aria-hidden="true" />
             <Trans comment="Library View options: the search bar and filters stay at the top while scrolling">Sticky search bar</Trans>
           </span>
@@ -665,7 +690,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
         <Choice labelIcon={<Search size={15} aria-hidden="true" />} label={t({ message: "Search bar size", comment: "Library view option: the search bar small, medium or large" })} options={SEARCH_SIZES} value={String(view.searchSize) as "0" | "1" | "2"} onChange={(size) => set({ searchSize: Number(size) })} tip={t({ message: "The search bar small, medium or large, with a little less or more room above and below it.", comment: "Tooltip in the library's View options: Search bar size" })} />
         <label className="toggle" data-tip={t({ message: "A soft shadow under the search bar.", comment: "Tooltip in the library's View options: Search bar shadow" })}>
           <input type="checkbox" checked={view.searchShadow} onChange={(e) => set({ searchShadow: e.target.checked })} />
-          <span className="toggle-text">
+          <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
             <SunDim size={15} aria-hidden="true" />
             <Trans comment="Library View options: a shadow under the library's search bar">Search bar shadow</Trans>
           </span>
@@ -699,14 +724,14 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
           )}
           <label className="toggle" data-tip={t({ message: "Apps that play the same game share one card, which lists them.", comment: "Tooltip in the library's View options: Combine same game" })}>
             <input type="checkbox" checked={view.byGame} onChange={(e) => set({ byGame: e.target.checked })} />
-            <span className="toggle-text">
+            <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
               <Layers size={15} aria-hidden="true" />
               <Trans comment="Library view option: a game's ports (apps that play it) share one card, which lists them">Combine same game</Trans>
             </span>
           </label>
           <label className="toggle" data-tip={t({ message: "Apps in your library that aren't installed on this computer are see-through, names and all, until you point at or select them, so the ones ready to play stand out.", comment: "Tooltip in the library's View options: Uninstalled transparency" })}>
             <input type="checkbox" checked={view.fadeUninstalled} onChange={(e) => set({ fadeUninstalled: e.target.checked })} />
-            <span className="toggle-text">
+            <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-muted">
               <Ghost size={15} aria-hidden="true" />
               <Trans comment="Library view option: the cards of apps not installed on this computer are see-through until pointed at">Uninstalled transparency</Trans>
             </span>
@@ -785,7 +810,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
             onChange={(effect) => setSettings({ ...settings, libraryBackgroundEffect: effect })}
             tip={t({ message: "What's behind the library: a picture of your own, bubbles rising, waves, or the colours of the game you're pointing at, blurred over the whole window.", comment: "Tooltip in Settings → Library look → Background" })}
           />
-          <fieldset className="view-fieldset" disabled={backgroundMode(settings) === "off"}>
+          <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={backgroundMode(settings) === "off"}>
             <LevelSlider
               label={t({ message: "Opacity", comment: "Library view option: how strongly the background shows, its picture, bubbles, waves or game colours (4 steps, 0 to 100%)" })}
               icon={<Blend size={14} aria-hidden="true" />}
@@ -794,7 +819,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
             />
           </fieldset>
           {/* Game colours: the game under the pointer's, or every game's in turn by themselves. */}
-          <fieldset className="view-fieldset" disabled={backgroundMode(settings) !== "game"}>
+          <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={backgroundMode(settings) !== "game"}>
             <Choice
               label={t({ message: "Blur colours", comment: "Library view option, Blurred background: whose colours show, the pointed-at game's, the banner's or every game's in turn" })}
               labelIcon={<Repeat size={15} aria-hidden="true" />}
@@ -805,7 +830,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
             />
           </fieldset>
           {/* How fast the bubbles, the waves and the game colours' changes go: not a picture's, which stays still. */}
-          <fieldset className="view-fieldset" disabled={!["bubbles", "waves", "game"].includes(backgroundMode(settings)) || (backgroundMode(settings) === "game" && settings.libraryBackgroundGames === "banner")}>
+          <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={!["bubbles", "waves", "game"].includes(backgroundMode(settings)) || (backgroundMode(settings) === "game" && settings.libraryBackgroundGames === "banner")}>
             <LevelSlider
               label={t({ message: "Speed", comment: "Library view option: how fast the background moves, its bubbles, waves or game colours' changes (4 steps)" })}
               icon={<Gauge size={14} aria-hidden="true" />}
@@ -815,20 +840,20 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
             />
           </fieldset>
           {/* The bubbles' and waves' colour: greyed out for the others, as the picture's part is but for Picture. */}
-          <fieldset className="view-fieldset" disabled={!["bubbles", "waves"].includes(backgroundMode(settings))}>
-            <div className="view-choice inline-choice" data-tip={t({ message: "The colour the bubbles and waves are drawn in: your accent colour, the colours of the card you're on or of the banner showing, or one of the groups' colours.", comment: "Tooltip in the library's Background options: Colour" })}>
-              <span className="view-label with-icon">
+          <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 p-0 transition-opacity duration-150 disabled:opacity-40" disabled={!["bubbles", "waves"].includes(backgroundMode(settings))}>
+            <div className="view-choice inline-choice flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5" data-tip={t({ message: "The colour the bubbles and waves are drawn in: your accent colour, the colours of the card you're on or of the banner showing, or one of the groups' colours.", comment: "Tooltip in the library's Background options: Colour" })}>
+              <span className="view-label with-icon inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase [&>svg]:shrink-0">
                 <Palette size={15} aria-hidden="true" />
                 {t({ message: "Colour", comment: "Library view option: the colour of the background's bubbles or waves" })}
               </span>
-              <span className="view-select-wrap with-dot">
+              <span className="view-select-wrap with-dot relative flex min-w-0 flex-[0_1_180px]">
                 {/* The colour picked's circle, on the dropdown too (the colour wheel for Card and Banner). */}
                 <span
-                  className="group-color-dot view-select-dot"
+                  className="group-color-dot view-select-dot pointer-events-none absolute top-1/2 left-[11px] size-3.5 shrink-0 -translate-y-1/2 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)]"
                   aria-hidden="true"
                   style={{ background: backgroundFollows(settings) ? WHEEL : (backgroundTint(settings) ?? "var(--accent)") }}
                 />
-                <select className="view-select" aria-label={t({ message: "Colour", comment: "Library view option: the colour of the background's bubbles or waves" })} value={backgroundTint(settings) || backgroundFollows(settings) ? settings.libraryBackgroundColor : ""} onChange={(e) => setSettings({ ...settings, libraryBackgroundColor: e.target.value || undefined })}>
+                <select className="view-select h-[34px] min-w-0 flex-1 cursor-pointer rounded-lg border border-line bg-field pr-3 pl-8 text-[13px] text-fg outline-0 hover:border-muted focus-visible:border-accent focus-visible:shadow-[0_0_0_1px_var(--accent)]" aria-label={t({ message: "Colour", comment: "Library view option: the colour of the background's bubbles or waves" })} value={backgroundTint(settings) || backgroundFollows(settings) ? settings.libraryBackgroundColor : ""} onChange={(e) => setSettings({ ...settings, libraryBackgroundColor: e.target.value || undefined })}>
                   <option value="">{t({ message: "Accent", comment: "The background's colour: the accent colour, as the rest of Quiver" })}</option>
                   <option value="card">{t({ message: "Card", comment: "The background's colour: the colours of the card the pointer or the controller is on" })}</option>
                   <option value="banner">{t({ message: "Banner", comment: "The background's colour: the colours of the banner showing at the top of the library" })}</option>
@@ -841,17 +866,17 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
                 {/* Each colour's circle, for its row in the list (select-picker.ts). */}
                 <span hidden data-option-icons="">
                   <span data-for="">
-                    <span className="group-color-dot" style={{ background: "var(--accent)" }} aria-hidden="true" />
+                    <span className="group-color-dot size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)]" style={{ background: "var(--accent)" }} aria-hidden="true" />
                   </span>
                   <span data-for="card">
-                    <span className="group-color-dot" style={{ background: WHEEL }} aria-hidden="true" />
+                    <span className="group-color-dot size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)]" style={{ background: WHEEL }} aria-hidden="true" />
                   </span>
                   <span data-for="banner">
-                    <span className="group-color-dot" style={{ background: WHEEL }} aria-hidden="true" />
+                    <span className="group-color-dot size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)]" style={{ background: WHEEL }} aria-hidden="true" />
                   </span>
                   {GROUP_COLORS.filter(([value]) => value !== "transparent").map(([value, hex]) => (
                     <span key={value} data-for={value}>
-                      <span className="group-color-dot" style={{ background: hex }} aria-hidden="true" />
+                      <span className="group-color-dot size-3.5 shrink-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)]" style={{ background: hex }} aria-hidden="true" />
                     </span>
                   ))}
                 </span>
@@ -885,8 +910,8 @@ export function PlatformChoice({ onChange, hidden }: { onChange?: () => void; hi
   const { platforms, picked, set } = usePlatforms();
   const change = (next: Platform[]) => (set(next), onChange?.());
   return (
-    <div className="view-choice platform-choice">
-      <span className="view-label">
+    <div className="view-choice platform-choice grid gap-1.5">
+      <span className="view-label shrink-0 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
         <Trans comment="Above a box for each platform (Windows, macOS, Linux, Android): the library lists apps for the ones ticked">Show apps for</Trans>
       </span>
       {PLATFORMS.map((os) => {
@@ -897,10 +922,10 @@ export function PlatformChoice({ onChange, hidden }: { onChange?: () => void; hi
           <label key={os} className="toggle">
             {/* The last one ticked stays: a library of no platform's apps would be empty. */}
             <input type="checkbox" checked={on} disabled={on && platforms.length === 1} onChange={() => change(on ? platforms.filter((p) => p !== os) : [...platforms, os])} />
-            <Icon aria-hidden />
+            <Icon className="shrink-0 text-muted" aria-hidden />
             {OS_NAMES[os]}
             {count > 0 && (
-              <span className="platform-count">
+              <span className="platform-count ml-auto min-w-5 rounded-full bg-field px-[7px] py-px text-center text-xs font-semibold text-text-2">
                 <span aria-hidden="true">{count}</span>
                 <span className="sr-only">{plural(count, { one: "# app hidden", other: "# apps hidden" })}</span>
               </span>
@@ -908,11 +933,11 @@ export function PlatformChoice({ onChange, hidden }: { onChange?: () => void; hi
           </label>
         );
       })}
-      <p className="muted platform-hint">
+      <p className="muted platform-hint mt-0.5 mb-0 text-xs text-muted">
         <Trans>Apps installed here always show.</Trans>
       </p>
       {picked && (
-        <button type="button" className="text-button" onClick={() => change([])}>
+        <button type="button" className="text-button justify-self-start p-0 text-[13px] text-link hover:underline" onClick={() => change([])}>
           <Trans comment="Puts the library's platforms back to this device's own">Just this device's</Trans>
         </button>
       )}
@@ -981,18 +1006,29 @@ export const showCardScale = (scale: number) => document.documentElement.style.s
 function LevelSlider({ label, icon, value, onChange, always }: { label: string; icon: ReactNode; value: number; onChange: (level: number) => void; always?: boolean }) {
   const steps = 4;
   const max = steps - 1;
+  const off = !always && value === 0;
   return (
-    <div className="view-choice slider-choice">
-      <span className="view-label with-icon">
+    <div className="view-choice slider-choice flex items-center justify-between gap-x-4 gap-y-1.5">
+      <span className="view-label with-icon inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase [&>svg]:shrink-0">
         {icon}
         {label}
       </span>
-      <div className="card-size level-slider" data-arrows="x" data-off={(!always && value === 0) || undefined}>
-        <span className="level-track">
-          <input type="range" aria-label={label} min={0} max={max} step={1} value={value} style={{ "--fill": `${(value / max) * 100}%` } as CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />
-          <span className="level-ticks" aria-hidden="true">
+      <div className={`card-size level-slider box-border flex w-[260px] max-w-full flex-[0_1_260px] items-center gap-2.5 px-0.5 py-1.5 ${off ? "text-[color-mix(in_srgb,var(--muted)_50%,transparent)]" : "text-muted"}`} data-arrows="x" data-off={off || undefined}>
+        <span className="level-track relative grid min-w-0 flex-1">
+          <input className="w-full min-w-0 flex-1 accent-accent" type="range" aria-label={label} min={0} max={max} step={1} value={value} style={{ "--fill": `${(value / max) * 100}%` } as CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />
+          <span className="level-ticks pointer-events-none mt-[5px] flex justify-between px-1.5" aria-hidden="true">
             {Array.from({ length: steps }, (_, n) => (
-              <span key={n} data-on={n <= value || undefined} />
+              <span
+                key={n}
+                className={`size-1 rounded-full ${
+                  off
+                    ? "bg-[color-mix(in_srgb,var(--strong)_12%,transparent)]"
+                    : n <= value
+                      ? "bg-[color-mix(in_srgb,var(--accent)_60%,white)]"
+                      : "bg-[color-mix(in_srgb,var(--strong)_25%,transparent)]"
+                }`}
+                data-on={n <= value || undefined}
+              />
             ))}
           </span>
         </span>
@@ -1032,13 +1068,14 @@ function CardSizeSlider({ value, onChange }: { value: number; onChange: (scale: 
   };
   const step = (by: number) => move(Math.min(CARD_SCALE.max, Math.max(CARD_SCALE.min, Number((shown + by * CARD_SCALE.step).toFixed(2)))));
   return (
-    <div className="view-choice slider-choice">
-      <span className="view-label with-icon">
+    <div className="view-choice slider-choice flex items-center justify-between gap-x-4 gap-y-1.5">
+      <span className="view-label with-icon inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase [&>svg]:shrink-0">
         <Grid3x3 size={15} aria-hidden="true" />
         {label}
       </span>
-      <div className="card-size" data-arrows="x">
+      <div className="card-size box-border flex w-[260px] max-w-full flex-[0_1_260px] items-center gap-2.5 px-0.5 py-1.5 text-muted" data-arrows="x">
         <input
+          className="min-w-0 flex-1 accent-accent"
           type="range"
           aria-label={label}
           aria-valuetext={`${Math.round(shown * 100)}%`}
@@ -1150,7 +1187,7 @@ function ViewSection({ id, icon, title, children }: { id: string; icon: ReactNod
 
 function Choice<T extends string>({ label, labelIcon, options, icons, value, onChange, bare, tip, className }: { className?: string; label: string; labelIcon?: ReactNode; options: [T, MessageDescriptor][]; icons?: Record<T, ReactNode>; value: T | null; onChange: (value: T) => void; bare?: boolean; tip?: string }) {
   const buttons = (
-    <div className="segmented" role="group" aria-label={label} data-tip={bare ? tip : undefined}>
+    <div className="segmented relative isolate flex gap-0.5 rounded-lg p-[3px]" role="group" aria-label={label} data-tip={bare ? tip : undefined}>
       {options.map(([option, text]) => (
         <button key={option} type="button" aria-pressed={option === value} onClick={() => onChange(option)}>
           {icons?.[option]}
@@ -1161,8 +1198,8 @@ function Choice<T extends string>({ label, labelIcon, options, icons, value, onC
   );
   if (bare) return buttons;
   return (
-    <div className={`view-choice inline-choice${className ? ` ${className}` : ""}`} data-tip={tip}>
-      <span className={`view-label${labelIcon ? " with-icon" : ""}`}>
+    <div className={`view-choice inline-choice flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5${className ? ` ${className}` : ""}`} data-tip={tip}>
+      <span className={`view-label${labelIcon ? " with-icon inline-flex items-center gap-1.5 [&>svg]:shrink-0" : ""} shrink-0 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase`}>
         {labelIcon}
         {label}
       </span>
@@ -1263,10 +1300,10 @@ export function useBrowseCards() {
 export function BrowseCardOptions() {
   const { look, details, wrap, set } = useBrowseCards();
   return (
-    <div className="view-options card-options">
+    <div className="view-options card-options grid max-w-[460px] gap-1.5">
       <Choice label={t({ message: "Card style", comment: "Browse view option" })} options={CARD_LOOKS} icons={LOOK_ICONS} value={look} onChange={(look) => set({ look })} />
       <WrapNamesToggle value={wrap} onChange={(wrap) => set({ wrap })} />
-      <div className="card-preview">
+      <div className="card-preview grid grid-cols-[max-content_minmax(170px,1fr)] items-start gap-4 max-[520px]:grid-cols-[max-content_minmax(150px,1fr)] max-[520px]:gap-2.5 max-[359px]:grid-cols-[minmax(0,1fr)] [&>:only-child]:col-span-full">
         <CardSample />
         <DetailChoice options={CARD_DETAILS} value={details} onChange={(details) => set({ details })} />
       </div>
@@ -1288,8 +1325,8 @@ function LookBackdrop() {
   // The Opacity slider's, over all of it, as in the library (library-background.tsx).
   const strength = backgroundLevel(settings) / 3;
   return (
-    <span className="look-backdrop" data-effect={effect} style={{ opacity: strength }}>
-      {url && <img src={url} alt="" style={{ opacity: PICTURE_OPACITY }} />}
+    <span className="look-backdrop pointer-events-none absolute inset-0 overflow-hidden" data-effect={effect} style={{ opacity: strength }}>
+      {url && <img className="absolute inset-0 size-full object-cover" src={url} alt="" style={{ opacity: PICTURE_OPACITY }} />}
       {effect === "bubbles" && [0, 1, 2, 3, 4, 5, 6].map((n) => <span key={n} className="look-bubble" />)}
       {effect === "waves" && [0, 1, 2].map((n) => (
         <svg key={n} className="look-wave" viewBox="0 0 200 40" preserveAspectRatio="none">
@@ -1309,9 +1346,14 @@ function LibraryLookPreview() {
   const lit = one?.open ?? one?.hover;
   // Its slide dots down its right side, as the banners have them: the one showing in the middle, a tall one, and the
   // rest after it, the next fainter and the others faded away.
+  const padGap = view.padding === 2 ? " mb-2.5" : view.padding === 1 ? " mb-[5px]" : "";
   const banner = view.continuePlaying && (
-    <span className={`look-banner${view.tallBanner ? " tall" : ""}`}>
-      <span className="look-dots">
+    <span
+      className={`look-banner${view.tallBanner ? " tall h-14" : " h-9"} relative shrink-0 rounded-md transition-[margin,background-color] duration-[250ms]${padGap} ${
+        lit === "banners" ? "bg-[color-mix(in_srgb,var(--accent)_45%,transparent)]" : "bg-[color-mix(in_srgb,var(--strong)_12%,transparent)]"
+      }`}
+    >
+      <span className="look-dots absolute top-1/2 right-[5px]">
         {Array.from({ length: Number(view.bannerSlides) }, (_, i) => (
           <span key={i} data-current={i === 0 || undefined} data-far={Math.min(3, i)} style={{ "--y": `${i * 5 + (i ? 2 : 0)}px` } as CSSProperties} />
         ))}
@@ -1319,38 +1361,50 @@ function LibraryLookPreview() {
     </span>
   );
   const tabs = view.playlists === "top" && (
-    <span className="look-tabs">
-      <span className="on" />
-      <span />
-      <span />
+    <span className={`look-tabs flex gap-[5px]${view.searchAlign === "left" ? " flex-1 justify-center" : ""}`}>
+      <span className={`on h-2 w-[26px] rounded transition-colors duration-[250ms] ${lit === "playlists" ? "bg-accent" : "bg-[color-mix(in_srgb,var(--strong)_24%,transparent)]"}`} />
+      <span className={`h-2 w-[26px] rounded transition-colors duration-[250ms] ${lit === "playlists" ? "bg-[color-mix(in_srgb,var(--accent)_35%,transparent)]" : "bg-[color-mix(in_srgb,var(--strong)_12%,transparent)]"}`} />
+      <span className={`h-2 w-[26px] rounded transition-colors duration-[250ms] ${lit === "playlists" ? "bg-[color-mix(in_srgb,var(--accent)_35%,transparent)]" : "bg-[color-mix(in_srgb,var(--strong)_12%,transparent)]"}`} />
     </span>
   );
-  const search = <span className="look-search" />;
+  const search = (
+    <span
+      className={`look-search w-[38%] shrink-0 rounded transition-colors duration-[250ms] ${
+        view.searchSize === 0 ? "h-[9px]" : view.searchSize === 2 ? "h-4" : "h-3"
+      } ${lit === "search-bar" ? "bg-[color-mix(in_srgb,var(--accent)_55%,transparent)]" : "bg-[color-mix(in_srgb,var(--strong)_14%,transparent)]"}`}
+    />
+  );
   const tools = (
-    <span className="look-tools">
-      <span />
-      <span />
+    <span className={`look-tools flex shrink-0 gap-1${view.searchAlign === "left" ? "" : " flex-1 justify-end"}`}>
+      <span className="size-2.5 rounded-[3px] bg-[color-mix(in_srgb,var(--strong)_14%,transparent)]" />
+      <span className="size-2.5 rounded-[3px] bg-[color-mix(in_srgb,var(--strong)_14%,transparent)]" />
     </span>
   );
   return (
-    <div className="view-choice look-sample" aria-hidden="true">
-      <span className="view-label">
+    <div className="view-choice look-sample grid gap-1.5" aria-hidden="true">
+      <span className="view-label shrink-0 justify-self-center text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
         <Trans comment="Above a sample card, showing how the options picked look">Preview</Trans>
       </span>
-      <div className="look-preview" data-lit={lit ?? undefined} data-size={view.searchSize} data-padding={view.padding} data-side={view.playlists === "side" || undefined}>
+      <div className="look-preview relative flex h-[190px] gap-2 overflow-hidden rounded-[10px] border border-line bg-bg p-2.5" data-lit={lit ?? undefined} data-size={view.searchSize} data-padding={view.padding} data-side={view.playlists === "side" || undefined}>
         {view.layout !== "sidebar" && <LookBackdrop />}
-        {view.playlists === "side" && <span className="look-panel" />}
-        <span className="look-page">
+        {view.playlists === "side" && (
+          <span
+            className={`look-panel relative w-14 shrink-0 rounded-md transition-colors duration-[250ms] ${
+              lit === "playlists" ? "bg-[color-mix(in_srgb,var(--accent)_35%,transparent)]" : "bg-[color-mix(in_srgb,var(--strong)_8%,transparent)]"
+            }`}
+          />
+        )}
+        <span className="look-page relative flex min-w-0 flex-1 flex-col gap-2">
           {view.bannerPlace === "top" && banner}
           {view.searchAlign === "left" ? (
-            <span className="look-bar">
+            <span className={`look-bar flex shrink-0 items-center gap-2 transition-[margin] duration-[250ms]${padGap}`}>
               {search}
-              {tabs || <span className="look-gap" />}
+              {tabs || <span className="look-gap flex-1" />}
               {tools}
             </span>
           ) : (
-            <span className="look-bar centred">
-              <span className="look-start">{tabs}</span>
+            <span className={`look-bar centred flex shrink-0 items-center gap-2 transition-[margin] duration-[250ms]${padGap}`}>
+              <span className="look-start flex min-w-0 flex-1 overflow-hidden">{tabs}</span>
               {search}
               {tools}
             </span>
@@ -1358,18 +1412,23 @@ function LibraryLookPreview() {
           {view.bannerPlace === "middle" && banner}
           {/* The List layout: a narrow sidebar full of games (an icon and a name each), the app picked open beside it; the Grid, cards. */}
           {view.layout === "sidebar" ? (
-            <span className="look-list">
-              <span className="look-list-names">
+            <span className="look-list flex min-h-0 flex-1 gap-2">
+              <span className="look-list-names flex min-h-0 w-[24%] shrink-0 flex-col gap-1 overflow-hidden">
                 {Array.from({ length: 14 }, (_, n) => (
                   <span key={n} />
                 ))}
               </span>
-              <span className="look-list-page" />
+              <span className="look-list-page flex-1 rounded-md bg-[color-mix(in_srgb,var(--strong)_6%,transparent)]" />
             </span>
           ) : (
-            <span className="look-cards">
+            <span className="look-cards grid min-h-0 flex-1 grid-cols-6 gap-1.5">
               {[0, 1, 2, 3, 4, 5].map((n) => (
-                <span key={n} />
+                <span
+                  key={n}
+                  className={`rounded-[5px] transition-colors duration-[250ms] ${
+                    lit === "layout" ? "bg-[color-mix(in_srgb,var(--accent)_40%,transparent)]" : "bg-[color-mix(in_srgb,var(--strong)_10%,transparent)]"
+                  }`}
+                />
               ))}
             </span>
           )}
@@ -1429,8 +1488,8 @@ function LibraryCardSample() {
   ].filter(Boolean);
   const count = Math.min(tiles.length, fits);
   return (
-    <div ref={box} className="view-choice card-sample library-card-sample" aria-hidden="true">
-      <span className="view-label">
+    <div ref={box} className="view-choice card-sample library-card-sample pointer-events-none grid justify-items-center gap-1.5 overflow-hidden [container-type:inline-size]" aria-hidden="true">
+      <span className="view-label shrink-0 justify-self-center text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
         <Trans comment="Above a sample card, showing how the options picked look">Preview</Trans>
       </span>
       <LauncherOverride value={{ ...launcher, installs: shown, jobs: {}, catalog }}>
@@ -1534,8 +1593,8 @@ function CardSample() {
   const entry = useSampleEntry();
   if (entry === null) return null;
   return (
-    <div className="view-choice card-sample" aria-hidden="true">
-      <span className="view-label">
+    <div className="view-choice card-sample pointer-events-none grid gap-1.5" aria-hidden="true">
+      <span className="view-label shrink-0 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
         <Trans comment="Above a sample card, showing how the options picked look">Preview</Trans>
       </span>
       <div className={`entry-card ${look}${wrap ? " wrap-names" : ""}`}>
@@ -1566,20 +1625,20 @@ function WrapNamesToggle({ value, onChange }: { value: boolean; onChange: (wrap:
 /** `off`: its own boxes greyed and not to be changed; `children` (more rows, after them) stay as they are. */
 function DetailChoice<D extends string>({ options, value, onChange, names, icons, title, titleIcon, noTitle, off, children }: { options: readonly D[]; value: readonly D[]; onChange: (details: D[]) => void; names?: Partial<Record<D, MessageDescriptor>>; icons?: Partial<Record<D, ReactNode>>; title?: string; titleIcon?: ReactNode; noTitle?: boolean; off?: boolean; children?: ReactNode }) {
   return (
-    <div className="view-choice detail-list">
+    <div className="view-choice detail-list grid gap-0.5">
       {!noTitle && (
-        <span className={`view-label${titleIcon ? " with-icon" : ""}`}>
+        <span className={`view-label${titleIcon ? " with-icon inline-flex items-center gap-1.5 [&>svg]:shrink-0" : ""} shrink-0 text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase`}>
           {titleIcon}
           {title ?? <Trans comment="Above a box for each detail the cards can show">Show on cards</Trans>}
         </span>
       )}
       {/* Not a box of its own (app.css): only greys its rows out. */}
-      <fieldset className="detail-options" disabled={off}>
+      <fieldset className="detail-options contents" disabled={off}>
       {options.map((detail) => (
         <label key={detail} className="toggle">
           <input type="checkbox" checked={value.includes(detail)} onChange={(e) => onChange(e.target.checked ? [...value, detail] : value.filter((d) => d !== detail))} />
           {icons?.[detail] ? (
-            <span className="toggle-text">
+            <span className="toggle-text inline-flex min-w-0 items-center gap-[9px] [&>svg]:shrink-0 [&>svg]:text-current">
               {icons[detail]}
               {i18n._(names?.[detail] ?? DETAIL_NAMES[detail as unknown as CardDetail])}
             </span>
@@ -1617,7 +1676,7 @@ const LOOK_ICONS: Record<CardLook, ReactNode> = { box: <RectangleVertical size={
  * A card's box art or icon, at about the size it shows (cardSources: a resized copy, else SteamGridDB's thumbnail,
  * else the picture itself); the next picture when one doesn't load, then the placeholder.
  */
-export function CardArt({ entry, image, sizes = artSizes(image, "medium") }: { entry: Pick<Entry, "projectName" | "libraryArt" | "artwork">; image: Exclude<CardImage, "cover">; sizes?: string }) {
+export function CardArt({ entry, image, sizes = artSizes(image, "medium"), className }: { entry: Pick<Entry, "projectName" | "libraryArt" | "artwork">; image: Exclude<CardImage, "cover">; sizes?: string; className?: string }) {
   const tries = artFor(entry, image).flatMap((art) => cardSources(art.src, sizes).map((source) => ({ ...source, fit: art.fit, art: art.src })));
   const key = tries.map((a) => a.src).join(" ");
   const [failed, setFailed] = useState({ key, count: 0 });
@@ -1625,12 +1684,12 @@ export function CardArt({ entry, image, sizes = artSizes(image, "medium") }: { e
   const name = entry.projectName;
   if (!art)
     return (
-      <div className="card-art placeholder" data-fit="none">
+      <div className={`card-art placeholder relative grid place-items-center overflow-hidden bg-field text-muted${className ? ` ${className}` : ""}`} data-fit="none">
         <Gamepad2 size={44} strokeWidth={1} />
       </div>
     );
   return (
-    <div className={`card-art ${art.fit}`} data-fit={art.fit}>
+    <div className={`card-art ${art.fit} relative grid place-items-center overflow-hidden text-muted${art.fit === "icon" ? " bg-field" : ""}${className ? ` ${className}` : ""}`} data-fit={art.fit}>
       {art.fit === "letterbox" && <img className="card-art-blur" src={blurSource(art.art)} alt="" aria-hidden="true" {...imageLoading({ src: blurSource(art.art) })} />}
       <img
         key={art.src}

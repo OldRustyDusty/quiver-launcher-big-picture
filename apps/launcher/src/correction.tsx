@@ -82,7 +82,11 @@ export function useReportProblem({ entry, installed, onSignIn, focusBack }: { en
   };
   const dialog =
     open && user ? (
-      <Dialog label={t`Report a problem`} className="correction-dialog" onClose={close}>
+      <Dialog
+        label={t`Report a problem`}
+        className="correction-dialog w-[min(560px,100%)] rounded-xl border border-line bg-raised [&_.panel-close]:hidden"
+        onClose={close}
+      >
         {sent ? (
           <ThanksForReporting onDone={close} />
         ) : (
@@ -106,11 +110,16 @@ function ThanksForReporting({ onDone }: { onDone: () => void }) {
   const done = useRef<HTMLButtonElement>(null);
   useEffect(() => void (done.current && moveFocus(done.current)), []);
   return (
-    <div className="correction-thanks">
-      <p className="correction-sent" role="status">
+    <div className="correction-thanks grid justify-items-start gap-4 p-5">
+      <p className="correction-sent m-0 flex items-center gap-2 text-sm text-green" role="status">
         <CircleCheck size={16} aria-hidden="true" /> <Trans>Thanks! A maintainer will take a look.</Trans>
       </p>
-      <button ref={done} type="button" className="button" onClick={onDone}>
+      <button
+        ref={done}
+        type="button"
+        className="button inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        onClick={onDone}
+      >
         <Trans comment="Closes the thanks after a problem was reported">Done</Trans>
       </button>
     </div>
@@ -141,7 +150,10 @@ export function CorrectionStatusPanel({ entry }: { entry: Entry }) {
   }, [latest?.id, latest?.unseen]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!latest) return null;
   return (
-    <section className="panel content-panel correction-prompt" aria-label={t`Your problem report`}>
+    <section
+      className="panel content-panel correction-prompt flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-line bg-panel px-5 py-3.5"
+      aria-label={t`Your problem report`}
+    >
       <CorrectionStatus correction={latest} />
     </section>
   );
@@ -151,15 +163,19 @@ export function CorrectionStatusPanel({ entry }: { entry: Entry }) {
 function CorrectionStatus({ correction: c }: { correction: OwnCorrection }) {
   const sent = fullDate(c.createdAt);
   return (
-    <div className={`correction-status ${c.status}`}>
-      <p className={c.status === "open" ? "muted" : undefined}>
+    <div className={`correction-status ${c.status} grid min-w-0 gap-1.5 text-[13px]`}>
+      <p className={c.status === "open" ? "muted m-0 text-muted" : c.status === "done" ? "m-0 text-green" : "m-0 text-fg"}>
         {c.status === "open"
           ? t`You reported a problem on ${sent}. A maintainer will take a look.`
           : c.status === "done"
             ? t`The problem you reported on ${sent} was fixed. Thanks!`
             : t`A maintainer looked at the problem you reported on ${sent} and left the page as it is.`}
       </p>
-      {c.reply && <blockquote className="correction-reply">{c.reply}</blockquote>}
+      {c.reply && (
+        <blockquote className="correction-reply m-0 whitespace-pre-wrap border-l-2 border-line pl-2.5 text-text-2 [overflow-wrap:anywhere]">
+          {c.reply}
+        </blockquote>
+      )}
     </div>
   );
 }
@@ -209,7 +225,7 @@ function CorrectionForm({
   return (
     <form
       ref={form}
-      className="panel-form correction-form"
+      className="panel-form correction-form m-0 grid gap-3 border-0 bg-transparent p-5 shadow-none [&_.character-count]:-mt-1.5"
       aria-label={t`Report a problem`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -236,9 +252,13 @@ function CorrectionForm({
       }}
     >
       <PanelFormHead title={t`Report a problem`} onClose={cancel} />
-      <label className="field">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans>What&apos;s it about?</Trans>
-        <select value={topic} onChange={(e) => setTopic(e.target.value as CorrectionTopic | "")}>
+        <select
+          className="w-full min-w-0 rounded-lg border border-line bg-panel px-2.5 py-[7px] text-sm text-fg outline-none transition-colors focus:border-accent"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value as CorrectionTopic | "")}
+        >
           <option value="">{t`Choose a topic (optional)`}</option>
           {CORRECTION_TOPICS.filter((id) => id !== "gameFiles" || hasEasySetup(entry)).map((id) => (
             <option key={id} value={id}>
@@ -248,15 +268,16 @@ function CorrectionForm({
         </select>
       </label>
       {topic && LAUNCHER_TOPICS.includes(topic) && (
-        <p className="muted correction-hint">
+        <p className="muted correction-hint -mt-1 text-xs text-muted">
           <Trans>For what the listing gets wrong, like the wrong program or game file. To say how it ran, use Player feedback.</Trans>
         </p>
       )}
-      <label className="field">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans>What&apos;s wrong or missing?</Trans>
         <textarea
           rows={4}
           maxLength={CORRECTION_MAX}
+          className="min-h-[70px] w-full min-w-0 resize-y rounded-lg border border-line bg-panel px-3 py-2 text-sm text-fg outline-none transition-colors focus:border-accent"
           value={body}
           aria-describedby="correction-count"
           placeholder={t`For example: it starts the level editor instead of the game, or it needs the US version of the game.`}
@@ -264,18 +285,30 @@ function CorrectionForm({
         />
       </label>
       <CharacterCount id="correction-count" length={body.length} limit={CORRECTION_MAX} />
-      <p className="muted correction-note">
+      <p className="muted correction-note -mt-1 text-xs text-muted">
         <Trans>Sent with your account name, this launcher&apos;s version and your system, so maintainers can check it.</Trans>
       </p>
-      <div className="review-editor-actions">
-        <button className="button" disabled={busy}>
+      <div className="review-editor-actions flex flex-wrap gap-2.5">
+        <button
+          className="button inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-[18px] py-2.5 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          disabled={busy}
+        >
           {busy ? t`Sending…` : t({ message: "Send", comment: "Button: send a correction to the maintainers" })}
         </button>
-        <button type="button" className="button secondary" disabled={busy} onClick={cancel}>
+        <button
+          type="button"
+          className="button secondary inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-field px-[18px] py-2.5 text-xs font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          disabled={busy}
+          onClick={cancel}
+        >
           <Trans>Cancel</Trans>
         </button>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p className="m-0 text-[13px] text-danger" role="status">
+          {message}
+        </p>
+      )}
     </form>
   );
 }

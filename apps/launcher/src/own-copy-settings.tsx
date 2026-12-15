@@ -55,15 +55,16 @@ export function GameCopySettings({ inSetup: _inSetup = false }: { inSetup?: bool
   const remove = (id: string, folder: string) => setSettings((s) => ({ ...s, copyFolders: withCopyFolder(s.copyFolders, id, folder, false) }));
 
   return (
-    <section className="settings-section game-copies" aria-label={t`Game copies`}>
+    <section className="settings-section game-copies grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Game copies`}>
       {/* In Settings, its heading says what it's for (settings-page.tsx's GameCopiesPart). */}
       {/* Above the consoles, so it isn't pushed further down with every one added. */}
       {unset.length > 0 && (
-        <label className="game-copy-add">
-          <span>
+        <label className="game-copy-add grid max-w-[360px] grid-cols-[minmax(0,1fr)] gap-1.5 text-[13px] text-fg">
+          <span className="font-medium text-text-2">
             <Trans>Add folders for a console</Trans>
           </span>
           <select
+            className="min-w-0 max-w-full rounded-lg border border-line bg-panel px-2.5 py-[7px] text-[13px] text-fg focus:border-accent"
             value={adding}
             onChange={(e) => {
               const id = e.target.value;
@@ -80,27 +81,38 @@ export function GameCopySettings({ inSetup: _inSetup = false }: { inSetup?: bool
           </select>
         </label>
       )}
-      <ul className="game-copy-consoles">
+      <ul className="game-copy-consoles my-3 grid list-none gap-3 p-0">
         {set.map((id) => {
           const console = nameOf(id);
           return (
-            <li key={id}>
-              <div className="game-copy-console">
-                <strong>{console}</strong>
-                <button onClick={() => void add(id)} aria-label={t`Add a folder for ${console}`}>
+            <li key={id} className="rounded-lg border border-line bg-panel/60 px-3 py-2.5">
+              <div className="game-copy-console flex items-center justify-between gap-2.5">
+                <strong className="text-[14px] font-semibold text-strong">{console}</strong>
+                <button
+                  className="inline-flex min-h-8 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field px-3 py-1.5 text-[12.5px] font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                  onClick={() => void add(id)}
+                  aria-label={t`Add a folder for ${console}`}
+                >
                   <FolderPlus size={15} aria-hidden="true" /> <Trans>Add folder…</Trans>
                 </button>
               </div>
               {(folders[id] ?? []).map((folder) => (
-                <div key={folder} className="game-copy-folder">
-                  <span title={folder}>{folder}</span>
-                  <button className="icon" onClick={() => remove(id, folder)} aria-label={t`Stop looking in ${folder} for ${console}`} title={t`Remove`}>
+                <div key={folder} className="game-copy-folder mt-1.5 flex items-center gap-1.5 text-[13px]">
+                  <span className="min-w-0 flex-1 truncate text-muted" title={folder}>
+                    {folder}
+                  </span>
+                  <button
+                    className="icon grid min-h-0 flex-none place-items-center rounded-md border-0 bg-transparent p-1 text-muted transition-colors hover:bg-field hover:text-strong focus-visible:text-strong"
+                    onClick={() => remove(id, folder)}
+                    aria-label={t`Stop looking in ${folder} for ${console}`}
+                    title={t`Remove`}
+                  >
                     <X size={15} aria-hidden="true" />
                   </button>
                 </div>
               ))}
               {id === EVERY_CONSOLE && !folders[id]?.length && (
-                <p className="muted small">
+                <p className="muted small m-0 mt-1 text-[12px] text-muted">
                   <Trans>For a folder with games for many consoles in it.</Trans>
                 </p>
               )}

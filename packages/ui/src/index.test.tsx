@@ -215,7 +215,7 @@ describe("the stylesheets' :has()", () => {
   // class a card's scrolling names turn on and off as a pointer comes and goes is named in none, or each card the
   // pointer passed restyled a large library (some 27,000 elements, ~120 ms), and its hover skipped the cards between.
   it("never name the class scrolling text turns on and off", () => {
-    const sheets = ["catalog.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css", "../../../apps/launcher/src/discussions.css"];
+    const sheets = ["catalog.css", "../../../apps/launcher/src/styles.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css"];
     for (const sheet of sheets) {
       const css = readFileSync(new URL(sheet, import.meta.url), "utf8");
       for (const has of css.match(/:has\([^{]*/g) ?? []) expect(has, sheet).not.toMatch(/\.scrolling(?![\w-])/);
@@ -229,7 +229,7 @@ describe("the stylesheets' navigation flags", () => {
   // ends on. One ending on anything (a bare :hover or :focus-visible, a *, :first-child) had the webview restyle the
   // whole page each time, a large library's ~24,000 elements and over 100 ms at the first press after the mouse.
   it("end every rule on a navigation flag on a class or a tag", () => {
-    const sheets = ["catalog.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css", "../../../apps/launcher/src/discussions.css"];
+    const sheets = ["catalog.css", "../../../apps/launcher/src/styles.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css"];
     const top = (list: string, at: string) => {
       const parts: string[] = [];
       let depth = 0, from = 0;

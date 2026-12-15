@@ -35,16 +35,29 @@ export function AppUpdatesSetting({ inSetup = false }: { inSetup?: boolean }) {
     track("app_updates_mode_set", { mode: to, in_setup: inSetup });
   };
   const option = (to: Mode, icon: ReactNode, title: string, text: string) => (
-    <button type="button" role="radio" aria-checked={mode === to} className="add-choice update-choice" onClick={() => pick(to)}>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={mode === to}
+      className="add-choice update-choice group flex w-full items-center justify-start gap-3.5 rounded-lg border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent aria-checked:border-accent aria-checked:bg-accent-soft [&>svg]:shrink-0 [&>svg]:text-muted aria-checked:[&>svg]:text-accent"
+      onClick={() => pick(to)}
+    >
       {icon}
-      <span>
-        <strong>{title}</strong>
-        <small>{text}</small>
+      <span className="grid gap-0.5">
+        <strong className="text-[14px] font-semibold text-fg group-aria-checked:text-strong">{title}</strong>
+        <small className="text-[12px] font-normal text-muted">{text}</small>
       </span>
     </button>
   );
   return (
-    <section className="settings-section app-updates" aria-label={t`App updates`}>
+    <section
+      className={
+        inSetup
+          ? "settings-section app-updates grid grid-cols-[minmax(0,1fr)] gap-3 pt-0"
+          : "settings-section app-updates grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      }
+      aria-label={t`App updates`}
+    >
       {!inSetup && (
         <SettingsHeading
           icon={<PackageCheck size={17} aria-hidden="true" />}
@@ -54,7 +67,7 @@ export function AppUpdatesSetting({ inSetup = false }: { inSetup?: boolean }) {
         />
       )}
       {!inSetup && <SettingsGroup icon={<Clock size={16} aria-hidden="true" />} title={<Trans comment="Settings → App updates: the group of when apps update">When to update</Trans>} />}
-      <div className="update-choices" role="radiogroup" aria-label={t`How apps update`}>
+      <div className="update-choices grid gap-2.5" role="radiogroup" aria-label={t`How apps update`}>
         {option(
           "wait",
           <ShieldCheck size={22} aria-hidden="true" />,
@@ -82,8 +95,8 @@ export function AppUpdatesSetting({ inSetup = false }: { inSetup?: boolean }) {
 function AutoUpdatesSetting() {
   const { settings, setSettings } = useLauncher();
   return (
-    <div className="prereleases-setting">
-      <label className="toggle">
+    <div className="prereleases-setting mt-3.5 grid gap-1.5 pt-3.5">
+      <label className="toggle text-[14px] text-strong">
         <input
           type="checkbox"
           checked={Boolean(settings.autoUpdates)}
@@ -98,14 +111,14 @@ function AutoUpdatesSetting() {
         />
         <Trans comment="Setting: apps install their updates by themselves, without asking">Install updates automatically</Trans>
       </label>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] leading-[1.5]">
         {appUpdatesMode(settings) === "newest" ? (
           <Trans>Apps install each new release as soon as it's out, without asking. Apps installed with a Windows installer still ask, as their setup needs you.</Trans>
         ) : (
           <Trans>Apps install each new release once its 48 hours are up, without asking. Apps installed with a Windows installer still ask, as their setup needs you.</Trans>
         )}
       </p>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] leading-[1.5]">
         <Trans>Each app can update by itself, ask first, or stay on its version, whatever this says, from its own settings.</Trans>
       </p>
     </div>
@@ -116,8 +129,8 @@ function AutoUpdatesSetting() {
 function UpdatesBannerSetting() {
   const { settings, setSettings } = useLauncher();
   return (
-    <div className="prereleases-setting">
-      <label className="toggle">
+    <div className="prereleases-setting mt-3.5 grid gap-1.5 pt-3.5">
+      <label className="toggle text-[14px] text-strong">
         <input
           type="checkbox"
           checked={!settings.updatesBannerOff}
@@ -132,7 +145,7 @@ function UpdatesBannerSetting() {
         />
         <Trans comment="Setting: a banner over the library says how many app updates are waiting">Updates banner</Trans>
       </label>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] leading-[1.5]">
         <Trans>When it&apos;s off, the library doesn&apos;t show it. The Downloads button still counts the updates waiting, and its page has Update all.</Trans>
       </p>
     </div>
@@ -144,12 +157,13 @@ function DownloadsAtOnceSetting() {
   const { settings, setSettings } = useLauncher();
   const atOnce = settings.downloadsAtOnce ?? DOWNLOADS_AT_ONCE;
   return (
-    <div className="prereleases-setting">
-      <label className="panel-field">
-        <span className="field-label">
+    <div className="prereleases-setting mt-3.5 grid gap-1.5 pt-3.5">
+      <label className="panel-field flex flex-wrap items-center justify-between gap-3 text-[14px]">
+        <span className="field-label font-medium text-strong">
           <Trans comment="Setting: how many apps download and install at the same time">Downloads at once</Trans>
         </span>
         <select
+          className="rounded-lg border border-line bg-panel px-2.5 py-[7px] text-[13px] text-fg focus:border-accent"
           value={atOnce}
           onChange={(e) => {
             const count = Number(e.target.value);
@@ -167,7 +181,7 @@ function DownloadsAtOnceSetting() {
           ))}
         </select>
       </label>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] leading-[1.5]">
         <Trans>When you install or update several apps together, this many download at a time and the rest wait their turn.</Trans>
       </p>
     </div>
@@ -178,8 +192,8 @@ function DownloadsAtOnceSetting() {
 function PrereleasesSetting() {
   const { settings, setSettings } = useLauncher();
   return (
-    <div className="prereleases-setting">
-      <label className="toggle">
+    <div className="prereleases-setting mt-3.5 grid gap-1.5 pt-3.5">
+      <label className="toggle text-[14px] text-strong">
         <input
           type="checkbox"
           checked={Boolean(settings.prereleases)}
@@ -194,13 +208,13 @@ function PrereleasesSetting() {
         />
         <Trans comment="Setting: apps also update to releases their developers marked as pre-releases">Include pre-releases</Trans>
       </label>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] leading-[1.5]">
         <Trans>
           Developers mark some releases as pre-releases: early or experimental builds, such as betas and nightlies. They can bring new features sooner, but they may
           change how things work, break saves or settings, or leave out builds for some systems. Most players should use main releases.
         </Trans>
       </p>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] leading-[1.5]">
         <Trans>Each app can include pre-releases or not, whatever this says, from its own settings.</Trans>
       </p>
     </div>

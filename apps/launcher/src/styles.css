@@ -11,7 +11,6 @@
 @import "@quiverlauncher/ui/controls.css" layer(legacy);
 @import "@quiverlauncher/ui/catalog.css" layer(legacy);
 @import "./app.css" layer(legacy);
-@import "./discussions.css" layer(legacy);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @theme inline {

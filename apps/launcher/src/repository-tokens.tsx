@@ -44,7 +44,10 @@ export function RepositoryTokens() {
   }
 
   return (
-    <section className="settings-section" aria-label={t`Other repository tokens`}>
+    <section
+      className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      aria-label={t`Other repository tokens`}
+    >
       <SettingsHeading
         icon={<KeyRound size={17} aria-hidden="true" />}
         title={<Trans>Other repository tokens</Trans>}
@@ -54,9 +57,17 @@ export function RepositoryTokens() {
       {hosts.map((h) => (
         <HostToken key={h} host={h} />
       ))}
-      <div className="row">
-        <input aria-label={t`Host`} placeholder={t`git.example.com`} value={host} onChange={(e) => setHost(e.target.value)} spellCheck={false} />
+      <div className="row flex flex-wrap items-center gap-2">
         <input
+          className="min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-accent"
+          aria-label={t`Host`}
+          placeholder={t`git.example.com`}
+          value={host}
+          onChange={(e) => setHost(e.target.value)}
+          spellCheck={false}
+        />
+        <input
+          className="min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-accent"
           type="password"
           aria-label={t`Token`}
           placeholder={t`Token`}
@@ -65,12 +76,16 @@ export function RepositoryTokens() {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button className="primary" disabled={saving || !host.trim() || !draft.trim()} onClick={() => void add()}>
+        <button
+          className="primary flex-none rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
+          disabled={saving || !host.trim() || !draft.trim()}
+          onClick={() => void add()}
+        >
           {saving ? t`Saving…` : t`Save token`}
         </button>
       </div>
       {message && (
-        <p className="muted" role="status">
+        <p className="muted m-0 text-[13px] text-muted" role="status">
           {message}
         </p>
       )}
@@ -104,10 +119,11 @@ function HostToken({ host }: { host: string }) {
   }
 
   return (
-    <div className="row">
-      <strong>{host}</strong>
-      {provider && <span className="muted">{provider.name}</span>}
+    <div className="row flex flex-wrap items-center gap-2">
+      <strong className="text-[14px] font-semibold text-strong">{host}</strong>
+      {provider && <span className="muted text-[13px] text-muted">{provider.name}</span>}
       <input
+        className="min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-accent"
         type="password"
         aria-label={t`Token for ${host}`}
         autoComplete="off"
@@ -115,21 +131,32 @@ function HostToken({ host }: { host: string }) {
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
       />
-      <button className="primary" disabled={saving || draft.trim() === saved} onClick={() => void save(draft.trim())}>
+      <button
+        className="primary flex-none rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
+        disabled={saving || draft.trim() === saved}
+        onClick={() => void save(draft.trim())}
+      >
         {saving ? t`Checking…` : t`Save token`}
       </button>
       {saved && (
-        <button disabled={saving} onClick={() => void save("")}>
+        <button
+          className="flex-none rounded-lg bg-field px-3.5 py-2 text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
+          disabled={saving}
+          onClick={() => void save("")}
+        >
           <Trans>Remove token</Trans>
         </button>
       )}
       {help && provider && (
-        <button onClick={() => void native.openUrl(help.createUrl({ provider: provider.id, host, repository: "" }))}>
+        <button
+          className="flex-none rounded-lg bg-field px-3.5 py-2 text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
+          onClick={() => void native.openUrl(help.createUrl({ provider: provider.id, host, repository: "" }))}
+        >
           <Trans>Create a token</Trans>
         </button>
       )}
       {message && (
-        <span className="muted" role="status">
+        <span className="muted text-[13px] text-muted" role="status">
           {message}
         </span>
       )}

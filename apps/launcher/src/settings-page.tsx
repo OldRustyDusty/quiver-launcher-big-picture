@@ -219,22 +219,48 @@ export function SettingsPage({
     return () => cancelAnimationFrame(frame);
   }, [section]);
   return (
-    <section ref={page} className="settings-page" aria-label={t`Settings`} data-side-by-side={sideBySide || undefined}>
+    <section
+      ref={page}
+      className="settings-page mx-auto flex w-[min(100%,1160px)] flex-col gap-5 px-[var(--gutter)] pt-5 data-[three-col]:w-[min(100%,1440px)]"
+      aria-label={t`Settings`}
+      data-side-by-side={sideBySide || undefined}
+    >
       {/* No link back to the page under Settings (the top bar's tabs, Escape and Back leave it); narrow, one back to the list from a section. */}
       {!sideBySide && section && (
-        <button ref={backLink} className="back-link" onClick={() => setPicked(null)}>
+        <button
+          ref={backLink}
+          className="back-link inline-flex items-center gap-1.5 self-start rounded-lg px-2 py-1 text-[13px] font-medium text-muted transition-colors hover:bg-field hover:text-strong"
+          onClick={() => setPicked(null)}
+        >
           <ArrowLeft size={15} /> <Trans>Settings</Trans>
         </button>
       )}
       {/* No heading shown over the page: its search is above the sections' list. Narrow, a section opened has its name. The page's one h1 is there either way, for screen readers (DESIGN.md's One Heading Rule). */}
-      {!sideBySide && section ? <h1>{name}</h1> : <h1 className="sr-only">{t`Settings`}</h1>}
-      <div className="settings-columns">
+      {!sideBySide && section ? (
+        <h1 className="m-0 -mt-3 -mb-1 text-[26px] font-semibold tracking-tight text-strong">{name}</h1>
+      ) : (
+        <h1 className="sr-only">{t`Settings`}</h1>
+      )}
+      <div
+        className={
+          sideBySide
+            ? "settings-columns ml-0 -mb-10 flex items-start gap-10 [&[data-focus-side='list']>.settings-pane]:opacity-70 [&[data-focus-side='page']>.settings-side]:opacity-70"
+            : "settings-columns ml-0 flex flex-col items-stretch gap-4"
+        }
+      >
         {(sideBySide || !section) && (
-          <div className="settings-side">
-            <label className="search settings-search">
-              <Search size={17} aria-hidden="true" />
+          <div
+            className={
+              sideBySide
+                ? "settings-side sticky top-5 grid w-[250px] shrink-0 content-start gap-3 transition-opacity duration-200"
+                : "settings-side static grid w-full flex-1 content-start gap-3"
+            }
+          >
+            <label className="search settings-search flex min-w-0 max-w-none items-center gap-2 rounded-lg border border-line bg-field px-3 py-2 text-fg transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
+              <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
               <input
                 ref={field}
+                className="min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
                 type="text"
                 aria-label={t`Search settings`}
                 placeholder={t`Search settings`}
@@ -242,14 +268,27 @@ export function SettingsPage({
                 onChange={(e) => setQuery(e.target.value)}
               />
               {query && (
-                <button type="button" className="search-clear" aria-label={t`Clear search`} onClick={() => (setQuery(""), field.current?.focus())}>
+                <button
+                  type="button"
+                  className="search-clear grid h-5 w-5 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-field-hover hover:text-strong"
+                  aria-label={t`Clear search`}
+                  onClick={() => (setQuery(""), field.current?.focus())}
+                >
                   <X size={14} />
                 </button>
               )}
             </label>
             {/* Searching, the sections something matched in, each a way to its part of the results; narrow, the results are the page. */}
             {(sideBySide || !searching) && (
-              <nav ref={list} className="settings-nav" aria-label={t`Settings sections`}>
+              <nav
+                ref={list}
+                className={
+                  sideBySide
+                    ? "settings-nav static grid gap-1"
+                    : "settings-nav static grid flex-1 gap-0 divide-y divide-line overflow-hidden rounded-xl border border-line bg-panel"
+                }
+                aria-label={t`Settings sections`}
+              >
                 {sections
                   .filter(([key]) => !searching || !found || found.includes(key))
                   .map(([key, label, icon]) => (
@@ -257,6 +296,11 @@ export function SettingsPage({
                       key={key}
                       data-section={key}
                       aria-current={!searching && key === section ? "page" : undefined}
+                      className={
+                        sideBySide
+                          ? "relative flex items-center gap-3.5 rounded-[10px] bg-transparent px-4 py-[13px] text-left text-[15px] font-medium text-text-3 transition-[background-color,color] duration-180 hover:bg-field hover:text-strong aria-[current=page]:bg-field aria-[current=page]:pr-12 aria-[current=page]:text-strong aria-[current=page]:shadow-none after:absolute after:top-1/2 after:left-[5px] after:h-[22px] after:w-[3px] after:-translate-y-1/2 after:scale-y-0 after:rounded-[3px] after:bg-accent after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] aria-[current=page]:after:scale-y-100 aria-[current=page]:after:opacity-100 [&>svg:first-child]:h-5 [&>svg:first-child]:w-5 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted aria-[current=page]:[&>svg:first-child]:text-accent"
+                          : "flex items-center gap-3 rounded-none bg-transparent px-4 py-[15px] text-left text-[14px] font-medium text-text-2 transition-colors hover:bg-field hover:text-strong [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted"
+                      }
                       // A double-click on the picked section folds all its parts away, or opens them all (as its button at the end does).
                       onDoubleClick={sideBySide && !searching && key === section ? () => folding.foldAll(!folding.allShut) : undefined}
                       onClick={() =>
@@ -267,14 +311,14 @@ export function SettingsPage({
                     >
                       {icon}
                       <span>{i18n._(label)}</span>
-                      {!sideBySide && <ChevronRight size={16} className="settings-nav-more" aria-hidden="true" />}
+                      {!sideBySide && <ChevronRight size={16} className="settings-nav-more ml-auto text-muted" aria-hidden="true" />}
                     </button>
                   ))}
                 {/* At the picked section's right edge (app.css): all its parts folded away, or all open. */}
                 {sideBySide && !searching && section && (
                   <button
                     type="button"
-                    className="settings-fold-all"
+                    className="settings-fold-all grid h-[30px] w-[30px] place-items-center rounded-md p-0 text-muted transition-colors hover:bg-accent/18 hover:text-strong"
                     // For a mouse, over its section's row: the d-pad and Tab fold each part by its heading instead.
                     tabIndex={-1}
                     aria-label={folding.allShut ? t`Expand all` : t`Collapse all`}
@@ -289,22 +333,32 @@ export function SettingsPage({
           </div>
         )}
         {searching ? (
-          <div ref={results} className="settings-pane settings-results" role="region" aria-label={t`Search results`}>
+          <div
+            ref={results}
+            className={`settings-pane settings-results grid min-w-0 max-w-[760px] flex-1 content-start gap-9 text-text-3 transition-opacity duration-200${sideBySide ? " pb-10" : ""}`}
+            role="region"
+            aria-label={t`Search results`}
+          >
             {sections.map(([key, label]) => (
-              <div key={key} className="settings-search-group" data-section={key}>
-                <h2>{i18n._(label)}</h2>
+              <div key={key} className="settings-search-group grid min-w-0 content-start gap-3.5" data-section={key}>
+                <h2 className="m-0 text-[22px] font-semibold tracking-tight text-strong">{i18n._(label)}</h2>
                 <SectionBody section={key} onRunSetup={onRunSetup} onOpen={onOpen} />
               </div>
             ))}
             {found?.length === 0 && (
-              <p className="settings-no-match" role="status">
+              <p className="settings-no-match m-0 py-4 text-[14px] text-muted" role="status">
                 <Trans>No settings match “{typed}”.</Trans>
               </p>
             )}
           </div>
         ) : (
           section && (
-            <div key={section} className="settings-pane" role="region" aria-label={name}>
+            <div
+              key={section}
+              className={`settings-pane grid min-w-0 max-w-[760px] flex-1 content-start gap-3.5 text-text-3 transition-opacity duration-200 data-[side-mode]:max-w-none [&_.settings-section[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden [&[data-side-mode]:not(.settings-results)>.settings-section:has(>h3[role='button']):not([data-side-open])]:hidden [&[data-side-mode]:not(.settings-results)>.settings-section:has(>h3[role='button'])>h3]:hidden${sideBySide ? " pb-10" : ""}`}
+              role="region"
+              aria-label={name}
+            >
               {/* No heading repeating the section's name, picked in the list beside it: its first heading is its own (General, or its first part's). */}
               <SectionBody section={section} v3={anchor === "v3"} topBar={anchor === "top-bar"} rows={anchor === "rows"} part={start === "copies" || start === "cloud" || start === "app-updates" ? start : undefined} onRunSetup={onRunSetup} onOpen={onOpen} />
             </div>
@@ -414,7 +468,7 @@ function usePartEdit(part: OwnPart): PartEdit {
 function CustomDot({ on }: { on: boolean }) {
   if (!on) return null;
   const says = t({ message: "Custom for this layout", comment: "Settings: a dot after a setting's name, while the library layout picked beside the part's title has its own value for it" });
-  return <span className="custom-dot" role="img" aria-label={says} data-tip={says} />;
+  return <span className="custom-dot ml-1.5 inline-block h-1.5 w-1.5 flex-none rounded-full bg-accent align-middle" role="img" aria-label={says} data-tip={says} />;
 }
 
 /** A part's settings, each by its name and what it reads, to say which differ (LayoutPick's restoring). */
@@ -477,9 +531,14 @@ function LayoutPick({ edit, only }: { edit: PartEdit; only?: Layout[] }) {
   const fromDefaults = changedIn(edit.part, settings, defaults);
   const restore = (title: string, changed: string[], apply: () => void) => (changed.length > 2 ? setAsking({ title, changed, apply }) : apply());
   return (
-    <span className="layout-pick" role="group" aria-label={t({ message: "Settings for", comment: "Settings: the picker beside a part's title, Global or a library layout" })}>
+    <span
+      className="layout-pick order-2 inline-flex gap-0.5 rounded-lg border border-line p-0.5"
+      role="group"
+      aria-label={t({ message: "Settings for", comment: "Settings: the picker beside a part's title, Global or a library layout" })}
+    >
       <button
         type="button"
+        className="relative grid h-6 w-7 min-h-0 min-w-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-muted transition-colors hover:bg-fg/8 hover:text-fg aria-pressed:bg-accent/12 aria-pressed:text-accent"
         aria-pressed={edit.editing === "global"}
         aria-label={global}
         data-tip={global}
@@ -499,7 +558,17 @@ function LayoutPick({ edit, only }: { edit: PartEdit; only?: Layout[] }) {
         if (!ownAllowed(l, edit.part)) {
           const soon = t({ message: `Show ${names[l]} layout: same as Global. Not available yet`, comment: "Settings: a layout in the picker beside a part's title that can't have its own settings yet" });
           return (
-            <button key={l} type="button" aria-pressed={false} aria-disabled="true" data-soon aria-label={soon} data-tip={soon} onContextMenu={(e) => e.preventDefault()}>
+            <button
+              key={l}
+              type="button"
+              className="relative grid h-6 w-7 min-h-0 min-w-0 cursor-not-allowed place-items-center rounded-md border-0 bg-transparent p-0 text-muted opacity-25 hover:bg-transparent hover:text-muted"
+              aria-pressed={false}
+              aria-disabled="true"
+              data-soon
+              aria-label={soon}
+              data-tip={soon}
+              onContextMenu={(e) => e.preventDefault()}
+            >
               {icons[l]}
             </button>
           );
@@ -511,6 +580,7 @@ function LayoutPick({ edit, only }: { edit: PartEdit; only?: Layout[] }) {
           <button
             key={l}
             type="button"
+            className={`relative grid h-6 w-7 min-h-0 min-w-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-muted transition-colors hover:bg-fg/8 hover:text-fg aria-pressed:bg-accent/12 aria-pressed:text-accent ${own ? "after:absolute after:top-[3px] after:right-[4px] after:h-[5px] after:w-[5px] after:rounded-full after:bg-accent after:content-['']" : "opacity-40"}`}
             aria-pressed={edit.editing === l}
             data-own={own || undefined}
             aria-label={says}
@@ -545,7 +615,7 @@ function LayoutPick({ edit, only }: { edit: PartEdit; only?: Layout[] }) {
         }}
       >
         <p>{t({ message: "These settings will change:", comment: "Settings: in the dialog asking before a part's settings are put back, over the list of those that will change" })}</p>
-        <ul className="restore-list">
+        <ul className="restore-list mt-1.5 grid gap-0.5 pl-5">
           {asking.changed.map((name) => (
             <li key={name}>{name}</li>
           ))}
@@ -640,7 +710,12 @@ function ScrollSettings({ rows }: { rows?: boolean }) {
 
 function SubSection({ icon, title, summary, details, children, ref, startFolded }: { icon: ReactNode; title: string; summary: string; details: string; children: ReactNode; ref?: Ref<HTMLElement>; startFolded?: boolean }) {
   return (
-    <section ref={ref} className="settings-section" aria-label={title} data-start-folded={startFolded ? "" : undefined}>
+    <section
+      ref={ref}
+      className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      aria-label={title}
+      data-start-folded={startFolded ? "" : undefined}
+    >
       <SettingsHeading icon={icon} title={title} summary={summary} details={details} />
       {children}
     </section>
@@ -723,7 +798,9 @@ function useFolding(page: { current: HTMLElement | null }) {
       if (prefs.current.settings.settingsThreeColumnsOff) return false;
       const pane = root.querySelector<HTMLElement>(PANE);
       if (!pane || !pane.querySelector(HEADINGS)) return false;
-      return root.getBoundingClientRect().right - pane.getBoundingClientRect().left >= 1120 * boxZoom();
+      const host = root.parentElement ?? root;
+      const sideWidth = root.querySelector<HTMLElement>(".settings-side")?.getBoundingClientRect().width ?? 250 * boxZoom();
+      return host.getBoundingClientRect().width - sideWidth - 64 * boxZoom() >= 1120 * boxZoom();
     };
     /*
      * Beside the pane, the parts' list is its own (their headings hide): a button for each, with its icon, name, chevron
@@ -768,6 +845,7 @@ function useFolding(page: { current: HTMLElement | null }) {
       const pane = root.querySelector<HTMLElement>(PANE);
       // Whether a part was open beside the list already: the grey box fades in only where there was none.
       const had = !!pane?.querySelector(":scope > .settings-section[data-side-open]");
+      root.toggleAttribute("data-three-col", side);
       pane?.toggleAttribute("data-side-mode", side);
       if (side && pane) build(pane);
       else if (list) {
@@ -938,6 +1016,7 @@ function useFolding(page: { current: HTMLElement | null }) {
     watch.observe(root, { childList: true, subtree: true });
     const resize = new ResizeObserver(fit);
     resize.observe(root);
+    if (root.parentElement) resize.observe(root.parentElement);
     root.addEventListener("click", click);
     root.addEventListener("keydown", key);
     root.addEventListener("pointerover", over);
@@ -1036,7 +1115,7 @@ function SectionBody({ section, v3, topBar, rows, part, onRunSetup, onOpen }: { 
             details={t({ message: "Put your library back as it was in one of its backups, or run the first start's setup again.", comment: "Settings: description under the Restore and Reset heading, while it's open" })}
           >
             {/* Two parts of it, each a title of its own that doesn't fold (data-no-fold) over its button, a line between them. */}
-            <section className="settings-section" aria-label={t`Restore from backup`} data-no-fold="">
+            <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Restore from backup`} data-no-fold="">
               <SettingsHeading
                 icon={<ArchiveRestore size={17} aria-hidden="true" />}
                 title={<Trans>Restore from backup</Trans>}
@@ -1378,7 +1457,7 @@ function BrowserCacheSetting() {
       details={t({ message: `Quiver's interface uses Microsoft Edge WebView2 on Windows, which caches artwork and web files inside EBWebView. Cache size is capped automatically at ${savedLimit} MB; you can change the limit, clear cached files without signing out, or move the folder to another drive.`, comment: "Settings: description under the Browser cache heading, while it's open" })}
     >
       <span hidden data-search="EBWebView webview2 appdata disk space browser data cache limit" />
-      <p className="save-note">
+      <p className="save-note m-0 text-[12px] text-muted">
         {status
           ? [
               t`${cacheSize} cached`,
@@ -1392,8 +1471,9 @@ function BrowserCacheSetting() {
         hint={t`Between ${WEBVIEW_CACHE_MIN_MB} and ${WEBVIEW_CACHE_MAX_MB} MB (default ${WEBVIEW_CACHE_DEFAULT_MB} MB). Applies on restart; WebView2's own profile files still use around 30–50 MB.`}
         error={limitError ?? undefined}
       >
-        <div className="browser-cache-limit">
+        <div className="browser-cache-limit flex items-center gap-2">
           <input
+            className="w-24 rounded-lg border border-line bg-field px-3 py-1.5 text-[13px] text-fg tabular-nums focus:border-accent aria-[invalid=true]:border-danger"
             type="number"
             inputMode="numeric"
             min={WEBVIEW_CACHE_MIN_MB}
@@ -1407,19 +1487,23 @@ function BrowserCacheSetting() {
               if (e.key === "Enter") onLimitBlur();
             }}
           />
-          <span className="browser-cache-unit">MB</span>
+          <span className="browser-cache-unit text-[13px] text-muted">MB</span>
           {savedLimit !== WEBVIEW_CACHE_DEFAULT_MB && (
-            <button type="button" className="save-button" onClick={() => applyLimit(WEBVIEW_CACHE_DEFAULT_MB)}>
+            <button
+              type="button"
+              className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+              onClick={() => applyLimit(WEBVIEW_CACHE_DEFAULT_MB)}
+            >
               <Trans>Use default</Trans>
             </button>
           )}
         </div>
       </Field>
       {status && (
-        <div className="save-row cache-folder">
-          <span className="save-main">
-            <span className="save-path">{settings.webviewDir ? `${settings.webviewDir}\\EBWebView` : status.dir}</span>
-            <span className="save-note">
+        <div className="save-row cache-folder flex min-h-[38px] flex-wrap items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px]">
+          <span className="save-main flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="save-path break-words text-fg">{settings.webviewDir ? `${settings.webviewDir}\\EBWebView` : status.dir}</span>
+            <span className="save-note text-[12px] text-muted">
               {status.isolated
                 ? t`Kept beside this portable copy's data folder`
                 : settings.webviewDir
@@ -1427,16 +1511,28 @@ function BrowserCacheSetting() {
                   : t`Default Windows WebView2 folder`}
             </span>
           </span>
-          <button type="button" className="save-button" onClick={() => void native.webviewCacheOpen().catch((e) => setSaid({ text: String(e), error: true }))}>
+          <button
+            type="button"
+            className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+            onClick={() => void native.webviewCacheOpen().catch((e) => setSaid({ text: String(e), error: true }))}
+          >
             <FolderOpen size={14} aria-hidden="true" /> <Trans>Open</Trans>
           </button>
           {!status.isolated && (
             <>
-              <button type="button" className="save-button" onClick={() => void choose()}>
+              <button
+                type="button"
+                className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                onClick={() => void choose()}
+              >
                 <Trans>Change…</Trans>
               </button>
               {settings.webviewDir && (
-                <button type="button" className="save-button" onClick={resetDir}>
+                <button
+                  type="button"
+                  className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                  onClick={resetDir}
+                >
                   <Trans>Use default</Trans>
                 </button>
               )}
@@ -1449,7 +1545,7 @@ function BrowserCacheSetting() {
           {clearing ? <Trans>Clearing…</Trans> : <Trans>Clear browser cache</Trans>}
         </Button>
       </div>
-      {said && <p className={said.error ? "save-said error" : "save-said"}>{said.text}</p>}
+      {said && <p className={said.error ? "save-said error m-0 text-[13px] text-danger" : "save-said m-0 text-[13px] text-fg"}>{said.text}</p>}
     </SubSection>
   );
 }
@@ -1469,7 +1565,7 @@ function ResetEverything() {
     setNotice(t`Settings are back to their defaults.`);
   };
   return (
-    <section className="settings-section" aria-label={t`Reset everything to default`} data-no-fold="">
+    <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Reset everything to default`} data-no-fold="">
       <SettingsHeading
         icon={<ListRestart size={17} aria-hidden="true" />}
         title={<Trans comment="Heading in Settings → Quiver App → Restore and Reset">Reset everything to default</Trans>}
@@ -1477,11 +1573,11 @@ function ResetEverything() {
         details={t({ message: "Every setting goes back to how Quiver first came: its look, the top bar, controls, how apps update and more. Your apps, library, hidden apps, folders and sign-ins stay as they are.", comment: "Settings: description under the Reset everything to default heading" })}
       />
       {asking ? (
-        <div className="reset-confirm" role="group" aria-label={t`Reset everything to default?`}>
+        <div className="reset-confirm flex flex-wrap items-center gap-2.5 text-[14px] text-strong" role="group" aria-label={t`Reset everything to default?`}>
           <span>
             <Trans>Reset every setting? This can't be undone.</Trans>
           </span>
-          <Button onClick={reset} className="danger">
+          <Button onClick={reset} className="danger bg-[#ef4444]/80 text-white hover:bg-[#ef4444] hover:text-white">
             <Trans comment="Button: confirms putting every setting back to its default">Reset</Trans>
           </Button>
           <Button onClick={() => setAsking(false)}>
@@ -1500,7 +1596,7 @@ function ResetEverything() {
 /** The first start's setup, again (Settings → Updates + Restore). */
 function RunSetupAgain({ onRunSetup }: { onRunSetup: () => void }) {
   return (
-    <section className="settings-section" aria-label={t`Run setup again`} data-no-fold="">
+    <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Run setup again`} data-no-fold="">
       <SettingsHeading
         icon={<RefreshCw size={17} aria-hidden="true" />}
         title={<Trans comment="Heading in Settings → Quiver App → Restore and Reset">Setup</Trans>}
@@ -1533,25 +1629,25 @@ function AddQuiverToSteam() {
     ).finally(() => setBusy(false));
   };
   return (
-    <div className="settings-section steam-row">
+    <div className="settings-section steam-row -mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 pt-0">
       {/* One row as a setting's: its name and a short line on the left, the button on the right. */}
-      <div className="steam-row-line">
-        <span className="steam-row-text">
-          <span className="steam-row-name">
+      <div className="steam-row-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 transition-colors duration-180">
+        <span className="steam-row-text grid min-w-0 gap-0.5">
+          <span className="steam-row-name inline-flex items-center gap-2 text-[14px] font-[550] text-text-2">
             <Trans comment="Setting: adds Quiver Launcher to Steam">Add to Steam</Trans>
           </span>
-          <span className="muted">
+          <span className="muted text-[12.5px] font-normal text-muted">
             <Trans comment="Settings → Behavior: under Add Quiver Launcher to Steam">Start Quiver from Steam and its Big Picture.</Trans>
           </span>
         </span>
-        <Button disabled={blocked} busy={busy} onClick={add} data-search={t({ message: "shortcut big picture game mode steam deck non-steam", comment: "Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Add Quiver Launcher to Steam" })}>
+        <Button className="flex-none" disabled={blocked} busy={busy} onClick={add} data-search={t({ message: "shortcut big picture game mode steam deck non-steam", comment: "Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Add Quiver Launcher to Steam" })}>
           <Trans comment="Button: adds Quiver Launcher to Steam">Add</Trans>
-          <FaSteam size={15} className="steam-logo" aria-hidden="true" />
+          <FaSteam size={15} className="steam-logo text-[#1a9fff]" aria-hidden="true" />
         </Button>
       </div>
-      {blocked && <p className="muted">{t`Steam is running Quiver, so it can't add it now. Close Steam and start Quiver on its own, then add it from there.`}</p>}
+      {blocked && <p className="muted m-0 text-[13px] text-muted">{t`Steam is running Quiver, so it can't add it now. Close Steam and start Quiver on its own, then add it from there.`}</p>}
       {message && (
-        <p className={message.error ? "job-error" : "muted"} role="status">
+        <p className={message.error ? "job-error m-0 text-[13px] text-danger" : "muted m-0 text-[13px] text-muted"} role="status">
           {message.text}
         </p>
       )}
@@ -1639,7 +1735,11 @@ function LookSettings({ topBar }: { topBar?: boolean }) {
       >
         <ViewOptions groups inSettings part="cards" />
       </SubSection>
-      <section className="settings-section" aria-label={t({ message: "Cards – Discover", comment: "Settings section: how the catalog's cards look in Discover" })} data-start-folded="">
+      <section
+        className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+        aria-label={t({ message: "Cards – Discover", comment: "Settings section: how the catalog's cards look in Discover" })}
+        data-start-folded=""
+      >
         <SettingsHeading
           icon={<Compass size={17} aria-hidden="true" />}
           title={<Trans comment="Settings section: how the catalog's cards look in Discover">Cards – Discover</Trans>}
@@ -1748,47 +1848,55 @@ function InterfaceSounds({ edit }: { edit: PartEdit }) {
     return () => el.removeEventListener(OPTION_HOVER, hovered);
   }, []);
   return (
-    <div className="view-options home-choice sound-list" ref={list}>
+    <div className="view-options home-choice sound-list px-3" ref={list}>
       {SOUND_GROUPS.map(([group, members]) => {
         const mode = groupMode(settings, group);
         const shown = Boolean(open[group]) && mode !== "off";
         const [title, icon] = groupNames[group];
         return (
           <div className="sound-group" key={group} data-open={shown || undefined}>
-            <div className="view-choice sound-group-head">
-              <span className="view-label with-icon">
+            <div className="view-choice sound-group-head flex min-h-10 items-center justify-between gap-3">
+              <span className="view-label with-icon flex-1 text-[14px] font-[550]">
                 {icon}
                 {title}
                 <CustomDot on={edit.differs((x) => groupMode(x, group))} />
               </span>
               {/* Advanced: its sounds shown, each set on its own; pressed again, On, those kept but hidden. */}
-              <button type="button" className="sound-advanced" aria-pressed={shown} onClick={(e) => advanced(group, e.currentTarget)}>
+              <button
+                type="button"
+                className="sound-advanced inline-flex h-7 min-h-0 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-transparent px-2.5 py-0 text-[12.5px] font-medium text-muted transition-colors hover:border-muted hover:text-fg aria-pressed:border-accent aria-pressed:bg-accent/14 aria-pressed:text-accent"
+                aria-pressed={shown}
+                onClick={(e) => advanced(group, e.currentTarget)}
+              >
                 <SlidersHorizontal size={14} aria-hidden="true" />
                 {t({ message: "Advanced", comment: "Settings → Sounds, a group of sounds: a button that shows its sounds, each set on its own" })}
               </button>
               <input type="checkbox" aria-label={title} checked={mode !== "off"} onChange={(e) => setMode(group, e.target.checked ? "on" : "off", e.currentTarget)} />
             </div>
             {/* Its sounds, shown with Advanced: kept as they are with On or Off, only hidden (and faded out). */}
-            <div className="sound-slots" inert={!shown}>
-              <div>
+            <div
+              className="sound-slots invisible grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-350 ease-in-out [[data-open]>&]:visible [[data-open]>&]:grid-rows-[1fr] [[data-open]>&]:opacity-100 motion-reduce:transition-none"
+              inert={!shown}
+            >
+              <div className="min-h-0 overflow-hidden pl-6">
               {members.map((slot) => {
                 const level = slots[slot]?.level ?? "on";
                 const picked = slots[slot]?.sound ?? own[slot];
                 const volume = level === "low" ? 0.4 : 1;
                 const [name, slotIcon] = slotNames[slot];
                 return (
-                  <div className="view-choice sound-row" key={slot}>
-                    <span className="view-label with-icon">
+                  <div className="view-choice sound-row flex min-h-10 items-center justify-between gap-3" key={slot}>
+                    <span className="view-label with-icon flex-1 text-[13.5px] font-medium">
                       {slotIcon}
                       {name}
                       <CustomDot on={edit.differs((x) => [x.uiSoundSlots?.[slot]?.level ?? "on", x.uiSoundSlots?.[slot]?.sound ?? own[slot]])} />
                     </span>
-                    <span className="view-select-wrap with-dot">
-                      <span className="view-select-dot sound-dot" aria-hidden="true">
+                    <span className="view-select-wrap with-dot flex-[0_0_190px]">
+                      <span className={`view-select-dot sound-dot flex text-muted${level === "off" ? " opacity-40" : ""}`} aria-hidden="true">
                         {soundNames[picked][1]}
                       </span>
                       <select
-                        className="view-select"
+                        className="view-select h-8 flex-1 disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label={t`Sound for ${name}`}
                         value={picked}
                         disabled={level === "off"}
@@ -1854,7 +1962,10 @@ function MusicSetting() {
     if (picked) setSettings({ ...settings, music: picked });
   };
   return (
-    <section className="settings-section" aria-label={t({ message: "Sounds", comment: "Settings → General: the sounds Quiver plays, such as background music" })}>
+    <section
+      className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      aria-label={t({ message: "Sounds", comment: "Settings → General: the sounds Quiver plays, such as background music" })}
+    >
       <SettingsHeading
         icon={<Volume2 size={17} aria-hidden="true" />}
         title={<Trans comment="Settings → General: the sounds Quiver plays, such as background music">Sounds</Trans>}
@@ -1863,7 +1974,7 @@ function MusicSetting() {
       />
       <SettingsGroup icon={<Music size={16} aria-hidden="true" />} title={<Trans comment="Settings → Sounds: the group of background music's settings">Background music</Trans>} extra={<LayoutPick edit={musicEdit} />} />
       {/* One row as a setting's: its short name and the file (or none) under it, the buttons on the right. */}
-      <div className="steam-row-line">
+      <div className="steam-row-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 transition-colors duration-180">
         <OptionText
           name={
             <>
@@ -1873,7 +1984,7 @@ function MusicSetting() {
           }
           description={name ?? <Trans comment="Under the Music file setting, while no music is chosen">None chosen. It fades out while you play.</Trans>}
         />
-        <div className="music-buttons">
+        <div className="music-buttons m-0 flex flex-none flex-wrap gap-2">
           <Button onClick={() => void choose()}>{music ? <Trans>Change…</Trans> : <Trans>Choose music…</Trans>}</Button>
           {music && (
             <Button onClick={() => setSettings({ ...settings, music: undefined })}>
@@ -1930,13 +2041,19 @@ function ChooseSystem({ id, name, onPick }: { id: string; name: string; onPick: 
   const home = key ? consoleHome(key, settings, consoleNames) : undefined;
   const to = home && ("path" in home ? home.path : home.group.replace(/\//g, config.os === "windows" ? "\\" : "/"));
   return (
-    <div className="choose-system-row">
+    <div className="choose-system-row flex min-w-0 flex-wrap items-center justify-end gap-1.5">
       {chosen.length > 0 && (
-        <div className="chips">
+        <div className="chips flex flex-wrap gap-1.5">
           {chosen.map((c) => {
             const system = consoleNames[c] ?? c.toUpperCase();
             return (
-              <button type="button" key={c} className="chip on" aria-label={t`Remove ${system} from ${name}`} onClick={() => toggle(c)}>
+              <button
+                type="button"
+                key={c}
+                className="chip on inline-flex h-[26px] min-h-0 cursor-pointer items-center rounded-full border border-chip-line bg-chip-bg px-2.5 py-0 text-[12px] font-medium text-chip-fg transition-colors hover:border-accent hover:text-strong"
+                aria-label={t`Remove ${system} from ${name}`}
+                onClick={() => toggle(c)}
+              >
                 {system} ×
               </button>
             );
@@ -1944,7 +2061,7 @@ function ChooseSystem({ id, name, onPick }: { id: string; name: string; onPick: 
         </div>
       )}
       <select
-        className="choose-system"
+        className="choose-system min-w-0 flex-[0_1_13em] rounded-lg border border-line bg-panel px-2 py-1 text-[13px] text-fg focus:border-accent"
         aria-label={chosen.length ? t`Add another system for ${name}` : t`Choose a system for ${name}`}
         value=""
         onChange={(e) => {
@@ -1967,7 +2084,7 @@ function ChooseSystem({ id, name, onPick }: { id: string; name: string; onPick: 
         ))}
       </select>
       {chosen.length > 0 && to && (
-        <span className="choose-system-to">
+        <span className="choose-system-to basis-full text-right text-[12px] text-muted">
           <Trans comment="Where an app goes once its systems are chosen, such as Ports/Multi-system">Goes in {to}</Trans>
         </span>
       )}
@@ -2010,11 +2127,11 @@ function FolderPath({ path, segments = 1 }: { path: string; segments?: number })
   }, [path, segments]);
   const at = pathCut(path, segments);
   return (
-    <span className="apps-folder-path" data-cut={cut || undefined}>
-      <span ref={head} className="apps-folder-path-head">
+    <span className="apps-folder-path flex min-w-0 whitespace-nowrap" data-cut={cut || undefined}>
+      <span ref={head} className="apps-folder-path-head min-w-0 overflow-hidden">
         {path.slice(0, at)}
       </span>
-      <span>{path.slice(at)}</span>
+      <span className="min-w-0 max-w-full flex-none truncate [[data-cut]>&]:before:content-['…']">{path.slice(at)}</span>
     </span>
   );
 }
@@ -2023,7 +2140,7 @@ function FolderPath({ path, segments = 1 }: { path: string; segments?: number })
 type MoveOutcome = { text: string; error?: boolean; left?: string[]; failed?: { folder: string; why: string }[] };
 function MoveMessage({ message }: { message: MoveOutcome }) {
   return (
-        <div className={message.error ? "job-error" : "muted"} role="status">
+        <div className={message.error ? "job-error text-[13px] text-danger" : "muted text-[13px] text-muted"} role="status">
           <p>{message.text}</p>
           {message.failed?.length ? (
             <>
@@ -2033,7 +2150,7 @@ function MoveMessage({ message }: { message: MoveOutcome }) {
                   other: "These couldn't move. They're still where they were, with all their files, and play from there:",
                 })}
               </p>
-              <ul className="apps-left">
+              <ul className="apps-left mt-1 break-words pl-[18px] text-[12px]">
                 {message.failed.map((f) => (
                   <li key={f.folder}>
                     <strong>{f.folder}</strong>: {f.why}.
@@ -2045,7 +2162,7 @@ function MoveMessage({ message }: { message: MoveOutcome }) {
           {message.left?.length ? (
             <>
               <p>{t`These old copies moved safely, but some of their files were in use and stayed behind. You can delete them:`}</p>
-              <ul className="apps-left">
+              <ul className="apps-left mt-1 break-words pl-[18px] text-[12px]">
                 {message.left.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
@@ -2431,10 +2548,10 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
     return counts;
   }, [visibleRows]);
   return (
-    <section className="settings-section apps-folder" aria-label={t`Apps folders`}>
+    <section className="settings-section apps-folder grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Apps folders`}>
       {!inSetup && desktop && (
-        <div className="apps-folders-bar">
-          <p className="muted">
+        <div className="apps-folders-bar flex max-w-[760px] flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="muted m-0 text-[13px] text-muted">
             <Trans>Check your folders for moved or missing apps.</Trans>
           </p>
           <Button disabled={busy || !idle || scanning} title={waitTitle} onClick={() => void scanFolders()}>
@@ -2444,7 +2561,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
         </div>
       )}
       {/* The folders first, the page's main thing; then where in them new apps go. */}
-      <ul className="apps-folders">
+      <ul className="apps-folders m-0 grid max-w-[760px] list-none gap-2 p-0">
         {visibleRows.map((f) => {
           const state = states[f.path];
           const notFound = state?.exists === false;
@@ -2464,30 +2581,38 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
             ? [...f.missing].sort((a, b) => appName(a).localeCompare(appName(b)))
             : [];
           return (
-            <li key={f.path} className="apps-folder-row" data-default={f.default || undefined}>
-              <div className="apps-folder-main">
-                <div className="apps-folder-info">
+            <li
+              key={f.path}
+              className="apps-folder-row flex flex-col overflow-hidden rounded-lg border border-line data-[default]:border-line-strong data-[default]:bg-panel"
+              data-default={f.default || undefined}
+            >
+              <div className="apps-folder-main grid gap-2.5 px-3.5 py-3">
+                <div className="apps-folder-info grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
                   {/* On one line: what it's in shortened first, its own name (and parent if ambiguous) kept; full path on hover. */}
-                  <p className="apps-folder-name" title={f.path}>
+                  <p className="apps-folder-name m-0 flex min-w-0 flex-nowrap items-center gap-2 font-semibold text-strong" title={f.path}>
                     <FolderPath path={f.path} segments={pathSegments} />
-                    {f.default && <span className="apps-folder-badge">{t`Default`}</span>}
+                    {f.default && (
+                      <span className="apps-folder-badge flex-none rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-semibold text-accent">
+                        {t`Default`}
+                      </span>
+                    )}
                   </p>
-                  <p className={notFound ? "job-error" : "muted"}>
+                  <p className={notFound ? "job-error m-0 break-words text-[13px] text-danger" : "muted m-0 break-words text-[13px] text-muted"}>
                     {f.default ? t`New apps install here.` : fromV3(f.path) ? t`From Quiver Launcher 3. Keep this folder until you move its apps.` : t`Kept here from before.`} {plural(f.apps.length, { one: "# app", other: "# apps" })}
                     {status}
                   </p>
                 </div>
                 {idle && (
-                  <div className="row">
+                  <div className="row flex flex-none flex-wrap gap-2">
                     {notFound ? (
                       <>
                         {f.apps.length > 0 && (
-                          <Button variant="main" disabled={busy} title={waitTitle} onClick={() => void locate(f)}>
+                          <Button className="flex-none whitespace-nowrap" variant="main" disabled={busy} title={waitTitle} onClick={() => void locate(f)}>
                             <Trans>Locate moved folder…</Trans>
                           </Button>
                         )}
                         {f.default && (
-                          <Button disabled={busy} title={waitTitle} onClick={() => void pick()}>
+                          <Button className="flex-none whitespace-nowrap" disabled={busy} title={waitTitle} onClick={() => void pick()}>
                             <Trans>Change default…</Trans>
                           </Button>
                         )}
@@ -2495,25 +2620,25 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
                     ) : (
                       <>
                         {allMissing && (
-                          <Button disabled={busy} title={waitTitle} onClick={() => void locate(f)}>
+                          <Button className="flex-none whitespace-nowrap" disabled={busy} title={waitTitle} onClick={() => void locate(f)}>
                             <Trans>Find in another folder…</Trans>
                           </Button>
                         )}
                         {!f.unlisted && (
-                          <Button onClick={() => open(f.path)} disabled={state ? !state.exists : false}>
+                          <Button className="flex-none whitespace-nowrap" onClick={() => open(f.path)} disabled={state ? !state.exists : false}>
                             <Trans>Open</Trans>
                           </Button>
                         )}
                         {f.default ? (
-                          <Button disabled={busy} title={waitTitle} onClick={() => void pick()}>
+                          <Button className="flex-none whitespace-nowrap" disabled={busy} title={waitTitle} onClick={() => void pick()}>
                             <Trans>Change default…</Trans>
                           </Button>
                         ) : allMissing || f.unlisted ? null : (
                           <>
-                            <Button disabled={busy} title={waitTitle} onClick={() => setBringing(f)}>
+                            <Button className="flex-none whitespace-nowrap" disabled={busy} title={waitTitle} onClick={() => setBringing(f)}>
                               <Trans>Move into default</Trans>
                             </Button>
-                            <Button disabled={busy} title={waitTitle} onClick={() => selectFolder(f.path)}>
+                            <Button className="flex-none whitespace-nowrap" disabled={busy} title={waitTitle} onClick={() => selectFolder(f.path)}>
                               <Trans>Make default</Trans>
                             </Button>
                           </>
@@ -2524,33 +2649,33 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
                 )}
               </div>
               {!inSetup && hasMissing && (
-                <div className="apps-folder-missing">
+                <div className="apps-folder-missing border-t border-line bg-danger/[0.06]">
                   <button
                     type="button"
-                    className="apps-folder-missing-toggle"
+                    className="apps-folder-missing-toggle flex min-h-9 w-full cursor-pointer items-center justify-between gap-2.5 rounded-none border-0 bg-transparent px-3.5 py-2 text-left text-[13px] font-medium text-inherit shadow-none transition-colors hover:bg-fg/5"
                     aria-expanded={expanded}
                     onClick={() => {
                       setExpandedMissing((prev) => ({ ...prev, [f.path]: !prev[f.path] }));
                       if (confirming) setConfirmingDismiss(null);
                     }}
                   >
-                    <span className={notFound ? "apps-folder-missing-label muted" : "apps-folder-missing-label warning"}>
+                    <span className={notFound ? "apps-folder-missing-label muted inline-flex items-center gap-1.5 font-medium text-muted" : "apps-folder-missing-label warning inline-flex items-center gap-1.5 font-medium text-danger"}>
                       {!notFound && <AlertTriangle size={14} aria-hidden="true" />}
                       {notFound
                         ? plural(missingCount, { one: "# app recorded in this folder", other: "# apps recorded in this folder" })
                         : plural(missingCount, { one: "# app not found in this folder", other: "# apps not found in this folder" })}
                     </span>
-                    <span className="apps-folder-missing-hint muted">
+                    <span className="apps-folder-missing-hint muted inline-flex flex-none items-center gap-1 text-[12px] text-muted">
                       {expanded ? t`Hide list` : t`View list`}
-                      <ChevronDown size={14} className={expanded ? "apps-folder-chevron open" : "apps-folder-chevron"} aria-hidden="true" />
+                      <ChevronDown size={14} className={expanded ? "apps-folder-chevron open rotate-180 transition-transform duration-150" : "apps-folder-chevron transition-transform duration-150"} aria-hidden="true" />
                     </span>
                   </button>
                   {expanded && (
-                    <div className="apps-folder-missing-body">
-                      <div className="apps-folder-missing-scroll">
-                        <ul className="apps-folder-missing-list">
+                    <div className="apps-folder-missing-body grid gap-3 px-3.5 pb-3">
+                      <div className="apps-folder-missing-scroll max-h-[220px] overflow-y-auto border-t border-line pt-2.5 pr-1 pb-0.5">
+                        <ul className="apps-folder-missing-list m-0 grid list-none auto-rows-max grid-cols-[repeat(auto-fill,minmax(220px,1fr))] content-start gap-x-[18px] gap-y-1.5 p-0 text-[13px] leading-[1.45] text-fg">
                           {missingList.map((app) => (
-                            <li key={app.id} title={app.dir ?? app.folder}>
+                            <li key={app.id} className="min-w-0 truncate leading-[1.45]" title={app.dir ?? app.folder}>
                               {appName(app)}
                             </li>
                           ))}
@@ -2558,14 +2683,14 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
                       </div>
                       {idle && (
                         confirming ? (
-                          <div className="apps-folder-missing-confirm">
-                            <p>
+                          <div className="apps-folder-missing-confirm flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-2 text-[13px]">
+                            <p className="m-0 flex-[1_1_240px]">
                               {plural(missingCount, {
                                 one: "Dismiss # missing app? It will be marked as not installed — your library entry and saves stay.",
                                 other: "Dismiss # missing apps? They'll be marked as not installed — your library entries and saves stay.",
                               })}
                             </p>
-                            <div className="row">
+                            <div className="row flex flex-none flex-wrap gap-2">
                               <Button onClick={() => setConfirmingDismiss(null)}>
                                 <Trans>Cancel</Trans>
                               </Button>
@@ -2575,11 +2700,11 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
                             </div>
                           </div>
                         ) : (
-                          <div className="apps-folder-missing-footer">
-                            <p className="muted">
+                          <div className="apps-folder-missing-footer flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-2">
+                            <p className="muted m-0 flex-[1_1_240px] text-[12px] text-muted">
                               <Trans>Dismissing clears their installed state while keeping them in your library and keeping your saves.</Trans>
                             </p>
-                            <div className="apps-folder-missing-actions">
+                            <div className="apps-folder-missing-actions flex flex-none flex-wrap justify-end gap-2">
                               {!notFound && !allMissing && (
                                 <Button disabled={busy} title={waitTitle} onClick={() => void locate(f)}>
                                   <Trans>Find in another folder…</Trans>
@@ -2601,9 +2726,9 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
         })}
       </ul>
       {asking ? (
-        <Panel className="move-confirm" role="group" aria-label={t`Change the default apps folder`} heading="h4" title={t`Install new apps in ${asking.to} from now on?`}>
+        <Panel className="move-confirm max-w-[620px] border-accent" role="group" aria-label={t`Change the default apps folder`} heading="h4" title={t`Install new apps in ${asking.to} from now on?`}>
           {homeHasLiveApps && (
-            <div className="move-choice" role="radiogroup">
+            <div className="move-choice grid gap-1.5" role="radiogroup">
               <label className="toggle">
                 <input type="radio" name="apps-keep" checked={keep} onChange={() => setKeep(true)} />
                 <span>{plural(count, { one: `Keep your # installed app where it is, in ${dir}`, other: `Keep your # installed apps where they are, in ${dir}` })}</span>
@@ -2640,7 +2765,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
         </Panel>
       ) : locating ? (
         <Panel
-          className="move-confirm"
+          className="move-confirm max-w-[620px] border-accent"
           role="group"
           aria-label={t`Locate moved apps folder`}
           heading="h4"
@@ -2674,7 +2799,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
         </Panel>
       ) : bringing ? (
         <Panel
-          className="move-confirm"
+          className="move-confirm max-w-[620px] border-accent"
           role="group"
           aria-label={t`Move apps into the default folder`}
           heading="h4"
@@ -2693,12 +2818,12 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
       ) : moving ? (
         <MovingApps moving={moving} />
       ) : checking || scanning ? (
-        <div className="apps-moving" role="status">
+        <div className="apps-moving grid max-w-[460px] gap-1.5" role="status">
           <div className="progress waiting" aria-label={t`Checking the folder`} role="progressbar">
             <div className="bar" />
             <span>{scanning ? t`Looking for your apps…` : t`Checking there's room…`}</span>
           </div>
-          {checking && <p className="muted">{t`Quiver is measuring the apps and the free space on the drive. This can take a moment.`}</p>}
+          {checking && <p className="muted m-0 text-[13px] text-muted">{t`Quiver is measuring the apps and the free space on the drive. This can take a moment.`}</p>}
         </div>
       ) : null}
       {message && <MoveMessage message={message} />}
@@ -2718,23 +2843,27 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
       {/* All about system folders, together under the toggle: how they're named, the apps to move into them, and
           where each is. */}
       {desktop && !inSetup && settings.groupByConsole && (
-        <div className="system-folders">
-          <p className="muted">
+        <div className="system-folders mt-0.5 mb-3.5 grid gap-2.5 border-l-2 border-line py-0.5 pl-3.5">
+          <p className="muted m-0 text-[13px] text-muted">
             <Trans>Ports go in Ports{slash}{example}, or Ports{slash}Multi-system for several. Others get their own folders.</Trans>
           </p>
-          <label className="system-naming">
+          <label className="system-naming m-0 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14px]">
             <span>
               <Trans>Name system folders</Trans>
             </span>
-            <select value={settings.systemFolderNames ?? "short"} onChange={(e) => setSettings({ ...settings, systemFolderNames: e.target.value === "full" ? "full" : undefined })}>
+            <select
+              className="min-w-0 max-w-full rounded-lg border border-line bg-panel px-2.5 py-[7px] text-[13px] text-fg focus:border-accent"
+              value={settings.systemFolderNames ?? "short"}
+              onChange={(e) => setSettings({ ...settings, systemFolderNames: e.target.value === "full" ? "full" : undefined })}
+            >
               <option value="short">{t({ message: "Abbreviated (N64, GBC, PS2)", comment: "How system folders are named: by abbreviation" })}</option>
               <option value="full">{t({ message: "In full (Nintendo 64, Game Boy Color, PlayStation 2)", comment: "How system folders are named: by full name" })}</option>
             </select>
           </label>
           {(unsorted.length > 0 || sorting) && (
-            <div className="system-sort">
+            <div className="system-sort flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-accent/40 bg-accent-soft py-2 pr-2 pl-3 text-[14px] text-fg">
               {sorting ? (
-                <p className="muted" role="status">
+                <p className="muted m-0 text-[13px] text-muted" role="status">
                   <Trans>
                     Moving apps into system folders… {sorting.done} of {sorting.total}
                   </Trans>
@@ -2745,6 +2874,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
                     {plural(unsorted.length, { one: "# installed app isn't in its system folder yet.", other: "# installed apps aren't in their system folders yet." })}
                   </span>
                   <Button
+                    className="flex-none"
                     variant="main"
                     disabled={!idle || busy}
                     title={waitTitle}
@@ -2759,8 +2889,8 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
           )}
           {sorted && <MoveMessage message={sorted} />}
           {!sorting && (stays.length > 0 || noSystem.length > 0) && (
-            <details className="apps-staying muted" open={showStays} onToggle={(e) => setShowStays(e.currentTarget.open)}>
-              <summary>
+            <details className="apps-staying muted m-0 text-[13px]" open={showStays} onToggle={(e) => setShowStays(e.currentTarget.open)}>
+              <summary className="cursor-pointer text-[14px] font-semibold text-strong">
                 {stays.length
                   ? plural(stays.length, {
                       one: "# app stays at the top of the apps folder",
@@ -2771,14 +2901,14 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
               {STAYS_ORDER.filter((why) => (why === "noConsole" ? noSystem.length > 0 : stays.some((a) => a.why === why))).map((why) => {
                 const { title, hint } = staysWhy(why);
                 return (
-                  <section key={why} className="stays-group" aria-label={title}>
-                    <p className="stays-head">
-                      <strong>{title}</strong> <span>{hint}</span>
+                  <section key={why} className="stays-group mt-2.5 max-w-[760px] first-of-type:mt-2" aria-label={title}>
+                    <p className="stays-head m-0 mb-1.5 text-[13px]">
+                      <strong className="text-strong">{title}</strong> <span>{hint}</span>
                     </p>
-                    <ul className="stays-list">
+                    <ul className="stays-list m-0 list-none divide-y divide-line rounded-lg border border-line p-0">
                       {(why === "noConsole" ? noSystem : stays.filter((a) => a.why === why)).map((a) => (
-                        <li key={a.id}>
-                          <span className="stays-app">{a.folder}</span>
+                        <li key={a.id} className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2.5 py-[5px]">
+                          <span className="stays-app min-w-0 break-words text-[13px] font-semibold text-fg">{a.folder}</span>
                           {why === "noConsole" && (
                             <ChooseSystem id={a.id} name={a.folder} onPick={() => setPicked((p) => (p.some((x) => x.id === a.id) ? p : [...p, { id: a.id, folder: a.folder }]))} />
                           )}
@@ -2865,24 +2995,24 @@ export function MoveOldApps({ dirs, onBusy, onKeep }: { dirs: string[]; onBusy: 
   return (
     <>
       <p>{plural(count, { one: "Your # installed app is still in Quiver Launcher 3's folder, and plays from there.", other: "Your # installed apps are still in Quiver Launcher 3's folder, and play from there." })}</p>
-      <div className="old-library-move" role="group" aria-label={t`Where your Quiver Launcher 3 apps are, and Quiver's apps folder`}>
-        <div className="old-library-place">
+      <div className="old-library-move grid grid-cols-1 items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" role="group" aria-label={t`Where your Quiver Launcher 3 apps are, and Quiver's apps folder`}>
+        <div className="old-library-place flex items-start gap-3 rounded-lg bg-field p-3.5 [&>svg]:flex-none [&>svg]:text-caution">
           <Folder size={28} aria-hidden="true" />
-          <div>
-            <strong>{t`Quiver Launcher 3's folder`}</strong>
+          <div className="grid min-w-0 gap-0.5">
+            <strong className="text-strong">{t`Quiver Launcher 3's folder`}</strong>
             <span>{plural(count, { one: "# app", other: "# apps" })}</span>
             {from.map((f) => (
-              <small key={f.path}>{f.path}</small>
+              <small key={f.path} className="break-words text-[12px] text-muted">{f.path}</small>
             ))}
           </div>
         </div>
-        <ArrowRight className="old-library-arrow" size={22} aria-hidden="true" />
-        <div className="old-library-place" data-to>
+        <ArrowRight className="old-library-arrow rotate-90 justify-self-center self-center text-muted sm:rotate-0" size={22} aria-hidden="true" />
+        <div className="old-library-place flex items-start gap-3 rounded-lg bg-field p-3.5 [&>svg]:flex-none data-[to]:[&>svg]:text-accent" data-to>
           <Folder size={28} aria-hidden="true" />
-          <div>
-            <strong>{t`Quiver Launcher 4's folder`}</strong>
+          <div className="grid min-w-0 gap-0.5">
+            <strong className="text-strong">{t`Quiver Launcher 4's folder`}</strong>
             <span>{free != null ? t`${space(free)} free` : t`New apps install here.`}</span>
-            <small>{dir}</small>
+            <small className="break-words text-[12px] text-muted">{dir}</small>
           </div>
         </div>
       </div>
@@ -2890,19 +3020,27 @@ export function MoveOldApps({ dirs, onBusy, onKeep }: { dirs: string[]; onBusy: 
       {checking ? (
         <p className="muted" role="status">{t`Checking there's room…`}</p>
       ) : (
-        <div className="old-library-choices">
-          <button className="add-choice" disabled={downloading} title={downloading ? t`Wait for downloads to finish first` : undefined} onClick={() => void move()}>
+        <div className="old-library-choices mt-1 grid grid-cols-1 gap-2.5 border-t border-line pt-4 sm:grid-cols-2">
+          <button
+            className="add-choice flex w-full items-center justify-start gap-3.5 rounded-lg border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent [&>svg]:shrink-0 [&>svg]:text-accent"
+            disabled={downloading}
+            title={downloading ? t`Wait for downloads to finish first` : undefined}
+            onClick={() => void move()}
+          >
             <FolderInput size={22} aria-hidden="true" />
-            <span>
-              <strong>{t`Move them now`}</strong>
-              <small>{t`Saves and settings come too. After that, you can delete your Quiver Launcher 3 folder.`}</small>
+            <span className="grid gap-0.5">
+              <strong className="text-[14px] font-semibold text-strong">{t`Move them now`}</strong>
+              <small className="text-[12px] text-muted">{t`Saves and settings come too. After that, you can delete your Quiver Launcher 3 folder.`}</small>
             </span>
           </button>
-          <button className="add-choice" onClick={onKeep}>
+          <button
+            className="add-choice flex w-full items-center justify-start gap-3.5 rounded-lg border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent [&>svg]:shrink-0 [&>svg]:text-accent"
+            onClick={onKeep}
+          >
             <Clock size={22} aria-hidden="true" />
-            <span>
-              <strong>{t`Keep them there for now`}</strong>
-              <small>{t`Don't delete your Quiver Launcher 3 folder yet. Move them anytime in Settings › Apps.`}</small>
+            <span className="grid gap-0.5">
+              <strong className="text-[14px] font-semibold text-strong">{t`Keep them there for now`}</strong>
+              <small className="text-[12px] text-muted">{t`Don't delete your Quiver Launcher 3 folder yet. Move them anytime in Settings › Apps.`}</small>
             </span>
           </button>
         </div>
@@ -2920,7 +3058,7 @@ function space(bytes: number) {
 /** What a move means, one point a line under its question, so each can be taken in. */
 function MoveNotes({ placed }: { placed: number }) {
   return (
-    <ul className="move-notes">
+    <ul className="move-notes m-0 grid gap-1.5 pl-[18px] text-[13px] leading-[1.45] text-muted">
       <li>{t`The saves and settings come over too.`}</li>
       {placed > 0 && (
         <li>
@@ -2943,7 +3081,7 @@ function MovingApps({ moving }: { moving: AppsMoving }) {
   const width = total ? Math.max(4, Math.floor(((done + part) / total) * 100)) : 4;
   const percent = Math.floor(part * 100);
   return (
-    <div className="apps-moving" role="status">
+    <div className="apps-moving grid max-w-[460px] gap-1.5" role="status">
       {/* Until the first app is on its way the bar moves by itself, so getting ready doesn't look like nothing. */}
       <div className={folder || done ? "progress" : "progress waiting"} aria-label={t`Moving apps`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} role="progressbar">
         <div className="bar" style={{ width: `${width}%` }} />

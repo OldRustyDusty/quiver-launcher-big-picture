@@ -253,7 +253,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
   /** The account's side: what's kept there for this app, and the switch for it. */
   function cloudPart() {
     const heading = (
-      <h4>
+      <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
         <Trans comment="Heading on an app's Saves tab: the copies of its saves kept with the player's account">Cloud saves</Trans>
       </h4>
     );
@@ -278,7 +278,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
                 : null;
     if (why || !cloud)
       return (
-        <div className="panel-group cloud-saves">
+        <div className="panel-group cloud-saves rounded-xl border border-line bg-panel p-5">
           {heading}
           <p className="muted save-source">{why}</p>
         </div>
@@ -291,7 +291,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
     const newest = info!.backups.find((b) => b.reason !== "restore") ?? info!.backups[0];
     const unsent = !info!.cloudOff && newest && !cloud.copies.some((c) => c.hash === newest.hash);
     return (
-      <div className="panel-group cloud-saves">
+      <div className="panel-group cloud-saves rounded-xl border border-line bg-panel p-5">
         {heading}
         <label className="toggle">
           <input type="checkbox" checked={!info!.cloudOff} disabled={busy} onChange={(e) => setCloudOff(!e.target.checked)} />
@@ -373,7 +373,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
   /** The sync folder's side: its backups of this app, from this computer and the player's others. */
   function folderPart() {
     const heading = (
-      <h4>
+      <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
         <Trans comment="Heading on an app's Saves tab: the backups of its saves in the player's own synced folder">Sync folder</Trans>
       </h4>
     );
@@ -381,7 +381,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
     if (android) return null;
     if (!folder)
       return (
-        <div className="panel-group sync-saves">
+        <div className="panel-group sync-saves rounded-xl border border-line bg-panel p-5">
           {heading}
           <p className="muted save-source">
             <Trans>Backups can also go in a folder of your own, such as one in Dropbox, OneDrive or Syncthing, so your saves follow you to your other computers without an account. Choose it in Settings, under Cloud saves.</Trans>
@@ -392,7 +392,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
     const newest = info!.backups.find((b) => b.reason !== "restore") ?? info!.backups[0];
     const missing = kept.there && newest && !kept.copies.some((c) => c.hash === newest.hash);
     return (
-      <div className="panel-group sync-saves">
+      <div className="panel-group sync-saves rounded-xl border border-line bg-panel p-5">
         {heading}
         <p className="muted save-source">
           <FolderSync size={13} aria-hidden="true" /> {t`Each backup is also kept in ${folder}, which holds the newest 5 of this app from all your computers.`}
@@ -463,9 +463,12 @@ export function SavesTab({ entry }: { entry: Entry }) {
   }
 
   return (
-    <section className="app-panel computer-panel saves-panel" aria-label={t({ message: "Saves", comment: "Tab of an installed app's page: its save backups" })}>
-      <div className="panel-group">
-        <h4>
+    <section
+      className="saves-panel grid grid-cols-1 gap-4 md:grid-cols-2"
+      aria-label={t({ message: "Saves", comment: "Tab of an installed app's page: its save backups" })}
+    >
+      <div className="panel-group rounded-xl border border-line bg-panel p-5">
+        <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
           <Trans>Where saves are kept</Trans>
         </h4>
         {info.places.map((place) => (
@@ -536,8 +539,8 @@ export function SavesTab({ entry }: { entry: Entry }) {
           </button>
         )}
       </div>
-      <div className="panel-group">
-        <h4>
+      <div className="panel-group rounded-xl border border-line bg-panel p-5">
+        <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
           <Trans>Backups</Trans>
         </h4>
         <p className="muted save-source">
@@ -602,7 +605,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
       {cloudPart()}
       {folderPart()}
       {asksAnywhere && (
-        <div className="panel-group saves-anywhere">
+        <div className="panel-group saves-anywhere rounded-xl border border-line bg-panel p-5 md:col-span-2">
           <label className="toggle">
             <input type="checkbox" checked={Boolean(info.anywhere)} disabled={busy} onChange={(e) => setAnywhere(e.target.checked)} />
             <Trans>These saves work on my other systems too</Trans>

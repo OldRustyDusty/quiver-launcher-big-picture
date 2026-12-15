@@ -222,23 +222,27 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
     const updatedOn = pkg?.updated ? day(pkg.updated) : undefined;
     const site = pkg && PROVIDERS[pkg.provider];
     return (
-      <li key={key} className="mod" aria-label={title}>
-        {pkg?.icon ? <img className="mod-icon" src={pkg.icon} alt="" loading="lazy" /> : <span className="mod-icon" aria-hidden="true" />}
-        <div className="mod-text">
-          <p className="mod-title">
-            <strong>{title}</strong>
+      <li key={key} className="mod flex items-start gap-3 rounded-xl border border-line bg-panel p-3" aria-label={title}>
+        {pkg?.icon ? (
+          <img className="mod-icon h-12 w-12 shrink-0 rounded-lg bg-field object-cover" src={pkg.icon} alt="" loading="lazy" />
+        ) : (
+          <span className="mod-icon h-12 w-12 shrink-0 rounded-lg bg-field" aria-hidden="true" />
+        )}
+        <div className="mod-text grid min-w-0 flex-1 gap-1">
+          <p className="mod-title flex flex-wrap items-center gap-2">
+            <strong className="text-strong">{title}</strong>
             {record &&
               (pkg && outdated(pkg) ? (
-                <span className="mod-badge update">
+                <span className="mod-badge update rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-strong">
                   <Trans>Update available</Trans>
                 </span>
               ) : (
-                <span className="mod-badge">
+                <span className="mod-badge rounded-full bg-field px-2 py-0.5 text-[11px] font-medium text-text-3">
                   <Trans comment="A mod that's installed">Installed</Trans>
                 </span>
               ))}
           </p>
-          <p className="muted small">
+          <p className="muted small text-xs">
             {[
               author && t({ message: `by ${author}`, comment: "Who made a mod" }),
               have ? t({ message: `${have} installed`, comment: "A mod's version on this computer: v1.2 installed" }) : current,
@@ -253,9 +257,9 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
               .filter(Boolean)
               .join(" · ")}
           </p>
-          {pkg?.description && <p className="mod-description">{pkg.description}</p>}
+          {pkg?.description && <p className="mod-description line-clamp-2 text-[13px] text-text-2">{pkg.description}</p>}
           {pkg?.url && (
-            <button type="button" className="link-button" onClick={() => void native.openUrl(pkg.url)}>
+            <button type="button" className="link-button justify-self-start bg-transparent p-0 text-xs font-normal" onClick={() => void native.openUrl(pkg.url)}>
               {site ? <Trans>Open on {site}</Trans> : <Trans>Open on its site</Trans>}
             </button>
           )}
@@ -265,7 +269,7 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
             </p>
           )}
         </div>
-        <div className="mod-actions">
+        <div className="mod-actions flex min-w-[96px] shrink-0 flex-col gap-1.5">
           {doing ? (
             <span className="muted" role="status">
               {doing}
@@ -305,15 +309,15 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
     <div className="overlay" {...closesOutside(onClose)}>
       <section className="detail choose mods" role="dialog" aria-label={t`Mods for ${name}`} onClick={(e) => e.stopPropagation()}>
         <div className="detail-body">
-          <div className="mods-head">
+          <div className="mods-head flex items-center justify-between gap-3">
             <h2>
               <Trans>Mods for {name}</Trans>
             </h2>
-            <div className="row">
-              <button onClick={() => setLoads((n) => n + 1)} disabled={!packages}>
+            <div className="row flex items-center gap-2">
+              <button className="flex-none" onClick={() => setLoads((n) => n + 1)} disabled={!packages}>
                 <Trans>Refresh</Trans>
               </button>
-              <button onClick={onClose}>
+              <button className="flex-none" onClick={onClose}>
                 <Trans>Close</Trans>
               </button>
             </div>
@@ -334,7 +338,7 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
           ))}
 
           {asking && (
-            <div className="confirm" role="group" aria-label={t`Mod requirements`}>
+            <div className="confirm flex flex-col gap-2.5 rounded-xl border border-accent bg-panel p-3.5" role="group" aria-label={t`Mod requirements`}>
               <p>
                 {plural(missing, {
                   one: `${mod} needs ${needed}, which isn't installed yet. Install it as well?`,
@@ -355,21 +359,22 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
             </div>
           )}
           {picking && (
-            <div className="confirm" role="group" aria-label={t`Choose a file`}>
+            <div className="confirm flex flex-col gap-2.5 rounded-xl border border-accent bg-panel p-3.5" role="group" aria-label={t`Choose a file`}>
               <p>
                 <Trans>{modWithFiles} has more than one file. Which one do you want?</Trans>
               </p>
-              <ul className="mod-files">
+              <ul className="mod-files m-0 grid list-none gap-1.5 p-0">
                 {picking.files.map((f) => (
                   <li key={f.id}>
                     <button
+                      className="grid w-full gap-0.5 text-left"
                       onClick={() => {
                         setPicking(null);
                         void act(picking.pkg.key, t`Installing…`, () => put(picking.pkg, f));
                       }}
                     >
                       <strong>{f.name}</strong>
-                      <small>
+                      <small className="text-muted">
                         {size(f.size)}
                         {f.description && ` · ${f.description}`}
                       </small>
@@ -385,8 +390,8 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
 
           {tab === "browse" ? (
             <>
-              <div className="mods-filters">
-                <input type="search" placeholder={t`Search mods`} aria-label={t`Search mods`} value={search} onChange={(e) => (setSearch(e.target.value), setShown(PAGE))} />
+              <div className="mods-filters flex gap-2">
+                <input className="min-w-0 flex-1" type="search" placeholder={t`Search mods`} aria-label={t`Search mods`} value={search} onChange={(e) => (setSearch(e.target.value), setShown(PAGE))} />
                 <select aria-label={t`Sort mods`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
                   {Object.entries(SORTS).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -395,15 +400,20 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
                   ))}
                 </select>
               </div>
-              <div className="chips mods-chips">
+              <div className="chips mods-chips flex flex-wrap items-center gap-1.5">
                 {providers.length > 1 &&
                   [null, ...providers].map((p) => (
-                    <button key={p ?? "all"} type="button" className={`chip${provider === p ? " on" : ""}`} onClick={() => (setProvider(p), setShown(PAGE))}>
+                    <button
+                      key={p ?? "all"}
+                      type="button"
+                      className={`chip rounded-full border border-chip-line px-2.5 py-0.5 text-xs ${provider === p ? "on bg-chip-bg text-chip-fg" : "bg-transparent"}`}
+                      onClick={() => (setProvider(p), setShown(PAGE))}
+                    >
                       {p ? PROVIDERS[p] ?? p : t({ message: "All", comment: "Shows mods from every site" })}
                     </button>
                   ))}
-                <label className="toggle">
-                  <input type="checkbox" checked={nsfw} onChange={(e) => setNsfw(e.target.checked)} />
+                <label className="toggle ml-auto">
+                  <input className="min-w-0 p-0" type="checkbox" checked={nsfw} onChange={(e) => setNsfw(e.target.checked)} />
                   <Trans>Include NSFW</Trans>
                 </label>
               </div>
@@ -413,7 +423,7 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
                 </p>
               ) : sorted.length ? (
                 <>
-                  <ul className="mods-list" aria-label={t`Mods to browse`}>
+                  <ul className="mods-list m-0 grid list-none gap-2 p-0" aria-label={t`Mods to browse`}>
                     {sorted.slice(0, shown).map((p) => row(p.key, p, mine.get(p.key)))}
                   </ul>
                   {sorted.length > shown && (
@@ -429,7 +439,7 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
           ) : (
             <>
               {updates.length > 0 && (
-                <div className="mods-updates">
+                <div className="mods-updates flex items-center justify-between gap-3 rounded-xl bg-accent-soft px-3 py-2">
                   <span className="muted">
                     {plural(updateCount, { one: "# mod has an update.", other: "# mods have updates." })}
                   </span>
@@ -439,7 +449,7 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
                 </div>
               )}
               {installed.length ? (
-                <ul className="mods-list" aria-label={t`Installed mods`}>
+                <ul className="mods-list m-0 grid list-none gap-2 p-0" aria-label={t`Installed mods`}>
                   {[...installed].sort((a, b) => a.name.localeCompare(b.name)).map((m) => row(m.key, byKey.get(m.key), m))}
                 </ul>
               ) : (

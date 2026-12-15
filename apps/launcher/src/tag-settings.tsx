@@ -85,9 +85,9 @@ export function TagSettings() {
   const any = own.length > 0 || theirs.length > 0;
   return (
     // A group in Settings → General → Library + Discover.
-    <section ref={section} className="settings-tags" aria-label={t`Tags`}>
+    <section ref={section} className="settings-tags flex flex-col gap-3" aria-label={t`Tags`}>
       <SettingsGroup icon={<Tags size={16} aria-hidden="true" />} title={<Trans comment="Settings section: the player's own tags and the catalog's">Tags</Trans>} />
-      <p className="muted">
+      <p className="muted m-0 text-sm text-muted">
         {any ? (
           <Trans>Your own tags, which you can rename or delete on every app at once, and the tags your apps have from the catalog, which you can hide on this computer.</Trans>
         ) : (
@@ -95,18 +95,19 @@ export function TagSettings() {
         )}
       </p>
       {any && (
-        <div className="tags-summary">
+        <div className="tags-summary flex max-w-[560px] flex-wrap items-center gap-x-[18px] gap-y-3 rounded-xl border border-line bg-panel px-3.5 py-3">
           {/* First, at the line's start: Down from the Platforms above lands on it, not on the next section's button. */}
           <Button variant="main" onClick={() => setOpen(own.length || !theirs.length ? "yours" : "catalog")}>
             <Trans comment="Button: opens the window listing the player's tags and the catalog's">Manage tags</Trans>
           </Button>
-          <span role="status" className="tags-summary-counts">
+          <span role="status" className="tags-summary-counts flex flex-wrap gap-x-[18px] gap-y-1 text-sm text-strong">
             <span>
-              <strong>{own.length}</strong> <span className="muted">{plural(own.length, { one: "of your tags", other: "of your tags" })}</span>
+              <strong className="font-semibold text-strong">{own.length}</strong>{" "}
+              <span className="muted ml-1 text-muted">{plural(own.length, { one: "of your tags", other: "of your tags" })}</span>
             </span>
             <span>
-              <strong>{theirs.length}</strong>{" "}
-              <span className="muted">
+              <strong className="font-semibold text-strong">{theirs.length}</strong>{" "}
+              <span className="muted ml-1 text-muted">
                 {off === 0
                   ? t({ message: "from the catalog", comment: "After how many catalog tags the library's apps have, when none is hidden" })
                   : plural(off, { one: "from the catalog, # hidden", other: "from the catalog, # hidden" })}
@@ -116,7 +117,7 @@ export function TagSettings() {
         </div>
       )}
       {(theirs.length > 0 || hidden?.hideNew) && (
-        <label className="toggle">
+        <label className="toggle flex items-center gap-2 text-sm text-fg">
           <input type="checkbox" checked={Boolean(hidden?.hideNew)} onChange={(e) => setSettings((s) => ({ ...s, hiddenTags: hideNewTags(s.hiddenTags, e.target.checked, known()) }))} />
           <Trans>Hide tags the catalog adds from now on</Trans>
         </label>
@@ -139,20 +140,31 @@ export function TagsDialog({ tab: first, onClose }: { tab: TagsTab; onClose: () 
     ["catalog", t({ message: "From the catalog", comment: "Tab: the tags apps have from the catalog" }), theirs],
   ];
   return (
-    <Dialog label={t`Manage tags`} className="tags-window" onClose={onClose}>
-      <div className="tags-head">
-        <h2>
+    <Dialog
+      label={t`Manage tags`}
+      className="tags-window flex h-[min(760px,100%)] w-[min(860px,100%)] flex-col overflow-hidden rounded-xl border border-line bg-raised"
+      onClose={onClose}
+    >
+      <div className="tags-head flex items-center justify-between gap-3 px-6 pt-[18px]">
+        <h2 className="m-0 text-lg font-semibold text-strong">
           <Trans>Manage tags</Trans>
         </h2>
         <Button onClick={onClose}>
           <Trans>Close</Trans>
         </Button>
       </div>
-      <div className="detail-tabs tags-tabs" role="tablist" aria-label={t`Tags`}>
+      <div className="detail-tabs tags-tabs m-0 flex shrink-0 border-b border-line px-3 pt-1" role="tablist" aria-label={t`Tags`}>
         {TABS.map(([key, label, n]) => (
-          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => (setTab(key), setChose(true))}>
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className="relative rounded-none bg-transparent px-3 py-3 text-sm font-medium text-text-2 transition-colors hover:text-strong aria-selected:text-strong"
+            onClick={() => (setTab(key), setChose(true))}
+          >
             {label}
-            <span className="tab-count">{n}</span>
+            <span className="tab-count ml-1.5 rounded-full bg-field px-[7px] py-[1px] text-[11px] font-normal text-text-3">{n}</span>
           </button>
         ))}
       </div>
@@ -178,9 +190,22 @@ function useSearchFocus(focus: boolean) {
 /** Search and sort, as both tabs have them. */
 function Find({ field, search, setSearch, sort, setSort }: { field: React.RefObject<HTMLInputElement | null>; search: string; setSearch: (s: string) => void; sort: TagSort; setSort: (s: TagSort) => void }) {
   return (
-    <div className="tags-find">
-      <input ref={field} type="search" placeholder={t`Search tags`} aria-label={t`Search tags`} value={search} onChange={(e) => setSearch(e.target.value)} />
-      <select aria-label={t`Sort tags`} value={sort} onChange={(e) => setSort(e.target.value as TagSort)}>
+    <div className="tags-find flex gap-2">
+      <input
+        ref={field}
+        type="search"
+        className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-fg outline-none transition-colors focus:border-accent"
+        placeholder={t`Search tags`}
+        aria-label={t`Search tags`}
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <select
+        className="max-w-[45%] min-w-0 flex-none rounded-lg border border-line bg-panel px-2.5 py-[7px] text-sm text-fg outline-none transition-colors focus:border-accent"
+        aria-label={t`Sort tags`}
+        value={sort}
+        onChange={(e) => setSort(e.target.value as TagSort)}
+      >
         <option value="name">{t({ message: "By name", comment: "Sorts tags by name" })}</option>
         <option value="apps">{t({ message: "Most apps", comment: "Sorts tags, the ones on the most apps first" })}</option>
       </select>
@@ -200,23 +225,23 @@ function OwnTags({ focus }: { focus: boolean }) {
   const listed = listedTags(tags, undefined, { search, sort });
   return (
     <>
-      <div className="tags-tools">
-        <p className="muted">
+      <div className="tags-tools grid grid-cols-1 gap-3 border-b border-line px-6 pb-3.5 pt-3">
+        <p className="muted m-0 text-sm text-muted">
           <Trans>The tags you gave your apps, including any brought over from Quiver Launcher 3. Renaming or deleting one changes it on every app that has it. The catalog's own tags aren't affected.</Trans>
         </p>
         {tags.length > 0 && <Find field={field} search={search} setSearch={setSearch} sort={sort} setSort={setSort} />}
       </div>
-      <div className="tags-scroll">
+      <div className="tags-scroll min-h-0 flex-1 overflow-y-auto px-[18px] pb-[18px] pt-3">
         {!tags.length ? (
-          <p className="muted">
+          <p className="muted m-0 px-1.5 py-3 text-sm text-muted">
             <Trans>You haven't tagged any apps yet. Add tags from an app's menu, under Tags.</Trans>
           </p>
         ) : !listed.length ? (
-          <p className="muted" role="status">
+          <p className="muted m-0 px-1.5 py-3 text-sm text-muted" role="status">
             <Trans>No tags match your search.</Trans>
           </p>
         ) : (
-          <ul className="own-tags" aria-label={t`Your tags`}>
+          <ul className="own-tags m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-x-4 gap-y-1 p-0" aria-label={t`Your tags`}>
             {listed.map(({ tag, apps: n }) => {
               const count = plural(n, { one: "# app", other: "# apps" });
               const mine = editing?.tag === tag ? editing : null;
@@ -227,9 +252,9 @@ function OwnTags({ focus }: { focus: boolean }) {
                   done();
                 };
                 return (
-                  <li key={tag}>
+                  <li key={tag} className="flex min-h-[46px] items-center justify-between gap-3 rounded-lg py-1 pl-3 pr-1.5 transition-colors hover:bg-field-hover focus-within:bg-field-hover">
                     <form
-                      className="tag-rename"
+                      className="tag-rename flex w-full gap-1.5"
                       onSubmit={(e) => {
                         e.preventDefault();
                         save();
@@ -237,6 +262,7 @@ function OwnTags({ focus }: { focus: boolean }) {
                     >
                       <input
                         autoFocus
+                        className="min-w-0 flex-1 rounded-lg border border-accent bg-panel px-2.5 py-1.5 text-sm text-fg outline-none"
                         aria-label={t`New name for ${tag}`}
                         maxLength={50}
                         value={mine.renaming}
@@ -256,9 +282,14 @@ function OwnTags({ focus }: { focus: boolean }) {
               }
               if (mine) {
                 return (
-                  <li key={tag} role="group" aria-label={t`Delete ${tag}`}>
-                    <span className="own-tag-ask">{t`Remove “${tag}” from ${count}?`}</span>
-                    <span className="tag-actions">
+                  <li
+                    key={tag}
+                    className="flex min-h-[46px] items-center justify-between gap-3 rounded-lg py-1 pl-3 pr-1.5 transition-colors hover:bg-field-hover focus-within:bg-field-hover"
+                    role="group"
+                    aria-label={t`Delete ${tag}`}
+                  >
+                    <span className="own-tag-ask min-w-0 text-sm text-fg">{t`Remove “${tag}” from ${count}?`}</span>
+                    <span className="tag-actions flex shrink-0 items-center gap-1.5">
                       <Button
                         variant="danger"
                         onClick={() => {
@@ -276,20 +307,20 @@ function OwnTags({ focus }: { focus: boolean }) {
                 );
               }
               return (
-                <li key={tag}>
-                  <span className="tag-name">
-                    <strong>{tag}</strong> <span className="muted">{count}</span>
+                <li key={tag} className="flex min-h-[46px] items-center justify-between gap-3 rounded-lg py-1 pl-3 pr-1.5 transition-colors hover:bg-field-hover focus-within:bg-field-hover">
+                  <span className="tag-name min-w-0 truncate text-sm text-fg">
+                    <strong className="font-semibold text-strong">{tag}</strong> <span className="muted ml-1.5 text-xs text-muted">{count}</span>
                   </span>
-                  <span className="tag-actions">
-                    <Button className="own-tag-button" aria-label={t`Rename ${tag}`} onClick={() => setEditing({ tag, renaming: tag })}>
+                  <span className="tag-actions flex shrink-0 items-center gap-1.5">
+                    <Button className="own-tag-button min-h-8 gap-1.5 px-[9px] py-[5px] min-[521px]:px-3" aria-label={t`Rename ${tag}`} onClick={() => setEditing({ tag, renaming: tag })}>
                       <Pencil size={14} aria-hidden="true" />
-                      <span className="own-tag-label">
+                      <span className="own-tag-label hidden min-[521px]:inline">
                         <Trans comment="Button: rename one of the player's tags">Rename</Trans>
                       </span>
                     </Button>
-                    <Button variant="danger" className="own-tag-button" aria-label={t`Delete ${tag}`} onClick={() => setEditing({ tag, deleting: true })}>
+                    <Button variant="danger" className="own-tag-button min-h-8 gap-1.5 px-[9px] py-[5px] min-[521px]:px-3" aria-label={t`Delete ${tag}`} onClick={() => setEditing({ tag, deleting: true })}>
                       <Trash2 size={14} aria-hidden="true" />
-                      <span className="own-tag-label">
+                      <span className="own-tag-label hidden min-[521px]:inline">
                         <Trans comment="Button: delete one of the player's tags from all their apps">Delete</Trans>
                       </span>
                     </Button>
@@ -337,20 +368,26 @@ function CatalogTags({ focus }: { focus: boolean }) {
   ];
   return (
     <>
-      <div className="tags-tools">
-        <p className="muted">
+      <div className="tags-tools grid grid-cols-1 gap-3 border-b border-line px-6 pb-3.5 pt-3">
+        <p className="muted m-0 text-sm text-muted">
           <Trans>Untick a tag to hide it on every app on this computer. Tick it to show it again. To hide one on a single app, untick it in that app's Tags menu.</Trans>
         </p>
         <Find field={field} search={search} setSearch={(v) => (setSearch(v), relist())} sort={sort} setSort={setSort} />
-        <div className="tags-bar">
-          <div className="chips" role="group" aria-label={t`Which tags`}>
+        <div className="tags-bar flex flex-wrap items-center justify-between gap-2.5">
+          <div className="chips flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Which tags`}>
             {FILTERS.map(([key, label]) => (
-              <button key={key} type="button" className={`chip${filter === key ? " on" : ""}`} aria-pressed={filter === key} onClick={() => (setFilter(key), relist())}>
-                {label} <span className="chip-count">{counts[key]}</span>
+              <button
+                key={key}
+                type="button"
+                className={`chip inline-flex items-center rounded-full border px-3 py-1 text-[13px] font-normal transition-colors ${filter === key ? "on border-chip-line bg-chip-bg text-chip-fg" : "border-line bg-transparent text-text-2 hover:border-line-strong hover:text-strong"}`}
+                aria-pressed={filter === key}
+                onClick={() => (setFilter(key), relist())}
+              >
+                {label} <span className="chip-count ml-1 text-xs opacity-70">{counts[key]}</span>
               </button>
             ))}
           </div>
-          <div className="tags-bulk">
+          <div className="tags-bulk flex flex-wrap gap-2">
             <Button disabled={!anyHidden} onClick={() => setAll(false)}>
               {narrowed ? <Trans comment="Button: show again every catalog tag the search or filter lists">Show these</Trans> : <Trans comment="Button: show every catalog tag again">Show all</Trans>}
             </Button>
@@ -360,25 +397,36 @@ function CatalogTags({ focus }: { focus: boolean }) {
           </div>
         </div>
       </div>
-      <div className="tags-scroll">
+      <div className="tags-scroll min-h-0 flex-1 overflow-y-auto px-[18px] pb-[18px] pt-3">
         {listed.length ? (
-          <ul className="catalog-tags" aria-label={t`Catalog tags`}>
+          <ul className="catalog-tags m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))] gap-x-2 gap-y-1 p-0" aria-label={t`Catalog tags`}>
             {listed.map(({ tag, apps: n }) => {
               const shown = !hiddenEverywhere(hidden, tag);
               const name = tagLabel(tag);
               return (
                 <li key={tag}>
-                  <label className={shown ? "catalog-tag" : "catalog-tag off"}>
-                    <input type="checkbox" checked={shown} onChange={(e) => setSettings((s) => ({ ...s, hiddenTags: hideEverywhere(s.hiddenTags, tag, !e.target.checked) }))} />
-                    <span className="catalog-tag-name">{name}</span>
-                    <span className="catalog-tag-count">{plural(n, { one: "# app", other: "# apps" })}</span>
+                  <label
+                    className={`catalog-tag flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 transition-colors hover:bg-field-hover focus-within:bg-field-hover${shown ? "" : " off"}`}
+                  >
+                    <input
+                      type="checkbox"
+                      className="flex-none"
+                      checked={shown}
+                      onChange={(e) => setSettings((s) => ({ ...s, hiddenTags: hideEverywhere(s.hiddenTags, tag, !e.target.checked) }))}
+                    />
+                    <span
+                      className={`catalog-tag-name min-w-0 flex-1 truncate text-sm ${shown ? "font-semibold text-strong" : "font-normal text-muted line-through decoration-muted/60"}`}
+                    >
+                      {name}
+                    </span>
+                    <span className="catalog-tag-count flex-none text-xs text-muted">{plural(n, { one: "# app", other: "# apps" })}</span>
                   </label>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="muted" role="status">
+          <p className="muted m-0 px-1.5 py-3 text-sm text-muted" role="status">
             {search.trim() ? <Trans>No tags match your search.</Trans> : filter === "hidden" ? <Trans>No tags are hidden.</Trans> : <Trans>Every tag is hidden.</Trans>}
           </p>
         )}

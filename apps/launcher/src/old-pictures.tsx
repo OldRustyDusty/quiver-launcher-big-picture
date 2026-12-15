@@ -53,36 +53,55 @@ export function OldPictures({ library, value, onChange, compact }: { library: V3
   const [failed, setFailed] = useState<string>();
   const toggle = (slot: ArtSlot, on: boolean) => onChange(OLD_PICTURE_SLOTS.filter((s) => (s === slot ? on : value.includes(s))));
   return (
-    <fieldset className={`old-pictures${compact ? " compact" : ""}`}>
-      <legend>
+    <fieldset className={`old-pictures${compact ? " compact" : ""} m-0 grid min-w-0 gap-2 border-0 p-0`}>
+      <legend className="mb-1 p-0 font-semibold text-strong">
         <Trans>Your custom images from Quiver Launcher 3</Trans>
       </legend>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted">
         <Trans>Quiver Launcher 3 had one image for each app. Quiver Launcher 4 has a few kinds, each shown in different places. Were yours more like icons, covers or box art? Choose what card displays your custom images should be added to.</Trans>
       </p>
-      <div className="old-pictures-choices">
+      <div className="old-pictures-choices grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {OLD_PICTURE_SLOTS.map((slot) => {
           const { label, hint, shape } = slotWords(slot);
           const on = value.includes(slot);
           return (
-            <label key={slot} className="old-picture" data-slot={slot} data-on={on || undefined}>
-              <input type="checkbox" checked={on} onChange={(e) => toggle(slot, e.target.checked)} />
+            <label
+              key={slot}
+              className={`old-picture relative grid cursor-pointer gap-2 rounded-lg border border-line-strong bg-field transition-colors hover:border-accent data-[on]:border-accent data-[on]:bg-accent-soft data-[on]:shadow-[inset_0_0_0_1px_var(--accent)] ${compact ? "grid-rows-[auto] py-2 pr-2.5 pl-[34px]" : "grid-rows-[auto_1fr] p-2.5"}`}
+              data-slot={slot}
+              data-on={on || undefined}
+            >
+              <input
+                className={`absolute left-2.5 z-[1] m-0 ${compact ? "top-[11px]" : "top-2.5"}`}
+                type="checkbox"
+                checked={on}
+                onChange={(e) => toggle(slot, e.target.checked)}
+              />
               {!compact && (
-                <span className="old-picture-frame" aria-hidden="true">
-                  <span className="old-picture-shape" style={{ aspectRatio: shape }}>
-                    {sample && failed !== sample && <img src={sample} alt="" onError={() => setFailed(sample)} />}
+                <span className="old-picture-frame flex h-[110px] items-center justify-center" aria-hidden="true">
+                  <span
+                    className={`old-picture-shape block max-w-full overflow-hidden rounded-lg border border-line-strong bg-panel ${slot === "cover" ? "h-auto w-full" : "h-full"}`}
+                    style={{ aspectRatio: shape }}
+                  >
+                    {sample && failed !== sample && (
+                      <img className="block h-full w-full object-cover" src={sample} alt="" onError={() => setFailed(sample)} />
+                    )}
                   </span>
                 </span>
               )}
-              <span className="old-picture-words">
-                <strong>{label}</strong>
-                <small>{hint}</small>
+              <span className="old-picture-words grid min-w-0 gap-0.5">
+                <strong className="text-[14px] font-semibold text-strong">{label}</strong>
+                <small className="text-[12px] leading-[1.35] text-muted">{hint}</small>
               </span>
             </label>
           );
         })}
       </div>
-      {value.length === 0 && <p className="muted small">{t`Your custom images won't come over. You can still give any app pictures later, from Change name or artwork on its page.`}</p>}
+      {value.length === 0 && (
+        <p className="muted small m-0 text-[12px] text-muted">
+          {t`Your custom images won't come over. You can still give any app pictures later, from Change name or artwork on its page.`}
+        </p>
+      )}
     </fieldset>
   );
 }

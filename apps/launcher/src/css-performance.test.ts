@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const SHEETS = ["styles.css", "app.css", "base.css", "discussions.css", "../../../packages/ui/src/catalog.css", "../../../packages/ui/src/controls.css"];
+const SHEETS = ["styles.css", "app.css", "base.css", "../../../packages/ui/src/catalog.css", "../../../packages/ui/src/controls.css"];
 
 /** Every selector of every rule in a stylesheet (a list's, each on its own), with the line its rule starts on. */
 export function selectorsOf(css: string) {
@@ -98,7 +98,6 @@ const ROOT_FLAG = /^(:where\()?(:root|html)[^\s>+~]*\[data-(?!theme)/;
  * elements are on the page. Not to be added to: take one off as its rule goes.
  */
 const KNOWN_STATE_IN_HAS = [
-  ".cloud-app:has(> .cloud-app-row:hover)",
   ":is(.settings-pane, .settings-search-group, .settings-section) > :is(.toggle, .ql-field):has(+ p.muted:hover)",
   ":has(+ p.muted:hover)",
 ];

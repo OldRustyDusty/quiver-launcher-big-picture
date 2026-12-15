@@ -11,7 +11,7 @@ import { i18n } from "@quiverlauncher/i18n";
 import type { AppQuery, Client as ApiClient, Entry, Os, Sort } from "@quiverlauncher/api";
 import { EntryCard, heroSources, logoSources, warmImage, type ImageSource } from "@quiverlauncher/ui";
 import { ALL_APPS, FeaturedCarousel, MORE_LIKE_THIS, SEE_ALL, SHELF_SIZE, SHELF_TITLES, Shelf, featuredDay, featuredMix, likeThis, runsWell } from "@quiverlauncher/ui/discover";
-import { availableOn, catalogOs, useLauncher } from "./store";
+import { availableOn, catalogOs, tvModeOn, useLauncher } from "./store";
 import { browseShown } from "./browse-hidden";
 import { TickableCard } from "./browse-ticking";
 import { useBrowseCards } from "./library-view";
@@ -234,7 +234,7 @@ export const Discover = memo(function Discover({
         title={title}
         loading={!entries}
         action={
-          <button type="button" className="text-button shelf-all" aria-label={t`See all: ${title}`} onClick={() => onSeeAll(to)}>
+          <button type="button" className="text-button shelf-all px-0.5 py-1 text-[13px] font-semibold text-link hover:underline hover:underline-offset-[3px]" aria-label={t`See all: ${title}`} onClick={() => onSeeAll(to)}>
             {i18n._(SEE_ALL)}
           </button>
         }
@@ -246,7 +246,7 @@ export const Discover = memo(function Discover({
   const row = (key: string) => {
     if (key === FEATURED)
       return !featured ? (
-        <div key={key} className="featured-placeholder" aria-hidden="true" />
+        <div key={key} className="featured-placeholder mb-9 h-[clamp(280px,32vw,440px)] rounded-2xl border border-[var(--card-line)] bg-card" aria-hidden="true" />
       ) : (
         <FeaturedCarousel
           key={key}
@@ -267,9 +267,9 @@ export const Discover = memo(function Discover({
   // With every row hidden, the grid alone, as it is while the player sorts or filters it.
   if (!rows.length) return null;
   return (
-    <div ref={page} className={looks.look === "wide" ? "discover wide-cards" : "discover"}>
+    <div ref={page} className={`${looks.look === "wide" ? "discover wide-cards" : "discover"} mt-1.5`}>
       {rows.map(row)}
-      <h2 className="discover-all">{i18n._(ALL_APPS)}</h2>
+      <h2 className="discover-all mt-2 mb-4 scroll-mt-3 text-lg font-semibold tracking-[-0.02em] text-strong">{i18n._(ALL_APPS)}</h2>
     </div>
   );
 });
@@ -321,8 +321,15 @@ export function MoreLikeThis({ entry, onOpen, action, held }: { entry: Entry; on
   // Asked for straight away, shown once what's over it came (`held`): the README coming in over it would push it down.
   if (held || !system || (entries && !entries.length)) return null;
   const inLibrary = new Set(library.map((i) => i.id));
+  const tv = tvModeOn(settings, config);
   return (
-    <div className={looks.look === "wide" ? "app-more wide-cards" : "app-more"}>
+    <div
+      className={`${looks.look === "wide" ? "app-more wide-cards" : "app-more"} pt-1 pb-2 ${
+        tv
+          ? "px-[var(--gutter)]"
+          : "mx-auto w-[min(calc(100%-2*var(--gutter)),max(1200px,calc((100%-2*var(--gutter))*0.82)),1600px)] px-0"
+      }`}
+    >
       <Shelf title={i18n._(MORE_LIKE_THIS)} loading={!entries}>
         {entries?.map((e) => (
           <EntryCard
