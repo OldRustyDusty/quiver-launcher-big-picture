@@ -1,0 +1,39 @@
+/*
+ * Shared Tailwind CSS v4 @theme token mapping for Quiver Launcher and quiverlauncher.com.
+ * Maps every semantic CSS custom property defined in @quiverlauncher/ui/tokens.css
+ * (plus app-level surface/text/chip extensions) into first-class Tailwind color utilities
+ * (bg-bg, bg-panel, bg-card, bg-field, border-line, text-strong, text-muted, text-accent, etc.)
+ * so shared components in @quiverlauncher/ui render identically across desktop and web
+ * in both Dark and Light themes without duplicating token palettes.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-raised: var(--raised, var(--panel));
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover, var(--field));
+  --color-button: var(--button, var(--field));
+  --color-button-hover: var(--button-hover, var(--field-hover, var(--field)));
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong, var(--line));
+  --color-fg: var(--fg);
+  --color-strong: var(--strong);
+  --color-text-2: var(--text-2, var(--fg));
+  --color-text-3: var(--text-3, var(--muted));
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover, var(--accent));
+  --color-accent-soft: var(--accent-soft, color-mix(in srgb, var(--accent) 16%, transparent));
+  --color-on-accent: var(--on-accent);
+  --color-link: var(--link);
+  --color-green: var(--green);
+  --color-minor: var(--minor);
+  --color-caution: var(--caution);
+  --color-danger: var(--danger);
+  --color-chip-bg: var(--chip-bg, var(--field));
+  --color-chip-line: var(--chip-line, var(--line));
+  --color-chip-fg: var(--chip-fg, var(--fg));
+  --color-chip-muted: var(--chip-muted, var(--muted));
+  --color-overlay: var(--overlay, rgb(4 8 15 / 0.72));
+}

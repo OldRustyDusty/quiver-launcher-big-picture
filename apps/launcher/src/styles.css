@@ -12,37 +12,7 @@
 @import "@quiverlauncher/ui/catalog.css" layer(legacy);
 @import "./app.css" layer(legacy);
 @import "tailwindcss/utilities.css" layer(utilities);
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-panel: var(--panel);
-  --color-card: var(--card);
-  --color-raised: var(--raised);
-  --color-field: var(--field);
-  --color-field-hover: var(--field-hover);
-  --color-button: var(--button);
-  --color-button-hover: var(--button-hover);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-fg: var(--fg);
-  --color-strong: var(--strong);
-  --color-text-2: var(--text-2);
-  --color-text-3: var(--text-3);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
-  --color-on-accent: var(--on-accent);
-  --color-link: var(--link);
-  --color-green: var(--green);
-  --color-minor: var(--minor);
-  --color-caution: var(--caution);
-  --color-danger: var(--danger);
-  --color-chip-bg: var(--chip-bg);
-  --color-chip-line: var(--chip-line);
-  --color-chip-fg: var(--chip-fg);
-  --color-chip-muted: var(--chip-muted);
-}
+@import "@quiverlauncher/ui/theme.css";
 
 /* Inline icons inside text runs and legacy buttons stay inline (matching legacy non-preflight behavior). */
 @layer base {
