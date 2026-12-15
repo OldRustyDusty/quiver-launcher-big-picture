@@ -2639,7 +2639,7 @@ export function Dialog({ label, className, onClose, over, children }: { label: s
       {...closesOutside(onClose)}
     >
       <section
-        className={`detail choose relative max-h-full overflow-auto overscroll-contain rounded-xl border border-line bg-raised ${className ? className : "w-[min(480px,100%)]"}`}
+        className={`detail choose relative max-h-full ${className?.includes("versions-window") ? "flex flex-col overflow-hidden" : "overflow-auto"} overscroll-contain rounded-xl border border-line bg-raised ${className ? className : "w-[min(480px,100%)]"}`}
         role="dialog"
         aria-label={label}
         onClick={(e) => e.stopPropagation()}

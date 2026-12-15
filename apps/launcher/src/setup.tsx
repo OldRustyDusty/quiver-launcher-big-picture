@@ -411,7 +411,7 @@ function FeatureTour() {
         {slides.map((slide, i) => (
           <div
             key={slide.key}
-            className={`tour-slide col-start-1 row-start-1 grid content-start grid-cols-1 grid-rows-[auto_1fr] gap-x-[18px] gap-y-1.5 transition-[opacity,transform,visibility] duration-350 ease-out motion-reduce:transform-none motion-reduce:transition-none min-[621px]:grid-cols-[210px_minmax(0,1fr)] ${i === at ? "visible translate-x-0 opacity-100" : "invisible translate-x-3.5 opacity-0"}`}
+            className={`tour-slide col-start-1 row-start-1 grid content-start grid-cols-1 grid-rows-[auto_1fr] gap-x-[18px] gap-y-1.5 transition-[opacity,transform] duration-350 ease-out motion-reduce:transform-none motion-reduce:transition-none min-[621px]:grid-cols-[210px_minmax(0,1fr)] ${i === at ? "visible translate-x-0 opacity-100" : "invisible translate-x-3.5 opacity-0"}`}
             data-feature={slide.key}
             data-shown={i === at || undefined}
             role="group"

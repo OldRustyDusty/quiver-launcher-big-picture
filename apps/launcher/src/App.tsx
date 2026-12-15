@@ -1900,7 +1900,7 @@ function AppPage({
   // What this computer has of the app, and its setup: a clean 2-column card grid on desktop.
   const computer = (item || install) && (
     <section
-      className="computer-panel flex flex-col gap-4"
+      className="app-panel computer-panel flex flex-col gap-4"
       aria-label={t({ message: "Manage", comment: "Tab of an app's page: its shortcuts, setup and place in the library" })}
     >
       {/* A tab shows it already, so then it's for screen readers and heading lists only. */}

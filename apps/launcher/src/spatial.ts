@@ -211,7 +211,7 @@ const FOCUSABLE = ":is(button, input, select, textarea):not(:disabled), a[href],
  * (details) but its summary: WebView2 still gives what's folded away a box, and the d-pad stopped at it, its focus refused.
  */
 const shown = (el: Element) =>
-  el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("details:not([open]) > :not(summary)");
+  el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("[inert], details:not([open]) > :not(summary)");
 
 /**
  * What Confirm presses on a library card (TV mode's library's too), in place of
