@@ -268,17 +268,22 @@ export function FeedbackFilterBar({
           ))}
         </div>
         {showSmartFilters && sortOrder && onSortChange && (
-          <span className="quiet-select inline-flex items-center">
+          <span className="relative inline-flex items-center">
             {sortOrder === "newest" ? (
-              <ArrowDownWideNarrow size={14} className="quiet-select-icon" aria-hidden="true" />
+              <ArrowDownWideNarrow size={14} className="pointer-events-none absolute left-2.5 text-muted" aria-hidden="true" />
             ) : (
-              <ArrowUpNarrowWide size={14} className="quiet-select-icon" aria-hidden="true" />
+              <ArrowUpNarrowWide size={14} className="pointer-events-none absolute left-2.5 text-muted" aria-hidden="true" />
             )}
-            <select aria-label={t`Sort feedback`} value={sortOrder} onChange={(e) => onSortChange(e.target.value as "newest" | "oldest")}>
+            <select
+              aria-label={t`Sort feedback`}
+              value={sortOrder}
+              onChange={(e) => onSortChange(e.target.value as "newest" | "oldest")}
+              className="h-8 cursor-pointer appearance-none rounded-full border border-line bg-panel py-1 pr-7 pl-8 text-xs font-medium text-strong transition-colors hover:border-line-strong hover:bg-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
               <option value="newest">{t`Newest first`}</option>
               <option value="oldest">{t`Oldest first`}</option>
             </select>
-            <ChevronDown size={13} aria-hidden="true" />
+            <ChevronDown size={13} className="pointer-events-none absolute right-2.5 text-muted" aria-hidden="true" />
           </span>
         )}
       </div>
