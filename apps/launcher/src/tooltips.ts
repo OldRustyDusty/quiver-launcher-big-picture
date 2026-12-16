@@ -64,20 +64,30 @@ export function startTooltips() {
   };
   const made = () => {
     if (box && parts) return { box, parts };
-    box = Object.assign(document.createElement("div"), { className: "fluent-tooltip" });
+    box = Object.assign(document.createElement("div"), {
+      className:
+        "fluent-tooltip pointer-events-none fixed z-[2147483000] max-w-[300px] rounded-lg border border-line-strong bg-panel px-[11px] py-2 text-[12.5px] leading-[1.45] text-text-2 shadow-[0_8px_24px_var(--shadow)]",
+    });
     box.setAttribute("role", "tooltip");
     box.style.visibility = "hidden";
-    const main = Object.assign(document.createElement("div"), { className: "tip-main" });
+    const main = Object.assign(document.createElement("div"), { className: "tip-main flex items-center gap-1.5 [&>svg]:flex-none" });
     const icons = Object.fromEntries(Object.keys(ICONS).map((name) => [name, svg(icon(name))]));
     const text = document.createElement("span");
     text.append("");
     main.append(...Object.values(icons), text);
     box.append(main);
-    const lines = [0, 1].map(() => {
-      const el = Object.assign(document.createElement("div"), { className: "tip-hint" });
+    const lines = [0, 1].map((i) => {
+      const el = Object.assign(document.createElement("div"), {
+        className:
+          i === 0
+            ? "tip-hint mt-1.5 flex items-center gap-1.5 border-t border-line pt-1.5 text-xs text-muted [&>svg]:flex-none [&>svg]:text-text-2"
+            : "tip-hint mt-1 flex items-center gap-1.5 text-xs text-muted [&>svg]:flex-none [&>svg]:text-text-2",
+      });
       const mouse = svg(MOUSE);
       const left = svg(MOUSE_LEFT);
-      const key = Object.assign(document.createElement("span"), { className: "tip-key" });
+      const key = Object.assign(document.createElement("span"), {
+        className: "tip-key rounded-[5px] border border-line-strong px-1.5 py-px font-semibold text-text-2",
+      });
       const does = document.createElement("span");
       key.append("");
       does.append("");

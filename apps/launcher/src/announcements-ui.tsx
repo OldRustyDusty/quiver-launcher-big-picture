@@ -102,13 +102,13 @@ export function AnnouncementsButton({ onOpen, name }: { onOpen: () => void; name
   const waiting = sorted(list ?? [], dismissed).shown.length + notices.length;
   return (
     <button
-      className={`icon announcements-button relative h-[34px] transition-colors hover:bg-field hover:text-strong ${name ? "named inline-flex w-auto items-center gap-[7px] rounded-full pl-2 pr-3" : "grid w-[34px] place-items-center rounded-full p-0"}`}
+      className={`icon announcements-button relative h-[34px] transition-colors hover:bg-field hover:text-strong max-[520px]:p-1.5 [[data-color="match"]_&]:bg-transparent ${name ? 'named inline-flex w-auto items-center gap-[7px] rounded-full py-0 pr-3 pl-2 [[data-compact="2"]_&]:p-2 [[data-compact="3"]_&]:p-1.5' : 'grid w-[34px] place-items-center rounded-full p-0 [[data-compact="3"]_&]:p-1.5'}`}
       aria-label={waiting ? t`Announcements: ${plural(waiting, { one: "# new", other: "# new" })}` : t`Announcements`}
       title={t`Announcements`}
       onClick={onOpen}
     >
       <Megaphone size={18} />
-      {name && <span className="topbar-name text-[13px] font-medium whitespace-nowrap">{name}</span>}
+      {name && <span className='topbar-name text-[13px] font-medium whitespace-nowrap [[data-compact="2"]_&]:hidden [[data-compact="3"]_&]:hidden'>{name}</span>}
       {waiting > 0 && (
         <span className="downloads-count absolute -top-[3px] -right-[5px] h-[17px] min-w-[17px] rounded-full bg-accent px-1 text-center text-[11px] leading-[17px] font-bold text-on-accent" aria-hidden="true">
           {waiting}

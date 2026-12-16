@@ -799,7 +799,7 @@ function ReleaseCard({
             <Trans comment="Over a release's notes">Release notes</Trans>
           </h4>
           {release.notes.trim() ? (
-            <div className="release-notes mt-2 text-[13px] [overflow-wrap:anywhere]">
+            <div className="release-notes mt-2 text-[13px] [overflow-wrap:anywhere] [&_.markdown]:[--ql-md-text:var(--text-3)] [&_.markdown_strong]:text-text-2 [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:mt-[1.6em] [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:mb-[0.7em] [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:border-0 [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:pb-0 [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:font-bold [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:text-strong [&_.markdown_:is(.md-h1,.md-h2)]:text-[1.55em] [&_.markdown_.md-h3]:text-[1.35em] [&_.markdown_:is(.md-h4,.md-h5,.md-h6)]:text-[1.15em] [&_.markdown_:is(h1,h2,h3,h4,h5,h6)~:not(h1,h2,h3,h4,h5,h6)]:ml-4">
               <Clipped height={180}>
                 <Markdown text={release.notes} alertTitles={alertTitles()} />
               </Clipped>
@@ -1277,7 +1277,7 @@ export function NotesDialog({
                 {release.releasedAt ? <small className="text-xs font-normal text-muted">{fullDate(release.releasedAt)}</small> : null}
               </h3>
               {release.notes.trim() ? (
-                <div className="release-notes mt-2 min-w-0 max-w-full text-[13px] [overflow-wrap:anywhere]">
+                <div className="release-notes mt-2 min-w-0 max-w-full text-[13px] [overflow-wrap:anywhere] [&_.markdown]:[--ql-md-text:var(--text-3)] [&_.markdown_strong]:text-text-2 [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:mt-[1.6em] [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:mb-[0.7em] [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:border-0 [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:pb-0 [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:font-bold [&_.markdown_:is(h1,h2,h3,h4,h5,h6)]:text-strong [&_.markdown_:is(.md-h1,.md-h2)]:text-[1.15em] [&_.markdown_:is(.md-h3,.md-h4,.md-h5,.md-h6)]:text-[1em] [&_.markdown>:first-child]:mt-0 [&_.markdown_:is(h1,h2,h3,h4,h5,h6)~:not(h1,h2,h3,h4,h5,h6)]:ml-4">
                   <Markdown text={release.notes} alertTitles={alertTitles()} />
                 </div>
               ) : (

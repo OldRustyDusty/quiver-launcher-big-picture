@@ -233,7 +233,7 @@ export function WindowControls({ buttons, maximized }: { buttons: WindowButtons;
   const size = maximized ? t({ message: "Restore", comment: "Window button: un-maximize" }) : t({ message: "Maximize", comment: "Window button" });
   const close = t({ message: "Close", comment: "Window button: close Quiver's window" });
   return (
-    <div className='window-controls sticky right-0 z-[1] -my-3 ml-0 flex flex-none items-center gap-1 self-stretch pr-2 max-[600px]:-my-2.5 [[data-compact="2"]_&]:-ml-1.5 [[data-compact="3"]_&]:-ml-1.5 [[data-overflows]_&]:bg-[linear-gradient(var(--topbar),var(--topbar)),var(--bg)] [[data-color="match"][data-overflows]_&]:bg-bg [[data-pad-look]_&]:order-6 [[data-pad-look]_&]:-ml-4 [[data-pad-look][data-compact="2"]_&]:-ml-1.5 [[data-pad-look][data-compact="3"]_&]:-ml-1.5'>
+    <div className='window-controls sticky right-0 z-[1] -my-3 ml-0 flex flex-none items-center gap-1 self-stretch pr-2 max-[600px]:-my-2.5 max-[600px]:-ml-0.5 [[data-compact="2"]_&]:-ml-1.5 [[data-compact="3"]_&]:-ml-1.5 [[data-overflows]_&]:bg-[linear-gradient(var(--topbar),var(--topbar)),var(--bg)] [[data-color="match"][data-overflows]_&]:bg-bg [[data-pad-look]_&]:order-6 [[data-pad-look]_&]:-ml-4 [[data-pad-look][data-compact="2"]_&]:-ml-1.5 [[data-pad-look][data-compact="3"]_&]:-ml-1.5'>
       {buttons !== "close" && (
         <>
           <button className={WINDOW_BTN_CLASS} aria-label={minimize} title={minimize} onClick={() => void native.minimize()}>

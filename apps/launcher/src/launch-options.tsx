@@ -140,7 +140,7 @@ export function OwnLauncherSetting() {
   const { config, settings, setSettings } = useLauncher();
   if (config.os === "android" || config.os === "ios") return null;
   return (
-    <section className="settings-section" aria-label={t`When you press Play`}>
+    <section className="settings-section -mx-[min(18px,var(--gutter))] -mt-[7px] grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] pt-[25px] transition-[background-color] duration-180 data-[folded=true]:mt-0 data-[folded=true]:pt-[18px] data-[folded=true]:not-data-[side-open]:bg-transparent data-[side-open]:bg-strong/[0.092] in-[.settings-results]:m-0 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden" aria-label={t`When you press Play`}>
       <SettingsHeading
         icon={<SquareMenu size={16} aria-hidden="true" />}
         title={<Trans>When you press Play</Trans>}
@@ -174,7 +174,7 @@ export function WindowsRunnerSetting() {
   const [error, setError] = useState<string | null>(null);
   if (config.os !== "linux") return null;
   return (
-    <section className="settings-section" aria-label={t`Windows apps`}>
+    <section className="settings-section -mx-[min(18px,var(--gutter))] -mt-[7px] grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] pt-[25px] transition-[background-color] duration-180 data-[folded=true]:mt-0 data-[folded=true]:pt-[18px] data-[folded=true]:not-data-[side-open]:bg-transparent data-[side-open]:bg-strong/[0.092] in-[.settings-results]:m-0 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden" aria-label={t`Windows apps`}>
       <SettingsHeading
         icon={<FaWindows size={16} aria-hidden="true" />}
         title={<Trans>Windows apps</Trans>}

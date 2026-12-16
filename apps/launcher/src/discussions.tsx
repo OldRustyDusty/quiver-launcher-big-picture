@@ -28,6 +28,7 @@ import {
 import { useAccount, useLive } from "./account";
 import { aheadOn, watchAhead } from "./ahead";
 import { ErrorBoundary } from "./boundary";
+import { topbarPageBtnClass } from "./top-bar-buttons";
 import { isOwn } from "./custom";
 import { pageArea } from "./spatial";
 import { tvModeOn, useLauncher } from "./store";
@@ -1432,7 +1433,7 @@ export function CommunityButton({ open, onOpen, name }: { open: boolean; onOpen:
   const { community } = useDiscussionsAhead();
   return (
     <button
-      className={`icon page-button community-button${open ? " active" : ""}${name ? " named" : ""}`}
+      className={topbarPageBtnClass("community-button", open, Boolean(name))}
       aria-label={t`Community`}
       title={t`Community`}
       aria-current={open ? "page" : undefined}

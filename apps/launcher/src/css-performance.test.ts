@@ -158,6 +158,6 @@ describe("the stylesheets", () => {
     expect(cssFiles).toEqual(["app.css", "base.css", "styles.css"]);
 
     const appCssLines = readFileSync(resolve(import.meta.dirname, "app.css"), "utf8").split(/\r?\n/).length;
-    expect(appCssLines).toBeLessThanOrEqual(1603);
+    expect(appCssLines).toBeLessThanOrEqual(743);
   });
 });

@@ -1818,15 +1818,30 @@ export function CardArt({ entry, image, sizes = artSizes(image, "medium"), class
   const name = entry.projectName;
   if (!art)
     return (
-      <div className={`card-art placeholder relative grid place-items-center overflow-hidden bg-field text-muted${className ? ` ${className}` : ""}`} data-fit="none">
+      <div className={`card-art placeholder relative grid size-full place-items-center overflow-hidden bg-field text-muted${className ? ` ${className}` : ""}`} data-fit="none">
         <Gamepad2 size={44} strokeWidth={1} />
       </div>
     );
   return (
-    <div className={`card-art ${art.fit} relative grid place-items-center overflow-hidden text-muted${art.fit === "icon" ? " bg-field" : ""}${className ? ` ${className}` : ""}`} data-fit={art.fit}>
-      {art.fit === "letterbox" && <img className="card-art-blur" src={blurSource(art.art)} alt="" aria-hidden="true" {...imageLoading({ src: blurSource(art.art) })} />}
+    <div className={`card-art ${art.fit} relative grid size-full place-items-center overflow-hidden text-muted${art.fit === "icon" ? " bg-field" : ""}${className ? ` ${className}` : ""}`} data-fit={art.fit}>
+      {art.fit === "letterbox" && (
+        <img
+          className="card-art-blur absolute inset-0 block size-full scale-[1.2] object-cover opacity-50 blur-[16px] saturate-[1.2]"
+          src={blurSource(art.art)}
+          alt=""
+          aria-hidden="true"
+          {...imageLoading({ src: blurSource(art.art) })}
+        />
+      )}
       <img
         key={art.src}
+        className={
+          art.fit === "fill"
+            ? "block size-full object-cover"
+            : art.fit === "icon"
+              ? "block size-[58%] object-contain [filter:drop-shadow(0_6px_10px_#0004)] in-[.layout-grid.image-icon_.library-tile]:size-full in-[.layout-grid.image-icon_.library-tile]:min-h-0 in-[.layout-grid.image-icon_.library-tile]:filter-none"
+              : "relative block size-full object-contain"
+        }
         src={art.src}
         srcSet={art.srcSet}
         sizes={art.sizes}

@@ -332,7 +332,7 @@ export function SettingsPage({
                       aria-current={!searching && key === section ? "page" : undefined}
                       className={
                         sideBySide
-                          ? "relative flex items-center gap-3.5 rounded-[10px] bg-transparent px-4 py-[13px] text-left text-[15px] font-medium text-text-3 transition-[background-color,color] duration-180 hover:bg-field hover:text-strong aria-[current=page]:bg-field aria-[current=page]:pr-12 aria-[current=page]:text-strong aria-[current=page]:shadow-none after:absolute after:top-1/2 after:left-[5px] after:h-[22px] after:w-[3px] after:-translate-y-1/2 after:scale-y-0 after:rounded-[3px] after:bg-accent after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] aria-[current=page]:after:scale-y-100 aria-[current=page]:after:opacity-100 [&>svg:first-child]:h-5 [&>svg:first-child]:w-5 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted aria-[current=page]:[&>svg:first-child]:text-accent"
+                          ? "relative flex items-center gap-3.5 rounded-[10px] bg-transparent px-4 py-[13px] text-left text-[15px] font-medium text-text-3 transition-[background-color,color] duration-180 hover:bg-field hover:text-strong aria-[current=page]:[anchor-name:--settings-picked] aria-[current=page]:bg-field aria-[current=page]:pr-12 aria-[current=page]:text-strong aria-[current=page]:shadow-none after:absolute after:top-1/2 after:left-[5px] after:h-[22px] after:w-[3px] after:-translate-y-1/2 after:scale-y-0 after:rounded-[3px] after:bg-accent after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] aria-[current=page]:after:scale-y-100 aria-[current=page]:after:opacity-100 [&>svg:first-child]:h-5 [&>svg:first-child]:w-5 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted aria-[current=page]:[&>svg:first-child]:text-accent"
                           : "flex items-center gap-3 rounded-none bg-transparent px-4 py-[15px] text-left text-[14px] font-medium text-text-2 transition-colors hover:bg-field hover:text-strong [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-muted"
                       }
                       // A double-click on the picked section folds all its parts away, or opens them all (as its button at the end does).
@@ -352,7 +352,7 @@ export function SettingsPage({
                 {sideBySide && !searching && section && (
                   <button
                     type="button"
-                    className="settings-fold-all grid h-[30px] w-[30px] place-items-center rounded-md p-0 text-muted transition-colors hover:bg-accent/18 hover:text-strong in-[[data-three-col]]:hidden"
+                    className="settings-fold-all absolute [position-anchor:--settings-picked] [top:anchor(top)] [right:anchor(right)] [bottom:anchor(bottom)] mx-1.5 my-auto grid h-[30px] w-[30px] place-items-center rounded-md p-0 text-muted transition-colors hover:bg-accent/18 hover:text-strong in-[[data-three-col]]:hidden"
                     // For a mouse, over its section's row: the d-pad and Tab fold each part by its heading instead.
                     tabIndex={-1}
                     aria-label={folding.allShut ? t`Expand all` : t`Collapse all`}
@@ -374,7 +374,7 @@ export function SettingsPage({
             aria-label={t`Search results`}
           >
             {sections.map(([key, label]) => (
-              <div key={key} className="settings-search-group grid min-w-0 content-start gap-3.5" data-section={key}>
+              <div key={key} className="settings-search-group grid min-w-0 content-start gap-3.5 [&>:not(h2,[data-search-hidden])~:is(.toggle,.ql-field)]:pt-3 [&>:not(h2,[data-search-hidden])~:is(.settings-section,.controls)]:pt-3.5" data-section={key}>
                 <h2 className="m-0 text-[22px] font-semibold tracking-tight text-strong">{i18n._(label)}</h2>
                 <SectionBody section={key} onRunSetup={onRunSetup} onOpen={onOpen} />
               </div>
@@ -389,7 +389,7 @@ export function SettingsPage({
           section && (
             <div
               key={section}
-              className={`settings-pane grid min-w-0 max-w-[760px] flex-1 content-start gap-3.5 text-text-3 transition-opacity duration-200 data-[side-mode]:relative data-[side-mode]:max-w-none data-[side-mode]:grid-cols-[minmax(max-content,300px)_minmax(320px,var(--side-max,600px))] data-[side-mode]:items-start data-[side-mode]:justify-start data-[side-mode]:gap-x-9 data-[side-mode]:[&>:not([data-side-open])]:col-start-1 data-[side-mode]:[&>:not(.settings-section)]:max-w-[380px] [&_select]:min-w-0 [&_select]:max-w-full [&_.settings-section[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden data-[side-mode]:[&>.settings-section[data-folded='true']:not([data-side-open])]:hidden${sideBySide ? " pb-10" : ""}`}
+              className={`settings-pane grid min-w-0 max-w-[760px] flex-1 content-start gap-3.5 text-text-3 transition-opacity duration-200 in-[[data-side-by-side]]:animate-[settings-pane-in_0.16s_ease-out] motion-reduce:animate-none data-[side-mode]:relative data-[side-mode]:max-w-none data-[side-mode]:grid-cols-[minmax(max-content,300px)_minmax(320px,var(--side-max,600px))] data-[side-mode]:items-start data-[side-mode]:justify-start data-[side-mode]:gap-x-9 data-[side-mode]:[&>:not([data-side-open])]:col-start-1 data-[side-mode]:[&>:not(.settings-section)]:max-w-[380px] [&_select]:min-w-0 [&_select]:max-w-full [&_.settings-section[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden data-[side-mode]:[&>.settings-section[data-folded='true']:not([data-side-open])]:hidden${sideBySide ? " pb-10" : ""}`}
               role="region"
               aria-label={name}
             >
@@ -2862,9 +2862,9 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
         <MovingApps moving={moving} />
       ) : checking || scanning ? (
         <div className="apps-moving grid max-w-[460px] gap-1.5" role="status">
-          <div className="progress waiting" aria-label={t`Checking the folder`} role="progressbar">
-            <div className="bar" />
-            <span>{scanning ? t`Looking for your apps…` : t`Checking there's room…`}</span>
+          <div className="progress waiting relative h-8 overflow-hidden rounded-lg bg-field" aria-label={t`Checking the folder`} role="progressbar">
+            <div className="bar absolute inset-y-0 left-0 w-[30%] bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200 animate-[progress-sweep_1.4s_ease-in-out_infinite] motion-reduce:left-0 motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-50" />
+            <span className="relative block size-full truncate px-2 text-center text-xs leading-8">{scanning ? t`Looking for your apps…` : t`Checking there's room…`}</span>
           </div>
           {checking && <p className="muted m-0 text-[13px] text-muted">{t`Quiver is measuring the apps and the free space on the drive. This can take a moment.`}</p>}
         </div>
@@ -3126,9 +3126,12 @@ function MovingApps({ moving }: { moving: AppsMoving }) {
   return (
     <div className="apps-moving grid max-w-[460px] gap-1.5" role="status">
       {/* Until the first app is on its way the bar moves by itself, so getting ready doesn't look like nothing. */}
-      <div className={folder || done ? "progress" : "progress waiting"} aria-label={t`Moving apps`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} role="progressbar">
-        <div className="bar" style={{ width: `${width}%` }} />
-        <span>{t`${done} of ${total} apps moved`}</span>
+      <div className={`${folder || done ? "progress" : "progress waiting"} relative h-8 overflow-hidden rounded-lg bg-field`} aria-label={t`Moving apps`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} role="progressbar">
+        <div
+          className={`bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200${folder || done ? "" : " w-[30%] animate-[progress-sweep_1.4s_ease-in-out_infinite] motion-reduce:left-0 motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-50"}`}
+          style={{ width: folder || done ? `${width}%` : undefined }}
+        />
+        <span className="relative block size-full truncate px-2 text-center text-xs leading-8">{t`${done} of ${total} apps moved`}</span>
       </div>
       <p className="muted m-0 text-[13px] text-muted">
         {folder ? (size ? t`Copying ${folder}… ${percent}%` : t`Moving ${folder}…`) : done ? t`Moving apps…` : t`Getting ready…`} {t`Keep Quiver open until it's done.`}

@@ -350,13 +350,17 @@ function ModsDialog({ name, slug, folder, dir, mods, onClose }: { name: string; 
               </button>
             </div>
           </div>
-          <div className="detail-tabs m-0 shrink-0 [&>button]:rounded-none [&>button]:bg-transparent [&>button]:px-4 [&>button]:py-3 [&>button]:text-sm" role="tablist" aria-label={t`Mods`}>
+          <div
+            className="detail-tabs m-0 flex shrink-0 items-center gap-1 border-b border-line [&>button]:relative [&>button]:inline-flex [&>button]:items-center [&>button]:gap-1.5 [&>button]:rounded-none [&>button]:bg-transparent [&>button]:px-4 [&>button]:py-3 [&>button]:text-sm [&>button]:font-semibold [&>button]:text-muted [&>button]:transition-[opacity,color] [&>button]:duration-180 [&>button]:after:absolute [&>button]:after:inset-x-2.5 [&>button]:after:bottom-0 [&>button]:after:h-[3px] [&>button]:after:scale-x-0 [&>button]:after:rounded-t-[3px] [&>button]:after:bg-accent [&>button]:after:opacity-0 [&>button]:after:transition-[transform,opacity] [&>button]:after:duration-300 [&>button]:after:ease-[cubic-bezier(0.22,1,0.36,1)] [&>button]:after:content-[''] [&>button]:hover:text-fg [&>button]:aria-selected:text-accent [&>button]:aria-selected:after:scale-x-100 [&>button]:aria-selected:after:opacity-100 motion-reduce:[&>button]:transition-none motion-reduce:[&>button]:after:transition-none"
+            role="tablist"
+            aria-label={t`Mods`}
+          >
             <button type="button" role="tab" aria-selected={tab === "browse"} onClick={() => setTab("browse")}>
               <Trans comment="Tab listing mods to install">Browse</Trans>
             </button>
             <button type="button" role="tab" aria-selected={tab === "installed"} onClick={() => setTab("installed")}>
               <Trans context="tab" comment="Tab listing the mods installed">Installed</Trans>
-              <span className="tab-count">{installed.length}</span>
+              <span className="tab-count rounded-full bg-field px-[7px] py-px text-[11px] font-normal text-text-3">{installed.length}</span>
             </button>
           </div>
           {failed.map((f) => (

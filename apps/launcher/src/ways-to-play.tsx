@@ -180,7 +180,12 @@ export function WaysToPlay({ entry, onOpenApp, onOpenGame }: { entry: Entry; onO
   if (!game) return null;
   if (entries.length < 2)
     return (
-      <button type="button" className="game-chip" data-game={game.slug} onClick={() => onOpenGame(game)}>
+      <button
+        type="button"
+        className='game-chip [.app-backdrop.has-art_&]:bg-[rgb(90_90_90/0.6)] [.app-backdrop.has-art_&]:text-white [.app-backdrop.has-art_&]:shadow-[0_2px_10px_rgb(0_0_0/0.28)] [.app-backdrop.has-art_&]:backdrop-blur-[8px] [.app-backdrop.has-art_&]:hover:bg-[rgb(110_110_110/0.75)] [.app-backdrop.has-art_&]:focus-visible:bg-[rgb(110_110_110/0.75)] [[data-theme="light"]_.app-backdrop.has-art_&]:bg-[rgb(12_17_25/0.62)] [[data-theme="light"]_.app-backdrop.has-art_&]:hover:bg-[rgb(12_17_25/0.84)]'
+        data-game={game.slug}
+        onClick={() => onOpenGame(game)}
+      >
         {/* A disc: one game, where a stack would say there are more ways to play it. In the name's colour, with it under the pointer. */}
         <Disc3 size={13} className="game-chip-disc mr-1.5 align-[-2px]" aria-hidden="true" />
         {game.title}
@@ -197,7 +202,7 @@ export function WaysToPlay({ entry, onOpenApp, onOpenGame }: { entry: Entry; onO
       label={plural(apps, { one: "# way to play", other: "# ways to play" })}
       panelLabel={t`Ways to play ${title}`}
       role="group"
-      className="group game-chip ways-chip inline-flex items-center gap-2"
+      className="group game-chip ways-chip inline-flex items-center gap-2 [.app-backdrop.has-art_&]:bg-[rgb(12_17_25/0.62)] [.app-backdrop.has-art_&]:text-white [.app-backdrop.has-art_&]:shadow-[0_2px_10px_rgb(0_0_0/0.28)] [.app-backdrop.has-art_&]:backdrop-blur-[8px] [.app-backdrop.has-art_&]:hover:bg-[rgb(12_17_25/0.84)] [.app-backdrop.has-art_&]:focus-visible:bg-[rgb(12_17_25/0.84)] [.app-backdrop.has-art_&]:aria-expanded:bg-[rgb(12_17_25/0.84)]"
       panel="port-panel ways-panel w-[min(640px,calc(100vw-32px))] max-w-[calc(100vw-16px)] p-2"
       // The game's name, then the stack's icon and how many ways there are.
       icon={

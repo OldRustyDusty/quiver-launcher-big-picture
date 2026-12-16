@@ -10,7 +10,7 @@ import { setUiSounds, sound } from "./ui-sound";
 import { setMusic } from "./music";
 import { forLayout } from "./layout-settings";
 import { abbreviatedConsole } from "./group";
-import { isDivider, isPageButton, TopBarMenu, topBarHidden, topBarLabel, topBarOrder, topBarShows, type TopBarButton } from "./top-bar-buttons";
+import { isDivider, isPageButton, TopBarMenu, topBarHidden, topBarLabel, topBarOrder, topBarShows, topbarIconClass, topbarPageBtnClass, type TopBarButton } from "./top-bar-buttons";
 import { GalleryHorizontal, ArrowUpDown, Filter, ArrowLeft, ArrowUp, BookOpen, Save, ChevronDown, ChevronLeft, ChevronRight, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Palette, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Share2, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun, SquareMenu } from "lucide-react";
 import { ApiError, type AppQuery, type Asset, type Entry, type GameMatch, type Os, type Page, type ProjectType } from "@quiverlauncher/api";
 import { msg, plural, t } from "@lingui/core/macro";
@@ -561,14 +561,22 @@ export function App() {
         >
           {tv && <TabPrompt step="prevTab" />}
           <button
-            className={`${tab === "library" && !pageOpen ? "active " : ""}relative inline-flex items-baseline gap-[7px] rounded-lg px-3.5 py-[7px] ${tv ? "text-base font-semibold" : "font-medium"} max-[520px]:flex-1 max-[520px]:justify-center [[data-compact="2"]_&]:px-2.5 [[data-compact="3"]_&]:px-2 [&>svg]:self-center`}
+            className={`${tab === "library" && !pageOpen ? "active " : ""}relative inline-flex items-baseline gap-[7px] rounded-lg px-3.5 py-[7px] text-text-3 transition-[background-color,color] duration-180 hover:text-strong [&>svg]:self-center [&>svg]:transition-colors [&>svg]:duration-180 [&.active>svg]:text-accent after:absolute after:inset-x-3 after:scale-x-0 after:rounded after:bg-[color-mix(in_srgb,var(--text-3)_40%,transparent)] after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] hover:after:scale-x-100 hover:after:opacity-100 [&.active]:after:scale-x-100 [&.active]:after:bg-accent [&.active]:after:opacity-100 max-[520px]:flex-1 max-[520px]:justify-center [[data-compact="2"]_&]:px-2.5 [[data-compact="3"]_&]:px-2 [[data-color="match"]_&]:bg-transparent [[data-pad-look]_&]:isolate [[data-pad-look]_&]:bg-transparent [[data-pad-look]_&]:transition-none [[data-pad-look]_&]:after:hidden [[data-pad-look]_&>svg]:transition-none [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])]:text-text-3 [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])>svg]:text-inherit [[data-pad-look][data-heading]_&]:data-[heading]:text-strong [[data-pad-look][data-heading]_&]:data-[heading]:[&>svg]:text-accent ${
+              tv
+                ? "text-base font-semibold hover:bg-transparent [&.active]:bg-transparent [&.active]:text-accent after:bottom-0 after:h-1"
+                : "font-medium hover:bg-field [&.active]:bg-field [&.active]:text-strong after:bottom-px after:h-0.5"
+            }`}
             aria-current={tab === "library" && !top ? "page" : undefined}
             onClick={() => switchTab("library")}
           >
             <Library size={16} aria-hidden="true" /> <Trans>Library</Trans> <span className='count ml-1 text-xs text-muted [[data-compact="3"]_&]:hidden'>{library.length}</span>
           </button>
           <button
-            className={`${tab === "browse" && !pageOpen ? "active " : ""}relative inline-flex items-baseline gap-[7px] rounded-lg px-3.5 py-[7px] ${tv ? "text-base font-semibold" : "font-medium"} max-[520px]:flex-1 max-[520px]:justify-center [[data-compact="2"]_&]:px-2.5 [[data-compact="3"]_&]:px-2 [&>svg]:self-center`}
+            className={`${tab === "browse" && !pageOpen ? "active " : ""}relative inline-flex items-baseline gap-[7px] rounded-lg px-3.5 py-[7px] text-text-3 transition-[background-color,color] duration-180 hover:text-strong [&>svg]:self-center [&>svg]:transition-colors [&>svg]:duration-180 [&.active>svg]:text-accent after:absolute after:inset-x-3 after:scale-x-0 after:rounded after:bg-[color-mix(in_srgb,var(--text-3)_40%,transparent)] after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] hover:after:scale-x-100 hover:after:opacity-100 [&.active]:after:scale-x-100 [&.active]:after:bg-accent [&.active]:after:opacity-100 max-[520px]:flex-1 max-[520px]:justify-center [[data-compact="2"]_&]:px-2.5 [[data-compact="3"]_&]:px-2 [[data-color="match"]_&]:bg-transparent [[data-pad-look]_&]:isolate [[data-pad-look]_&]:bg-transparent [[data-pad-look]_&]:transition-none [[data-pad-look]_&]:after:hidden [[data-pad-look]_&>svg]:transition-none [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])]:text-text-3 [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])>svg]:text-inherit [[data-pad-look][data-heading]_&]:data-[heading]:text-strong [[data-pad-look][data-heading]_&]:data-[heading]:[&>svg]:text-accent ${
+              tv
+                ? "text-base font-semibold hover:bg-transparent [&.active]:bg-transparent [&.active]:text-accent after:bottom-0 after:h-1"
+                : "font-medium hover:bg-field [&.active]:bg-field [&.active]:text-strong after:bottom-px after:h-0.5"
+            }`}
             aria-current={tab === "browse" && !top ? "page" : undefined}
             onClick={() => switchTab("browse")}
           >
@@ -614,7 +622,6 @@ export function App() {
           if (isDivider(b)) return <span key={b} className='topbar-divider h-[22px] w-px flex-none self-center bg-line-strong [[data-compact="3"]_&]:hidden' aria-hidden="true" />;
           // Its name beside its icon, where the player asked for names (not in TV mode, whose look is its own).
           const name = (isPageButton(b) ? (settings.topBarPageNames ?? true) : settings.topBarNames) && !tv ? topBarLabel(b) : undefined;
-          const named = name ? " named" : "";
           const nameText = name && <span className={TOPBAR_NAME_CLASS}>{name}</span>;
           switch (b) {
             case "account":
@@ -628,11 +635,20 @@ export function App() {
               const layout = LAYOUT_OF[b];
               const on = pickedLayout === layout;
               const says = b === "layout" ? t({ message: "List", comment: "Top bar's layout switch: the library as a list" }) : b === "grid" ? t({ message: "Grid", comment: "Top bar's layout switch: the library as a grid" }) : t({ message: "Simple", comment: "Top bar's layout switch: the library's Simple layout, one row" });
+              const pressedSvg = b === "layout" ? "aria-pressed:text-accent aria-pressed:[&_svg_rect]:fill-current aria-pressed:[&_svg_rect]:[fill-opacity:0.35]" : "aria-pressed:text-accent aria-pressed:[&_svg_rect]:fill-current";
               return (
                 tab === "library" &&
                 !tv &&
                 (b !== "layout" || sidebarFits) && (
-                  <button key={b} type="button" className={`icon ${b === "layout" ? "layout-button" : b === "grid" ? "grid-button" : "row-button"}${named}`} aria-label={says} aria-pressed={on} title={says} onClick={() => toggleLayout(layout)}>
+                  <button
+                    key={b}
+                    type="button"
+                    className={`${topbarIconClass(b === "layout" ? "layout-button" : b === "grid" ? "grid-button" : "row-button", Boolean(name))} ${pressedSvg}`}
+                    aria-label={says}
+                    aria-pressed={on}
+                    title={says}
+                    onClick={() => toggleLayout(layout)}
+                  >
                     {b === "layout" ? <PanelLeft size={19} /> : b === "grid" ? <LayoutGrid size={19} /> : <GalleryHorizontal size={19} />}
                     {nameText}
                   </button>
@@ -642,7 +658,7 @@ export function App() {
             case "theme":
               // Day, night or the system's, in turn: its icon the one in use (Settings → Interface's Theme is the same).
               return (
-                <button key={b} type="button" className={`icon theme-button${named}`} aria-label={themeName} title={themeName} onClick={nextTheme}>
+                <button key={b} type="button" className={topbarIconClass("theme-button", Boolean(name))} aria-label={themeName} title={themeName} onClick={nextTheme}>
                   {settings.theme === "light" ? <Sun size={19} /> : settings.theme === "dark" ? <Moon size={19} /> : <MonitorCog size={19} />}
                   {nameText}
                 </button>
@@ -661,7 +677,7 @@ export function App() {
                   </span>
                 </button>
               ) : (
-                <button key={b} className={`icon tv-button${named}`} aria-label={t`TV mode`} title={t`TV mode: for a controller, the couch and a Steam Deck`} onClick={() => setTv(true)}>
+                <button key={b} className={topbarIconClass("tv-button", Boolean(name))} aria-label={t`TV mode`} title={t`TV mode: for a controller, the couch and a Steam Deck`} onClick={() => setTv(true)}>
                   <Tv size={19} />
                   {nameText}
                 </button>
@@ -674,7 +690,7 @@ export function App() {
               return <DownloadsButton key={b} open={top?.kind === "downloads"} onOpen={openDownloads} name={name} />;
             case "settings":
               return (
-                <button key={b} className={`icon page-button settings-button${top?.kind === "settings" ? " active" : ""}${named}`} aria-label={t`Settings`} title={t`Settings`} aria-current={top?.kind === "settings" ? "page" : undefined} onClick={openSettings}>
+                <button key={b} className={topbarPageBtnClass("settings-button", top?.kind === "settings", Boolean(name))} aria-label={t`Settings`} title={t`Settings`} aria-current={top?.kind === "settings" ? "page" : undefined} onClick={openSettings}>
                   <SettingsIcon size={19} />
                   {nameText}
                 </button>
@@ -1168,20 +1184,27 @@ function BrowsePage({
     // Its cards selected several at once, to add, install, put on a playlist or hide together (browse-ticking.tsx).
     <BrowseTickArea shown={entries.map((e) => e.id)}>
       {/* The search in the row's middle, as large as the library's; sort, Filters and Submit an app at its end. */}
-      <div className="browse-head">
+      <div className="browse-head @container/browse-bar">
       <div className="browse-bar">
-        <div className="browse-tools page-tools">
+        <div className="browse-tools page-tools flex items-center gap-2">
           {/* How Browse's cards look, as the library's View menu sets its own; Settings has the same. */}
           <button
-            className="tool icon-only refresh"
+            className="tool icon-only refresh inline-flex size-9 items-center justify-center rounded-lg border border-transparent p-0 text-[13px] font-semibold whitespace-nowrap text-text-2 transition-[border-color,background-color] duration-150 hover:bg-field hover:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong in-[.tv-mode]:size-[46px] in-[.tv-mode]:rounded-xl in-[.tv-mode]:border-line-strong in-[.tv-mode]:bg-field in-[.tv-mode]:text-strong in-[.tv-mode]:hover:bg-field-hover"
             aria-label={t`Refresh`}
             title={t`Refresh`}
             aria-busy={only ? waiting : refreshing}
             onClick={refresh}
           >
-            <RefreshCw size={16} className={(only ? waiting : refreshing) ? "spinning" : undefined} aria-hidden="true" />
+            <RefreshCw size={16} className={(only ? waiting : refreshing) ? "spinning animate-spin motion-reduce:animate-none" : undefined} aria-hidden="true" />
           </button>
-          <Popover label={t`View options`} icon={<Palette size={17} />} role="group" className="tool icon-only" panel="view-panel" align="end">
+          <Popover
+            label={t`View options`}
+            icon={<Palette size={17} />}
+            role="group"
+            className="tool icon-only inline-flex size-9 items-center justify-center rounded-lg border border-transparent p-0 text-[13px] font-semibold whitespace-nowrap text-text-2 transition-[border-color,background-color] duration-150 hover:bg-field hover:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong in-[.tv-mode]:size-[46px] in-[.tv-mode]:rounded-xl in-[.tv-mode]:border-line-strong in-[.tv-mode]:bg-field in-[.tv-mode]:text-strong in-[.tv-mode]:hover:bg-field-hover in-[.tv-mode]:aria-expanded:bg-field-hover"
+            panel="view-panel"
+            align="end"
+          >
             {() => (
               <>
                 <BrowseCardOptions />
@@ -1197,12 +1220,12 @@ function BrowsePage({
           </Popover>
           {/* New apps come to the catalog through the website's form; adding one to the library is the library's. */}
           <button
-            className="tool submit-app"
+            className="tool submit-app inline-flex h-9 items-center gap-[7px] rounded-lg border border-transparent px-3 text-[13px] font-semibold whitespace-nowrap text-text-2 transition-[border-color,background-color] duration-150 hover:bg-field hover:text-strong @max-[440px]/browse-bar:w-9 @max-[440px]/browse-bar:justify-center @max-[440px]/browse-bar:p-0 in-[.tv-mode]:h-[46px] in-[.tv-mode]:rounded-xl in-[.tv-mode]:border-line-strong in-[.tv-mode]:bg-field in-[.tv-mode]:px-[18px] in-[.tv-mode]:text-sm in-[.tv-mode]:text-strong in-[.tv-mode]:hover:bg-field-hover"
             aria-label={t`Submit an app`}
             title={t`Suggest an app for the catalog, on quiverlauncher.com`}
             onClick={() => void native.openUrl(`${SITE}/submit`)}
           >
-            <PackagePlus size={15} aria-hidden="true" /> <span><Trans>Submit an app</Trans></span>
+            <PackagePlus size={15} aria-hidden="true" /> <span className="@max-[440px]/browse-bar:hidden"><Trans>Submit an app</Trans></span>
           </button>
         </div>
         {/* The search on a row of its own under the tools, centred and larger, as the library's. */}
@@ -1248,9 +1271,9 @@ function BrowsePage({
           {/* Sort beside the search, on its right. */}
           <span className="page-tools search-sort inline-flex h-[42px] items-center">
             <span className="quiet-select relative inline-flex h-full items-center">
-              <ArrowUpDown size={15} className="quiet-select-icon pointer-events-none absolute left-2.5 text-muted" aria-hidden="true" />
+              <ArrowUpDown size={15} className="quiet-select-icon pointer-events-none absolute left-2.5 text-muted max-[600px]:hidden" aria-hidden="true" />
               <select
-                className="h-full cursor-pointer appearance-none rounded-lg border-0 bg-transparent py-0 pr-7 pl-[30px] text-[13px] font-medium text-text-2 transition-colors [field-sizing:content] hover:bg-panel hover:text-strong focus-visible:bg-panel focus-visible:text-strong disabled:cursor-default disabled:bg-transparent disabled:text-muted"
+                className="h-full cursor-pointer appearance-none rounded-lg border-0 bg-transparent py-0 pr-7 pl-8 text-[13px] font-medium text-text-2 transition-colors [field-sizing:content] hover:bg-panel hover:text-strong focus-visible:bg-panel focus-visible:text-strong disabled:cursor-default disabled:bg-transparent disabled:text-muted max-[600px]:pl-2.5"
                 aria-label={t({ message: "Sort", comment: "The order the catalog's apps are listed in" })}
                 value={searching ? "" : (filters.sort ?? "added")}
                 disabled={searching}
@@ -1612,15 +1635,21 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
         className={
           apart
             ? "progress relative h-[46px] w-[320px] flex-1 overflow-hidden rounded-lg bg-field max-[600px]:h-11 max-[600px]:w-auto max-[600px]:min-w-0 [.app-page[data-tv]_&]:h-[54px] [.app-page[data-tv]_&]:w-[340px] [.app-page[data-tv]_&]:rounded-xl"
-            : "progress"
+            : "progress relative h-8 overflow-hidden rounded-lg bg-field"
         }
         aria-label={job.phase === "installing" ? t`Installing` : job.phase === "waiting" ? t`Waiting to download` : t`Downloading`}
       >
         <div
-          className={apart ? "bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200" : "bar"}
+          className="bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200"
           style={{ width: `${job.phase === "installing" ? 100 : job.phase === "waiting" ? 0 : (percent ?? 5)}%` }}
         />
-        <span className={apart ? "relative block size-full truncate px-2 text-center text-xs leading-[46px] max-[600px]:leading-[44px] [.app-page[data-tv]_&]:leading-[54px]" : undefined}>
+        <span
+          className={
+            apart
+              ? "relative block size-full truncate px-2 text-center text-xs leading-[46px] max-[600px]:leading-[44px] [.app-page[data-tv]_&]:leading-[54px]"
+              : "relative block size-full truncate px-2 text-center text-xs leading-8 in-[.library-tile]:px-1.5"
+          }
+        >
           {job.setup ? (config.os === "android" ? t`Installing: confirm it when Android asks` : t`Installing: finish its setup window`) : job.phase === "installing" ? t`Installing…` : job.phase === "waiting" ? t`Waiting…` : percent === null ? t`Downloading…` : t`Downloading ${percent}%`}
         </span>
       </div>
@@ -1745,7 +1774,7 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   const name = entry.projectName;
   const builds = config.os === "linux" && entry.supportedOS.includes("linux") && entry.supportedOS.includes("windows");
   const getIt = (
-    <button className={apart ? `${heroPrimaryWide} rounded-r-none [.app-page[data-tv]_&]:rounded-r-none` : "primary wide"} onClick={() => get(entry)}>
+    <button className={apart ? `${heroPrimaryWide} rounded-r-none [.app-page[data-tv]_&]:rounded-r-none` : "primary wide min-w-0 flex-1 rounded-r-none"} onClick={() => get(entry)}>
       <Download size={15} /> <Trans comment="Button that installs an app">Install</Trans>
     </button>
   );
@@ -1753,13 +1782,13 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   if (config.os === "android") return withDialogs(getIt);
   // Its own key: as a download's row it was, React would keep Cancel's button as the arrow, the focus still on it.
   return withDialogs(
-    <div className={apart ? "get-split flex w-auto min-w-0" : "get-split"} key="get">
+    <div className={apart ? "get-split flex w-auto min-w-0" : "get-split flex w-full min-w-0"} key="get">
       {getIt}
       <button
         className={
           apart
             ? "primary get-more inline-flex min-h-[44px] w-[46px] min-w-0 flex-none items-center justify-center rounded-l-none rounded-r-[10px] border-l border-black/25 bg-accent p-0 text-on-accent transition-[background-color,color] duration-150 hover:bg-accent-hover [.app-page[data-tv]_&]:min-h-[54px] [.app-page[data-tv]_&]:w-[56px] [.app-page[data-tv]_&]:rounded-l-none [.app-page[data-tv]_&]:rounded-r-xl"
-            : "primary get-more"
+            : "primary get-more w-[34px] min-w-0 flex-none rounded-l-none border-l border-black/25 p-0"
         }
         title={builds ? t`Choose a version or platform` : t`Choose a version`}
         aria-label={builds ? t`Choose a version or platform of ${name}` : t`Choose a version of ${name}`}
@@ -2200,7 +2229,7 @@ function AppPage({
     .join(" · ")
     .toLocaleUpperCase(i18n.locale);
   const versionBadge = (entry.verified || install || early) && (
-    <div className="app-version inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-line bg-panel px-2.5 py-0.5 text-xs">
+    <div className="app-version inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-line bg-panel px-2.5 py-0.5 text-xs [.app-backdrop.has-art_&]:border-white/22 [.app-backdrop.has-art_&]:bg-[rgb(12_17_25/0.66)] [.app-backdrop.has-art_&]:text-[#f3f7fb] [.app-backdrop.has-art_&]:backdrop-blur-[8px]">
       {entry.verified && pulledVerified(catalog[entry.id]) ? (
         <span className="verified withdrawn inline-flex items-center gap-1 text-danger" title={pulledVerified(catalog[entry.id])?.reason}>
           <ShieldX size={13} />
@@ -2241,7 +2270,7 @@ function AppPage({
           <button
             key={g.id}
             type="button"
-            className="game-chip inline-flex cursor-pointer items-center rounded-full border border-line bg-field px-2.5 py-0.5 text-xs font-medium text-fg transition-[background-color,color,border-color] duration-150 hover:border-line-strong hover:bg-field-hover hover:text-strong focus-visible:border-line-strong focus-visible:bg-field-hover focus-visible:text-strong motion-reduce:transition-none"
+            className='game-chip inline-flex cursor-pointer items-center rounded-full border border-line bg-field px-2.5 py-0.5 text-xs font-medium text-fg transition-[background-color,color,border-color] duration-150 hover:border-line-strong hover:bg-field-hover hover:text-strong focus-visible:border-line-strong focus-visible:bg-field-hover focus-visible:text-strong motion-reduce:transition-none [.app-backdrop.has-art_&]:border-white/20 [.app-backdrop.has-art_&]:bg-[rgb(90_90_90/0.6)] [.app-backdrop.has-art_&]:text-white [.app-backdrop.has-art_&]:shadow-[0_2px_10px_rgb(0_0_0/0.28)] [.app-backdrop.has-art_&]:backdrop-blur-[8px] [.app-backdrop.has-art_&]:hover:bg-[rgb(110_110_110/0.75)] [.app-backdrop.has-art_&]:focus-visible:bg-[rgb(110_110_110/0.75)] [[data-theme="light"]_.app-backdrop.has-art_&]:bg-[rgb(12_17_25/0.62)] [[data-theme="light"]_.app-backdrop.has-art_&]:hover:bg-[rgb(12_17_25/0.84)]'
             data-game={g.slug}
             onClick={() => onOpenGame(g)}
           >
@@ -2254,13 +2283,32 @@ function AppPage({
   );
   return (
     <section ref={page} className="app-page" data-tv={tv || undefined} aria-label={entry.projectName}>
-      <div className={`app-backdrop${tv && hero ? " has-art" : ""}${splitHero ? " app-hero-split @container/hero relative z-[2] isolate bg-bg" : ""}`}>
-        {tv && hero && <SourcedImage key={hero} className="backdrop-art" sources={launcherHero(hero)} alt="" priority onFail={() => {}} />}
+      <div
+        className={
+          splitHero
+            ? "app-hero-split @container/hero relative z-[2] isolate bg-bg"
+            : `app-backdrop${tv && hero ? " has-art" : ""} relative z-[2] isolate bg-[radial-gradient(120%_90%_at_20%_0%,var(--backdrop-1)_0%,var(--backdrop-2)_55%,var(--bg)_100%)] in-[.tv-mode_.page-layer]:bg-none before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(90deg,rgb(9_13_20/0.84)_0%,rgb(9_13_20/0.58)_38%,rgb(9_13_20/0.14)_62%,transparent_82%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:bg-[linear-gradient(180deg,rgb(8_12_18/0.22)_0%,transparent_26%,transparent_66%,var(--bg)_100%)] after:content-[''] ${
+                tv && hero
+                  ? 'max-[600px]:before:bg-[linear-gradient(90deg,rgb(9_13_20/0.86)_0%,rgb(9_13_20/0.68)_55%,rgb(9_13_20/0.44)_100%)] [[data-theme="light"]_&]:border-b [[data-theme="light"]_&]:border-slate-900/12 [[data-theme="light"]_&]:after:bg-[linear-gradient(180deg,rgb(9_13_20/0.22)_0%,transparent_28%,rgb(9_13_20/0.16)_76%,rgb(9_13_20/0.52)_100%)]'
+                  : '[[data-theme="light"]_&]:before:bg-none [[data-theme="light"]_&]:after:bg-none'
+              }`
+        }
+      >
+        {tv && hero && (
+          <SourcedImage
+            key={hero}
+            className="backdrop-art absolute inset-0 -z-20 size-full animate-[app-cover-in_0.16s_ease_backwards] object-cover object-[center_26%] opacity-[var(--backdrop-art)] saturate-[1.08] contrast-[1.03] in-[.tv-mode_.page-layer]:[mask-image:linear-gradient(transparent,#000_96px)] motion-reduce:animate-none"
+            sources={launcherHero(hero)}
+            alt=""
+            priority
+            onFail={() => {}}
+          />
+        )}
         {splitHero && hero && (
           <div className="app-hero-art pointer-events-none absolute inset-x-0 top-0 z-[-1] h-[clamp(150px,22cqw,280px)] overflow-hidden">
             <SourcedImage
               key={hero}
-              className="backdrop-art size-full object-cover object-[center_24%] opacity-100 saturate-[1.06] contrast-[1.02]"
+              className="backdrop-art size-full animate-[app-cover-in_0.16s_ease_backwards] object-cover object-[center_24%] opacity-100 saturate-[1.06] contrast-[1.02] motion-reduce:animate-none"
               sources={launcherHero(hero)}
               alt=""
               priority
@@ -3302,7 +3350,7 @@ function Notice() {
   if (!notice.stays) {
     return (
       <div
-        className={`toast${notice.action ? " has-action flex items-center gap-4 py-2" : " py-3"} fixed bottom-[calc(24px+var(--pad-hints,env(safe-area-inset-bottom,0px)))] left-1/2 z-25 w-max max-w-[min(640px,calc(100vw-48px))] -translate-x-1/2 cursor-pointer rounded-lg border border-line-strong bg-raised px-[18px] text-sm text-strong shadow-[0_10px_28px_rgb(0_0_0/0.45)]`}
+        className={`toast${notice.action ? " has-action flex items-center gap-4 py-2" : " py-3"} fixed bottom-[calc(24px+var(--pad-hints,env(safe-area-inset-bottom,0px)))] left-1/2 z-25 w-max max-w-[min(640px,calc(100vw-48px))] -translate-x-1/2 cursor-pointer rounded-lg border border-line-strong bg-raised px-[18px] text-sm text-strong shadow-[0_10px_28px_rgb(0_0_0/0.45)] [body:has(.tick-bar)_&]:bottom-[calc(92px+var(--pad-hints,env(safe-area-inset-bottom,0px)))]`}
         role="status"
         onClick={close}
       >
@@ -3843,7 +3891,10 @@ function MovingBar({ moving }: { moving: AppMove }) {
   const percent = moving.size ? Math.round((moving.copied / moving.size) * 100) : null;
   return (
     <div className={`${percent === null ? "progress waiting" : "progress"} relative h-8 overflow-hidden rounded-lg bg-field`} aria-label={t`Moving`}>
-      <div className="bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200" style={{ width: `${percent ?? 100}%` }} />
+      <div
+        className={`bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200${percent === null ? " w-[30%] animate-[progress-sweep_1.4s_ease-in-out_infinite] motion-reduce:left-0 motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-50" : ""}`}
+        style={{ width: percent === null ? undefined : `${percent}%` }}
+      />
       <span className="relative block size-full truncate px-2 text-center text-xs leading-8">{percent === null ? t`Moving…` : t`Moving ${percent}%`}</span>
     </div>
   );

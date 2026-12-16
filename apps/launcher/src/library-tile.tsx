@@ -313,7 +313,13 @@ const Tile = memo(function Tile({
     </button>
   );
   const others = (
-    <button type="button" className="tile-versions" title={t`Choose a version`} aria-label={t`Choose a version of ${name}`} onClick={() => setVersions(true)}>
+    <button
+      type="button"
+      className="tile-versions grid w-[34px] flex-none place-items-center rounded-r-lg border-l border-black/25 bg-accent p-0 text-on-accent hover:bg-accent-hover focus-visible:bg-accent-hover"
+      title={t`Choose a version`}
+      aria-label={t`Choose a version of ${name}`}
+      onClick={() => setVersions(true)}
+    >
       <ChevronDown size={16} strokeWidth={2.5} aria-hidden="true" />
     </button>
   );
@@ -371,8 +377,8 @@ const Tile = memo(function Tile({
         {(!tv || pulled) && (
           <div className="tile-facts">
             {pulled ? (
-              <span className="tile-withdrawn">
-                <strong>
+              <span className="tile-withdrawn line-clamp-4 text-xs text-white in-[.layout-grid.image-icon]:line-clamp-2">
+                <strong className="font-bold text-[#ff9f97]">
                   <Trans>{pulledLabel} was withdrawn.</Trans>
                 </strong>{" "}
                 {pulled.reason}
@@ -447,10 +453,14 @@ const Tile = memo(function Tile({
               </span>
             </button>
           ) : pulled ? (
-            <div className="tile-withdrawn-actions">
+            <div className="tile-withdrawn-actions grid justify-items-center gap-0.5">
               {/* A withdrawn release outranks a pin: the way off it is right here. */}
               {noWayOff ? (
-                <button type="button" className="tile-fix" onClick={() => setVersions(true)}>
+                <button
+                  type="button"
+                  className="tile-fix flex w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 py-2 text-[13px] font-semibold text-on-accent shadow-[0_6px_18px_rgb(0_0_0/0.45)] hover:bg-accent-hover focus-visible:bg-accent-hover in-[.size-small]:px-2 in-[.size-small]:py-1.5 in-[.size-small]:text-xs [&>span]:min-w-0 [&>span]:truncate [&>svg]:shrink-0 in-[.size-small]:[&>svg]:hidden"
+                  onClick={() => setVersions(true)}
+                >
                   <History size={15} aria-hidden="true" />
                   <span>
                     <Trans>Choose a version</Trans>
@@ -461,7 +471,7 @@ const Tile = memo(function Tile({
                   <span className="tile-split">
                     <button
                       type="button"
-                      className="tile-fix"
+                      className="tile-fix flex w-full min-w-0 flex-1 items-center justify-center gap-1.5 rounded-l-lg bg-accent px-2.5 py-2 text-[13px] font-semibold text-on-accent shadow-none hover:bg-accent-hover focus-visible:bg-accent-hover in-[.size-small]:px-2 in-[.size-small]:py-1.5 in-[.size-small]:text-xs [&>span]:min-w-0 [&>span]:truncate [&>svg]:shrink-0 in-[.size-small]:[&>svg]:hidden"
                       title={wayOffLabel(install!, latest.verified!)}
                       onClick={() => (pinned && now.current.setUpdates(entry.id, undefined), get(latest))}
                     >
@@ -472,7 +482,11 @@ const Tile = memo(function Tile({
                   </span>
                 )
               )}
-              <button type="button" className="tile-anyway" onClick={play}>
+              <button
+                type="button"
+                className="tile-anyway rounded-lg px-2 py-1 text-xs font-semibold text-white/85 [text-shadow:0_1px_3px_rgb(0_0_0/0.7)] hover:text-white hover:underline hover:underline-offset-[3px] focus-visible:text-white focus-visible:underline focus-visible:underline-offset-[3px]"
+                onClick={play}
+              >
                 <Trans>Play anyway</Trans>
               </button>
             </div>

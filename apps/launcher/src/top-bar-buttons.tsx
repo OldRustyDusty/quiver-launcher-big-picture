@@ -25,6 +25,18 @@ const MAX_DIVIDERS = 4;
 export type TopBarDivider = `divider:${string}`;
 export type TopBarItem = TopBarButton | TopBarDivider;
 export const isDivider = (item: string): item is TopBarDivider => item.startsWith("divider:");
+/** Tailwind classes for a non-page icon button in `.topbar` (handles compact, phone, named, and transparent bar states). */
+export function topbarIconClass(extra: string, named?: boolean) {
+  return named
+    ? `icon named ${extra} inline-flex h-[34px] w-auto items-center gap-[7px] rounded-full border-0 bg-transparent py-0 pr-3 pl-2 text-inherit hover:bg-field hover:text-strong max-[520px]:p-1.5 [[data-compact="2"]_&]:p-2 [[data-compact="3"]_&]:p-1.5 [[data-color="match"]_&]:bg-transparent`
+    : `icon ${extra} grid place-items-center rounded-full border-0 bg-transparent p-2 text-inherit hover:bg-field hover:text-strong max-[520px]:p-1.5 [[data-compact="3"]_&]:p-1.5 [[data-color="match"]_&]:bg-transparent`;
+}
+
+/** Tailwind classes for a page button in `.topbar` (Community, Downloads, Settings). */
+export function topbarPageBtnClass(extra: string, active: boolean, named?: boolean) {
+  return `icon page-button ${extra}${active ? " active" : ""}${named ? " named inline-flex items-center gap-[7px] px-3.5" : " grid place-items-center px-[9px]"} relative h-[38px] w-auto min-w-[38px] rounded-lg border-0 bg-transparent py-0 text-text-3 transition-[background-color,color] duration-180 hover:bg-field hover:text-strong [&.active]:bg-field [&.active]:text-strong [&>svg]:transition-colors [&>svg]:duration-180 [&.active>svg:not(.downloads-ring)]:text-accent after:absolute after:inset-x-2.5 after:bottom-px after:h-0.5 after:scale-x-0 after:rounded after:bg-[color-mix(in_srgb,var(--text-3)_40%,transparent)] after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] hover:after:scale-x-100 hover:after:opacity-100 [&.active]:after:scale-x-100 [&.active]:after:bg-accent [&.active]:after:opacity-100 [[data-compact="2"]_&]:px-2 [[data-compact="3"]_&]:min-w-8 [[data-compact="3"]_&]:px-1.5 [[data-color="match"]_&]:bg-transparent [[data-pad-look]_&]:isolate [[data-pad-look]_&]:bg-transparent [[data-pad-look]_&]:transition-none [[data-pad-look]_&]:after:hidden [[data-pad-look]_&>svg]:transition-none [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])]:text-text-3 [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])>svg:not(.downloads-ring)]:text-inherit [[data-pad-look][data-heading]_&]:data-[heading]:text-strong [[data-pad-look][data-heading]_&]:data-[heading]:[&>svg:not(.downloads-ring)]:text-accent in-[.tv-mode]:[&.active]:after:hidden`;
+}
+
 /** The buttons that open a page, as the Library and Discover tabs do. */
 export const isPageButton = (b: TopBarButton) => b === "community" || b === "downloads" || b === "settings";
 /** Until the player arranges them: a divider between the buttons that act and those that open a page. */
@@ -438,7 +450,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
                 key={b}
                 ref={(el) => void (el ? chips.current.set(b, el) : chips.current.delete(b))}
                 type="button"
-                className={`top-bar-chip${divider ? " divider-chip" : ""}${page ? " page-chip" : ""}${on ? " on" : ""}${isHeld ? " held" : ""}${toggled === b ? " toggled" : ""} relative inline-flex h-[38px] min-h-[38px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 font-medium select-none transition-[opacity,background-color,color] duration-[60ms] ${
+                className={`top-bar-chip${divider ? " divider-chip" : ""}${page ? " page-chip" : ""}${on ? " on" : ""}${isHeld ? " held" : ""}${toggled === b ? " toggled" : ""} relative inline-flex h-[38px] min-h-[38px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 font-medium select-none transition-[opacity,background-color,color] duration-[60ms] after:pointer-events-none after:absolute after:bottom-[calc(100%+8px)] after:left-1/2 after:z-[5] after:-translate-x-1/2 after:translate-y-1 after:rounded-lg after:border after:border-line-strong after:bg-panel after:px-2.5 after:py-[5px] after:text-xs after:font-medium after:whitespace-nowrap after:text-strong after:opacity-0 after:shadow-[0_6px_18px_var(--shadow)] after:transition-[opacity,transform] after:duration-[120ms] after:content-[attr(data-tooltip)] hover:after:translate-y-0 hover:after:opacity-100 focus-visible:after:translate-y-0 focus-visible:after:opacity-100 ${
                   isSwitch ? "w-16 p-0" : hasInitial ? "w-auto gap-1 px-2.5" : "w-[38px] p-0"
                 } ${
                   on

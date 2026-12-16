@@ -21,12 +21,13 @@ import { useLauncher } from "./store";
 
 const NOTHING: SavesInfo = { places: [], from: "none", backups: [] };
 
-const PANEL_GROUP_CLASS = "panel-group flex flex-col gap-2 rounded-xl border border-line bg-panel p-5";
+const PANEL_GROUP_CLASS = "panel-group flex flex-col gap-2 rounded-xl border border-line bg-panel p-5 [&:not(:has(>:not(h3)))]:hidden";
 const PANEL_ACTION_CLASS =
   "panel-action flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-text-3";
 const PANEL_ACTION_OPENS_CLASS =
   `${PANEL_ACTION_CLASS} opens after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']`;
-const SAVE_ROW_CLASS = "save-row flex min-h-[38px] items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px]";
+const SAVE_ROW_CLASS =
+  "save-row flex min-h-[38px] items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px] max-[520px]:has-[.save-button.primary]:flex-wrap max-[520px]:has-[.save-button.primary]:[&_.save-main]:basis-full";
 const SAVE_MAIN_CLASS = "save-main flex min-w-0 flex-1 flex-col gap-0.5";
 const SAVE_BUTTON_CLASS =
   "save-button inline-flex min-h-7 flex-none items-center gap-1.5 rounded-lg bg-field-hover px-2.5 py-1 text-xs font-medium whitespace-nowrap hover:enabled:bg-line";

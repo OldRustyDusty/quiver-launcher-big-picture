@@ -186,9 +186,24 @@ export function GamePage({
   const inLibrary = new Set(library.map((i) => i.id));
   return (
     <section className="app-page game-page min-w-0" aria-label={title || t`Game`} aria-busy={data === undefined} data-game={link.slug}>
-      <div className={`app-backdrop${backdrop ? " has-art" : ""}`}>
-        {backdrop && <SourcedImage key={backdrop} className="backdrop-art" sources={launcherHero(backdrop)} alt="" priority onFail={() => {}} />}
-        <div className="backdrop-inner relative mx-auto flex w-[min(100%,max(1200px,82%),1600px)] flex-col gap-4 px-[var(--gutter)] pb-[22px] pt-[18px]">
+      <div
+        className={`app-backdrop${backdrop ? " has-art" : ""} relative z-[2] isolate bg-[radial-gradient(120%_90%_at_20%_0%,var(--backdrop-1)_0%,var(--backdrop-2)_55%,var(--bg)_100%)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[linear-gradient(90deg,rgb(9_13_20/0.84)_0%,rgb(9_13_20/0.58)_38%,rgb(9_13_20/0.14)_62%,transparent_82%)] before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:bg-[linear-gradient(180deg,rgb(8_12_18/0.22)_0%,transparent_26%,transparent_66%,var(--bg)_100%)] after:content-[''] ${
+          backdrop
+            ? 'max-[600px]:before:bg-[linear-gradient(90deg,rgb(9_13_20/0.86)_0%,rgb(9_13_20/0.68)_55%,rgb(9_13_20/0.44)_100%)] [[data-theme="light"]_&]:border-b [[data-theme="light"]_&]:border-slate-900/12 [[data-theme="light"]_&]:after:bg-[linear-gradient(180deg,rgb(9_13_20/0.22)_0%,transparent_28%,rgb(9_13_20/0.16)_76%,rgb(9_13_20/0.52)_100%)]'
+            : '[[data-theme="light"]_&]:before:bg-none [[data-theme="light"]_&]:after:bg-none'
+        }`}
+      >
+        {backdrop && (
+          <SourcedImage
+            key={backdrop}
+            className="backdrop-art absolute inset-0 -z-20 size-full animate-[app-cover-in_0.16s_ease_backwards] object-cover object-[center_26%] opacity-[var(--backdrop-art)] saturate-[1.08] contrast-[1.03] motion-reduce:animate-none"
+            sources={launcherHero(backdrop)}
+            alt=""
+            priority
+            onFail={() => {}}
+          />
+        )}
+        <div className="backdrop-inner relative mx-auto flex w-[min(100%,max(1200px,82%),1600px)] flex-col gap-4 px-[var(--gutter)] pb-[22px] pt-[18px] max-[600px]:pt-2.5 max-[600px]:pb-3.5">
           {backLink}
           <div className="app-hero flex flex-col items-start gap-3.5 md:flex-row md:items-start md:gap-5">
             {game && (

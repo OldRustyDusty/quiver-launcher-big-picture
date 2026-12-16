@@ -1305,7 +1305,7 @@ export function LibraryPage({
             )}
           </div>
           {/* The search under the tabs, centred and larger, so it's seen first; the tools on its row, at its right (app.css). */}
-          <div className="search-row flex items-center justify-center gap-2.5">
+          <div className={`search-row flex items-center justify-center gap-2.5${view.searchSize === 0 ? " -mb-1" : view.searchSize === 2 ? " py-1.5" : ""}`}>
             {/* A click on one of its buttons (Groups, Filters…) leaves the focus where it was: the search tinted only while you type in it (app.css). */}
             <label
               className={`search library-search flex items-center gap-2.5 text-text-2 ${
@@ -1487,12 +1487,12 @@ export function LibraryPage({
                   isFolded ? "mb-3.5" : "mb-7"
                 } ${
                   isBoxed
-                    ? `relative isolate -mx-4 rounded-[14px] px-4 pt-3 ${isFolded ? "pb-3" : "pb-4"} ${
+                    ? `relative isolate -mx-4 rounded-[14px] px-4 pt-3 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-150 before:content-[''] data-[lit]:before:opacity-100 ${isFolded ? "pb-3" : "pb-4"} ${
                         clear
-                          ? "bg-transparent shadow-none"
+                          ? "bg-transparent shadow-none before:bg-[color-mix(in_srgb,var(--strong)_4%,transparent)]"
                           : color
-                            ? ""
-                            : "bg-[color-mix(in_srgb,var(--strong)_4%,transparent)] in-[:root[data-library-behind]]:bg-[linear-gradient(color-mix(in_srgb,var(--strong)_4%,transparent),color-mix(in_srgb,var(--strong)_4%,transparent)),var(--bg)]"
+                            ? 'bg-[color-mix(in_srgb,oklch(from_var(--group-color)_calc(l_+_0.04)_calc(c_*_1.6)_h)_9%,transparent)] before:bg-[color-mix(in_srgb,oklch(from_var(--group-color)_calc(l_+_0.04)_calc(c_*_1.6)_h)_13%,transparent)] [[data-theme="light"]_&]:bg-[color-mix(in_srgb,oklch(from_var(--group-color)_calc(l_-_0.1)_calc(c_*_1.8)_h)_8%,transparent)] [[data-theme="light"]_&]:before:bg-[color-mix(in_srgb,oklch(from_var(--group-color)_calc(l_-_0.1)_calc(c_*_1.8)_h)_12%,transparent)]'
+                            : "bg-[color-mix(in_srgb,var(--strong)_4%,transparent)] before:bg-[color-mix(in_srgb,var(--strong)_4%,transparent)] in-[:root[data-library-behind]]:bg-[linear-gradient(color-mix(in_srgb,var(--strong)_4%,transparent),color-mix(in_srgb,var(--strong)_4%,transparent)),var(--bg)]"
                       }${
                         !clear && view.groupShadow
                           ? ' shadow-[0_10px_28px_rgb(0_0_0/0.32),0_2px_6px_rgb(0_0_0/0.18)] [[data-theme="light"]_&]:shadow-[0_8px_22px_rgb(0_0_0/0.12),0_1px_4px_rgb(0_0_0/0.08)]'
@@ -1979,7 +1979,7 @@ function BannerSlides({ banners, tall, wheelSlides, onOpen, action, onMenu }: { 
         </div>
       ))}
       {count > 1 && (
-        <div className="featured-controls">
+        <div className="featured-controls absolute top-1/2 right-3.5 bottom-auto flex h-0 flex-col gap-0">
           {/* Centred on the one showing: it and one either side in full, the next fainter, the rest faded away. */}
           {banners.map(({ entry }, i) => {
             const off = i - current;
@@ -1988,7 +1988,7 @@ function BannerSlides({ banners, tall, wheelSlides, onOpen, action, onMenu }: { 
               <button
                 key={entry.id}
                 type="button"
-                className="featured-dot"
+                className='featured-dot absolute top-0 right-0 m-0 h-auto min-h-6 w-6 min-w-6 py-1 [transform:translateY(calc(var(--y,0px)_-_50%))] transition-[transform,opacity] duration-300 data-[far="2"]:opacity-35 data-[far="3"]:pointer-events-none data-[far="3"]:opacity-0 before:transition-[height,background-color,transform] before:duration-200 aria-[current]:before:h-[22px] aria-[current]:before:w-2 [[data-theme="light"]_&]:not-aria-[current]:before:bg-slate-900/40 [[data-theme="light"]_&]:not-aria-[current]:hover:before:bg-slate-900/60'
                 aria-label={entry.projectName}
                 aria-current={i === current || undefined}
                 data-far={far}
@@ -2062,8 +2062,20 @@ function ContinuePlaying({ entry, played, onOpen, action, tall }: { entry: Entry
   const name = entry.projectName;
   const newer = versionLabel(updateFor(latest, install)?.version);
   return (
-    <section className={`continue app-backdrop${art ? " has-art" : ""}${tall ? " tall" : ""} group/banner mb-0 h-full overflow-hidden rounded-xl border-0`} aria-label={t`Continue playing`}>
-      {art && <SourcedImage key={art} className="backdrop-art" sources={heroSources(art)} alt="" priority onFail={() => {}} />}
+    <section
+      className={`continue${art ? " has-art" : ""}${tall ? " tall" : ""} group/banner relative z-[2] isolate mb-0 h-full overflow-hidden rounded-xl border-0 bg-[radial-gradient(120%_90%_at_20%_0%,var(--backdrop-1)_0%,var(--backdrop-2)_55%,var(--bg)_100%)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-black before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] hover:before:opacity-[0.18] group-hover/banners:in-[[data-current]]:before:opacity-[0.18] [[data-theme="light"]_&]:before:bg-white [[data-theme="light"]_&]:hover:before:opacity-30 [[data-theme="light"]_&]:group-hover/banners:in-[[data-current]]:before:opacity-30 after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--bg)_80%,transparent)_0,color-mix(in_srgb,var(--bg)_80%,transparent)_240px,color-mix(in_srgb,var(--bg)_50%,transparent)_380px,color-mix(in_srgb,var(--bg)_30%,transparent)_520px,color-mix(in_srgb,var(--bg)_20%,transparent)_680px,transparent_920px)] after:content-['']`}
+      aria-label={t`Continue playing`}
+    >
+      {art && (
+        <SourcedImage
+          key={art}
+          className="backdrop-art absolute inset-0 -z-20 size-full animate-[banner-drift_26s_ease-in-out_infinite_alternate] object-cover object-[center_35%] opacity-100 saturate-[1.08] contrast-[1.03] will-change-transform motion-reduce:animate-none"
+          sources={heroSources(art)}
+          alt=""
+          priority
+          onFail={() => {}}
+        />
+      )}
       <div
         className={`continue-inner relative box-border flex h-full flex-col items-start justify-start gap-0.5 px-[26px] py-[22px] max-[600px]:px-[18px] max-[600px]:py-4 ${
           tall ? "min-h-[320px] max-[600px]:min-h-[240px]" : "min-h-[196px] max-[600px]:min-h-[150px]"
