@@ -23,7 +23,7 @@ import { earlyHereFor, onlyPrereleases, pulledVerified, useLauncher, type Instal
 import { launchCopies } from "./own-copy";
 import { bare, changesUpTo, installedAssetName, saidOf, scanAsks, unverifiedFile, unverifiedIn, versionLabel, versionList, withdrawnAsBlocked, type Said, type Version } from "./versions";
 import { native, type ShortcutRequest } from "./native";
-import { AUXILIARY, formatChoices, hasBuildFor, installable, installPreference, otherSystems, releaseFor, runsHere, wantedFiles } from "./assets";
+import { AUXILIARY, withoutExtras, formatChoices, hasBuildFor, installable, installPreference, otherSystems, releaseFor, runsHere, wantedFiles } from "./assets";
 import { useAccount } from "./account";
 import { correctionClient } from "./corrections";
 import { track } from "./telemetry";
@@ -491,7 +491,7 @@ function ReleaseCard({
 }) {
   const { state, scan, withdrawn, version } = release;
   const files = release.assets.length;
-  const otherAssets = state === "blocked" ? [] : (release.otherAssets ?? []).filter((a) => !AUXILIARY.test(a.filename));
+  const otherAssets = state === "blocked" ? [] : withoutExtras(release.otherAssets ?? []);
   // A release the site lists no files for (a blocked one from before blocked installs, or one with nothing to install) can't install, as in Change version.
   const install = onInstall && !(state !== "verified" && files === 0 && otherAssets.length === 0) ? onInstall : undefined;
   // On the version already installed, individual files can still be switched to, while the main Install button hides.
