@@ -312,7 +312,7 @@ function candidates(near?: (el: HTMLElement) => boolean) {
       !foldedAway(el) &&
       // The top bar's pages while a controller's in use (top-bar-look.ts): the shoulder buttons change them, not the d-pad.
       !isPadPage(el) &&
-      (el === document.activeElement || (el.getAttribute("tabindex") !== "-1" && !el.matches(".sidebar-edge") && !pressedByCard(el))),
+      (el === document.activeElement || (el.getAttribute("tabindex") !== "-1" && !el.matches(".sidebar-edge, .back-to-top") && !pressedByCard(el))),
   );
 }
 
@@ -382,7 +382,7 @@ function ahead(direction: Direction, current: HTMLElement, among: HTMLElement[],
  * account's Left is Browse, not the page under the bar). A panel, once in it,
  * is never left by a direction at all (move).
  */
-const AREAS = ".topbar, .library-sidebar, .settings-side, .app-rail, .thread-pane[data-beside], .menu.floating, .back-to-top";
+const AREAS = ".topbar, .library-sidebar, .settings-side, .app-rail, .thread-pane[data-beside], .menu.floating";
 
 /** Where a library starts for the d-pad: its game (the one last picked, else the first), else the app open beside its sidebar, else Continue playing's Play. */
 const libraryStart = (all: HTMLElement[]) => {
