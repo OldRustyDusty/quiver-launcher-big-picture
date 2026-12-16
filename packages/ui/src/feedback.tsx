@@ -278,7 +278,7 @@ export function FeedbackFilterBar({
               aria-label={t`Sort feedback`}
               value={sortOrder}
               onChange={(e) => onSortChange(e.target.value as "newest" | "oldest")}
-              className="h-8 cursor-pointer appearance-none rounded-full border border-line bg-panel py-1 pr-7 pl-8 text-xs font-medium text-strong transition-colors hover:border-line-strong hover:bg-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="h-8 cursor-pointer appearance-none [-webkit-appearance:none] rounded-full border border-line bg-panel py-1 pr-7 pl-8 text-xs font-medium text-strong transition-colors hover:border-line-strong hover:bg-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <option value="newest">{t`Newest first`}</option>
               <option value="oldest">{t`Oldest first`}</option>

@@ -13,8 +13,8 @@
   --color-raised: var(--raised, var(--panel));
   --color-field: var(--field);
   --color-field-hover: var(--field-hover, var(--field));
-  --color-button: var(--button, var(--field));
-  --color-button-hover: var(--button-hover, var(--field-hover, var(--field)));
+  --background-color-button: var(--button, var(--field));
+  --background-color-button-hover: var(--button-hover, var(--field-hover, var(--field)));
   --color-line: var(--line);
   --color-line-strong: var(--line-strong, var(--line));
   --color-fg: var(--fg);
