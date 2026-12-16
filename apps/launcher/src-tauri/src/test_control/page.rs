@@ -13,6 +13,7 @@ use tauri::{AppHandle, Listener, Manager, WebviewWindow};
 use tokio::sync::oneshot;
 
 const BRIDGE_TIMEOUT: Duration = Duration::from_secs(20);
+#[cfg(target_os = "windows")]
 const SCREENSHOT_TIMEOUT: Duration = Duration::from_secs(15);
 
 pub struct Bridge {
@@ -230,10 +231,10 @@ async fn capture_viewport(window: &WebviewWindow<AppRuntime>) -> Result<Vec<u8>,
 #[cfg(target_os = "macos")]
 async fn capture_viewport(_window: &WebviewWindow<AppRuntime>) -> Result<Vec<u8>, String> {
     let temp_path = std::env::temp_dir().join(format!("quiver-tc-{}.png", std::process::id()));
-    let status = tokio::process::Command::new("screencapture")
-        .args(["-x", temp_path.to_str().unwrap_or("")])
-        .status()
+    let arg = temp_path.to_string_lossy().into_owned();
+    let status = tokio::task::spawn_blocking(move || std::process::Command::new("screencapture").args(["-x", &arg]).status())
         .await
+        .map_err(|e| format!("screencapture join failed: {e}"))?
         .map_err(|e| format!("screencapture failed: {e}"))?;
     if !status.success() {
         return Err("screencapture exited non-zero (check Screen Recording permission)".to_string());

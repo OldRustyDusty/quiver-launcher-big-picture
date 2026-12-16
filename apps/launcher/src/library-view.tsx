@@ -848,7 +848,7 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
             options={BACKGROUND_EFFECTS}
             icons={BACKGROUND_EFFECT_ICONS}
             value={backgroundMode(settings)}
-            onChange={(effect) => setSettings({ ...settings, libraryBackgroundEffect: effect })}
+            onChange={(effect) => setSettings((s) => ({ ...s, libraryBackgroundEffect: effect }))}
             tip={t({ message: "What's behind the library: a picture of your own, bubbles rising, waves, or the colours of the game you're pointing at, blurred over the whole window.", comment: "Tooltip in Settings → Library look → Background" })}
           />
           <fieldset className={VIEW_FIELDSET_CLASS} disabled={backgroundMode(settings) === "off"}>

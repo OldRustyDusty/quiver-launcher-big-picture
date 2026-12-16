@@ -2523,7 +2523,7 @@ function AppPage({
             {tv && versionBadge}
 
             {/* Primary action & status cluster cleanly separated from identity */}
-            <div className="app-main-actions flex shrink-0 flex-col-reverse items-start gap-2.5 @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-end max-[600px]:items-stretch">
+            <div className="app-main-actions flex shrink-0 flex-col items-start gap-2.5 @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-end max-[600px]:items-stretch">
               {!tv && (site || (install && foldersOn(config.os) && !(job && !("error" in job)))) && (
                 <div className="flex flex-wrap items-center gap-2 @min-[1040px]/hero:max-w-[340px] @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end">
                   {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}

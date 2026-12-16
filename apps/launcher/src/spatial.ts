@@ -9,7 +9,7 @@
  * held; a page at a time from the keys). A mouse's side buttons bind with the keys.
  */
 import { listen } from "@tauri-apps/api/event";
-import { aimSlider, headFor, setPadLook } from "./top-bar-look";
+import { aimSlider, headFor, padLookActive, setPadLook } from "./top-bar-look";
 import { hush, sound } from "./ui-sound";
 import { setPadUsed } from "./pad-used";
 import { t } from "@lingui/core/macro";
@@ -265,7 +265,8 @@ function pressedByCard(el: HTMLElement) {
  * passes, if given, which is asked first: the rest is the costly part.
  */
 /** The top bar's pages while a controller's in use (top-bar-look.ts): the shoulder buttons', not the d-pad's. */
-const PAD_PAGES = ".topbar[data-pad-look] > nav button, .topbar[data-pad-look] > .page-button";
+const TOP_BAR_PAGES = ".topbar > nav button, .topbar > .page-button";
+const isPadPage = (el: Element | null | undefined) => Boolean(el && padLookActive() && el.matches(TOP_BAR_PAGES));
 
 function candidates(near?: (el: HTMLElement) => boolean) {
   const scope = pickerPanel() ?? everywhere(DIALOGS).at(-1);
@@ -310,7 +311,7 @@ function candidates(near?: (el: HTMLElement) => boolean) {
       shown(el) &&
       !foldedAway(el) &&
       // The top bar's pages while a controller's in use (top-bar-look.ts): the shoulder buttons change them, not the d-pad.
-      !el.matches(PAD_PAGES) &&
+      !isPadPage(el) &&
       (el === document.activeElement || (el.getAttribute("tabindex") !== "-1" && !el.matches(".sidebar-edge") && !pressedByCard(el))),
   );
 }
@@ -1807,10 +1808,10 @@ export function startSpatialNavigation() {
   // The top bar's pages while a controller's in use (top-bar-look.ts) are the shoulder buttons' alone, never focused:
   // the focus put there (a page changed from them) goes on into the page, the first thing on it, without a box on them.
   document.addEventListener("focusin", (e) => {
-    const on = e.target instanceof Element && e.target.matches(PAD_PAGES);
+    const on = e.target instanceof Element && isPadPage(e.target);
     if (!on) return;
     requestAnimationFrame(() => {
-      if (!document.activeElement?.matches(PAD_PAGES)) return;
+      if (!isPadPage(document.activeElement)) return;
       const bar = topBar();
       const to = candidates().find((el) => !bar?.contains(el));
       if (to) show(to);

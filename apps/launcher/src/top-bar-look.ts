@@ -136,6 +136,20 @@ export function headFor(page: HTMLElement | null) {
 let asked: boolean | null = null;
 
 /**
+ * Whether the top bar is in (or already queued for) its controller look — not in TV mode or a phone's narrow bar.
+ * Checked by spatial.ts so rapid controller presses before the next animation frame sets [data-pad-look] never land
+ * d-pad focus on the top bar's page buttons.
+ */
+export function padLookActive(): boolean {
+  const el = bar();
+  if (!el || asked === false) return false;
+  if (el.hasAttribute("data-pad-look")) return true;
+  if (asked !== true) return false;
+  const narrow = typeof matchMedia === "function" && matchMedia("(max-width: 520px)").matches;
+  return !el.closest(".tv-mode") && !el.querySelector(":scope > .tv-leave") && !narrow;
+}
+
+/**
  * The controller's look on (a controller pressed) or off (the mouse moved): on the next frame, so the press's own work
  * (the focus moving, the page scrolling) is done and the bar's slide runs alone.
  */
