@@ -86,7 +86,7 @@ export function SyncFolderSettings() {
               t({ message: "Keep your save backups in a folder of your own too, such as one inside Dropbox, OneDrive, Google Drive or Syncthing. Choose the same folder on your other computers, and Quiver offers your newest saves when you start an app there. It needs no Quiver account, and works for apps you added yourself.", comment: "Settings: description under the Sync folder heading, while it's open" })
             ) : (
               <>
-                <span className="save-path break-words">{folder}</span>
+                <span className="save-path break-words [overflow-wrap:anywhere]">{folder}</span>
                 {kept?.there && (
                   <>
                     <br />

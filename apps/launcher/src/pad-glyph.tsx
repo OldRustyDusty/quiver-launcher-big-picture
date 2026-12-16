@@ -27,12 +27,19 @@ const ARROW: Record<string, string> = {
 /** Whether a binding is one of the four face buttons. */
 export const isFace = (binding: string) => binding in FACE_AT;
 
+const PAD_SHAPE = "pad-shape size-5 flex-none";
+const PAD_LINE = "pad-line fill-none stroke-current [stroke-width:1.4] opacity-70";
+const PAD_LIT = "pad-lit fill-accent";
+const PAD_TEXT = "pad-text fill-current text-[9px] font-bold [dominant-baseline:central] [text-anchor:middle]";
+const PAD_TEXT_ON = "pad-text pad-text-on fill-on-accent text-[9px] font-bold [dominant-baseline:central] [text-anchor:middle]";
+const PAD_FRAME_BASE = "inline-flex min-w-[26px] items-center justify-center border-[1.4px] border-current px-[5px] text-[10px] leading-none font-bold";
+
 function Face({ binding }: { binding: keyof typeof FACE_AT }) {
   return (
-    <svg className="pad-shape" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={PAD_SHAPE} viewBox="0 0 24 24" aria-hidden="true">
       {(Object.keys(FACE_AT) as (keyof typeof FACE_AT)[]).map((b) => {
         const [x, y] = FACE_AT[b];
-        return b === binding ? <circle key={b} cx={x} cy={y} r={4.3} className="pad-lit" /> : <circle key={b} cx={x} cy={y} r={3.1} className="pad-line" />;
+        return b === binding ? <circle key={b} cx={x} cy={y} r={4.3} className={PAD_LIT} /> : <circle key={b} cx={x} cy={y} r={3.1} className={PAD_LINE} />;
       })}
     </svg>
   );
@@ -40,19 +47,19 @@ function Face({ binding }: { binding: keyof typeof FACE_AT }) {
 
 function DPad({ way }: { way: string }) {
   return (
-    <svg className="pad-shape" viewBox="0 0 24 24" aria-hidden="true">
-      <path className="pad-line" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" />
-      <path className="pad-lit" d={ARM[way]} />
+    <svg className={PAD_SHAPE} viewBox="0 0 24 24" aria-hidden="true">
+      <path className={PAD_LINE} d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" />
+      <path className={PAD_LIT} d={ARM[way]} />
     </svg>
   );
 }
 
 function Stick({ side, way }: { side: string; way?: string }) {
   return (
-    <svg className="pad-shape" viewBox="0 0 24 24" aria-hidden="true">
-      <circle className={way ? "pad-line" : "pad-lit"} cx={12} cy={12} r={9.5} />
-      {way && <path className="pad-lit" d={ARROW[way]} />}
-      <text x={12} y={12} className={way ? "pad-text" : "pad-text pad-text-on"}>
+    <svg className={PAD_SHAPE} viewBox="0 0 24 24" aria-hidden="true">
+      <circle className={way ? PAD_LINE : PAD_LIT} cx={12} cy={12} r={9.5} />
+      {way && <path className={PAD_LIT} d={ARROW[way]} />}
+      <text x={12} y={12} className={way ? PAD_TEXT : PAD_TEXT_ON}>
         {side}
       </text>
     </svg>
@@ -72,18 +79,18 @@ export function PadGlyph({ binding, labels, generic }: { binding: string; labels
     shape = (
       <>
         <Face binding={binding as keyof typeof FACE_AT} />
-        {!generic && <span className="pad-name">{name}</span>}
+        {!generic && <span className="pad-name font-semibold">{name}</span>}
       </>
     );
   else if (binding.startsWith("DPad") && way) shape = <DPad way={way} />;
   else if (/^(Left|Right)Stick$/.test(binding)) shape = <Stick side={side} way="Vertical" />;
   else if (/^(Left|Right)Stick/.test(binding) && way) shape = <Stick side={side} way={way} />;
   else if (/^(Left|Right)Thumb$/.test(binding)) shape = <Stick side={generic ? side : name} />;
-  else if (/^(Left|Right)Trigger2$/.test(binding)) shape = <span className="pad-frame pad-trigger">{generic ? side : name}</span>;
-  else if (/^(Left|Right)Trigger$/.test(binding)) shape = <span className="pad-frame pad-shoulder">{generic ? side : name}</span>;
-  else shape = <span className="pad-frame">{name}</span>;
+  else if (/^(Left|Right)Trigger2$/.test(binding)) shape = <span className={`pad-frame pad-trigger ${PAD_FRAME_BASE} h-5 rounded-t-[10px] rounded-b-[4px]`}>{generic ? side : name}</span>;
+  else if (/^(Left|Right)Trigger$/.test(binding)) shape = <span className={`pad-frame pad-shoulder ${PAD_FRAME_BASE} h-4 rounded-t-lg rounded-b-[4px]`}>{generic ? side : name}</span>;
+  else shape = <span className={`pad-frame ${PAD_FRAME_BASE} h-4 rounded-[5px]`}>{name}</span>;
   return (
-    <span className="pad-bind" role="img" aria-label={name} title={name}>
+    <span className="pad-bind inline-flex items-center gap-[3px]" role="img" aria-label={name} title={name}>
       {shape}
     </span>
   );

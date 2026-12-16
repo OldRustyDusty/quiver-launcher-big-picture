@@ -66,7 +66,10 @@ export function GitlabTokenSetting() {
   const left = limit?.remaining.toLocaleString(i18n.locale);
   const most = limit?.limit.toLocaleString(i18n.locale);
   return (
-    <section className="settings-section gitlab-token" aria-label={t`GitLab token`}>
+    <section
+      className="settings-section gitlab-token grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      aria-label={t`GitLab token`}
+    >
       <SettingsHeading
         icon={<FaGitlab size={17} aria-hidden="true" />}
         title={<Trans>GitLab token</Trans>}
@@ -74,13 +77,14 @@ export function GitlabTokenSetting() {
         details={t({ message: "Apps you add from GitLab get their releases from GitLab itself, which allows fewer requests from this network without a token. Apps from the catalog don't need one.", comment: "Settings: description under the GitLab token heading, while it's open" })}
       />
       {limit && (
-        <p className="muted" role="status">
+        <p className="muted m-0 text-[13px] text-muted" role="status">
           <Trans>
             {left} of {most} requests left this minute.
           </Trans>
         </p>
       )}
       <input
+        className="min-h-[38px] w-full max-w-[380px] min-w-0 rounded-lg border border-line-strong bg-[var(--input-bg)] px-[11px] py-[7px] text-sm text-fg outline-none placeholder:text-muted focus:border-accent"
         type="password"
         aria-label={t`GitLab token`}
         placeholder="glpat-…"
@@ -89,26 +93,41 @@ export function GitlabTokenSetting() {
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
       />
-      <div className="row">
-        <button className="primary" disabled={checking || !draft.trim() || draft.trim() === saved} onClick={() => void save(draft.trim())}>
+      <div className="row flex flex-wrap items-center gap-2">
+        <button
+          className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
+          disabled={checking || !draft.trim() || draft.trim() === saved}
+          onClick={() => void save(draft.trim())}
+        >
           {checking ? t`Checking…` : t`Save token`}
         </button>
         {saved && (
-          <button disabled={checking} onClick={() => void save("")}>
+          <button
+            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
+            disabled={checking}
+            onClick={() => void save("")}
+          >
             <Trans>Remove token</Trans>
           </button>
         )}
       </div>
-      <div className="row">
-        <button onClick={() => void native.openUrl(createTokenUrl(config.gitlabApi))}>
+      <div className="row flex flex-wrap items-center gap-2">
+        <button
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          onClick={() => void native.openUrl(createTokenUrl(config.gitlabApi))}
+        >
           <Trans>Create a token on GitLab</Trans>
         </button>
-        <button aria-expanded={guide} onClick={() => setGuide(!guide)}>
+        <button
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          aria-expanded={guide}
+          onClick={() => setGuide(!guide)}
+        >
           {guide ? t`Hide the steps` : t`How to make one`}
         </button>
       </div>
       {guide && (
-        <ol className="muted">
+        <ol className="muted m-0 grid list-decimal gap-1 pl-5 text-[13px] text-muted">
           <li>
             <Trans>Choose Create a token on GitLab, and sign in to GitLab.</Trans>
           </li>
@@ -126,12 +145,12 @@ export function GitlabTokenSetting() {
         </ol>
       )}
       {guide && (
-        <p className="muted">
+        <p className="muted m-0 text-[13px] text-muted">
           <Trans>Keep the token private. When it expires, make a new one and save it here.</Trans>
         </p>
       )}
       {message && (
-        <p className={message.error ? "job-error" : "muted"} role="status">
+        <p className={message.error ? "job-error m-0 text-[13px] text-danger" : "muted m-0 text-[13px] text-muted"} role="status">
           {message.text}
         </p>
       )}

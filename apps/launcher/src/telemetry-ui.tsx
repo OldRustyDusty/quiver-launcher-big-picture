@@ -78,7 +78,7 @@ export function TelemetrySetting() {
   return (
     <>
       <SettingsGroup icon={<ChartNoAxesColumn size={16} aria-hidden="true" />} title={t`Usage data`} />
-      <label className="toggle">
+      <label className="toggle flex items-center gap-2">
         <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
         <OptionText
           name={<Trans>Send usage data</Trans>}
@@ -109,28 +109,48 @@ export function TelemetryNotice() {
   const { available, enabled, ask, setEnabled } = useTelemetrySwitch();
   if (ask)
     return (
-      <div className="banner telemetry-notice" role="status" aria-label={t`Usage data`}>
-        <p>
+      <div
+        className="banner telemetry-notice mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-accent/33 bg-accent/[0.08] px-4 py-3.5 text-sm"
+        role="status"
+        aria-label={t`Usage data`}
+      >
+        <p className="m-0 flex-[1_1_220px]">
           <Trans>Can Quiver Launcher send usage data to help improve it? It isn&apos;t linked to your Quiver account, and nothing is sent unless you allow it. You can change this in Settings.</Trans>
         </p>
-        <button className="primary" onClick={() => setEnabled(true, { telemetryNoticeSeen: true })}>
+        <button
+          className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+          onClick={() => setEnabled(true, { telemetryNoticeSeen: true })}
+        >
           <Trans comment="Allow usage data to be sent">Allow</Trans>
         </button>
-        <button onClick={() => setEnabled(false, { telemetryNoticeSeen: true })}>
+        <button
+          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+          onClick={() => setEnabled(false, { telemetryNoticeSeen: true })}
+        >
           <Trans comment="Don't send usage data">Don&apos;t allow</Trans>
         </button>
       </div>
     );
   if (!available || !enabled || settings.telemetryNoticeSeen) return null;
   return (
-    <div className="banner telemetry-notice" role="status" aria-label={t`Usage data`}>
-      <p>
+    <div
+      className="banner telemetry-notice mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-accent/33 bg-accent/[0.08] px-4 py-3.5 text-sm"
+      role="status"
+      aria-label={t`Usage data`}
+    >
+      <p className="m-0 flex-[1_1_220px]">
         <Trans>Quiver Launcher sends usage data to help improve it. It isn&apos;t linked to your Quiver account. You can turn this off in Settings.</Trans>
       </p>
-      <button className="primary" onClick={() => setSettings({ ...settings, telemetryNoticeSeen: true })}>
+      <button
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+        onClick={() => setSettings({ ...settings, telemetryNoticeSeen: true })}
+      >
         <Trans comment="Accept the usage data notice">OK</Trans>
       </button>
-      <button onClick={() => setEnabled(false, { telemetryNoticeSeen: true })}>
+      <button
+        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+        onClick={() => setEnabled(false, { telemetryNoticeSeen: true })}
+      >
         <Trans comment="Turn usage data off">Turn off</Trans>
       </button>
     </div>

@@ -52,7 +52,11 @@ export function TickableCard(props: ComponentProps<typeof EntryCard> & { entry: 
       ticked={ticked}
       mark={
         ticking && (
-          <span className="tick-mark" data-ticked={ticked || undefined} aria-hidden="true">
+          <span
+            className="tick-mark pointer-events-none absolute top-2 right-2 left-auto z-[2] grid size-6 place-items-center rounded-full border-2 border-white bg-black/45 text-on-accent shadow-[0_1px_4px_rgb(0_0_0/0.5)] data-[ticked]:border-accent data-[ticked]:bg-accent"
+            data-ticked={ticked || undefined}
+            aria-hidden="true"
+          >
             {ticked && <Check size={16} strokeWidth={3} />}
           </span>
         )
@@ -80,6 +84,9 @@ function useSelected(ids: string[]) {
   return { entries, addable, installable, allHidden };
 }
 
+const TICK_TOOL =
+  "h-[34px] items-center gap-1.5 rounded-lg border border-transparent bg-panel px-3 text-[13px] whitespace-nowrap text-fg hover:enabled:bg-field hover:enabled:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong disabled:cursor-default disabled:opacity-50 [.tv-mode_&]:h-11 [.tv-mode_&]:text-sm";
+
 /** Along the foot while Browse's apps are selected: how many, Select all and Done, and what to do with them. */
 function BrowseBar({ ids, shown, menu, onSelectAll, onDone }: BarProps) {
   const { addable, installable, allHidden } = useSelected(ids);
@@ -88,39 +95,69 @@ function BrowseBar({ ids, shown, menu, onSelectAll, onDone }: BarProps) {
   const away = ids.filter((id) => !shown.includes(id)).length;
   const items = (part: Part) => (close: () => void) => <BrowseTickedItems ids={ids} part={part} close={close} onDone={onDone} />;
   return (
-    <div className="tick-bar" role="toolbar" aria-label={t`Selected apps`}>
-      <button type="button" className="icon" aria-label={t`Stop selecting`} title={t`Stop selecting`} onClick={onDone}>
+    <div
+      className="tick-bar fixed bottom-[calc(20px+var(--pad-hints,env(safe-area-inset-bottom,0px)))] left-1/2 z-[24] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-xl border border-line-strong bg-raised py-2 pr-2.5 pl-2 text-strong shadow-[0_12px_32px_rgb(0_0_0/0.5)]"
+      role="toolbar"
+      aria-label={t`Selected apps`}
+    >
+      <button
+        type="button"
+        className="icon grid size-8 place-items-center rounded-lg border-0 bg-transparent p-0 text-muted hover:bg-field hover:text-strong"
+        aria-label={t`Stop selecting`}
+        title={t`Stop selecting`}
+        onClick={onDone}
+      >
         <X size={16} />
       </button>
-      <span className="tick-count" aria-live="polite">
+      <span className="tick-count text-sm font-semibold whitespace-nowrap" aria-live="polite">
         {plural(count, { one: "# selected", other: "# selected" })}
-        {away > 0 && <span className="muted"> {plural(away, { one: "(# not showing)", other: "(# not showing)" })}</span>}
+        {away > 0 && <span className="muted font-normal text-muted"> {plural(away, { one: "(# not showing)", other: "(# not showing)" })}</span>}
       </span>
       {shown.some((id) => !ids.includes(id)) && (
-        <button type="button" className="text-button" onClick={onSelectAll}>
+        <button
+          type="button"
+          className="text-button border-0 bg-transparent px-1.5 py-0 text-[13px] whitespace-nowrap text-link hover:underline"
+          onClick={onSelectAll}
+        >
           <Trans comment="Selects every app the library shows">Select all</Trans>
         </button>
       )}
-      <span className="tick-actions">
+      <span className="tick-actions ml-1.5 flex items-center gap-1.5">
         {/* Greyed rather than gone where none of them can: the bar keeps its buttons in their places. */}
-        <button type="button" className="tool tick-part" disabled={!addable.length} onClick={add} title={addable.length ? undefined : t`They're all in your library already, or can't be installed here.`}>
+        <button
+          type="button"
+          className={`tool tick-part inline-flex max-[760px]:hidden! ${TICK_TOOL}`}
+          disabled={!addable.length}
+          onClick={add}
+          title={addable.length ? undefined : t`They're all in your library already, or can't be installed here.`}
+        >
           <Plus size={15} /> <span className="tool-label">{addCount(addable.length, count)}</span>
         </button>
-        <button type="button" className="tool tick-part" disabled={!installable.length} onClick={install} title={installable.length ? undefined : t`They're all installed already, or can't be installed here.`}>
+        <button
+          type="button"
+          className={`tool tick-part inline-flex max-[760px]:hidden! ${TICK_TOOL}`}
+          disabled={!installable.length}
+          onClick={install}
+          title={installable.length ? undefined : t`They're all installed already, or can't be installed here.`}
+        >
           <Download size={15} /> <span className="tool-label">{installCount(installable.length, count)}</span>
         </button>
-        <Popover label={t`Add to playlist`} icon={<><ListPlus size={15} /> <span className="tool-label">{t({ message: "Playlists", comment: "Button over the selected apps: puts them on playlists" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className="tool tick-part" panel="card-menu-panel">
+        <Popover label={t`Add to playlist`} icon={<><ListPlus size={15} /> <span className="tool-label">{t({ message: "Playlists", comment: "Button over the selected apps: puts them on playlists" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className={`tool tick-part inline-flex max-[760px]:hidden! ${TICK_TOOL}`} panel="card-menu-panel">
           {items("playlists")}
         </Popover>
-        <button type="button" className="tool tick-part" onClick={hide}>
+        <button type="button" className={`tool tick-part inline-flex max-[760px]:hidden! ${TICK_TOOL}`} onClick={hide}>
           <EyeOff size={15} /> <span className="tool-label">{allHidden ? t`Show in Discover` : t`Hide from Discover`}</span>
         </button>
         {/* Where the bar is too narrow for the buttons above: all of it in one menu. */}
-        <Popover label={t`Edit selected`} icon={<><MoreHorizontal size={15} /> <span className="tool-label">{t`Edit selected`}</span></>} role="menu" up className="tool tick-whole" panel="card-menu-panel">
+        <Popover label={t`Edit selected`} icon={<><MoreHorizontal size={15} /> <span className="tool-label">{t`Edit selected`}</span></>} role="menu" up className={`tool tick-whole hidden! max-[760px]:inline-flex! ${TICK_TOOL}`} panel="card-menu-panel">
           {items("all")}
         </Popover>
       </span>
-      <button type="button" className="primary tick-done" onClick={onDone}>
+      <button
+        type="button"
+        className="primary tick-done inline-flex h-[34px] min-h-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-0 text-[13px] font-semibold text-on-accent hover:bg-accent-hover [.tv-mode_&]:h-11 [.tv-mode_&]:text-sm"
+        onClick={onDone}
+      >
         <Trans comment="Button: stops selecting apps in the library">Done</Trans>
       </button>
       {/* A right-click or Options on a card while selecting: all of it at that point. */}
@@ -227,14 +264,18 @@ function BrowseTickedItems({ ids, part, close, onDone }: { ids: string[]; part: 
     did("new_playlist", listed.length);
   };
   return (
-    <div className="game-menu tick-menu" data-arrows="" onKeyDown={menuArrows}>
+    <div className="game-menu tick-menu flex max-h-[min(55vh,360px)] min-w-[220px] flex-col overflow-y-auto [&>*]:shrink-0" data-arrows="" onKeyDown={menuArrows}>
       {part === "all" && (
         <>
-          <div className="game-menu-heading">{plural(n, { one: "# app selected", other: "# apps selected" })}</div>
+          <div className="game-menu-heading max-w-[260px] truncate px-2.5 pt-1.5 pb-1 text-xs font-semibold text-muted">
+            {plural(n, { one: "# app selected", other: "# apps selected" })}
+          </div>
           {item(addCount(addable.length, n), add, !addable.length)}
           {item(installCount(installable.length, n), install, !installable.length)}
-          <hr />
-          <div className="game-menu-heading">{t({ message: "Add to playlist", comment: "Menu item opening the playlists to add an app to" })}</div>
+          <hr className="mx-1.5 my-1 border-0 border-t border-line" />
+          <div className="game-menu-heading max-w-[260px] truncate px-2.5 pt-1.5 pb-1 text-xs font-semibold text-muted">
+            {t({ message: "Add to playlist", comment: "Menu item opening the playlists to add an app to" })}
+          </div>
         </>
       )}
       {playlists.map((c) => {
@@ -248,7 +289,7 @@ function BrowseTickedItems({ ids, part, close, onDone }: { ids: string[]; part: 
       })}
       <input
         data-item
-        className="game-menu-new"
+        className="game-menu-new mt-0.5 rounded-lg border border-line bg-transparent px-2.5 py-[7px] text-[13px] text-inherit outline-none focus:border-accent"
         aria-label={t`New playlist`}
         placeholder={t`+ New playlist…`}
         maxLength={60}
@@ -256,12 +297,12 @@ function BrowseTickedItems({ ids, part, close, onDone }: { ids: string[]; part: 
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addPlaylist())}
       />
-      <p className="game-menu-note">
+      <p className="game-menu-note m-0 px-2.5 py-1.5 text-[13px] text-muted">
         <Trans>Apps put on a playlist are added to your library.</Trans>
       </p>
       {part === "all" && (
         <>
-          <hr />
+          <hr className="mx-1.5 my-1 border-0 border-t border-line" />
           {item(allHidden ? t`Show in Discover` : t`Hide from Discover`, hide)}
         </>
       )}

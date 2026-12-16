@@ -128,11 +128,11 @@ export function CacheSettingsSection({ onOpen }: { onOpen: (entry: Entry) => voi
       {cache.on && (
         <>
           <SettingsGroup icon={<ListChecks size={16} aria-hidden="true" />} title={<Trans comment="Settings → Archive apps: the group of keeping every system's files and source code">What to keep</Trans>} />
-          <label className="toggle">
+          <label className="toggle flex items-center gap-2">
             <input type="checkbox" checked={cache.allPlatforms} onChange={(e) => set((c) => ({ ...c, allPlatforms: e.target.checked || undefined }))} />
             <Trans comment="Download cache setting: keep a release's builds for Windows, Linux, macOS and Android, not only this computer's">Keep every system's files</Trans>
           </label>
-          <label className="toggle">
+          <label className="toggle flex items-center gap-2">
             <input type="checkbox" checked={cache.sources} onChange={(e) => set((c) => ({ ...c, sources: e.target.checked || undefined }))} />
             <Trans comment="Download cache setting: also keep the source code of each app's release it keeps">Keep source code</Trans>
           </label>
@@ -182,7 +182,7 @@ export function CacheSettingsSection({ onOpen }: { onOpen: (entry: Entry) => voi
       )}
       <div className="save-row cache-folder flex min-h-[38px] flex-wrap items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px]">
         <span className="save-main flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="save-path break-words text-fg">{cache.dir}</span>
+          <span className="save-path break-words text-fg [overflow-wrap:anywhere]">{cache.dir}</span>
           <span className="save-note text-[12px] text-muted">{settings.cache?.dir ? t`Your own folder` : t`The default folder, in Quiver's data folder`}</span>
         </span>
         <button

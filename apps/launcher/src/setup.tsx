@@ -109,7 +109,7 @@ export function Setup({ onClose, onSignIn }: { onClose: (brought: boolean) => vo
   const total = steps.length;
   const StepIcon = marks[step][1];
   return (
-    <div className="overlay setup-overlay flex-col gap-3.5 bg-overlay backdrop-blur-sm">
+    <div className="overlay setup-overlay fixed inset-0 z-10 flex flex-col items-center justify-center gap-3.5 bg-overlay p-6 pb-[calc(24px+max(var(--pad-hints,0px),var(--steam-keyboard,0px)))] backdrop-blur-sm">
       <div className="setup-frame flex w-[min(760px,100%)] max-h-full flex-col gap-3">
         {/* Clickable horizontal step timeline above the setup window */}
         <ol className="setup-timeline m-0 flex list-none flex-wrap items-center justify-center gap-1.5 p-0" aria-label={t`Setup steps`}>
@@ -140,7 +140,7 @@ export function Setup({ onClose, onSignIn }: { onClose: (brought: boolean) => vo
         </ol>
         <section
           ref={dialog}
-          className="detail choose setup w-full rounded-2xl border border-line-strong bg-raised shadow-2xl [&_.settings-section]:border-t-0 [&_.settings-section]:pt-0"
+          className="detail choose setup relative max-h-full w-full overflow-auto overscroll-contain rounded-2xl border border-line-strong bg-raised shadow-2xl [&_.settings-section]:border-t-0 [&_.settings-section]:pt-0"
           role="dialog"
           aria-label={t`Set up Quiver Launcher`}
         >

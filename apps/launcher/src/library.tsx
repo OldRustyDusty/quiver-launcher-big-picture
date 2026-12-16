@@ -346,13 +346,22 @@ export function LibraryPage({
   const rowProps = (key: Tab, axis: "x" | "y") => {
     if (!collections.some((c) => c.key === key)) return {};
     const k = key as string;
-    const mark = drag && drag.key !== k && drag.mark === k ? (drag.after ? " drop-after" : " drop-before") : "";
+    const mark =
+      drag && drag.key !== k && drag.mark === k
+        ? axis === "y"
+          ? drag.after
+            ? " drop-after after:pointer-events-none after:absolute after:inset-x-1 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-accent after:content-['']"
+            : " drop-before before:pointer-events-none before:absolute before:inset-x-1 before:-top-0.5 first:before:top-px before:h-0.5 before:rounded before:bg-accent before:content-['']"
+          : drag.after
+            ? " drop-after after:pointer-events-none after:absolute after:inset-y-1 after:-right-[3px] after:w-0.5 after:rounded after:bg-accent after:content-['']"
+            : " drop-before before:pointer-events-none before:absolute before:inset-y-1 before:-left-[3px] before:w-0.5 before:rounded before:bg-accent before:content-['']"
+        : "";
     return {
       "data-playlist": "",
       "data-menu": "",
       onPointerDown: (e: ReactPointerEvent<HTMLElement>) => startDrag(e, k, axis),
       onDragStart: (e: ReactDragEvent) => e.preventDefault(),
-      extra: `${drag?.key === k ? " dragged" : ""}${mark}`,
+      extra: `${drag?.key === k ? " dragged opacity-45" : ""}${mark}`,
     };
   };
   // The app open beside the sidebar; the first one until the player picks one.
@@ -628,7 +637,11 @@ export function LibraryPage({
         </>
       }
       role="group"
-      className={`tool platform-filter${!everywhere && elsewhere.size ? " on" : ""}`}
+      className={`tool platform-filter inline-flex h-9 items-center gap-[7px] rounded-lg border border-transparent px-3 text-[13px] font-semibold whitespace-nowrap transition-[border-color,background-color] duration-150 [&_.platform-icons]:gap-[5px] [&_.platform-icons]:text-[13px] [&_.platform-icons]:text-inherit ${
+        !everywhere && elsewhere.size
+          ? "on bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] text-strong hover:bg-[color-mix(in_srgb,var(--accent)_28%,transparent)]"
+          : "text-text-2 hover:bg-field hover:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong"
+      }`}
       panel="view-panel platform-panel w-[240px]"
       align="end"
     >
@@ -969,21 +982,26 @@ export function LibraryPage({
               </div>
               {/* The filters on, each removable, while the panel is away. */}
               {filtering && !filtersOpen && (
-                <div className="filter-bar sidebar-pills m-0 flex flex-wrap items-center gap-1.5" role="group" aria-label={t`Filters on`}>
+                <div className="filter-bar sidebar-pills m-0 flex flex-wrap items-center gap-1.5 [&>*]:max-w-full" role="group" aria-label={t`Filters on`}>
                   <FilterFields value={filters} set={set} many={many} entries={choosable} ownTags={ownTags} hiddenChoice={hiddenChoice} playlistChoice={playlistChoice} pills={{ all: false, clear: clearFilter }} />
                 </div>
               )}
               {filtersOpen && (
                 <FiltersPanel onClose={() => setFiltersOpen(false)}>
-                  <div className="filter-bar m-0 flex flex-wrap items-center gap-1.5">
+                  <div className="filter-bar m-0 flex flex-wrap items-center gap-1.5 [&>*]:max-w-full">
                     <FilterFields value={filters} set={set} many={many} entries={choosable} ownTags={ownTags} hiddenChoice={hiddenChoice} playlistChoice={playlistChoice} pills={{ all: true, clear: clearFilter }} />
                   </div>
-                  <div className="filter-bar sidebar-filters-foot m-0 flex flex-wrap items-center gap-2.5">
+                  <div className="filter-bar sidebar-filters-foot m-0 flex flex-wrap items-center gap-2.5 [&>*]:max-w-full">
                     <span className="view-label text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
                       <Trans comment="Label of the library's sort order">Sort</Trans>
                     </span>
                     <span className="quiet-select relative inline-flex h-[30px] items-center">
-                      <select aria-label={t({ message: "Sort", comment: "Label of the library's sort order" })} value={sort} onChange={(e) => setSort(e.target.value as LibrarySort)}>
+                      <select
+                        className="h-full cursor-pointer appearance-none rounded-lg border-0 bg-transparent pr-7 pl-2.5 text-[13px] font-medium text-text-2 [field-sizing:content] hover:bg-panel hover:text-strong focus-visible:bg-panel focus-visible:text-strong disabled:cursor-default disabled:bg-transparent disabled:text-muted"
+                        aria-label={t({ message: "Sort", comment: "Label of the library's sort order" })}
+                        value={sort}
+                        onChange={(e) => setSort(e.target.value as LibrarySort)}
+                      >
                         {LIBRARY_SORTS.map(([value, label]) => (
                           <option key={value} value={value}>
                             {i18n._(label)}
@@ -1162,7 +1180,13 @@ export function LibraryPage({
         <>
         <div ref={bar} className={`library-bar search-size-${view.searchSize} search-look-${view.searchLook}${view.searchAlign === "left" ? " search-left" : ""}${view.layout === "row" ? " simple-bar" : ""}${view.searchShadow ? "" : " no-search-shadow"}${stacked ? " stacked" : ""}${panel ? " with-panel" : ""}`}>
           {!stacked && !panel && !noPlaylists && (
-            <nav ref={tabRow} className={`playlists flex flex-nowrap items-center overflow-x-auto [scrollbar-width:thin] ${tv ? "gap-2.5" : "gap-1.5"}`} aria-label={t`Playlists`} onContextMenu={openPlaceMenu} onKeyDown={placeMenuKey}>
+            <nav
+              ref={tabRow}
+              className={`playlists -m-[5px] flex min-w-0 flex-1 flex-nowrap items-center overflow-x-auto p-[5px] [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--line-strong)_transparent] ${tv ? "gap-2.5" : "gap-1.5"}`}
+              aria-label={t`Playlists`}
+              onContextMenu={openPlaceMenu}
+              onKeyDown={placeMenuKey}
+            >
               {inRow.map(([key, name]) => {
                 const { extra = "", ...row } = rowProps(key, "x");
                 return (
@@ -1190,7 +1214,13 @@ export function LibraryPage({
                   <span className="more-select relative inline-flex items-center">
                     <select
                       aria-label={t`More playlists`}
-                      className={inMore.some(([key]) => key === tab) ? "active" : ""}
+                      className={`${
+                        inMore.some(([key]) => key === tab)
+                          ? "active border-accent bg-accent-soft text-strong"
+                          : "border-line bg-panel text-muted hover:border-line-strong hover:text-strong"
+                      } max-w-[200px] min-w-0 shrink-0 cursor-pointer appearance-none rounded-full border text-[13px] text-ellipsis [field-sizing:content] [font:inherit] [line-height:inherit] ${
+                        tv ? "h-[46px] pr-10 pl-5 text-sm font-semibold" : "py-1.5 pr-[30px] pl-[13px]"
+                      }`}
                       value={inMore.some(([key]) => key === tab) ? tab : ""}
                       onChange={(e) => e.target.value && setTab(e.target.value)}
                     >
@@ -1209,44 +1239,107 @@ export function LibraryPage({
               {addPlaylist}
             </nav>
           )}
-          <div className="library-tools page-tools">
+          <div className="library-tools page-tools flex flex-wrap items-center justify-end gap-2">
             {/* The tabs, folded: every tab and playlist in one menu, the open playlist's menu and Add a playlist beside it. */}
             {stacked && !panel && !noPlaylists && (
               <span className={`library-show mr-auto inline-flex min-w-0 items-center ${tv ? "gap-3" : "gap-0.5"}`} onContextMenu={openPlaceMenu}>
                 <span className="quiet-select relative inline-flex h-full min-w-0 items-center">
-                  <select aria-label={t({ message: "Show", comment: "Picks which library tab or playlist the library shows, where the tabs don't fit" })} value={collection || tabs.some(([key]) => key === tab) ? tab : "all"} onChange={(e) => setTab(e.target.value)}>
+                  <select
+                    className={`h-full max-w-[160px] cursor-pointer appearance-none rounded-lg border font-medium text-ellipsis [field-sizing:content] ${
+                      tv
+                        ? "rounded-xl border-line-strong bg-field pr-[38px] pl-4 text-sm font-semibold text-strong hover:bg-field-hover focus-visible:bg-field-hover"
+                        : "border-line bg-panel pr-7 pl-2.5 text-[13px] text-strong hover:bg-panel focus-visible:bg-panel"
+                    }`}
+                    aria-label={t({ message: "Show", comment: "Picks which library tab or playlist the library shows, where the tabs don't fit" })}
+                    value={collection || tabs.some(([key]) => key === tab) ? tab : "all"}
+                    onChange={(e) => setTab(e.target.value)}
+                  >
                     {tabs.map(([key, name]) => (
                       <option key={key} value={key}>
                         {name}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown size={14} className="pointer-events-none absolute right-[9px] text-muted" aria-hidden="true" />
+                  <ChevronDown size={14} className={`pointer-events-none absolute text-muted ${tv ? "right-3.5" : "right-[9px]"}`} aria-hidden="true" />
                 </span>
                 {playlistMenu}
                 {addPlaylist}
               </span>
             )}
             {platformMenu}
-            <Popover label={t({ message: "Library look", comment: "The library's button, and the window it opens, for how the library looks: as Settings' Library look" })} icon={<><SlidersHorizontal size={17} /><span className="tool-label">{t({ message: "Library look", comment: "The library's button, and the window it opens, for how the library looks: as Settings' Library look" })}</span></>} role="group" className="tool icon-only view-options-button" panel="view-panel" sheet={t({ message: "Library look", comment: "The library's button, and the window it opens, for how the library looks: as Settings' Library look" })} sheetIcon={<SlidersHorizontal size={16} aria-hidden="true" />} opener={viewOpener} reopen={viewReopen} align="end" alignWith=".library-tools">
+            <Popover
+              label={t({ message: "Library look", comment: "The library's button, and the window it opens, for how the library looks: as Settings' Library look" })}
+              icon={
+                <>
+                  <SlidersHorizontal size={17} className="text-inherit transition-colors duration-200" />
+                  <span className="tool-label hidden">{t({ message: "Library look", comment: "The library's button, and the window it opens, for how the library looks: as Settings' Library look" })}</span>
+                </>
+              }
+              role="group"
+              className={`tool icon-only view-options-button inline-flex items-center justify-center gap-0 overflow-hidden rounded-lg border-0 bg-transparent p-0 text-text-2 shadow-none! backdrop-blur-none transition-[background-color,color,box-shadow,backdrop-filter,opacity,visibility] duration-200 hover:bg-black/20 hover:text-white hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]! hover:backdrop-blur-[20px] hover:backdrop-saturate-[1.8] focus-visible:bg-black/20 focus-visible:text-white focus-visible:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]! focus-visible:backdrop-blur-[20px] focus-visible:backdrop-saturate-[1.8] aria-expanded:bg-black/20 aria-expanded:text-white aria-expanded:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]! aria-expanded:backdrop-blur-[20px] aria-expanded:backdrop-saturate-[1.8] ${
+                tv ? "size-[46px] min-w-[46px]" : "size-9 min-w-9"
+              }`}
+              panel="view-panel"
+              sheet={t({ message: "Library look", comment: "The library's button, and the window it opens, for how the library looks: as Settings' Library look" })}
+              sheetIcon={<SlidersHorizontal size={16} aria-hidden="true" />}
+              opener={viewOpener}
+              reopen={viewReopen}
+              align="end"
+              alignWith=".library-tools"
+            >
               {() => <ViewOptions groups={narrow} />}
             </Popover>
             {!tv && (
               // Named for a screen reader too: its name is put away until the pointer or the focus is on it (app.css).
-              <button className="primary add-app" aria-label={t`Add an app`} title={t`Add an app`} onClick={onAdd}>
-                <Plus size={15} />{" "}
-                <span className="tool-label">
+              <button
+                className="primary add-app inline-flex size-9 min-w-9 items-center justify-center gap-0 overflow-hidden rounded-lg border-0 bg-transparent p-0 text-text-2 shadow-none! backdrop-blur-none transition-[background-color,color,box-shadow,backdrop-filter,opacity,visibility] duration-200 hover:bg-black/20 hover:text-white hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]! hover:backdrop-blur-[20px] hover:backdrop-saturate-[1.8] focus-visible:bg-black/20 focus-visible:text-white focus-visible:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]! focus-visible:backdrop-blur-[20px] focus-visible:backdrop-saturate-[1.8]"
+                aria-label={t`Add an app`}
+                title={t`Add an app`}
+                onClick={onAdd}
+              >
+                <Plus size={15} className="text-inherit transition-colors duration-200" />{" "}
+                <span className="tool-label hidden">
                   <Trans>Add an app</Trans>
                 </span>
               </button>
             )}
           </div>
           {/* The search under the tabs, centred and larger, so it's seen first; the tools on its row, at its right (app.css). */}
-          <div className="search-row">
+          <div className="search-row flex items-center justify-center gap-2.5">
             {/* A click on one of its buttons (Groups, Filters…) leaves the focus where it was: the search tinted only while you type in it (app.css). */}
-            <label className="search library-search" onPointerDown={(e) => void ((e.target as Element).closest("button") && e.preventDefault())} onContextMenu={menuAt(searchMenu)}>
+            <label
+              className={`search library-search flex items-center gap-2.5 text-text-2 ${
+                tv
+                  ? "h-[46px] rounded-xl border border-line-strong bg-field px-3.5"
+                  : `${view.searchSize === 0 ? "h-[38px]" : view.searchSize === 2 ? "h-[52px]" : "h-11"} rounded-lg border pr-2.5 pl-[15px] ${
+                      view.searchLook === "clear"
+                        ? "border-transparent bg-transparent transition-[background-color,border-color,box-shadow] duration-200 hover:bg-[color-mix(in_srgb,var(--strong)_6%,transparent)] focus-within:bg-field"
+                        : view.searchLook === "acrylic"
+                          ? "border-transparent bg-[color-mix(in_srgb,var(--field)_45%,transparent)] backdrop-blur-[20px] backdrop-saturate-[1.8] transition-[background-color,border-color,box-shadow] duration-200"
+                          : `border-line transition-colors duration-150 ${
+                              search
+                                ? "bg-[color-mix(in_srgb,var(--accent)_12%,var(--field))] hover:bg-[color-mix(in_srgb,var(--accent)_12%,var(--field))]"
+                                : "bg-field hover:bg-field-hover focus-within:bg-[color-mix(in_srgb,var(--accent)_12%,var(--field))]"
+                            }`
+                    }`
+              } ${
+                view.searchShadow
+                  ? 'shadow-[0_4px_14px_-4px_rgb(0_0_0/0.5)]! [[data-theme="light"]_&]:shadow-[0_3px_10px_-4px_rgb(0_0_0/0.16)]!'
+                  : ""
+              }`}
+              onPointerDown={(e) => void ((e.target as Element).closest("button") && e.preventDefault())}
+              onContextMenu={menuAt(searchMenu)}
+            >
               <Search size={17} className="shrink-0" />
-              <input className="h-full min-w-0 flex-1 border-0 bg-transparent text-fg outline-0 placeholder:text-text-2/80" aria-label={t`Search your library`} placeholder={t`Search your library`} value={search} onChange={(e) => setSearch(e.target.value)} />
+              <input
+                className={`h-full min-w-0 flex-1 border-0 bg-transparent text-fg outline-0 placeholder:text-text-2/80 ${
+                  tv || view.searchSize === 2 ? "text-base" : view.searchSize === 0 ? "text-[13px]" : "text-sm"
+                }`}
+                aria-label={t`Search your library`}
+                placeholder={t`Search your library`}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
               {search && (
                 <button type="button" className={`search-clear grid shrink-0 place-items-center rounded-full text-muted hover:bg-field hover:text-strong focus-visible:bg-field focus-visible:text-strong ${tv ? "size-[30px]" : "size-[26px]"}`} aria-label={t`Clear search`} onClick={() => setSearch("")}>
                   <X size={14} />
@@ -1263,28 +1356,56 @@ export function LibraryPage({
               ) : (
                 <GroupBySelect grid inSearch />
               )}
-              <button type="button" className={`search-filters${filtersOpen || filtering ? " on filled" : ""} relative -mr-1 inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent p-0 text-text-3 transition-colors duration-200 hover:text-strong`} aria-label={t`Filters`} title={t`Filters`} aria-expanded={filtersOpen} aria-controls="library-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+              <button
+                type="button"
+                className={`search-filters${filtersOpen || filtering ? " on filled" : ""} relative -mr-1 inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-[7px] border-0 bg-transparent p-0 text-text-3 transition-colors duration-200 hover:text-strong [&>svg]:transition-[color,fill] [&>svg]:duration-200 ${
+                  filtersOpen || filtering
+                    ? "[&>svg]:fill-current [&>svg]:text-link hover:[&>svg]:text-[color-mix(in_srgb,var(--link)_65%,white)]"
+                    : "[&>svg]:fill-[color-mix(in_srgb,var(--text-3)_22%,transparent)] [&>svg]:text-[color-mix(in_srgb,var(--text-3)_60%,transparent)] hover:[&>svg]:text-strong"
+                }`}
+                aria-label={t`Filters`}
+                title={t`Filters`}
+                aria-expanded={filtersOpen}
+                aria-controls="library-filters"
+                onClick={() => setFiltersOpen(!filtersOpen)}
+              >
                 <Filter size={16} />
                 {filtering && <span className="tool-count absolute -top-1 -right-1 inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-[5px] text-[11px] leading-none font-bold text-on-accent">{on}</span>}
               </button>
             </label>
             {/* Sort beside the search, on its right. */}
-            <span className="page-tools search-sort">
-              <span className="quiet-select library-sort">
+            <span className="page-tools search-sort group/sort inline-flex h-11 shrink-0 items-center">
+              <span className="quiet-select library-sort relative inline-flex h-full items-center opacity-30 transition-opacity duration-[400ms] delay-[2000ms] [animation:tools-wake_0.4s_ease_2s_backwards] group-focus-within/sort:opacity-100 group-focus-within/sort:delay-0 group-hover/sort:opacity-100 group-hover/sort:delay-0">
                 {/* The sort picked, by its icon (a star for Top rated…), as its row in the list has it. */}
                 {(() => {
                   const Icon = SORT_ICONS[sort] ?? ArrowUpDown;
-                  return <Icon size={15} className="quiet-select-icon" aria-hidden="true" />;
+                  return (
+                    <Icon
+                      size={15}
+                      className={`quiet-select-icon pointer-events-none absolute left-2.5 z-[1] text-text-2 transition-colors duration-200 group-focus-within/sort:text-white group-hover/sort:text-white max-[600px]:hidden ${tv ? "min-[601px]:left-3.5" : ""}`}
+                      aria-hidden="true"
+                    />
+                  );
                 })()}
                 {/* Its tooltip says what the sort chosen does; each line in its list, what that one does (select-picker.ts). */}
-                <select aria-label={t({ message: "Sort", comment: "Label of the library's sort order" })} data-tip={i18n._(SORT_TIPS[sort])} value={sort} onChange={(e) => setSort(e.target.value as LibrarySort)}>
+                <select
+                  className={`h-full cursor-pointer appearance-none border-transparent bg-transparent font-medium shadow-none outline-none [field-sizing:content] transition-[background-color,color,box-shadow,backdrop-filter] duration-200 hover:bg-black/20 hover:text-white hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)] hover:backdrop-blur-[20px] hover:backdrop-saturate-[1.8] focus:border-transparent focus:shadow-none focus:outline-none focus-visible:bg-black/20 focus-visible:text-white focus-visible:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)] focus-visible:backdrop-blur-[20px] focus-visible:backdrop-saturate-[1.8] focus-visible:outline-none ${
+                    tv
+                      ? "rounded-xl border border-line-strong bg-field pr-[38px] pl-10 text-sm font-semibold text-strong max-[600px]:pl-2.5"
+                      : "rounded-lg pr-7 pl-8 text-[13px] text-text-2 max-[600px]:pl-2.5"
+                  }`}
+                  aria-label={t({ message: "Sort", comment: "Label of the library's sort order" })}
+                  data-tip={i18n._(SORT_TIPS[sort])}
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as LibrarySort)}
+                >
                   {LIBRARY_SORTS.map(([value, label]) => (
                     <option key={value} value={value} title={i18n._(SORT_TIPS[value])}>
                       {i18n._(label)}
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={14} aria-hidden="true" />
+                <ChevronDown size={14} className={`pointer-events-none absolute text-muted ${tv ? "right-3.5" : "right-[9px]"}`} aria-hidden="true" />
                 {/* Each sort's icon, for its row in the dropdown's list (select-picker.ts). */}
                 <span hidden data-option-icons="">
                   {LIBRARY_SORTS.map(([value]) => {
@@ -1302,8 +1423,15 @@ export function LibraryPage({
         </div>
         {/* Filters: pills to pick from while open; the ones on stay, each removable, while it's closed. */}
         {(filtersOpen || filtering) && (
-          <div id="library-filters" className="filter-bar" role="group" aria-label={t`Library filters`}>
-            <span className={`filter-pills flex min-w-0 flex-wrap items-center gap-2 ${panel ? "justify-start" : "justify-center"}`}>
+          <div
+            id="library-filters"
+            className={`filter-bar mb-[30px] grid items-start gap-2 ${tv ? "-mt-2" : "-mt-[18px]"} ${
+              panel ? "grid-cols-[auto_1fr] max-[760px]:grid-cols-[minmax(0,1fr)]" : "grid-cols-[1fr_auto_1fr] max-[760px]:grid-cols-[minmax(0,1fr)]"
+            }`}
+            role="group"
+            aria-label={t`Library filters`}
+          >
+            <span className={`filter-pills flex min-w-0 flex-wrap items-center gap-2 ${panel ? "col-start-1 justify-start justify-self-start max-[760px]:justify-self-center" : "col-start-2 justify-center justify-self-center max-[760px]:col-start-1"}`}>
               <FilterFields
                 value={filters}
                 set={set}
@@ -1316,7 +1444,7 @@ export function LibraryPage({
               />
             </span>
             {filtering && (
-              <span className="filter-actions inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className={`filter-actions inline-flex items-center gap-1.5 whitespace-nowrap ${panel ? "col-start-2 justify-self-end max-[760px]:col-start-1 max-[760px]:justify-self-center" : "col-start-3 justify-self-end max-[760px]:col-start-1 max-[760px]:justify-self-center"}`}>
                 <button type="button" className="text-button h-[30px] rounded-lg px-2 text-[13px] text-link hover:underline" onClick={() => setFilters({})}>
                   <Trans>Clear all</Trans>
                 </button>
@@ -1348,11 +1476,30 @@ export function LibraryPage({
               // Transparent: no box, nor tint.
               const clear = picked === "transparent";
               const color = clear ? undefined : picked;
+              const isFolded = folded.has(name);
+              const isBoxed = clear || view.groupBoxes || Boolean(color);
+              const tightHead = !view.groupRowHover;
               return (
               <section
                 key={name}
                 // Transparent: a box with nothing behind it, its whole name row still folding it and lighting under the pointer.
-                className={`console-section${view.groupRowHover ? "" : " tight-head"}${clear ? " boxed clear" : view.groupBoxes || color ? ` boxed${view.groupShadow ? " shadowed" : ""}` : ""}${color ? " colored" : ""}`}
+                className={`console-section${tightHead ? " tight-head" : ""}${clear ? " boxed clear" : view.groupBoxes || color ? ` boxed${view.groupShadow ? " shadowed" : ""}` : ""}${color ? " colored" : ""} ${
+                  isFolded ? "mb-3.5" : "mb-7"
+                } ${
+                  isBoxed
+                    ? `relative isolate -mx-4 rounded-[14px] px-4 pt-3 ${isFolded ? "pb-3" : "pb-4"} ${
+                        clear
+                          ? "bg-transparent shadow-none"
+                          : color
+                            ? ""
+                            : "bg-[color-mix(in_srgb,var(--strong)_4%,transparent)] in-[:root[data-library-behind]]:bg-[linear-gradient(color-mix(in_srgb,var(--strong)_4%,transparent),color-mix(in_srgb,var(--strong)_4%,transparent)),var(--bg)]"
+                      }${
+                        !clear && view.groupShadow
+                          ? ' shadow-[0_10px_28px_rgb(0_0_0/0.32),0_2px_6px_rgb(0_0_0/0.18)] [[data-theme="light"]_&]:shadow-[0_8px_22px_rgb(0_0_0/0.12),0_1px_4px_rgb(0_0_0/0.08)]'
+                          : ""
+                      }`
+                    : ""
+                }`}
                 style={color ? ({ "--group-color": color } as CSSProperties) : undefined}
                 aria-label={name}
                 data-opening={opening === name || undefined}
@@ -1366,11 +1513,17 @@ export function LibraryPage({
                 }}
               >
                 {/* Its heading folds its apps away, and back; with Group by's icons, one before its name (the same for each, for now). */}
-                <h2>
+                <h2 className={`relative [anchor-scope:--fold] ${tv ? "text-[22px] text-strong" : "text-base text-text-2"} ${isBoxed ? (isFolded ? "mb-0" : "mb-1") : "mb-3"}`}>
                   <button
                     type="button"
-                    className="section-fold"
-                    aria-expanded={!folded.has(name)}
+                    className={`section-fold items-center gap-2 text-inherit [anchor-name:--fold] [font:inherit] hover:text-strong focus-visible:text-strong ${
+                      isBoxed
+                        ? tightHead
+                          ? "-mx-2 -my-1 inline-flex w-auto rounded-lg bg-transparent px-2 py-1"
+                          : `-mx-4 -mt-3 flex w-[calc(100%+32px)] bg-transparent px-4 py-3 transition-[background-color,color] duration-180 ${isFolded ? "-mb-3 rounded-[14px]" : "mb-0 rounded-t-[14px]"}`
+                        : "-ml-2 inline-flex rounded-lg px-2 py-1 hover:bg-panel focus-visible:bg-panel"
+                    }`}
+                    aria-expanded={!isFolded}
                     onClick={() => foldGroup(name)}
                     // Its whole box lights while the pointer or the keys' focus is on its name row (app.css): set here, not by :has(:hover).
                     onPointerEnter={(e) => e.currentTarget.closest("section")?.setAttribute("data-lit", "")}
@@ -1378,16 +1531,16 @@ export function LibraryPage({
                     onFocus={(e) => e.currentTarget.matches(":focus-visible") && e.currentTarget.closest("section")?.setAttribute("data-lit", "")}
                     onBlur={(e) => e.currentTarget.closest("section")?.removeAttribute("data-lit")}
                   >
-                    {view.groupIcons && <Folder size={17} className="section-icon shrink-0 !transform-none text-muted" aria-hidden="true" />}
+                    {view.groupIcons && <Folder size={17} className="section-icon shrink-0 transform-none! text-muted" aria-hidden="true" />}
                     {view.shortNames ? shortName(name) : name}
                     {view.groupCounts && <span className="section-count inline-grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[color-mix(in_srgb,var(--strong)_10%,transparent)] px-1.5 text-xs leading-none font-[650] text-text-2">{entries.length}</span>}
-                    <ChevronDown size={18} aria-hidden="true" />
+                    <ChevronDown size={18} className={`text-muted transition-transform duration-150 ${isFolded ? "-rotate-90" : ""}`} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    className={`section-pin absolute grid size-[30px] -translate-y-1/2 place-items-center rounded-lg text-text-2 transition-[opacity,color] duration-150 hover:text-strong hover:opacity-100 focus-visible:text-strong focus-visible:opacity-100 ${
+                    className={`section-pin absolute top-1/2 grid size-[30px] -translate-y-1/2 place-items-center rounded-lg text-text-2 transition-[opacity,color] duration-150 [position-anchor:--fold] [top:anchor(center)] hover:text-strong hover:opacity-100 focus-visible:text-strong focus-visible:opacity-100 ${
                       isPinned(name) ? "on text-strong opacity-100" : "opacity-50"
-                    } ${clear || view.groupBoxes || color ? "right-1" : "right-0"}`}
+                    } ${isBoxed ? "right-1" : "right-0"}`}
                     aria-pressed={isPinned(name)}
                     aria-label={isPinned(name) ? t({ message: `Unpin ${name}`, comment: "A library group's pin: no longer keep it at the top" }) : t({ message: `Pin ${name} to the top`, comment: "A library group's pin: keep it at the top" })}
                     title={isPinned(name) ? t`Unpin` : t`Pin to the top`}
@@ -1396,7 +1549,7 @@ export function LibraryPage({
                     <Pin size={16} fill={isPinned(name) ? "currentColor" : "none"} aria-hidden="true" />
                   </button>
                 </h2>
-                {!folded.has(name) && (view.groupRow && view.layout !== "sidebar" ? <GroupRow wheelCards={forLayout(settings, view.layout).rowWheelCards}>{grid(entries)}</GroupRow> : grid(entries))}
+                {!isFolded && (view.groupRow && view.layout !== "sidebar" ? <GroupRow wheelCards={forLayout(settings, view.layout).rowWheelCards}>{grid(entries)}</GroupRow> : grid(entries))}
               </section>
               );
             })
@@ -1452,7 +1605,7 @@ export function LibraryPage({
     return (
       <span
         key={key}
-        className={`panel-tab relative flex min-w-0 items-center gap-0.5 rounded-lg${active ? " active bg-accent-soft text-strong shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_35%,transparent)]" : ""}${extra}`}
+        className={`panel-tab relative flex min-w-0 items-center gap-0.5 rounded-lg${active ? " active bg-accent-soft text-strong shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_35%,transparent)]" : " [:root:not([data-navigating])_&]:hover:bg-panel"}${extra}`}
         data-tab={key}
         {...row}
       >
@@ -1799,7 +1952,7 @@ function BannerSlides({ banners, tall, wheelSlides, onOpen, action, onMenu }: { 
   return (
     <div
       ref={box}
-      className={`banner-slides${tall ? " tall" : ""}`}
+      className={`banner-slides${tall ? " tall" : ""} group/banners relative mb-10 grid in-[[data-padding="1"]]:mb-16 in-[[data-padding="2"]]:mb-[88px]`}
       onContextMenu={(e) => {
         if (!onMenu || e.defaultPrevented) return;
         e.preventDefault();
@@ -1811,7 +1964,17 @@ function BannerSlides({ banners, tall, wheelSlides, onOpen, action, onMenu }: { 
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setPaused(false)}
     >
       {banners.map(({ entry, played }, i) => (
-        <div key={entry.id} className="banner-slide" data-current={i === current || undefined} aria-hidden={i !== current} inert={i !== current}>
+        <div
+          key={entry.id}
+          className={`banner-slide col-start-1 row-start-1 min-w-0 ${
+            i === current
+              ? "visible opacity-100 [transition:opacity_0.6s_ease,visibility_0s]"
+              : "invisible opacity-0 [transition:opacity_0.6s_ease,visibility_0s_linear_0.6s]"
+          }`}
+          data-current={i === current || undefined}
+          aria-hidden={i !== current}
+          inert={i !== current}
+        >
           <ContinuePlaying entry={entry} played={played} onOpen={() => onOpen(entry)} action={action(entry)} tall={tall} />
         </div>
       ))}
@@ -1880,7 +2043,11 @@ function BannerIcon({ src, name }: { src?: string | null; name: string }) {
     };
   }, [src]);
   return (
-    <span ref={box} className="continue-icon size-[1.15em] shrink-0 self-center overflow-visible drop-shadow-[0_4px_10px_rgb(0_0_0/0.45)]" data-square={square || undefined}>
+    <span
+      ref={box}
+      className={`continue-icon size-[1.15em] shrink-0 self-center overflow-visible drop-shadow-[0_4px_10px_rgb(0_0_0/0.45)] [&_.artwork]:size-full [&_img]:size-full [&_img]:object-contain${square ? " [&_img]:rounded-[22%]" : ""}`}
+      data-square={square || undefined}
+    >
       <Artwork src={src} name={name} />
     </span>
   );
@@ -1895,17 +2062,21 @@ function ContinuePlaying({ entry, played, onOpen, action, tall }: { entry: Entry
   const name = entry.projectName;
   const newer = versionLabel(updateFor(latest, install)?.version);
   return (
-    <section className={`continue app-backdrop${art ? " has-art" : ""}${tall ? " tall" : ""}`} aria-label={t`Continue playing`}>
+    <section className={`continue app-backdrop${art ? " has-art" : ""}${tall ? " tall" : ""} group/banner mb-0 h-full overflow-hidden rounded-xl border-0`} aria-label={t`Continue playing`}>
       {art && <SourcedImage key={art} className="backdrop-art" sources={heroSources(art)} alt="" priority onFail={() => {}} />}
-      <div className="continue-inner">
-        <h2 className="continue-title">
+      <div
+        className={`continue-inner relative box-border flex h-full flex-col items-start justify-start gap-0.5 px-[26px] py-[22px] max-[600px]:px-[18px] max-[600px]:py-4 ${
+          tall ? "min-h-[320px] max-[600px]:min-h-[240px]" : "min-h-[196px] max-[600px]:min-h-[150px]"
+        }`}
+      >
+        <h2 className="continue-title m-0 flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1 text-[44px] leading-[1.1] font-bold tracking-[-0.02em] text-strong [text-shadow:var(--hero-shadow)] max-[600px]:text-[32px]">
           {/* Its icon before its name. */}
           <BannerIcon src={entry.artwork ?? entry.libraryArt?.logo} name={name} />
           {name}
-          {install && !install.local && <span className="continue-version font-medium tracking-normal text-text-3">{versionLabel(install.version)}</span>}
+          {install && !install.local && <span className="continue-version text-[24px] font-medium tracking-normal text-text-3 max-[600px]:text-[18px]">{versionLabel(install.version)}</span>}
         </h2>
         {/* Under the name, not a label over it: what this is, and when it was last played. */}
-        <p className="continue-label">
+        <p className="continue-label order-[-1] m-0 mb-1.5 flex flex-wrap items-center gap-1.5 text-sm font-bold tracking-[0.06em] text-strong uppercase [text-shadow:var(--hero-shadow)]">
           {played !== undefined ? (
             <>
               <Play size={12} fill="currentColor" aria-hidden="true" />
@@ -1925,14 +2096,14 @@ function ContinuePlaying({ entry, played, onOpen, action, tall }: { entry: Entry
             </>
           )}
         </p>
-        <div className="continue-action">
+        <div className="continue-action mt-auto flex translate-y-1.5 flex-wrap items-stretch gap-2.5 pt-4 opacity-0 transition-[opacity,transform] duration-200 focus-within:translate-y-0 focus-within:opacity-100 group-hover/banner:translate-y-0 group-hover/banner:opacity-100 group-hover/banners:translate-y-0 group-hover/banners:opacity-100 in-[.continue[data-focus='keys']]:translate-y-0 in-[.continue[data-focus='keys']]:opacity-100 [&_.wide]:w-auto [&_.wide]:min-w-[180px] [&_button]:m-0 [&_button]:box-border [&_button]:h-[42px] [&_button]:min-h-[42px] [&_button]:rounded-[10px] [&_button]:border-0 [&_button]:py-0 [&_button]:text-sm [&_button]:leading-none [&_button]:font-semibold">
           {install && !jobs[entry.id] ? (
             <>
-              <button type="button" className="primary continue-play min-w-[160px] justify-center gap-2" onClick={() => void play(entry.id)}>
+              <button type="button" className="primary continue-play inline-flex min-w-[160px] items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover" onClick={() => void play(entry.id)}>
                 <Play size={16} fill="currentColor" aria-hidden="true" /> <Trans comment="Button: start the app">Play</Trans>
               </button>
               {update && (
-                <button type="button" className="continue-update" onClick={() => void get(latest)}>
+                <button type="button" className="continue-update inline-flex items-center gap-2 rounded-[10px] border-0 bg-white/16 px-4 text-sm font-semibold text-white backdrop-blur-[8px] hover:bg-white/26 focus-visible:bg-white/26" onClick={() => void get(latest)}>
                   <CloudDownload size={16} aria-hidden="true" /> <Trans>Update to {newer}</Trans>
                 </button>
               )}
@@ -1940,7 +2111,13 @@ function ContinuePlaying({ entry, played, onOpen, action, tall }: { entry: Entry
           ) : (
             action
           )}
-          <button type="button" className="continue-page" title={t`See it in the catalog`} aria-label={t`See ${name} in the catalog`} onClick={onOpen}>
+          <button
+            type="button"
+            className='continue-page grid w-[42px] place-items-center rounded-[10px] border-0 bg-white/16 p-0 text-white backdrop-blur-[8px] hover:bg-white/26 focus-visible:bg-white/26 [[data-theme="light"]_&]:bg-white/60 [[data-theme="light"]_&]:text-slate-900/80 [[data-theme="light"]_&]:hover:bg-white/85 [[data-theme="light"]_&]:hover:text-slate-900 [[data-theme="light"]_&]:focus-visible:bg-white/85 [[data-theme="light"]_&]:focus-visible:text-slate-900'
+            title={t`See it in the catalog`}
+            aria-label={t`See ${name} in the catalog`}
+            onClick={onOpen}
+          >
             <Compass size={18} aria-hidden="true" />
           </button>
         </div>
@@ -2122,11 +2299,13 @@ function FilterFields({
  * catalog's filter rows.
  */
 export function FilterPill({ on, onClear, children, split }: { on?: string; onClear: () => void; children: ReactNode; split?: boolean }) {
+  const selectBase =
+    "[&>select]:h-full [&>select]:max-w-[260px] [&>select]:cursor-pointer [&>select]:appearance-none [&>select]:rounded-full [&>select]:border-0 [&>select]:bg-transparent [&>select]:pl-3 [&>select]:text-[13px] [&>select]:text-ellipsis [&>select]:[field-sizing:content] [&>select]:focus-visible:outline-none";
   // Split: the dropdown stays plain, its name on it; what's chosen is a light blue pill after it, to remove.
   if (split)
     return (
       <>
-        <span className="pill relative inline-flex h-[30px] items-center rounded-full border border-line bg-panel text-text-2 transition-colors duration-150 focus-within:border-line-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent hover:border-line-strong [.sidebar-filters_&]:bg-raised [#library-filters_&]:focus-within:border-line [#library-filters_&]:focus-within:bg-field-hover [#library-filters_&]:hover:border-line [#library-filters_&]:hover:bg-field-hover">
+        <span className={`pill relative inline-flex h-[30px] items-center rounded-full border border-line bg-panel text-text-2 transition-colors duration-150 focus-within:border-line-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent hover:border-line-strong [.sidebar-filters_&]:bg-raised [#library-filters_&]:focus-within:border-line [#library-filters_&]:focus-within:bg-field-hover [#library-filters_&]:hover:border-line [#library-filters_&]:hover:bg-field-hover ${selectBase} [&>select]:pr-7`}>
           {children}
           <ChevronDown size={13} className="pointer-events-none absolute right-2.5 text-muted" aria-hidden="true" />
         </span>
@@ -2142,10 +2321,10 @@ export function FilterPill({ on, onClear, children, split }: { on?: string; onCl
     );
   return (
     <span
-      className={`pill relative inline-flex h-[30px] items-center rounded-full border transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
+      className={`pill relative inline-flex h-[30px] items-center rounded-full border transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${selectBase} ${
         on
-          ? "on border-accent bg-accent-soft text-strong"
-          : "border-line bg-panel text-text-2 focus-within:border-line-strong hover:border-line-strong [.sidebar-filters_&]:bg-raised [#library-filters_&]:focus-within:border-line [#library-filters_&]:focus-within:bg-field-hover [#library-filters_&]:hover:border-line [#library-filters_&]:hover:bg-field-hover"
+          ? "on border-accent bg-accent-soft text-strong [&>select]:pr-0.5 [&>select]:font-medium"
+          : "border-line bg-panel text-text-2 focus-within:border-line-strong hover:border-line-strong [.sidebar-filters_&]:bg-raised [#library-filters_&]:focus-within:border-line [#library-filters_&]:focus-within:bg-field-hover [#library-filters_&]:hover:border-line [#library-filters_&]:hover:bg-field-hover [&>select]:pr-7"
       }`}
     >
       {children}
@@ -2226,7 +2405,16 @@ export function MultiPill({
                     {o.group}
                   </div>
                 ),
-                <button key={o.value} type="button" role="menuitemcheckbox" data-item aria-checked={ticked} disabled={full && !ticked} onClick={() => toggle(o.value)}>
+                <button
+                  key={o.value}
+                  type="button"
+                  role="menuitemcheckbox"
+                  data-item
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] whitespace-nowrap focus:outline-0 disabled:text-muted enabled:hover:bg-field-hover enabled:focus-visible:bg-field-hover [:root[data-navigating]_&]:enabled:focus:bg-field-hover"
+                  aria-checked={ticked}
+                  disabled={full && !ticked}
+                  onClick={() => toggle(o.value)}
+                >
                   <span className={`game-menu-check inline-grid size-4 shrink-0 place-items-center rounded border ${ticked ? "border-accent bg-accent text-on-accent" : "border-line-strong text-accent"}`}>{ticked && <Check size={14} />}</span>
                   {o.label}
                 </button>,
@@ -2460,6 +2648,12 @@ export function Popover({
   }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   // Library look's window, its Grid, List or Single row picked: kept where it was (library-view.tsx's keepViewOpen).
   const pin = sheet && reopen?.pin ? reopen.pin : null;
+  const isCardMenu = Boolean(panelClass?.includes("card-menu-panel"));
+  const isViewPanel = Boolean(panelClass?.includes("view-panel"));
+  const buttonClass =
+    className === "menu-button"
+      ? "menu-button inline-flex items-center justify-center rounded-full p-1.5 text-muted hover:bg-panel hover:text-strong aria-expanded:bg-panel aria-expanded:text-strong in-[.panel-heading]:mr-1 in-[.panel-tab]:mr-1 in-[.panel-tab]:shrink-0 in-[.playlists]:border in-[.playlists]:border-transparent in-[.sidebar-row-tools]:size-[30px] in-[.sidebar-row-tools]:shrink-0"
+      : className;
   return (
     <>
       {!bare && (
@@ -2467,7 +2661,7 @@ export function Popover({
           ref={button}
           // Not a form's submit button: one in a form (a filter in the playlist editor) opens its panel, not saves.
           type="button"
-          className={className}
+          className={buttonClass}
           aria-label={label}
           title={label}
           data-tip-key={tipKey}
@@ -2488,7 +2682,21 @@ export function Popover({
           <div
             ref={panel}
             tabIndex={-1}
-            className={`menu floating${sheet ? " sheet" : ""}${up ? " up" : ""}${panelClass ? ` ${panelClass}` : ""}${pin ? " pinned" : ""}`}
+            className={`menu floating${sheet ? " sheet" : ""}${up ? " up" : ""}${panelClass ? ` ${panelClass}` : ""}${pin ? " pinned" : ""} fixed top-auto left-0 z-20 flex min-w-[180px] rounded-lg border border-line-strong bg-panel p-1.5 shadow-[0_12px_30px_var(--shadow)] [&>button]:rounded-lg [&>button]:px-2.5 [&>button]:py-2 [&>button]:text-left [&>button]:text-[13px] [&>button]:whitespace-nowrap [&>button]:focus-visible:bg-field-hover [:root:not([data-navigating])_&>button:hover]:bg-field-hover ${
+              isCardMenu
+                ? "w-auto min-w-[200px] flex-col flex-nowrap gap-0 max-h-none! overflow-visible! animate-[card-menu-in_0.18s_ease-out] motion-reduce:animate-none"
+                : up
+                  ? "w-[240px] flex-row flex-wrap gap-1.5"
+                  : "flex-col"
+            } ${
+              isViewPanel
+                ? `w-max min-w-[300px] overflow-x-hidden p-3.5 [scrollbar-gutter:stable_both-edges] max-[600px]:[scrollbar-gutter:auto] [--segment-on:rgb(255_255_255/0.2)] [[data-theme="light"]_&]:[--segment-on:#fff] ${
+                    pin
+                      ? "animate-none"
+                      : "animate-[view-panel-in_0.24s_cubic-bezier(0.2,0.8,0.2,1)] max-[600px]:animate-[view-panel-in-phone_0.24s_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:animate-none"
+                  }`
+                : ""
+            } ${sheet ? "pt-0! max-[600px]:box-border" : ""}`}
             role={role}
             aria-label={panelLabel ?? label}
             style={
@@ -2520,7 +2728,7 @@ export function Popover({
             {sheet && (
               <div className="sheet-bar sticky top-0 z-[1] -mx-3.5 mb-2 flex items-center justify-between gap-3 border-b border-line bg-panel py-2.5 pr-2.5 pl-3.5">
                 <span
-                  className={`sheet-title inline-flex items-center leading-none font-medium tracking-[-0.01em] ${
+                  className={`sheet-title inline-flex items-center font-["Segoe_UI_Variable_Display","Segoe_UI_Variable_Text","SF_Pro_Display","Inter",system-ui,sans-serif] leading-none font-medium tracking-[-0.01em] ${
                     panelClass?.includes("view-panel") ? "gap-2 text-sm text-text-2" : "gap-2.5 text-[17px] text-strong"
                   }`}
                 >
@@ -2536,7 +2744,7 @@ export function Popover({
                   {sheet}
                 </span>
                 {/* Room for what the window's own contents put on its title bar (Library look's Grid, List, Single row). */}
-                <span className="sheet-tools ml-auto flex items-center empty:hidden" />
+                <span className="sheet-tools ml-auto flex items-center empty:hidden [&>.layout-group]:m-0 [&>.layout-group]:p-0 [&_.segmented]:bg-[color-mix(in_srgb,var(--strong)_10%,transparent)]" />
                 <button type="button" className="sheet-close m-0 grid size-7 place-items-center rounded-lg border-0 bg-transparent p-0 text-text-2 hover:bg-[color-mix(in_srgb,var(--strong)_8%,transparent)] hover:text-strong focus-visible:bg-[color-mix(in_srgb,var(--strong)_8%,transparent)] focus-visible:text-strong" aria-label={t`Close`} title={t`Close`} onClick={done}>
                   <X size={16} aria-hidden="true" />
                 </button>
@@ -2591,7 +2799,7 @@ export function PlaylistChoices({ id, playlists }: { id: string; playlists: Coll
         <button
           key={c.key}
           type="button"
-          className={`chip${on(c) ? " on" : ""}`}
+          className={`chip rounded-full border border-chip-line px-2.5 py-[3px] text-xs ${on(c) ? "on bg-chip-bg text-chip-fg" : "text-chip-muted"}`}
           aria-pressed={on(c)}
           onClick={() => saveCollection({ ...c, apps: on(c) ? c.apps!.filter((a) => a !== id) : [...(c.apps ?? []), id] })}
         >
@@ -2599,7 +2807,7 @@ export function PlaylistChoices({ id, playlists }: { id: string; playlists: Coll
         </button>
       ))}
       <form
-        className="new-playlist"
+        className="new-playlist inline-flex"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
@@ -2607,7 +2815,7 @@ export function PlaylistChoices({ id, playlists }: { id: string; playlists: Coll
           setName("");
         }}
       >
-        <input aria-label={t`New playlist`} placeholder={t`New playlist…`} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="w-[130px] rounded-full border border-line bg-transparent px-2.5 py-[5px] text-xs outline-0" aria-label={t`New playlist`} placeholder={t`New playlist…`} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
       </form>
     </>
   );
@@ -2738,10 +2946,10 @@ function PlaylistEditor({
         <IconChoice entries={on({ ...collection, ...toPlaylist(filters), search, platforms })} value={icon} onChange={setIcon} />
         <div className="row flex flex-wrap items-center gap-2">
           {/* Not until it has a name: no browser's "fill in this field" bubble. */}
-          <button className="primary" disabled={!name.trim()}>
+          <button className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover" disabled={!name.trim()}>
             <Trans comment="Saves a playlist">Save</Trans>
           </button>
-          <button type="button" onClick={() => onClose()}>
+          <button type="button" className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold transition-colors hover:bg-field-hover hover:text-strong" onClick={() => onClose()}>
             <Trans>Cancel</Trans>
           </button>
         </div>
@@ -2754,7 +2962,7 @@ function PlaylistEditor({
 function PlaylistIcon({ entry, inPanel }: { entry?: Entry; inPanel?: boolean }) {
   if (!entry) return null;
   return (
-    <span className={`playlist-icon inline-grid size-[18px] shrink-0 overflow-hidden rounded [&>svg]:m-auto [&>svg]:size-3.5 ${inPanel ? "m-0" : "-my-0.5 mr-[7px] -ml-[5px]"}`} aria-hidden="true">
+    <span className={`playlist-icon inline-grid size-[18px] shrink-0 overflow-hidden rounded [&_.card-art]:size-full [&_.card-art-blur]:hidden! [&_.card-art_img]:size-full! [&_.card-art_img]:object-contain! [&_.card-art_img]:filter-none! [&>svg]:m-auto [&>svg]:size-3.5 ${inPanel ? "m-0" : "-my-0.5 mr-[7px] -ml-[5px]"}`} aria-hidden="true">
       <CardArt entry={entry} image="icon" />
     </span>
   );
@@ -2767,7 +2975,7 @@ function IconChoice({ entries, value, onChange }: { entries: Entry[]; value?: st
   // A picked app that left the playlist: back to the first.
   const chosen = shown.some((e) => e.id === value) ? value : undefined;
   return (
-    <fieldset className="icon-choice m-0 grid gap-2 border-0 p-0">
+    <fieldset className="icon-choice m-0 grid gap-2 border-0 p-0 [&_.card-art]:size-full [&_.card-art-blur]:hidden! [&_.card-art_img]:size-full! [&_.card-art_img]:object-contain! [&_.card-art_img]:filter-none!">
       <legend className="muted text-[13px] text-muted">
         <Trans>Icon on its tab</Trans>
       </legend>
@@ -2845,7 +3053,7 @@ function ShareDialog({ collection: opened, entries, onSignIn, onClose }: { colle
             <p className="muted text-[13px] text-muted">
               <Trans>Sign in to share a playlist others can add to their library.</Trans>
             </p>
-            <button className="primary" onClick={() => (onClose(), onSignIn())}>
+            <button className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover" onClick={() => (onClose(), onSignIn())}>
               <Trans>Sign in</Trans>
             </button>
           </>
@@ -2857,14 +3065,14 @@ function ShareDialog({ collection: opened, entries, onSignIn, onClose }: { colle
             <input className="rounded-lg border border-line bg-panel px-3 py-[9px] text-fg outline-0 focus:border-accent" readOnly aria-label={t`Shared playlist link`} value={listUrl(slug)} onFocus={(e) => e.target.select()} />
             {describe}
             <div className="row flex flex-wrap items-center gap-2">
-              <button className="primary" onClick={() => void navigator.clipboard?.writeText(listUrl(slug)).then(() => setMessage(t`Link copied.`))}>
+              <button className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover" onClick={() => void navigator.clipboard?.writeText(listUrl(slug)).then(() => setMessage(t`Link copied.`))}>
                 <Trans>Copy link</Trans>
               </button>
-              <button disabled={busy} onClick={share}>
+              <button className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold transition-colors hover:bg-field-hover hover:text-strong" disabled={busy} onClick={share}>
                 <Trans>Update shared playlist</Trans>
               </button>
               <button
-                className="danger text-danger"
+                className="danger inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-danger transition-colors hover:bg-field-hover"
                 disabled={busy}
                 onClick={() => {
                   setBusy(true);
@@ -2896,13 +3104,13 @@ function ShareDialog({ collection: opened, entries, onSignIn, onClose }: { colle
               )}
             </p>
             {describe}
-            <button className="primary" disabled={busy || !shareable.length} onClick={share}>
+            <button className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover" disabled={busy || !shareable.length} onClick={share}>
               <Trans comment="Shares a playlist">Share</Trans>
             </button>
           </>
         )}
         {message && <p className="muted text-[13px] text-muted" role="status">{message}</p>}
-        <button onClick={onClose}>
+        <button className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold transition-colors hover:bg-field-hover hover:text-strong" onClick={onClose}>
           <Trans comment="Closes a dialog">Done</Trans>
         </button>
       </div>
@@ -2942,7 +3150,7 @@ function FollowDialog({ onClose }: { onClose: (key?: string) => void }) {
           </p>
           <input className="rounded-lg border border-line bg-panel px-3 py-[9px] text-fg outline-0 focus:border-accent" autoFocus aria-label={t`Shared playlist link`} placeholder="https://quiverlauncher.com/lists/…" value={input} onChange={(e) => setInput(e.target.value)} />
           {error && <p className="job-error text-[13px] text-danger">{error}</p>}
-          <button className="primary" disabled={busy || !input.trim()}>
+          <button className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover" disabled={busy || !input.trim()}>
             {busy ? t`Looking it up…` : t`Look it up`}
           </button>
         </form>
@@ -2973,7 +3181,7 @@ function FollowDialog({ onClose }: { onClose: (key?: string) => void }) {
           <Trans comment="Get is the label of the button that installs an app">Apps you don't have yet show with Get; nothing downloads until you press it.</Trans>
         </p>
         <button
-          className="primary"
+          className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           onClick={() => {
             if (existing) return onClose(existing.key);
             const playlist: Collection = { key: newKey(), name: list.name.slice(0, 60), tags: [], consoles: [], follows: list.slug, order: collections.length };

@@ -53,14 +53,14 @@ export function OldPictures({ library, value, onChange, compact }: { library: V3
   const [failed, setFailed] = useState<string>();
   const toggle = (slot: ArtSlot, on: boolean) => onChange(OLD_PICTURE_SLOTS.filter((s) => (s === slot ? on : value.includes(s))));
   return (
-    <fieldset className={`old-pictures${compact ? " compact" : ""} m-0 grid min-w-0 gap-2 border-0 p-0`}>
+    <fieldset className={`old-pictures${compact ? " compact" : ""} m-0 grid min-w-0 gap-2 border-0 p-0 in-[.banner]:order-1 in-[.banner]:flex-[1_1_100%]`}>
       <legend className="mb-1 p-0 font-semibold text-strong">
         <Trans>Your custom images from Quiver Launcher 3</Trans>
       </legend>
       <p className="muted m-0 text-[13px] text-muted">
         <Trans>Quiver Launcher 3 had one image for each app. Quiver Launcher 4 has a few kinds, each shown in different places. Were yours more like icons, covers or box art? Choose what card displays your custom images should be added to.</Trans>
       </p>
-      <div className="old-pictures-choices grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <div className="old-pictures-choices grid grid-cols-1 gap-2.5 min-[561px]:grid-cols-3">
         {OLD_PICTURE_SLOTS.map((slot) => {
           const { label, hint, shape } = slotWords(slot);
           const on = value.includes(slot);

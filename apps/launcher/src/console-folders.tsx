@@ -118,7 +118,7 @@ export function ConsoleFolders() {
               <div className="console-folder-edit flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
                 <input
                   id={id}
-                  className="console-folder-path min-h-8 min-w-0 flex-1 basis-full truncate rounded-lg border border-line-strong bg-[var(--input-bg)] px-[9px] py-1 text-[13px] text-fg placeholder:text-muted/80 focus:border-accent aria-[invalid=true]:border-danger sm:basis-auto"
+                  className="console-folder-path min-h-8 min-w-0 flex-1 basis-full truncate rounded-lg border border-line-strong bg-[var(--input-bg)] px-[9px] py-1 text-[13px] text-fg outline-none placeholder:text-muted/80 focus:border-accent aria-[invalid=true]:border-danger sm:basis-auto"
                   value={drafts[group] ?? (folders[group] ? pathOf(group) : "")}
                   placeholder={pathOf(group)}
                   title={drafts[group] ?? pathOf(group)}
@@ -147,12 +147,12 @@ export function ConsoleFolders() {
                 )}
               </div>
               {problems[group] && (
-                <p id={`${id}-problem`} className="job-error console-folder-note m-0 break-words text-[13px] text-danger sm:col-start-2" role="status">
+                <p id={`${id}-problem`} className="job-error console-folder-note m-0 break-words text-[13px] text-danger [overflow-wrap:anywhere] sm:col-start-2" role="status">
                   {problems[group]}
                 </p>
               )}
               {still && (
-                <div className="console-folder-left m-0 grid gap-1.5 break-words text-[13px] sm:col-start-2" role="group" aria-label={t`Apps in the old folder`}>
+                <div className="console-folder-left m-0 grid gap-1.5 break-words text-[13px] [overflow-wrap:anywhere] sm:col-start-2" role="group" aria-label={t`Apps in the old folder`}>
                   <p className="muted m-0 text-muted">
                     {plural(still.apps.length, {
                       one: `# app is still in ${still.from}. New ones go in the new folder.`,
@@ -170,7 +170,7 @@ export function ConsoleFolders() {
                 </div>
               )}
               {moving?.group === group && (
-                <p className="muted console-folder-note m-0 break-words text-[13px] text-muted sm:col-start-2" role="status">
+                <p className="muted console-folder-note m-0 break-words text-[13px] text-muted [overflow-wrap:anywhere] sm:col-start-2" role="status">
                   <Trans>
                     Moving apps… {moving.done} of {moving.total}
                   </Trans>
@@ -178,7 +178,7 @@ export function ConsoleFolders() {
               )}
               {done[group] && (
                 <p
-                  className={`${done[group].error ? "job-error text-danger" : "muted text-muted"} console-folder-note m-0 break-words text-[13px] sm:col-start-2`}
+                  className={`${done[group].error ? "job-error text-danger" : "muted text-muted"} console-folder-note m-0 break-words text-[13px] [overflow-wrap:anywhere] sm:col-start-2`}
                   role="status"
                 >
                   {done[group].text}

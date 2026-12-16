@@ -96,7 +96,7 @@ function AutoUpdatesSetting() {
   const { settings, setSettings } = useLauncher();
   return (
     <div className="prereleases-setting mt-3.5 grid gap-1.5 pt-3.5">
-      <label className="toggle text-[14px] text-strong">
+      <label className="toggle flex items-center gap-2 text-[14px] text-strong">
         <input
           type="checkbox"
           checked={Boolean(settings.autoUpdates)}
@@ -111,14 +111,14 @@ function AutoUpdatesSetting() {
         />
         <Trans comment="Setting: apps install their updates by themselves, without asking">Install updates automatically</Trans>
       </label>
-      <p className="muted m-0 text-[13px] leading-[1.5]">
+      <p className="muted m-0 text-[13px] leading-[1.5] text-muted">
         {appUpdatesMode(settings) === "newest" ? (
           <Trans>Apps install each new release as soon as it's out, without asking. Apps installed with a Windows installer still ask, as their setup needs you.</Trans>
         ) : (
           <Trans>Apps install each new release once its 48 hours are up, without asking. Apps installed with a Windows installer still ask, as their setup needs you.</Trans>
         )}
       </p>
-      <p className="muted m-0 text-[13px] leading-[1.5]">
+      <p className="muted m-0 text-[13px] leading-[1.5] text-muted">
         <Trans>Each app can update by itself, ask first, or stay on its version, whatever this says, from its own settings.</Trans>
       </p>
     </div>
@@ -130,7 +130,7 @@ function UpdatesBannerSetting() {
   const { settings, setSettings } = useLauncher();
   return (
     <div className="prereleases-setting mt-3.5 grid gap-1.5 pt-3.5">
-      <label className="toggle text-[14px] text-strong">
+      <label className="toggle flex items-center gap-2 text-[14px] text-strong">
         <input
           type="checkbox"
           checked={!settings.updatesBannerOff}
@@ -145,7 +145,7 @@ function UpdatesBannerSetting() {
         />
         <Trans comment="Setting: a banner over the library says how many app updates are waiting">Updates banner</Trans>
       </label>
-      <p className="muted m-0 text-[13px] leading-[1.5]">
+      <p className="muted m-0 text-[13px] leading-[1.5] text-muted">
         <Trans>When it&apos;s off, the library doesn&apos;t show it. The Downloads button still counts the updates waiting, and its page has Update all.</Trans>
       </p>
     </div>
@@ -181,7 +181,7 @@ function DownloadsAtOnceSetting() {
           ))}
         </select>
       </label>
-      <p className="muted m-0 text-[13px] leading-[1.5]">
+      <p className="muted m-0 text-[13px] leading-[1.5] text-muted">
         <Trans>When you install or update several apps together, this many download at a time and the rest wait their turn.</Trans>
       </p>
     </div>
@@ -193,7 +193,7 @@ function PrereleasesSetting() {
   const { settings, setSettings } = useLauncher();
   return (
     <div className="prereleases-setting mt-3.5 grid gap-1.5 pt-3.5">
-      <label className="toggle text-[14px] text-strong">
+      <label className="toggle flex items-center gap-2 text-[14px] text-strong">
         <input
           type="checkbox"
           checked={Boolean(settings.prereleases)}
@@ -208,13 +208,13 @@ function PrereleasesSetting() {
         />
         <Trans comment="Setting: apps also update to releases their developers marked as pre-releases">Include pre-releases</Trans>
       </label>
-      <p className="muted m-0 text-[13px] leading-[1.5]">
+      <p className="muted m-0 text-[13px] leading-[1.5] text-muted">
         <Trans>
           Developers mark some releases as pre-releases: early or experimental builds, such as betas and nightlies. They can bring new features sooner, but they may
           change how things work, break saves or settings, or leave out builds for some systems. Most players should use main releases.
         </Trans>
       </p>
-      <p className="muted m-0 text-[13px] leading-[1.5]">
+      <p className="muted m-0 text-[13px] leading-[1.5] text-muted">
         <Trans>Each app can include pre-releases or not, whatever this says, from its own settings.</Trans>
       </p>
     </div>
@@ -230,15 +230,25 @@ export function AppUpdatesNotice({ onOpen }: { onOpen: () => void }) {
   if (!settings.setupDone || settings.appUpdatesAsked || settings.appUpdates) return null;
   const answer = () => setSettings((s) => ({ ...s, appUpdatesAsked: true }));
   return (
-    <div className="banner app-updates-notice" role="status" aria-label={t`App updates`}>
-      <Rocket size={18} aria-hidden="true" />
-      <p>
+    <div
+      className="banner app-updates-notice mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-accent/33 bg-accent/[0.08] px-4 py-3.5 text-sm"
+      role="status"
+      aria-label={t`App updates`}
+    >
+      <Rocket size={18} className="shrink-0 text-accent" aria-hidden="true" />
+      <p className="m-0 flex-[1_1_220px]">
         <Trans>Quiver waits 48 hours before it offers an app's update, so a harmful release can be withdrawn first. If you'd rather have updates as soon as they're out, you can now choose that.</Trans>
       </p>
-      <button className="primary" onClick={() => (answer(), onOpen())}>
+      <button
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+        onClick={() => (answer(), onOpen())}
+      >
         <Trans>Choose…</Trans>
       </button>
-      <button onClick={answer}>
+      <button
+        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+        onClick={answer}
+      >
         <Trans>Not now</Trans>
       </button>
     </div>

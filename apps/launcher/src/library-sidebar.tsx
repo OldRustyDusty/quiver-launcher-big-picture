@@ -45,7 +45,7 @@ export function SidebarLayout({ side, children }: { side: ReactNode; children: R
   return (
     <div
       ref={split}
-      className="library-split grid grid-cols-[clamp(220px,var(--sidebar-width,clamp(270px,24vw,340px)),min(640px,100%-560px))_minmax(0,1fr)] items-start"
+      className="library-split grid grid-cols-[clamp(220px,var(--sidebar-width,clamp(270px,24vw,340px)),min(640px,100%-560px))_minmax(0,1fr)] items-start [&[data-focus-side='list']>.library-pane]:opacity-[0.42] [&[data-focus-side='page']>.library-sidebar]:opacity-[0.42]"
       style={{ "--under-height": height ? `${height}px` : "100vh", ...(width ? { "--sidebar-width": `${width}px` } : {}) } as CSSProperties}
     >
       <aside className="library-sidebar sticky top-0 flex h-[var(--under-height)] flex-col border-r border-line bg-raised transition-opacity duration-150" aria-label={t`Library`}>
@@ -105,7 +105,7 @@ function SidebarEdge({ split, width, onDrag, onDone }: { split: RefObject<HTMLDi
   };
   return (
     <div
-      className="sidebar-edge absolute inset-y-0 -right-1 z-[7] w-2 cursor-ew-resize touch-none after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 after:bg-transparent after:transition-colors after:duration-[120ms] after:delay-100 after:content-[''] hover:after:bg-accent focus-visible:outline-none focus-visible:after:bg-accent"
+      className="sidebar-edge absolute inset-y-0 -right-1 z-[7] w-2 cursor-ew-resize touch-none after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 after:bg-transparent after:transition-colors after:duration-[120ms] after:delay-100 after:content-[''] hover:after:bg-accent focus-visible:outline-none focus-visible:after:bg-accent [.resizing-sidebar_&]:after:bg-accent"
       role="separator"
       aria-orientation="vertical"
       aria-label={t({ message: "List width", comment: "Library view option: how wide the List layout's list of names is" })}
@@ -243,14 +243,14 @@ function SidebarRow({
       <button
         ref={row}
         type="button"
-        className={`sidebar-row${selected ? " selected" : ""} flex w-full items-center gap-[9px] rounded-none py-[3px] pr-3.5 pl-5 text-left text-sm focus-visible:-outline-offset-2 ${
+        className={`sidebar-row${selected ? " selected" : ""} flex w-full items-center gap-[9px] rounded-none py-[3px] pr-3.5 pl-5 text-left text-sm focus-visible:-outline-offset-2 [[data-focus-side="list"]_&]:focus-visible:rounded-lg [[data-focus-side="list"]_&]:focus-visible:bg-accent-soft [[data-focus-side="list"]_&]:focus-visible:text-strong ${
           both && other ? "min-h-10" : "min-h-[30px]"
         } ${
           ticked
             ? "bg-accent-soft text-fg"
             : selected && !ticking
               ? "bg-accent-soft text-strong shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
-              : "text-fg"
+              : "bg-transparent text-fg focus-visible:bg-panel [:root:not([data-navigating])_&]:hover:bg-panel"
         }`}
         aria-current={selected || undefined}
         data-slug={entry.slug}
@@ -276,7 +276,7 @@ function SidebarRow({
             {ticked && <Check size={12} strokeWidth={3} />}
           </span>
         )}
-        <span className={`sidebar-icon size-7 shrink-0 overflow-hidden rounded${!install ? " opacity-55 grayscale-[0.7]" : ""}`} aria-hidden="true">
+        <span className={`sidebar-icon size-7 shrink-0 overflow-hidden rounded [&_.card-art-blur]:hidden! [&_.card-art.icon_img]:size-full! [&_.card-art.placeholder_svg]:size-3.5! [&_.card-art_img]:object-contain! [&_.card-art_img]:filter-none!${!install ? " opacity-55 grayscale-[0.7]" : ""}`} aria-hidden="true">
           <CardArt entry={entry} image="icon" />
         </span>
         <span className="sidebar-names flex min-w-0 flex-1 flex-col">

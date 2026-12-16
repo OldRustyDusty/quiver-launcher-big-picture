@@ -113,8 +113,8 @@ export function LibraryBackground() {
   return (
     <>
       {url && (
-        <div className="library-background" aria-hidden="true" style={{ opacity: strength }}>
-          <img src={url} alt="" style={{ opacity: PICTURE_OPACITY }} />
+        <div className="library-background pointer-events-none fixed inset-0 z-[-1] overflow-hidden will-change-transform" aria-hidden="true" style={{ opacity: strength }}>
+          <img src={url} alt="" className="block size-full object-cover" style={{ opacity: PICTURE_OPACITY }} />
         </div>
       )}
       {(effect === "bubbles" || effect === "waves") && <Drawn effect={effect} strength={strength} speed={backgroundSpeed(settings).factor} tint={backgroundTint(settings)} follow={backgroundFollows(settings)} />}
@@ -300,8 +300,8 @@ function Drawn({ effect, strength, speed, tint, follow }: { effect: "bubbles" | 
   }, [effect, tint, follow]);
   return (
     // Made to be as strong at 67% as it was before there was a slider: at 100%, half as strong again.
-    <div className="library-background" aria-hidden="true" style={{ opacity: Math.min(1, strength * 1.5) }}>
-      <canvas ref={canvas} />
+    <div className="library-background pointer-events-none fixed inset-0 z-[-1] overflow-hidden will-change-transform" aria-hidden="true" style={{ opacity: Math.min(1, strength * 1.5) }}>
+      <canvas ref={canvas} className="block size-full" />
     </div>
   );
 }
@@ -450,7 +450,14 @@ function GameColours({ strength, speed: { step, factor }, mode }: { strength: nu
     };
   }, [mode]);
   return (
-    <div className="library-background library-glow" aria-hidden="true" data-faded={faded || undefined}
+    <div
+      className={`library-background library-glow pointer-events-none fixed inset-0 z-[-1] overflow-hidden will-change-transform transition-opacity ease-[cubic-bezier(0.65,0,0.35,1)] ${
+        faded
+          ? "opacity-0 [transition-duration:calc(0.25s/var(--bg-speed,1))]"
+          : "opacity-[calc(0.525*var(--strength,0.667))] [transition-duration:calc(0.375s/var(--bg-speed,1))]"
+      }`}
+      aria-hidden="true"
+      data-faded={faded || undefined}
       data-auto={auto || undefined}
       data-banner={mode === "banner" || undefined}
       // Auto: each cover fades in over the whole time till the next, so one always flows into the next, never resting (app.css).
@@ -461,6 +468,17 @@ function GameColours({ strength, speed: { step, factor }, mode }: { strength: nu
           key={layer.id}
           src={layer.src}
           alt=""
+          className={`absolute -inset-[15%] block h-[130%] w-[130%] object-cover blur-[90px] saturate-[1.6] ${
+            layer.ready
+              ? `opacity-100 motion-reduce:[animation-duration:0.01s] ${
+                  auto
+                    ? "[animation:library-glow-in_var(--glow-fade,3.5s)_cubic-bezier(0.45,0,0.55,1)_both,library-glow-drift_18s_ease-in-out_both]"
+                    : mode === "banner"
+                      ? "[animation:library-glow-in_0.6s_ease_both]"
+                      : "[animation:library-glow-in_calc(0.55s/var(--bg-speed,1))_cubic-bezier(0.65,0,0.35,1)_both]"
+                }`
+              : "opacity-0"
+          }`}
           data-ready={layer.ready ? "" : undefined}
           onLoad={() => setLayers((l) => l.map((x) => (x.id === layer.id ? { ...x, ready: true } : x)))}
           // Faded all the way in: the ones under it are hidden, so they can go. (An animation, not a transition: a cover

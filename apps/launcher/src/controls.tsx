@@ -45,7 +45,7 @@ export function ControlSettings() {
           <Trans>No controllers detected. Connect one and it appears here.</Trans>
         </p>
       )}
-      <label className="toggle">
+      <label className="toggle flex items-center gap-2">
         <input type="checkbox" checked={!settings.padOff} onChange={(e) => setSettings({ ...settings, padOff: !e.target.checked })} />
         <OptionText name={<Trans comment="Setting in Settings → Controllers → Controller">Use controllers</Trans>} description={<Trans>Use controllers to move around Quiver</Trans>} />
       </label>
@@ -70,7 +70,7 @@ export function ControlSettings() {
           </div>
         </div>
       </div>
-      <label className="toggle settings-dependent">
+      <label className="toggle settings-dependent flex items-center gap-2">
         <input
           type="checkbox"
           checked={!settings.padHintsOff}
@@ -99,7 +99,7 @@ export function ControlSettings() {
           </div>
         </div>
       </div>
-      <label className="toggle settings-dependent">
+      <label className="toggle settings-dependent flex items-center gap-2">
         <input
           type="checkbox"
           checked={confirmBackSwapped(bindings.pad)}
@@ -112,7 +112,7 @@ export function ControlSettings() {
         />
       </label>
       {/* Heard while a game runs in front of Quiver, which otherwise lets go of the controllers (gamepad.rs). */}
-      <label className="toggle">
+      <label className="toggle flex items-center gap-2">
         <input type="checkbox" checked={!settings.closeComboOff} onChange={(e) => setSettings({ ...settings, closeComboOff: !e.target.checked })} />
         <OptionText name={<Trans comment="Setting in Settings → Controllers → Controller: holding buttons closes the game">Close games with buttons</Trans>} description={<Trans>Close a game by holding buttons together for a second, for games with no way to quit</Trans>} />
       </label>

@@ -188,14 +188,14 @@ function reason(error: unknown, fallback: string) {
 function Live({ children }: { children: ReactNode }) {
   if (!useLive())
     return (
-      <p className="muted">
+      <p className="muted text-[13px] text-muted">
         <Trans>Discussions aren't available right now.</Trans>
       </p>
     );
   return (
     <ErrorBoundary
       fallback={() => (
-        <p className="muted" role="alert">
+        <p className="muted text-[13px] text-muted" role="alert">
           <Trans>Couldn't load discussions. Try again later.</Trans>
         </p>
       )}
@@ -315,7 +315,7 @@ function ThreadPane({ id, back, onClose, beside, inApp, detailsBeside }: { id: s
           <X size={18} aria-hidden="true" />
         </button>
       ) : (
-        <button ref={first} type="button" className="back-link self-start" onClick={onClose}>
+        <button ref={first} type="button" className="back-link inline-flex items-center gap-[7px] self-start bg-transparent py-1 text-[13px] font-medium text-text-2 hover:text-strong focus-visible:text-strong" onClick={onClose}>
           <ArrowLeft size={15} aria-hidden="true" /> {back}
         </button>
       )}
@@ -380,11 +380,11 @@ function Details({ id }: { id: string }) {
   const setFollowing = useMutation(fns.setFollowing);
   if (!thread) return null;
   return (
-    <section className="panel content-panel thread-details rounded-lg border border-line bg-panel" aria-label={t`About this discussion`}>
-      <h2 className="eyebrow">
+    <section className="panel content-panel thread-details rounded-lg border border-line bg-panel px-6 py-[22px]" aria-label={t`About this discussion`}>
+      <h2 className="eyebrow text-[11px] font-semibold tracking-[1.8px] text-muted">
         <Trans comment="Heading over a discussion's facts, in the column beside it">DISCUSSION</Trans>
       </h2>
-      <dl className="m-0 block">
+      <dl className="m-0 block text-xs [&_dd]:m-0 [&_dd]:[overflow-wrap:anywhere] [&_dt]:mt-[17px] [&_dt]:mb-1 [&_dt]:text-[11px] [&_dt]:tracking-[0.06em] [&_dt]:text-muted [&_dt]:uppercase">
         <div>
           <dt>
             <Trans comment="Who started a discussion">Started by</Trans>
@@ -417,7 +417,7 @@ function Details({ id }: { id: string }) {
         </div>
       )}
       {user && (
-        <p className="muted thread-details-note mt-2 mb-0 text-[12px]">
+        <p className="muted thread-details-note mt-2 mb-0 text-[12px] text-muted">
           {thread.following ? t`You'll see its new comments in Community's Following.` : t`Follow it to see its new comments in Community's Following.`}
         </p>
       )}
@@ -525,11 +525,11 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
   const found = useQuery(fns.search, text ? { ...where, text } : "skip") as Summary[] | undefined;
   const empty = list.status === "Exhausted" && results.length === 0 && (pinned?.length ?? 0) === 0;
   const start = user ? (
-    <button type="button" className="button" onClick={() => setComposing(true)}>
+    <button type="button" className="button inline-flex items-center justify-center gap-[9px] rounded-lg border border-transparent bg-accent px-[18px] py-[11px] text-xs font-semibold text-on-accent hover:bg-accent-hover" onClick={() => setComposing(true)}>
       <MessageSquare size={16} aria-hidden="true" /> <Trans>Start a discussion</Trans>
     </button>
   ) : (
-    <button type="button" className="button secondary" onClick={signIn}>
+    <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={signIn}>
       <Trans>Sign in</Trans>
     </button>
   );
@@ -545,7 +545,7 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
         </div>
       ) : (
         <div className="discussions-head flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <p className="muted m-0 max-w-[72ch] text-[14px]">
+          <p className="muted m-0 max-w-[72ch] text-[14px] text-muted">
             {!user
               ? t`Sign in to start a discussion or comment.`
               : entryId
@@ -565,7 +565,7 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
             ))}
           </ul>
         ) : (
-          <p className="muted">
+          <p className="muted text-[13px] text-muted">
             <Trans>No discussion titles match “{text}”.</Trans>
           </p>
         )
@@ -584,7 +584,7 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
         )
       )}
       {!text && list.status === "CanLoadMore" && (
-        <button type="button" className="button secondary" onClick={() => list.loadMore(20)}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => list.loadMore(20)}>
           <Trans>Load more</Trans>
         </button>
       )}
@@ -594,7 +594,7 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
 
 function Spinner({ label }: { label: string }) {
   return (
-    <div className="more" role="status" aria-label={label}>
+    <div className="more flex justify-center p-6" role="status" aria-label={label}>
       <span className="spinner" />
     </div>
   );
@@ -643,14 +643,14 @@ function Composer({
       }}
     >
       <h3 className="m-0 text-[16px]">{editing ? <Trans>Edit your discussion</Trans> : <Trans>Start a discussion</Trans>}</h3>
-      <label className="field text-muted">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans comment="Form field: a discussion's title">Title</Trans>
-        <input value={title} required minLength={3} maxLength={TITLE_LIMIT} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <input className="rounded-lg border border-line bg-panel px-3 py-[9px] text-fg outline-0 focus:border-accent" value={title} required minLength={3} maxLength={TITLE_LIMIT} onChange={(e) => setTitle(e.target.value)} autoFocus />
       </label>
-      <label className="field text-muted">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans comment="Form field: the opening post of a discussion">Post</Trans>
         <textarea
-          className="w-full resize-y"
+          className="min-h-[70px] w-full resize-y rounded-lg border border-line bg-panel px-3 py-[9px] [font:inherit] text-fg outline-0 focus:border-accent"
           value={body}
           required
           rows={6}
@@ -661,7 +661,7 @@ function Composer({
       </label>
       <Count length={body.length} limit={BODY_LIMIT} />
       <div className="discussion-form-actions flex gap-2">
-        <button className="button" disabled={busy}>
+        <button className="button inline-flex items-center justify-center gap-[9px] rounded-lg border border-transparent bg-accent px-[18px] py-[11px] text-xs font-semibold text-on-accent hover:bg-accent-hover" disabled={busy}>
           {busy ? (
             <Trans comment="Button label while a post is being saved">Posting…</Trans>
           ) : editing ? (
@@ -670,7 +670,7 @@ function Composer({
             <Trans comment="Button that posts a new discussion">Post</Trans>
           )}
         </button>
-        <button type="button" className="button secondary" disabled={busy} onClick={onClose}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" disabled={busy} onClick={onClose}>
           <Trans>Cancel</Trans>
         </button>
       </div>
@@ -708,13 +708,13 @@ function ReportControl({ target, reported }: { target: Target; reported: boolean
   const [error, setError] = useState("");
   if (reported)
     return (
-      <span className="muted discussion-reported inline-flex items-center gap-1 text-[12px]">
+      <span className="muted discussion-reported inline-flex items-center gap-1 text-[12px] text-muted">
         <Flag size={14} aria-hidden="true" /> <Trans comment="The viewer already reported this post">Reported</Trans>
       </span>
     );
   if (!open)
     return (
-      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent" onClick={() => setOpen(true)}>
+      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" onClick={() => setOpen(true)}>
         <Flag size={14} aria-hidden="true" /> <Trans comment="Button that reports a post to Quiver staff">Report</Trans>
       </button>
     );
@@ -722,7 +722,7 @@ function ReportControl({ target, reported }: { target: Target; reported: boolean
     <span className="discussion-report inline-flex flex-wrap items-center gap-2 text-[13px]" role="group">
       <label>
         <Trans>Why are you reporting this?</Trans>{" "}
-        <select value={why} onChange={(e) => setWhy(e.target.value as ReportReason)}>
+        <select className="rounded-lg border border-line bg-panel px-2.5 py-[7px]" value={why} onChange={(e) => setWhy(e.target.value as ReportReason)}>
           {(Object.keys(REPORT_REASONS) as ReportReason[]).map((key) => (
             <option key={key} value={key}>
               {i18n._(REPORT_REASONS[key])}
@@ -732,7 +732,7 @@ function ReportControl({ target, reported }: { target: Target; reported: boolean
       </label>
       <button
         type="button"
-        className="button small secondary"
+        className="button small secondary inline-flex items-center justify-center gap-[7px] rounded-lg border border-line-strong bg-field px-3 py-[7px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -749,7 +749,7 @@ function ReportControl({ target, reported }: { target: Target; reported: boolean
       >
         <Trans comment="Button that sends a report">Report</Trans>
       </button>
-      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent" disabled={busy} onClick={() => setOpen(false)}>
+      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" disabled={busy} onClick={() => setOpen(false)}>
         <Trans>Cancel</Trans>
       </button>
       {error && <span role="alert">{error}</span>}
@@ -764,7 +764,7 @@ function Action({ onClick, children }: { onClick: () => Promise<unknown>; childr
     <>
       <button
         type="button"
-        className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent"
+        className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -781,7 +781,7 @@ function Action({ onClick, children }: { onClick: () => Promise<unknown>; childr
         {children}
       </button>
       {error && (
-        <span className="job-error" role="alert">
+        <span className="job-error text-[13px] text-danger" role="alert">
           {error}
         </span>
       )}
@@ -812,7 +812,7 @@ function Delete({ prompt, onConfirm }: { prompt: string; onConfirm: () => Promis
   const [busy, setBusy] = useState(false);
   if (!asking)
     return (
-      <button type="button" className="text-button danger inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent text-danger" onClick={() => setAsking(true)}>
+      <button type="button" className="text-button danger inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-danger" onClick={() => setAsking(true)}>
         <Trans>Delete</Trans>
       </button>
     );
@@ -821,7 +821,7 @@ function Delete({ prompt, onConfirm }: { prompt: string; onConfirm: () => Promis
       <span>{prompt}</span>
       <button
         type="button"
-        className="button small secondary danger"
+        className="button small secondary danger inline-flex items-center justify-center gap-[7px] rounded-lg border border-line-strong bg-field px-3 py-[7px] text-xs font-semibold text-danger hover:border-muted hover:bg-field-hover"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -835,7 +835,7 @@ function Delete({ prompt, onConfirm }: { prompt: string; onConfirm: () => Promis
       >
         {busy ? t`Deleting…` : t`Yes, delete`}
       </button>
-      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent" disabled={busy} onClick={() => setAsking(false)} autoFocus>
+      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" disabled={busy} onClick={() => setAsking(false)} autoFocus>
         <Trans>Cancel</Trans>
       </button>
     </span>
@@ -868,14 +868,14 @@ function ThreadLoader({ id, inApp, detailsBeside, gone }: { id: string; inApp?: 
   if (thread === undefined) return <Spinner label={t`Loading discussion…`} />;
   if (thread === null)
     return (
-      <div className="empty panel rounded-lg border border-line bg-panel">
+      <div className="empty panel flex flex-col items-center gap-3 rounded-lg border border-line bg-panel px-5 py-20 text-center text-muted [&_h2]:text-strong">
         <h2>
           <Trans>This discussion isn't available</Trans>
         </h2>
         <p>
           <Trans>It may have been deleted or hidden.</Trans>
         </p>
-        <button type="button" className="button secondary" onClick={gone.onClose}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={gone.onClose}>
           {gone.label}
         </button>
       </div>
@@ -901,7 +901,7 @@ function ThreadView({ thread, inApp, detailsBeside }: { thread: Thread; inApp?: 
   const hidden = !!(thread.underReview || thread.moderatorHidden);
   return (
     <article className="discussion-thread">
-      {inApp ? null : entry ? <DiscussionApp entry={entry} onOpen={() => openApp(entry.id, entry.slug)} /> : <p className="eyebrow m-0 mb-1">{place}</p>}
+      {inApp ? null : entry ? <DiscussionApp entry={entry} onOpen={() => openApp(entry.id, entry.slug)} /> : <p className="eyebrow m-0 mb-1 text-[11px] font-semibold tracking-[1.8px] text-muted">{place}</p>}
       <h2 className="discussion-thread-title m-0 mb-4 text-[22px] leading-[1.2] [overflow-wrap:anywhere]">{thread.title}</h2>
       {editing ? (
         <Composer editing={{ id: thread.id, title: thread.title, body: thread.body }} onClose={() => setEditing(false)} />
@@ -917,7 +917,7 @@ function ThreadView({ thread, inApp, detailsBeside }: { thread: Thread; inApp?: 
           </header>
           <HiddenNote post={thread} />
           {thread.removed ? (
-            <p className="muted discussion-deleted mt-3 mb-0 italic">
+            <p className="muted discussion-deleted mt-3 mb-0 text-[13px] text-muted italic">
               <Trans comment="In place of a post its author deleted">Deleted</Trans>
             </p>
           ) : (
@@ -928,7 +928,7 @@ function ThreadView({ thread, inApp, detailsBeside }: { thread: Thread; inApp?: 
           <div className="discussion-actions mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
             {user && !detailsBeside && <FollowAction thread={thread} onToggle={() => setFollowing({ id: thread.id, following: !thread.following })} />}
             {thread.mine && !thread.removed && !thread.locked && (
-              <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent" onClick={() => setEditing(true)}>
+              <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" onClick={() => setEditing(true)}>
                 <Pencil size={14} aria-hidden="true" /> <Trans>Edit</Trans>
               </button>
             )}
@@ -974,7 +974,7 @@ function ThreadView({ thread, inApp, detailsBeside }: { thread: Thread; inApp?: 
             )}
           </div>
           {error && (
-            <p className="job-error" role="alert">
+            <p className="job-error text-[13px] text-danger" role="alert">
               {error}
             </p>
           )}
@@ -999,17 +999,17 @@ function Comments({ thread }: { thread: Thread }) {
         results.map((c) => <CommentView key={c.id} comment={c} thread={thread} />)
       )}
       {list.status === "CanLoadMore" && (
-        <button type="button" className="button secondary my-2 self-center" onClick={() => list.loadMore(30)}>
+        <button type="button" className="button secondary my-2 inline-flex items-center justify-center gap-[9px] self-center rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => list.loadMore(30)}>
           <Trans>Load more</Trans>
         </button>
       )}
       {thread.locked && !thread.moderate ? (
-        <p className="discussion-locked muted flex items-center gap-2 border-t border-line pt-4 text-[13px]" role="note">
+        <p className="discussion-locked muted flex items-center gap-2 border-t border-line pt-4 text-[13px] text-muted" role="note">
           <Lock size={14} aria-hidden="true" /> <Trans>This discussion is locked, so it takes no new comments.</Trans>
         </p>
       ) : !user ? (
-        <p className="muted">
-          <button type="button" className="link-button" onClick={signIn}>
+        <p className="muted text-[13px] text-muted">
+          <button type="button" className="link-button cursor-pointer border-0 bg-transparent p-0 [font:inherit] text-accent underline hover:text-strong focus-visible:text-strong" onClick={signIn}>
             <Trans>Sign in to start a discussion or comment.</Trans>
           </button>
         </p>
@@ -1028,7 +1028,7 @@ function CommentView({ comment, thread }: { comment: Comment; thread: Thread }) 
   if (comment.deleted)
     return (
       <div className="discussion-comment deleted border-t border-line py-4">
-        <p className="muted m-0 italic">
+        <p className="muted m-0 text-[13px] text-muted italic">
           <Trans comment="In place of a comment its author deleted">Deleted</Trans>
         </p>
       </div>
@@ -1054,7 +1054,7 @@ function CommentView({ comment, thread }: { comment: Comment; thread: Thread }) 
       {!editing && (
         <div className="discussion-actions mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
           {comment.mine && !thread.locked && !comment.moderatorHidden && (
-            <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent" onClick={() => setEditing(true)}>
+            <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" onClick={() => setEditing(true)}>
               <Pencil size={14} aria-hidden="true" /> <Trans>Edit</Trans>
             </button>
           )}
@@ -1111,13 +1111,13 @@ function CommentBox({ discussionId, editing, onDone }: { discussionId?: string; 
         }
       }}
     >
-      <label className="field text-muted">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         {editing ? <Trans>Edit your comment</Trans> : <Trans>Add a comment</Trans>}
-        <textarea className="w-full resize-y" value={body} required rows={editing ? 4 : 3} maxLength={COMMENT_LIMIT} onChange={(e) => setBody(e.target.value)} />
+        <textarea className="min-h-[70px] w-full resize-y rounded-lg border border-line bg-panel px-3 py-[9px] [font:inherit] text-fg outline-0 focus:border-accent" value={body} required rows={editing ? 4 : 3} maxLength={COMMENT_LIMIT} onChange={(e) => setBody(e.target.value)} />
       </label>
       <Count length={body.length} limit={COMMENT_LIMIT} />
       <div className="discussion-form-actions flex gap-2">
-        <button className="button" disabled={busy || !body.trim()}>
+        <button className="button inline-flex items-center justify-center gap-[9px] rounded-lg border border-transparent bg-accent px-[18px] py-[11px] text-xs font-semibold text-on-accent hover:bg-accent-hover" disabled={busy || !body.trim()}>
           {busy ? (
             <Trans comment="Button label while a post is being saved">Posting…</Trans>
           ) : editing ? (
@@ -1127,7 +1127,7 @@ function CommentBox({ discussionId, editing, onDone }: { discussionId?: string; 
           )}
         </button>
         {editing && (
-          <button type="button" className="button secondary" disabled={busy} onClick={onDone}>
+          <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" disabled={busy} onClick={onDone}>
             <Trans>Cancel</Trans>
           </button>
         )}
@@ -1193,13 +1193,13 @@ export function CommunityPage({ asked, back, onBack }: { asked: { thread?: strin
       data-split={beside || undefined}
       aria-label={t`Community`}
     >
-      <button className="back-link self-start" onClick={onBack}>
+      <button className="back-link inline-flex items-center gap-[7px] self-start bg-transparent py-1 text-[13px] font-medium text-text-2 hover:text-strong focus-visible:text-strong" onClick={onBack}>
         <ArrowLeft size={15} /> {back}
       </button>
       <h1 className="m-0 text-[28px] leading-[1.2]">
         <Trans comment="The page where players talk about anything that isn't one app">Community</Trans>
       </h1>
-      <p className="muted m-0 text-[14px] [&_a]:text-link [&_a]:underline">
+      <p className="muted m-0 text-[14px] text-muted [&_a]:text-link [&_a]:underline">
         <Trans>
           What players are talking about across the catalog, and a place for everything else. Need help with Quiver Launcher? Ask on <a href={DISCORD_URL}>Discord</a> or in{" "}
           <a href={ISSUES_URL}>GitHub Issues</a>.
@@ -1209,20 +1209,20 @@ export function CommunityPage({ asked, back, onBack }: { asked: { thread?: strin
         <div className={`community-body min-w-0 ${beside ? "grid grid-cols-[minmax(380px,5fr)_minmax(0,7fr)] items-start gap-8" : "flex flex-col gap-4"}`}>
           <div className={`community-list min-w-0 flex-col gap-4 ${over ? "hidden" : "flex"}`} hidden={over}>
           <div className="community-bar mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-            <div className="detail-tabs m-0 gap-1 border-b border-line pt-0" role="tablist" aria-label={t({ message: "Community", comment: "The Community page's tabs" })}>
+            <div className="detail-tabs m-0 flex min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-line pt-0 [scrollbar-width:none]" role="tablist" aria-label={t({ message: "Community", comment: "The Community page's tabs" })}>
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   role="tab"
-                  className="px-[14px] pt-[10px] pb-3 text-[16px] first:-ml-[14px]"
+                  className={`group relative inline-flex items-center gap-2 rounded-t-[10px] px-[14px] pt-[10px] pb-3 text-[16px] font-semibold whitespace-nowrap transition-[opacity,color] duration-180 motion-reduce:transition-none first:-ml-[14px] after:absolute after:right-2.5 after:bottom-0 after:left-2.5 after:h-[3px] after:rounded-t-[3px] after:bg-accent after:transition-[transform,opacity] after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] motion-reduce:after:transition-none focus-visible:rounded-xl focus-visible:outline-[2.5px] focus-visible:-outline-offset-[3px] focus-visible:outline-accent ${shown === tab.id ? "text-accent opacity-100 after:scale-x-100 after:opacity-100" : "text-muted opacity-55 hover:text-fg hover:opacity-100 after:scale-x-0 after:opacity-0"}`}
                   aria-selected={shown === tab.id}
                   onClick={() => setPlace(tab.id)}
                 >
                   {tab.label}
                   {tab.id === "following" && live && (
                     <ErrorBoundary fallback={() => null}>
-                      <NewComments className="tab-count ml-0.5" />
+                      <NewComments className="tab-count ml-0.5 rounded-full bg-field px-[7px] py-px text-[11px] font-normal text-text-3 group-aria-selected:bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] group-aria-selected:text-accent" />
                     </ErrorBoundary>
                   )}
                 </button>
@@ -1257,7 +1257,7 @@ export function CommunityPage({ asked, back, onBack }: { asked: { thread?: strin
                   </button>
                 ))}
               </div>
-              <p className="muted community-hint m-0 text-[13px]">
+              <p className="muted community-hint m-0 text-[13px] text-muted">
                 <Trans>Start a discussion from an app's page, or in General.</Trans>
               </p>
             </div>
@@ -1321,7 +1321,7 @@ function Recent({ filter, search }: { filter: RecentFilter; search: string }) {
           ))}
         </ul>
       ) : (
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           {text ? (
             <Trans>No discussion titles match “{text}”.</Trans>
           ) : mine ? (
@@ -1332,7 +1332,7 @@ function Recent({ filter, search }: { filter: RecentFilter; search: string }) {
         </p>
       )}
       {more && (
-        <button type="button" className="button secondary" onClick={() => (mine ? setLimit((n) => n + 20) : all.loadMore(20))}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => (mine ? setLimit((n) => n + 20) : all.loadMore(20))}>
           <Trans>Load more</Trans>
         </button>
       )}
@@ -1405,7 +1405,7 @@ function Followed() {
   return (
     <>
       {results.length === 0 ? (
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           <Trans>Discussions you start or comment in show here, with their new comments.</Trans>
         </p>
       ) : (
@@ -1416,7 +1416,7 @@ function Followed() {
         </ul>
       )}
       {list.status === "CanLoadMore" && (
-        <button type="button" className="button secondary" onClick={() => list.loadMore(20)}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => list.loadMore(20)}>
           <Trans>Load more</Trans>
         </button>
       )}
@@ -1440,7 +1440,7 @@ export function CommunityButton({ open, onOpen, name }: { open: boolean; onOpen:
       {...aheadOn("community", community)}
     >
       <MessagesSquare size={19} />
-      {name && <span className="topbar-name">{name}</span>}
+      {name && <span className='topbar-name text-[13px] font-medium whitespace-nowrap [[data-compact="2"]_&]:hidden [[data-compact="3"]_&]:hidden'>{name}</span>}
       {live && user && (
         <ErrorBoundary fallback={() => null}>
           <NewComments />
@@ -1450,7 +1450,11 @@ export function CommunityButton({ open, onOpen, name }: { open: boolean; onOpen:
   );
 }
 
-function NewComments({ className = "downloads-count" }: { className?: string }) {
+function NewComments({
+  className = "downloads-count absolute -top-[3px] -right-[5px] h-[17px] min-w-[17px] rounded-full bg-accent px-1 text-center text-[11px] leading-[17px] font-bold text-on-accent",
+}: {
+  className?: string;
+}) {
   const count = useQuery(fns.unseenCount, {}) as number | undefined;
   if (!count) return null;
   return (

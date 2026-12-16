@@ -118,7 +118,9 @@ describe("selectorsOf", () => {
 
 describe("the stylesheets", () => {
   it("found the launcher's rules", () => {
-    expect(all.length).toBeGreaterThan(2000);
+    // Sanity check that the parser actually read the remaining hand-written stylesheets (now smaller after migrating
+    // component styling to Tailwind v4 utilities).
+    expect(all.length).toBeGreaterThan(500);
   });
 
   it("never put a pointer's or the focus's state inside :has()", () => {

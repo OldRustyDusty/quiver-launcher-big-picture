@@ -84,7 +84,11 @@ function ReleasePageButton({ update }: { update: LauncherUpdate }) {
   const version = versionLabel(update.version);
   const host = "GitHub";
   return (
-    <button type="button" className="changelog-other" onClick={() => void native.openUrl(update.url)}>
+    <button
+      type="button"
+      className="changelog-other mr-auto inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+      onClick={() => void native.openUrl(update.url)}
+    >
       <Trans>
         View {version} on {host}
       </Trans>
@@ -106,7 +110,11 @@ export function LauncherNotes({ update, onClose }: { update: LauncherUpdate; onC
       other={<ReleasePageButton update={update} />}
       update={
         update.manual ? undefined : (
-          <button type="button" className="primary" onClick={() => (onClose(), void install(update.version))}>
+          <button
+            type="button"
+            className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+            onClick={() => (onClose(), void install(update.version))}
+          >
             {error ? t`Try again` : t`Update now`}
           </button>
         )
@@ -124,35 +132,51 @@ export function UpdateBanner() {
   const version = available.version;
   const done = installing && percent(installing);
   return (
-    <div className="banner launcher-update" role="status" aria-label={t`Launcher update`}>
+    <div
+      className="banner launcher-update mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-accent/33 bg-accent/[0.08] px-4 py-3.5 text-sm"
+      role="status"
+      aria-label={t`Launcher update`}
+    >
       {installing ? (
-        <p>
+        <p className="m-0 flex-[1_1_220px]">
           {done === null
             ? t`Updating to ${version}… Quiver Launcher restarts when it's done.`
             : t`Updating to ${version}… ${done}% Quiver Launcher restarts when it's done.`}
         </p>
       ) : (
         <>
-          <p>
+          <p className="m-0 flex-[1_1_220px]">
             {available.preview ? t`A preview of Quiver Launcher ${version} is out.` : t`Quiver Launcher ${version} is out.`}
             {available.manual ? ` ${available.manual}` : ""}
-            {error && <span className="job-error"> {error}</span>}
+            {error && <span className="job-error text-danger"> {error}</span>}
           </p>
           {available.manual ? (
-            <button className="primary" onClick={() => void native.openUrl(available.url)}>
+            <button
+              className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+              onClick={() => void native.openUrl(available.url)}
+            >
               <Trans>Open the release page</Trans>
             </button>
           ) : (
             <>
-              <button className="primary" onClick={() => void install(available.version)}>
+              <button
+                className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+                onClick={() => void install(available.version)}
+              >
                 {error ? t`Try again` : t`Update now`}
               </button>
-              <button onClick={() => setReading(true)}>
+              <button
+                className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+                onClick={() => setReading(true)}
+              >
                 <Trans>What&apos;s new</Trans>
               </button>
             </>
           )}
-          <button onClick={() => set({ dismissed: true })}>
+          <button
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+            onClick={() => set({ dismissed: true })}
+          >
             <Trans>Not now</Trans>
           </button>
           {reading && <LauncherNotes update={available} onClose={() => setReading(false)} />}
@@ -197,25 +221,38 @@ export function UpdateSettings() {
   };
   return (
     <>
-      <div className="version-row">
+      <div className="version-row mr-[-12px] ml-5 flex min-h-12 items-center justify-between gap-4 px-3 text-sm text-text-2">
         {/* Not text to select, but to click: three times, and something falls (icon-rain.tsx). */}
-        <button ref={versionButton} type="button" className="version-number" onClick={clicked}>
+        <button
+          ref={versionButton}
+          type="button"
+          className="version-number relative min-h-0 cursor-pointer border-0 bg-transparent p-0 text-lg font-semibold text-muted select-none transition-colors duration-250 hover:bg-transparent hover:text-strong"
+          onClick={clicked}
+        >
           <Trans>Version {version}</Trans>
           {/* A burst of lines round it at each click, drawn again each time (a new key). */}
           {burstAt > 0 && (
-            <span key={burstAt} className="version-burst" aria-hidden="true">
+            <span key={burstAt} className="version-burst pointer-events-none absolute top-1/2 left-1/2 size-0 motion-reduce:hidden" aria-hidden="true">
               {BURST.map((a, i) => (
-                <span key={i} style={{ "--a": `${a}deg`, "--reach": i % 2 ? "34px" : "46px" } as CSSProperties} />
+                <span
+                  key={i}
+                  className="absolute -top-[5px] -left-px h-2.5 w-0.5 animate-[version-burst_0.45s_ease-out] rounded-[1px] bg-accent opacity-0 [transform:rotate(var(--a))_translateY(-14px)_scaleY(0.4)]"
+                  style={{ "--a": `${a}deg`, "--reach": i % 2 ? "34px" : "46px" } as CSSProperties}
+                />
               ))}
             </span>
           )}
         </button>
         {raining && <IconRain onDone={stopRain} />}
-        <button disabled={checking} onClick={() => void check(Boolean(settings.previewUpdates), true)}>
+        <button
+          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
+          disabled={checking}
+          onClick={() => void check(Boolean(settings.previewUpdates), true)}
+        >
           {checking ? t`Checking…` : t`Check for updates`}
         </button>
       </div>
-      <label className="toggle">
+      <label className="toggle flex items-center gap-2">
         <input
           type="checkbox"
           checked={Boolean(settings.previewUpdates)}
@@ -224,17 +261,17 @@ export function UpdateSettings() {
         <Trans>Include preview updates</Trans>
       </label>
       {upToDate && (
-        <p role="status">
+        <p className="m-0 text-[13px]" role="status">
           <Trans>You have the newest version.</Trans>
         </p>
       )}
       {available && !dismissed && (
-        <p role="status">
+        <p className="m-0 text-[13px]" role="status">
           <Trans>{newer} is ready to install: see the banner above the list.</Trans>
         </p>
       )}
       {error && !available && (
-        <p className="job-error" role="status">
+        <p className="job-error m-0 text-[13px] text-danger" role="status">
           {error}
         </p>
       )}

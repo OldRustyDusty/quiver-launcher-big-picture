@@ -167,7 +167,7 @@ export function GamePage({
             <Trans>Game not found</Trans>
           </h2>
           <button
-            className="primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+            className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
             onClick={onBack}
           >
             <Trans>Return to catalog</Trans>
@@ -240,7 +240,7 @@ export function GamePage({
                 <Trans>Couldn't reach quiverlauncher.com. Check your connection and try again.</Trans>
               </p>
               <button
-                className="primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+                className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
                 onClick={() => setRound((r) => r + 1)}
               >
                 <Trans>Try again</Trans>

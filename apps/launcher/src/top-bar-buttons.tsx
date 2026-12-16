@@ -157,6 +157,25 @@ const TOUCH_SLOP = 10;
 /** How long a finger holds a button before it's picked up, so a swipe still scrolls the page. */
 const TOUCH_HOLD = 450;
 
+const SETTINGS_SECTION_CLASS =
+  "settings-section -mx-[min(18px,var(--gutter))] -mt-[7px] grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border-t-0 bg-strong/[0.046] p-[18px] pt-[25px] transition-[background-color] duration-180 motion-reduce:transition-none data-[folded=true]:mt-0 data-[folded=true]:pt-[18px] data-[folded=true]:not-data-[side-open]:bg-transparent data-[side-open]:bg-strong/[0.092] in-[.settings-results]:m-0 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 in-[[data-side-mode]]:mx-[-18px] in-[[data-side-mode]]:my-0 in-[[data-side-mode]]:px-[18px] in-[[data-side-mode]]:py-3 in-[[data-side-mode]]:data-[side-open]:col-start-2 in-[[data-side-mode]]:data-[side-open]:row-start-1 in-[[data-side-mode]]:data-[side-open]:content-start in-[[data-side-mode]]:data-[side-open]:[&>h3]:hidden! in-[[data-side-closing]]:data-[side-open]:bg-transparent in-[[data-side-closing]]:data-[side-open]:[&>:not(h3)]:opacity-0 in-[[data-side-closing]]:data-[side-open]:[&>:not(h3)]:transition-opacity in-[[data-side-closing]]:data-[side-open]:[&>:not(h3)]:duration-180 in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:relative in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:top-0 in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:left-[calc(-1*var(--side-pull,0px))] in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:col-start-1 in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:transition-opacity in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:delay-[80ms] in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:duration-180 motion-reduce:in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:transition-none [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden [&:not([data-folded='true'])>h3+*]:mt-3 in-[[data-side-mode]]:data-[side-open]:[&>h3+*]:mt-0 [&>:not(h3,.settings-group-title,.settings-divider,.toggle,.ql-field,.home-choice)]:ml-8 [&_.settings-section>:not(h3)]:ml-0 [&>button]:justify-self-start";
+const HOME_CHOICE_CLASS = "view-options home-choice mr-[-12px] ml-5 grid w-auto max-w-none gap-1.5 px-3 py-0";
+const HOME_CHOICE_ROW_CLASS =
+  "view-choice -mx-2 flex min-h-12 items-center justify-between gap-4 rounded-lg px-2 py-2 transition-[background-color,color] duration-180 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] max-[520px]:flex-wrap max-[520px]:gap-y-1.5";
+const HOME_CHOICE_LABEL_CLASS = "view-label text-[14px] font-[550] tracking-normal normal-case text-inherit";
+const HOME_SEGMENTED_CLASS =
+  "segmented relative isolate inline-flex flex-none gap-0.5 rounded-lg bg-field p-[3px] max-[520px]:min-w-0 max-[520px]:max-w-full max-[520px]:flex-[0_1_auto] max-[520px]:flex-wrap";
+const HOME_SEG_BTN_CLASS =
+  "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-transparent px-2.5 py-[5px] text-[12.5px] font-medium whitespace-nowrap text-text-2 transition-[background-color,color] duration-180 hover:text-strong aria-[pressed=false]:hover:bg-[color-mix(in_srgb,var(--strong)_8%,transparent)] aria-[pressed=false]:hover:[&>svg]:text-text-2 aria-pressed:bg-[var(--segment-on)] aria-pressed:text-strong aria-pressed:shadow-[0_1px_3px_var(--card-shadow),inset_0_0_0_1px_var(--line-strong)] aria-pressed:[&>svg]:text-accent in-[[data-glide]]:aria-pressed:bg-transparent in-[[data-glide]]:aria-pressed:shadow-none disabled:cursor-not-allowed max-[520px]:min-w-0 max-[520px]:px-1.5 max-[520px]:whitespace-normal [&>svg]:shrink-0 [&>svg]:text-muted [&>svg]:transition-colors [&>svg]:duration-180";
+const SETTINGS_SWITCH_CLASS =
+  "m-0 h-5 w-9 flex-none cursor-pointer appearance-none rounded-full bg-line-strong bg-[image:radial-gradient(circle,#fff_6px,transparent_6.5px)] bg-size-[20px_20px] bg-left bg-no-repeat transition-[background-position,background-color] duration-150 ease-in-out checked:bg-[color-mix(in_srgb,var(--accent)_85%,#000)] checked:bg-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45";
+const settingsToggleClass = (checked: boolean) =>
+  `toggle box-border ml-5 -mr-3 flex min-h-12 max-w-none cursor-pointer flex-row-reverse flex-nowrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-3 py-0 text-[14px] font-[550] transition-[background-color,color] duration-180 [.settings-section_.settings-section>&]:-ml-3 [.toggle+&]:-mt-3 [.ql-field+&]:-mt-3 ${
+    checked
+      ? 'text-[color-mix(in_srgb,var(--text-2)_50%,#fff)] hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-white [[data-theme="light"]_&]:text-fg [[data-theme="light"]_&]:hover:text-strong'
+      : 'text-[color-mix(in_srgb,var(--text-2)_66%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-white [&_.option-description]:text-[color-mix(in_srgb,var(--muted)_76%,transparent)] hover:[&_.option-description]:text-muted [[data-theme="light"]_&]:text-[color-mix(in_srgb,var(--text-2)_70%,transparent)] [[data-theme="light"]_&]:hover:text-strong [[data-theme="light"]_&_.option-description]:text-[color-mix(in_srgb,var(--muted)_85%,transparent)]'
+  }`;
+
 /**
  * Settings → General → Top Bar: a button for each, pressed to show or hide it, and picked up to move it: dragged with a
  * mouse, held then dragged with a finger, or with a controller or the keys, Options (Y, or O) to pick it up, left and
@@ -347,7 +366,7 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
   };
 
   return (
-    <section ref={section} className="settings-section" aria-label={t`Top Bar`}>
+    <section ref={section} className={SETTINGS_SECTION_CLASS} aria-label={t`Top Bar`}>
       <SettingsHeading
         icon={<PanelTop size={17} aria-hidden="true" />}
         title={<Trans comment="Settings section: which of the top bar's buttons show, and their order">Top Bar</Trans>}
@@ -356,14 +375,14 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
       />
       <SettingsGroup icon={<Palette size={16} aria-hidden="true" />} title={<Trans comment="Settings → Top Bar: the group of how the top bar looks, its home button (Quiver's logo) and its style">Look</Trans>} />
       {/* Three side by side, each its picture and name, as the library's Card image is: the logo and name, the logo alone, none. */}
-      <div className="view-options home-choice">
-        <div className="view-choice">
-          <span className="view-label">
+      <div className={HOME_CHOICE_CLASS}>
+        <div className={HOME_CHOICE_ROW_CLASS}>
+          <span className={HOME_CHOICE_LABEL_CLASS}>
             <Trans comment="Setting: how the top bar shows the Quiver Launcher logo, which goes to the library">Home button</Trans>
           </span>
-          <div className="segmented" role="group" aria-label={t({ message: "Home button", comment: "Setting: how the top bar shows the Quiver Launcher logo, which goes to the library" })}>
+          <div className={HOME_SEGMENTED_CLASS} role="group" aria-label={t({ message: "Home button", comment: "Setting: how the top bar shows the Quiver Launcher logo, which goes to the library" })}>
             {HOME_CHOICES.map(([value, name]) => (
-              <button key={value} type="button" aria-pressed={(settings.topBarHome ?? "icon") === value} onClick={() => setSettings({ ...settings, topBarHome: value === "icon" ? undefined : value })}>
+              <button key={value} type="button" className={HOME_SEG_BTN_CLASS} aria-pressed={(settings.topBarHome ?? "icon") === value} onClick={() => setSettings({ ...settings, topBarHome: value === "icon" ? undefined : value })}>
                 {HOME_ICONS[value]}
                 {name()}
               </button>
@@ -371,14 +390,14 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
           </div>
         </div>
       </div>
-      <div className="view-options home-choice top-bar-colors">
-        <div className="view-choice">
-          <span className="view-label">
+      <div className={`${HOME_CHOICE_CLASS} top-bar-colors`}>
+        <div className={HOME_CHOICE_ROW_CLASS}>
+          <span className={HOME_CHOICE_LABEL_CLASS}>
             <Trans comment="Setting: the top bar's look: flat, matching the page, or fading out">Style</Trans>
           </span>
-          <div className="segmented" role="group" aria-label={t({ message: "Style", comment: "Setting: the top bar's look: flat, matching the page, or fading out" })}>
+          <div className={HOME_SEGMENTED_CLASS} role="group" aria-label={t({ message: "Style", comment: "Setting: the top bar's look: flat, matching the page, or fading out" })}>
             {COLOR_CHOICES.map(([value, name]) => (
-              <button key={value} type="button" aria-pressed={(settings.topBarColor ?? "match") === value} onClick={() => setSettings({ ...settings, topBarColor: value === "match" ? undefined : value })}>
+              <button key={value} type="button" className={HOME_SEG_BTN_CLASS} aria-pressed={(settings.topBarColor ?? "match") === value} onClick={() => setSettings({ ...settings, topBarColor: value === "match" ? undefined : value })}>
                 {COLOR_ICONS[value]}
                 {name()}
               </button>
@@ -498,28 +517,29 @@ export function TopBarSettings({ shown }: { shown?: boolean }) {
           <Plus size={16} aria-hidden="true" />
         </button>
       </div>
-      <label className="toggle">
-        <input type="checkbox" checked={Boolean(settings.topBarLayoutTabs)} onChange={(e) => setSettings({ ...settings, topBarLayoutTabs: e.target.checked || undefined })} />
+      <label className={settingsToggleClass(Boolean(settings.topBarLayoutTabs))}>
+        <input type="checkbox" className={SETTINGS_SWITCH_CLASS} checked={Boolean(settings.topBarLayoutTabs)} onChange={(e) => setSettings({ ...settings, topBarLayoutTabs: e.target.checked || undefined })} />
         <OptionText
           name={<Trans comment="Setting in Settings → Top Bar: the Change layout and Simple buttons shown as one switch of three icons">Layout switch</Trans>}
           description={<Trans comment="Under the Layout switch setting in Settings → Top Bar">Show List, Grid and Simple as one switch, in place of the Change layout and Simple buttons.</Trans>}
         />
       </label>
       <SettingsGroup icon={<CaseSensitive size={16} aria-hidden="true" />} title={<Trans comment="Settings → Top Bar: the group of the buttons' names beside their icons">Names</Trans>} />
-      <label className="toggle">
-        <input type="checkbox" checked={Boolean(settings.topBarNames)} onChange={(e) => setSettings({ ...settings, topBarNames: e.target.checked || undefined })} />
+      <label className={settingsToggleClass(Boolean(settings.topBarNames))}>
+        <input type="checkbox" className={SETTINGS_SWITCH_CLASS} checked={Boolean(settings.topBarNames)} onChange={(e) => setSettings({ ...settings, topBarNames: e.target.checked || undefined })} />
         <Trans comment="Setting: the top bar's buttons that act (Change layout, TV mode, Announcements) show their names beside their icons">Show button names</Trans>
       </label>
-      <label className="toggle">
-        <input type="checkbox" checked={settings.topBarPageNames ?? true} onChange={(e) => setSettings({ ...settings, topBarPageNames: e.target.checked ? undefined : false })} />
+      <label className={settingsToggleClass(settings.topBarPageNames ?? true)}>
+        <input type="checkbox" className={SETTINGS_SWITCH_CLASS} checked={settings.topBarPageNames ?? true} onChange={(e) => setSettings({ ...settings, topBarPageNames: e.target.checked ? undefined : false })} />
         <Trans comment="Setting: the top bar's buttons that open a page (Community, Downloads, Settings) show their names beside their icons">Show page names</Trans>
       </label>
       {/* The system's title bar over the window, in place of the window's buttons at the top bar's end. */}
       {(config.os === "windows" || config.os === "linux") && <SettingsGroup icon={<AppWindow size={16} aria-hidden="true" />} title={<Trans comment="Settings → Top Bar: the group of the window's own title bar">Window</Trans>} />}
       {(config.os === "windows" || config.os === "linux") && (
-        <label className="toggle">
+        <label className={settingsToggleClass(Boolean(settings.systemTitleBar))}>
           <input
             type="checkbox"
+            className={SETTINGS_SWITCH_CLASS}
             checked={Boolean(settings.systemTitleBar)}
             onChange={(e) => {
               setSettings({ ...settings, systemTitleBar: e.target.checked });
@@ -553,7 +573,7 @@ export function TopBarMenu({ x, y, active, onAct, onSettings, onClose }: { x: nu
       type="button"
       role="menuitem"
       data-item
-      className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] whitespace-nowrap [&>svg]:shrink-0 ${
+      className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] whitespace-nowrap focus-visible:bg-field-hover [:root:not([data-navigating])_&]:hover:bg-field-hover [&>svg]:shrink-0 ${
         b === active ? "active bg-field text-strong [&>svg]:text-accent" : "[&>svg]:text-text-3"
       }`}
       aria-current={b === active ? "page" : undefined}
@@ -564,7 +584,7 @@ export function TopBarMenu({ x, y, active, onAct, onSettings, onClose }: { x: nu
     </button>
   );
   return (
-    <FloatingMenu x={x} y={y} className="top-bar-menu min-w-[240px] rounded-xl border-line-strong bg-panel" label={t`Top Bar`} onClose={onClose}>
+    <FloatingMenu x={x} y={y} className="top-bar-menu min-w-[240px] animate-[top-bar-menu-in_0.12s_ease-out] rounded-xl border-line-strong bg-panel" label={t`Top Bar`} onClose={onClose}>
       {(pick) => (
         <>
           {/* Its name, over a line. */}
@@ -575,7 +595,7 @@ export function TopBarMenu({ x, y, active, onAct, onSettings, onClose }: { x: nu
           {acts.length > 0 && pages.length > 0 && <hr key="pages" role="separator" className="mx-1.5 my-[5px] rounded-[1px] border-0 border-t-2 border-[color-mix(in_srgb,var(--strong)_35%,transparent)]" />}
           {pages.map(row(pick))}
           {acts.length + pages.length > 0 && <hr role="separator" className="mx-1.5 my-[5px] rounded-[1px] border-0 border-t-2 border-[color-mix(in_srgb,var(--strong)_35%,transparent)]" />}
-          <button type="button" role="menuitem" data-item className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] whitespace-nowrap [&>svg]:shrink-0 [&>svg]:text-text-3" onClick={pick(onSettings)}>
+          <button type="button" role="menuitem" data-item className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] whitespace-nowrap focus-visible:bg-field-hover [:root:not([data-navigating])_&]:hover:bg-field-hover [&>svg]:shrink-0 [&>svg]:text-text-3" onClick={pick(onSettings)}>
             <SettingsIcon size={16} aria-hidden="true" />
             <span>
               <Trans comment="Menu item: opens Settings at the Top Bar section">Top bar settings</Trans>

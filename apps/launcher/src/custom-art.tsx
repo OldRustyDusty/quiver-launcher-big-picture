@@ -100,22 +100,42 @@ function ArtField({ field, value, fallback, canPick, onChange }: { field: (typeo
   const preview = typed && (isFile(typed) || isArtAddress(typed)) ? artSrc(typed) : !typed ? fallback : undefined;
   const label = i18n._(field.label);
   return (
-    <div className="art-field" data-slot={field.slot}>
-      <div className="art-preview" style={{ aspectRatio: field.shape }}>
-        {preview && failed !== preview && <img key={preview} src={preview} alt="" onError={() => setFailed(preview)} />}
+    <div className="art-field grid grid-cols-[64px_minmax(0,1fr)] items-start gap-2.5" data-slot={field.slot}>
+      <div className="art-preview w-16 overflow-hidden rounded-lg border border-line-strong bg-field" style={{ aspectRatio: field.shape }}>
+        {preview && failed !== preview && (
+          <img
+            key={preview}
+            src={preview}
+            alt=""
+            className={`block h-full w-full ${field.slot === "logo" || field.slot === "icon" ? "object-contain" : "object-cover"}`}
+            onError={() => setFailed(preview)}
+          />
+        )}
       </div>
-      <div className="art-inputs">
-        <span className="field-label">{label}</span>
-        <div className="art-input">
+      <div className="art-inputs grid min-w-0 gap-[5px]">
+        <span className="field-label text-[13px] font-medium text-text-3">{label}</span>
+        <div className="art-input flex min-w-0 items-center gap-1">
           {isFile(typed) ? (
-            <span className="art-file">
+            <span className="art-file min-w-0 flex-1 text-[13px] text-text-2">
               <Trans>Picture from this computer</Trans>
             </span>
           ) : (
-            <input aria-label={i18n._(field.address)} placeholder="https://…" value={value} onChange={(e) => onChange(e.target.value)} />
+            <input
+              className="min-h-[34px] w-full min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg outline-none transition-colors focus:border-accent"
+              aria-label={i18n._(field.address)}
+              placeholder="https://…"
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+            />
           )}
           {typed && (
-            <button type="button" className="panel-close" aria-label={t`Clear ${label}`} title={t`Clear ${label}`} onClick={() => onChange("")}>
+            <button
+              type="button"
+              className="panel-close grid size-7 flex-none place-items-center rounded-lg text-text-3 transition-colors hover:bg-field-hover hover:text-strong"
+              aria-label={t`Clear ${label}`}
+              title={t`Clear ${label}`}
+              onClick={() => onChange("")}
+            >
               <X size={14} aria-hidden="true" />
             </button>
           )}
@@ -123,7 +143,7 @@ function ArtField({ field, value, fallback, canPick, onChange }: { field: (typeo
         {canPick && (
           <button
             type="button"
-            className="link-button"
+            className="link-button cursor-pointer justify-self-start border-0 bg-transparent p-0 text-[13px] text-accent underline hover:text-strong focus-visible:text-strong"
             aria-label={t`Choose a file for ${label}`}
             onClick={() => {
               setProblem(undefined);
@@ -136,10 +156,10 @@ function ArtField({ field, value, fallback, canPick, onChange }: { field: (typeo
             <Trans>Choose a file…</Trans>
           </button>
         )}
-        <p className="muted small">{i18n._(field.hint)}</p>
-        {problem && <p className="job-error">{problem}</p>}
+        <p className="muted small m-0 text-xs text-muted">{i18n._(field.hint)}</p>
+        {problem && <p className="job-error m-0 text-[13px] text-danger">{problem}</p>}
         {preview && failed === preview && (
-          <p className="job-error">
+          <p className="job-error m-0 text-[13px] text-danger">
             <Trans>That picture didn&apos;t load.</Trans>
           </p>
         )}
@@ -155,7 +175,7 @@ export function ArtFields({ values, catalog, canPick, onChange }: { values: ArtV
       {SLOTS.map((field) => (
         <ArtField key={field.slot} field={field} value={values[field.slot]} fallback={catalog && field.catalog(catalog)} canPick={canPick} onChange={(value) => onChange({ ...values, [field.slot]: value })} />
       ))}
-      <p className="muted small">
+      <p className="muted small m-0 text-xs text-muted">
         <Trans>A cover&apos;s address follows your account. The other pictures, and any from a file, stay on this computer.</Trans>
       </p>
     </>

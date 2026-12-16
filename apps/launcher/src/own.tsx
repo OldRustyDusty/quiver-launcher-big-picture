@@ -31,7 +31,7 @@ export function AddApp({ onClose, onOpen }: { onClose: () => void; onOpen: (entr
   const done = (entry: Entry) => (onClose(), onOpen(entry));
   const back = () => setStep("choose");
   return (
-    <div className="overlay" {...closesOutside(onClose)}>
+    <div className="overlay fixed inset-0 z-10 flex items-center justify-center bg-[var(--overlay)] p-6 pb-[calc(24px+max(var(--pad-hints,0px),var(--steam-keyboard,0px)))]" {...closesOutside(onClose)}>
       <section className="detail choose add-app w-[min(580px,100%)] rounded-xl border border-line bg-raised" role="dialog" aria-label={t`Add an app`} onClick={(e) => e.stopPropagation()}>
         <div className="detail-body flex flex-col gap-3 px-6 pb-6 pt-5">
           {step === "choose" && <Choose onPick={setStep} />}
@@ -182,7 +182,7 @@ function FromRepository({ onBack, onDone }: Done) {
         </label>
         {error && <p className="job-error m-0 text-[13px] text-danger">{error}</p>}
         <button
-          className="primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           disabled={busy || !input.trim()}
         >
           {busy ? t`Looking it up…` : t`Look it up`}
@@ -253,7 +253,7 @@ function FromRepository({ onBack, onDone }: Done) {
       )}
       <ArtMatch name={name} value={art} onChange={setArt} />
       <button
-        className="primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
         disabled={!files.length || !name.trim()}
       >
         <Trans>Add and get</Trans>
@@ -303,7 +303,7 @@ function FromProgram({ onBack, onDone }: Done) {
       <div className="row flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
           onClick={choose}
           disabled={picking}
         >
@@ -328,7 +328,7 @@ function FromProgram({ onBack, onDone }: Done) {
       )}
       {error && <p className="job-error m-0 text-[13px] text-danger">{error}</p>}
       <button
-        className="primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
         disabled={!path || !name.trim()}
       >
         <Trans comment="Button: add the app to the library">Add</Trans>
@@ -372,7 +372,7 @@ function FromFolder({ onBack, onDone }: Done) {
       <ArtMatch name={name} value={art} onChange={setArt} />
       {error && <p className="job-error m-0 text-[13px] text-danger">{error}</p>}
       <button
-        className="primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
         disabled={busy || !name.trim()}
       >
         <Trans>Make the folder</Trans>
@@ -465,7 +465,7 @@ export function ChangeGame({ id }: { id: string }) {
   if (!open)
     return (
       <button
-        className="panel-action opens"
+        className="panel-action opens flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-text-3 after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']"
         onClick={() => {
           setSearch(current?.game.title ?? catalog[id]?.projectName ?? "");
           setArt(current);
@@ -499,12 +499,12 @@ export function ChangeGame({ id }: { id: string }) {
       </label>
       <ArtMatch name={search} value={art} keep onChange={setArt} />
       <div className="row flex flex-wrap items-center gap-2">
-        <button className="primary min-h-9 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">
+        <button className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">
           <Trans>Save</Trans>
         </button>
         <button
           type="button"
-          className="min-h-9 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
           onClick={() => setOpen(false)}
         >
           <Trans>Cancel</Trans>
@@ -546,7 +546,7 @@ export function LinkToCatalog({ id }: { id: string }) {
   if (!open)
     return (
       <button
-        className="panel-action opens"
+        className="panel-action opens flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-text-3 after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']"
         onClick={() => {
           setSearch(catalog[id]?.projectName ?? "");
           setChosen(null);
@@ -598,14 +598,14 @@ export function LinkToCatalog({ id }: { id: string }) {
       )}
       <div className="row flex flex-wrap items-center gap-2">
         <button
-          className="primary min-h-9 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           disabled={!chosen}
         >
           <Trans>Link</Trans>
         </button>
         <button
           type="button"
-          className="min-h-9 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
           onClick={close}
         >
           <Trans>Cancel</Trans>

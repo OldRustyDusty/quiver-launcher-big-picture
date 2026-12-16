@@ -41,7 +41,7 @@ function SnapshotList({ snapshots, onRestore }: { snapshots: Snapshot[]; onResto
             {when(s.at)} · {apps(s.apps)}
           </span>
           <button
-            className="shrink-0 rounded-lg border border-line bg-field px-3 py-1.5 text-[13px] font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3 py-1.5 text-[13px] font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
             onClick={() => onRestore(s.id)}
           >
             <Trans>Restore</Trans>
@@ -90,7 +90,7 @@ export function Recovery({ problems }: { problems: StateProblem[] }) {
         )
       )}
       <button
-        className="rounded-lg border border-line bg-field px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
         onClick={() => native.startEmptyLibrary().then(() => window.location.reload(), fail)}
       >
         <Trans>Continue without restoring</Trans>
@@ -111,7 +111,7 @@ export function Snapshots() {
   if (!snapshots)
     return (
       <button
-        className="inline-flex items-center gap-2 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
         onClick={() => native.listSnapshots().then(setSnapshots, (e) => setError(String(e)))}
       >
         <ArchiveRestore size={15} aria-hidden="true" /> <Trans>Choose a backup…</Trans>
@@ -128,13 +128,13 @@ export function Snapshots() {
           </p>
           <div className="row flex flex-wrap items-center gap-2">
             <button
-              className="primary rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+              className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
               onClick={() => restore(asking.id).catch((e) => setError(String(e)))}
             >
               <Trans>Restore</Trans>
             </button>
             <button
-              className="rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
               onClick={() => setAsking(null)}
             >
               <Trans>Cancel</Trans>

@@ -22,15 +22,25 @@ export function GameCopiesNotice({ onOpen }: { onOpen: () => void }) {
   if (!foldersOn(config.os) || !settings.setupDone || settings.copyFoldersAsked || set) return null;
   const answer = () => setSettings((s) => ({ ...s, copyFoldersAsked: true }));
   return (
-    <div className="banner game-copies-notice" role="status" aria-label={t`Game copies`}>
-      <Disc3 size={18} aria-hidden="true" />
-      <p>
+    <div
+      className="banner game-copies-notice mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-accent/33 bg-accent/[0.08] px-4 py-3.5 text-sm"
+      role="status"
+      aria-label={t`Game copies`}
+    >
+      <Disc3 size={18} className="shrink-0 text-accent" aria-hidden="true" />
+      <p className="m-0 flex-[1_1_220px]">
         <Trans>Some apps need your own copy of a game, like a ROM or a disc image. Tell Quiver where you keep them for each console, and it finds them for you.</Trans>
       </p>
-      <button className="primary" onClick={() => (answer(), onOpen())}>
+      <button
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+        onClick={() => (answer(), onOpen())}
+      >
         <FolderPlus size={15} aria-hidden="true" /> <Trans>Add folders…</Trans>
       </button>
-      <button onClick={answer}>
+      <button
+        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+        onClick={answer}
+      >
         <Trans>Not now</Trans>
       </button>
     </div>

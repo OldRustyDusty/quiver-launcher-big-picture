@@ -59,7 +59,7 @@ export function RepositoryTokens() {
       ))}
       <div className="row flex flex-wrap items-center gap-2">
         <input
-          className="min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-accent"
+          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent"
           aria-label={t`Host`}
           placeholder={t`git.example.com`}
           value={host}
@@ -67,7 +67,7 @@ export function RepositoryTokens() {
           spellCheck={false}
         />
         <input
-          className="min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-accent"
+          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent"
           type="password"
           aria-label={t`Token`}
           placeholder={t`Token`}
@@ -77,7 +77,7 @@ export function RepositoryTokens() {
           onChange={(e) => setDraft(e.target.value)}
         />
         <button
-          className="primary flex-none rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
+          className="primary inline-flex min-h-9 flex-none items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
           disabled={saving || !host.trim() || !draft.trim()}
           onClick={() => void add()}
         >
@@ -123,7 +123,7 @@ function HostToken({ host }: { host: string }) {
       <strong className="text-[14px] font-semibold text-strong">{host}</strong>
       {provider && <span className="muted text-[13px] text-muted">{provider.name}</span>}
       <input
-        className="min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg placeholder:text-muted focus:border-accent"
+        className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-line-strong bg-[var(--input-bg)] px-2.5 py-1.5 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent"
         type="password"
         aria-label={t`Token for ${host}`}
         autoComplete="off"
@@ -132,7 +132,7 @@ function HostToken({ host }: { host: string }) {
         onChange={(e) => setDraft(e.target.value)}
       />
       <button
-        className="primary flex-none rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
+        className="primary inline-flex min-h-9 flex-none items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
         disabled={saving || draft.trim() === saved}
         onClick={() => void save(draft.trim())}
       >
@@ -140,7 +140,7 @@ function HostToken({ host }: { host: string }) {
       </button>
       {saved && (
         <button
-          className="flex-none rounded-lg bg-field px-3.5 py-2 text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
+          className="inline-flex min-h-9 flex-none items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
           disabled={saving}
           onClick={() => void save("")}
         >
@@ -149,7 +149,7 @@ function HostToken({ host }: { host: string }) {
       )}
       {help && provider && (
         <button
-          className="flex-none rounded-lg bg-field px-3.5 py-2 text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
+          className="inline-flex min-h-9 flex-none items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
           onClick={() => void native.openUrl(help.createUrl({ provider: provider.id, host, repository: "" }))}
         >
           <Trans>Create a token</Trans>
