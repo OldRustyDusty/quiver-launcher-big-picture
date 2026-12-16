@@ -63,7 +63,7 @@ export function TabScroller({ open, children }: { open: string; children: ReactN
       {!ends.start && (
         <button
           type="button"
-          className="group tab-scroll tab-scroll-back absolute top-1.5 bottom-0 left-0 z-[1] flex w-[var(--tab-scroll-room)] items-center justify-start rounded-none border-0 bg-[linear-gradient(to_right,var(--panel)_55%,transparent)] p-0 text-text-2"
+          className="group tab-scroll tab-scroll-back absolute inset-y-0 left-0 z-[1] flex w-[var(--tab-scroll-room)] items-center justify-start rounded-none border-0 bg-[linear-gradient(to_right,var(--panel)_55%,transparent)] p-0 text-text-2"
           tabIndex={-1}
           aria-label={t`Scroll the tabs back`}
           onClick={() => page(-1)}
@@ -76,7 +76,7 @@ export function TabScroller({ open, children }: { open: string; children: ReactN
       {!ends.end && (
         <button
           type="button"
-          className="group tab-scroll tab-scroll-on absolute top-1.5 right-0 bottom-0 z-[1] flex w-[var(--tab-scroll-room)] items-center justify-end rounded-none border-0 bg-[linear-gradient(to_left,var(--panel)_55%,transparent)] p-0 text-text-2"
+          className="group tab-scroll tab-scroll-on absolute inset-y-0 right-0 z-[1] flex w-[var(--tab-scroll-room)] items-center justify-end rounded-none border-0 bg-[linear-gradient(to_left,var(--panel)_55%,transparent)] p-0 text-text-2"
           tabIndex={-1}
           aria-label={t`More tabs`}
           onClick={() => page(1)}

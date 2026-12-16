@@ -55,7 +55,7 @@ export function TabPrompt({ step }: { step: "prevTab" | "nextTab" | "back" }) {
   const generic = settings.padPrompts === "generic";
   return (
     <span
-      className={`tab-prompt -mt-2.5 shrink-0 self-center rounded-lg bg-field text-xs font-semibold tracking-[0.02em] text-text-3 shadow-[0_2px_0_var(--line-strong),0_4px_10px_var(--shadow)] [.tv-mode_.topbar_&]:mt-0 [.app-page[data-tv]_.app-path_.back-link_&]:m-0 [.app-page[data-tv]_.app-path_.back-link_&]:ml-1 ${
+      className={`tab-prompt shrink-0 self-center rounded-lg bg-field text-xs font-semibold tracking-[0.02em] text-text-3 shadow-[0_2px_0_var(--line-strong),0_4px_10px_var(--shadow)] [.tv-mode_.topbar_&]:mt-0 [.app-page[data-tv]_.app-path_.back-link_&]:m-0 [.app-page[data-tv]_.app-path_.back-link_&]:ml-1 ${
         generic ? "inline-flex px-1.5 py-0.5" : "px-[9px] py-[3px]"
       }`}
       data-step={step}

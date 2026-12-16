@@ -2189,11 +2189,9 @@ function AppPage({
   const heroDangerSurface = tv && hero
     ? "border border-[rgb(248_113_113/0.35)] bg-[rgb(12_17_25/0.66)] text-[#fca5a5] backdrop-blur-[8px] hover:border-[rgb(248_113_113/0.6)] hover:bg-[rgb(127_29_29/0.72)] hover:text-white focus-visible:border-[rgb(248_113_113/0.6)] focus-visible:bg-[rgb(127_29_29/0.72)] focus-visible:text-white"
     : "border border-line-strong bg-panel text-danger hover:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] hover:bg-[color-mix(in_srgb,var(--danger)_14%,var(--panel))] hover:text-[var(--red-strong)] focus-visible:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] focus-visible:bg-[color-mix(in_srgb,var(--danger)_14%,var(--panel))] focus-visible:text-[var(--red-strong)]";
-  const heroGrowClass = `grow-label group inline-flex items-center justify-center gap-0 overflow-hidden font-semibold whitespace-nowrap transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 motion-reduce:transition-none [&_svg]:size-[18px] ${
-    tv ? "min-h-[54px] min-w-[54px] rounded-xl px-3.5 text-lg" : "min-h-[44px] min-w-[44px] rounded-[10px] px-[13px] text-[15px]"
+  const heroIconBtnClass = `inline-flex items-center justify-center font-semibold whitespace-nowrap transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 motion-reduce:transition-none [&_svg]:size-[18px] ${
+    tv ? "size-[54px] rounded-xl text-lg" : "size-[44px] rounded-[10px] text-[15px]"
   }`;
-  const growTextClass =
-    "grow-text inline-block max-w-0 overflow-hidden opacity-0 transition-[max-width,margin-left,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:ml-2 group-hover:max-w-[180px] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[180px] group-focus-visible:opacity-100";
   const capsule = entry.libraryArt?.capsule;
   const appIcon = entry.artwork ?? entry.libraryArt?.logo;
   const splitHero = !tv;
@@ -2351,32 +2349,28 @@ function AppPage({
             )}
           </div>
 
-          {/* Unobstructed art breathing space when hero art is present (locked to banner height via cqw) */}
+          {/* Unobstructed art breathing space (cover naturally rises into the bottom fade while bottom-aligning flush with the hero) */}
           {splitHero && hero && (
             <div
               className={
                 onClose
-                  ? "h-[clamp(86px,15.5cqw,196px)]"
-                  : "h-[clamp(108px,18cqw,224px)]"
+                  ? "h-[clamp(78px,11cqw,138px)]"
+                  : "h-[clamp(98px,13.5cqw,164px)]"
               }
               aria-hidden="true"
             />
           )}
 
-          {/* Zone 2: Clean identity & action stage sitting on solid page background */}
-          <div className="app-hero flex flex-col gap-4 @min-[1040px]/hero:flex-row @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-between @min-[1040px]/hero:gap-6">
-            <div className="flex min-w-0 flex-1 items-start gap-4 @min-[640px]/hero:gap-5">
+          {/* Zone 2: Clean identity & action stage sitting on solid page background — bottom-aligned baseline across cover, identity, and Play */}
+          <div className="app-hero flex flex-col gap-5 @min-[1040px]/hero:flex-row @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-between @min-[1040px]/hero:gap-8">
+            <div className="flex min-w-0 flex-1 items-end gap-4 @min-[640px]/hero:gap-6">
               {splitHero && capsule ? (
-                <div
-                  className={`relative shrink-0 ${
-                    hero ? "-mt-10 @min-[640px]/hero:-mt-14 @min-[1040px]/hero:-mt-16" : ""
-                  }`}
-                >
+                <div className="relative shrink-0">
                   <Artwork
                     src={capsule}
-                    sources={cardSources(capsule, "220px")}
+                    sources={cardSources(capsule, "240px")}
                     name={entry.projectName}
-                    className="aspect-[2/3] w-[92px] overflow-hidden rounded-xl border border-line-strong/90 bg-panel p-0 shadow-[0_14px_36px_rgb(0_0_0/0.42)] @min-[640px]/hero:w-[116px] @min-[1040px]/hero:w-[128px] [&>img]:size-full [&>img]:object-cover"
+                    className="aspect-[2/3] w-[96px] overflow-hidden rounded-xl border border-line-strong/90 bg-panel p-0 shadow-[0_14px_36px_rgb(0_0_0/0.42)] @min-[640px]/hero:w-[128px] @min-[1040px]/hero:w-[144px] [&>img]:size-full [&>img]:object-cover"
                   />
                   {appIcon && appIcon !== capsule && (
                     <Artwork
@@ -2390,12 +2384,10 @@ function AppPage({
                 <Artwork
                   src={appIcon}
                   name={entry.projectName}
-                  className={`size-[68px] shrink-0 rounded-2xl border border-line-strong bg-panel p-2.5 shadow-[0_10px_28px_rgb(0_0_0/0.24)] @min-[640px]/hero:size-[84px] ${
-                    splitHero && hero ? "-mt-4 @min-[640px]/hero:-mt-6" : ""
-                  }`}
+                  className="size-[72px] shrink-0 rounded-2xl border border-line-strong bg-panel p-2.5 shadow-[0_10px_28px_rgb(0_0_0/0.24)] @min-[640px]/hero:size-[88px]"
                 />
               )}
-              <div className="app-heading flex min-w-0 flex-1 flex-col gap-1.5">
+              <div className="app-heading flex min-w-0 flex-1 flex-col gap-2">
                 {splitHero && (eyebrowText || gameChips) && (
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     {eyebrowText && (
@@ -2411,8 +2403,8 @@ function AppPage({
 
                 <div className="app-title group flex min-w-0 items-center gap-2">
                   <h1
-                    className={`m-0 min-w-0 font-bold leading-[1.14] tracking-tight text-strong ${
-                      tv ? "text-[48px] [text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "text-[24px] @min-[640px]/hero:text-[28px] @min-[1040px]/hero:text-[32px]"
+                    className={`m-0 min-w-0 font-bold leading-[1.12] tracking-tight text-strong ${
+                      tv ? "text-[48px] [text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "text-[24px] @min-[640px]/hero:text-[30px] @min-[1040px]/hero:text-[34px]"
                     }`}
                     onDoubleClick={item && !tv ? () => askName(item.id) : undefined}
                   >
@@ -2442,7 +2434,7 @@ function AppPage({
                   )}
                 </div>
 
-                {/* Calm byline row: Developer · Platforms · Version · Easy setup */}
+                {/* Calm byline row: Developer · OS icons · Version · Easy setup */}
                 {!tv && (developer || entry.supportedOS.length > 0 || hasEasySetup(entry) || versionBadge) && (
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] text-text-2">
                     {developer && (
@@ -2455,9 +2447,8 @@ function AppPage({
                     )}
                     {developer && entry.supportedOS.length > 0 && <span className="text-muted/50" aria-hidden="true">·</span>}
                     {entry.supportedOS.length > 0 && (
-                      <span className="inline-flex items-center gap-1.5 text-text-3">
+                      <span className="inline-flex items-center text-text-3" title={platformList(entry.supportedOS)}>
                         <PlatformIcons os={entry.supportedOS} />
-                        <span className="hidden sm:inline">{platformList(entry.supportedOS)}</span>
                       </span>
                     )}
                     {versionBadge}
@@ -2465,11 +2456,11 @@ function AppPage({
                   </div>
                 )}
 
-                {entry.description && <Tagline text={entry.description} />}
+                {tv && entry.description && <Tagline text={entry.description} />}
 
                 {/* Quiet feature highlights separated by a light hairline */}
                 {!tv && features.length > 0 && (
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-line/70 pt-2 text-[12px] font-medium text-text-3" aria-label={t`Features`}>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-line/70 pt-2.5 text-[12px] font-medium text-text-3" aria-label={t`Features`}>
                     {features.slice(0, 6).map((f) => (
                       <span key={f.tag} className="inline-flex items-center gap-1.5">
                         <span className="size-1 rounded-full bg-accent/70" aria-hidden="true" />
@@ -2484,18 +2475,18 @@ function AppPage({
             {tv && versionBadge}
 
             {/* Primary action & status cluster cleanly separated from identity */}
-            <div className="app-main-actions flex shrink-0 flex-col-reverse items-start gap-2.5 @min-[1040px]/hero:max-w-[380px] @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-end max-[600px]:items-stretch">
+            <div className="app-main-actions flex shrink-0 flex-col-reverse items-start gap-2.5 @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-end max-[600px]:items-stretch">
               {!tv && (site || (install && foldersOn(config.os) && !(job && !("error" in job)))) && (
-                <div className="flex flex-wrap items-center gap-2 @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end">
+                <div className="flex flex-wrap items-center gap-2 @min-[1040px]/hero:max-w-[340px] @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end">
                   {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
                   {site && (
-                    <div className="app-feedback-spot w-fit max-w-[min(380px,100%)] shrink-0">
+                    <div className="app-feedback-spot w-fit max-w-[min(340px,100%)] shrink-0">
                       <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
                     </div>
                   )}
                 </div>
               )}
-              <div className="app-actions flex flex-wrap items-center gap-2 @min-[1040px]/hero:justify-end max-[600px]:[&>.get-split]:min-w-0 max-[600px]:[&>.get-split]:flex-[1_1_150px] max-[600px]:[&>.primary]:min-w-0 max-[600px]:[&>.primary]:flex-[1_1_150px] max-[600px]:[&>.progress-row]:min-w-0 max-[600px]:[&>.progress-row]:flex-[1_1_150px] max-[600px]:[&>.row]:min-w-0 max-[600px]:[&>.row]:flex-[1_1_150px] max-[600px]:[&>.wide]:min-w-0 max-[600px]:[&>.wide]:flex-[1_1_150px]" data-autofocus={tv || undefined}>
+              <div className="app-actions flex flex-wrap items-center gap-2 @min-[1040px]/hero:flex-nowrap @min-[1040px]/hero:justify-end max-[600px]:[&>.get-split]:min-w-0 max-[600px]:[&>.get-split]:flex-[1_1_150px] max-[600px]:[&>.primary]:min-w-0 max-[600px]:[&>.primary]:flex-[1_1_150px] max-[600px]:[&>.progress-row]:min-w-0 max-[600px]:[&>.progress-row]:flex-[1_1_150px] max-[600px]:[&>.row]:min-w-0 max-[600px]:[&>.row]:flex-[1_1_150px] max-[600px]:[&>.wide]:min-w-0 max-[600px]:[&>.wide]:flex-[1_1_150px]" data-autofocus={tv || undefined}>
                 <Action entry={entry} apart />
                 {!install && locatable(entry.id, install, job) && foldersOn(config.os) && !(job && "error" in job) && (
                   <button
@@ -2508,27 +2499,33 @@ function AppPage({
                   </button>
                 )}
                 {install && foldersOn(config.os) && !tv && (
-                  <button className={`${heroGrowClass} ${heroBtnSurface}`} aria-label={t`Open folder`} onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}>
+                  <button
+                    className={`${heroIconBtnClass} ${heroBtnSurface}`}
+                    aria-label={t`Open folder`}
+                    title={t`Open folder`}
+                    onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}
+                  >
                     <FolderOpen size={17} />
-                    <span className={growTextClass} aria-hidden="true">
-                      <Trans>Open folder</Trans>
-                    </span>
                   </button>
                 )}
                 {install && ownLauncher && !(job && !("error" in job)) && (
-                  <button className={`${heroGrowClass} ${heroBtnSurface}`} aria-label={ownAction.text} onClick={() => void play(entry.id, undefined, undefined, undefined, ownAction.own)}>
+                  <button
+                    className={`${heroIconBtnClass} ${heroBtnSurface}`}
+                    aria-label={ownAction.text}
+                    title={ownAction.text}
+                    onClick={() => void play(entry.id, undefined, undefined, undefined, ownAction.own)}
+                  >
                     {ownAction.own ? <SquareMenu size={17} /> : <Play size={17} />}
-                    <span className={growTextClass} aria-hidden="true">
-                      {ownAction.text}
-                    </span>
                   </button>
                 )}
                 {install && !install.local && !(job && !("error" in job)) && !tv && (
-                  <button className={`danger ${heroGrowClass} ${heroDangerSurface}`} aria-label={t`Uninstall`} onClick={() => confirmUninstall({ entry })}>
+                  <button
+                    className={`danger ${heroIconBtnClass} ${heroDangerSurface}`}
+                    aria-label={t`Uninstall`}
+                    title={t`Uninstall`}
+                    onClick={() => confirmUninstall({ entry })}
+                  >
                     <Trash2 size={17} />
-                    <span className={growTextClass} aria-hidden="true">
-                      <Trans>Uninstall</Trans>
-                    </span>
                   </button>
                 )}
                 {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} hero={Boolean(hero && tv)} tv={tv} onSignIn={onSignIn} />}
@@ -2693,11 +2690,11 @@ function AppPage({
           onClose={() => setChangelogOpen(false)}
         />
       )}
-      <div className="detail-bar flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-y border-line bg-panel px-[var(--gutter)]">
+      <div className="detail-bar flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-line bg-panel px-[var(--gutter)]">
         {tabs.length > 0 && (
-          <div className="mx-auto flex w-[min(100%,max(1200px,82%),1600px)] min-w-0 items-center">
+          <div className="mx-auto flex w-[min(100%,max(1200px,82%),1600px)] min-w-0 items-center justify-center">
             <TabScroller open={tab}>
-              <div className="detail-tabs mx-0 flex min-w-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden pt-1 [scrollbar-width:none]" role="tablist" aria-label={t`App sections`}>
+              <div className="detail-tabs mx-0 flex min-w-0 items-center [justify-content:safe_center] gap-1.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" role="tablist" aria-label={t`App sections`}>
                 <TabPrompt step="prevTab" />
                 {tabs.map(([key, label, count]) => {
                   const Icon = TAB_ICONS[key];
@@ -2708,7 +2705,7 @@ function AppPage({
                       key={key}
                       type="button"
                       role="tab"
-                      className={`group relative inline-flex items-center gap-2 rounded-t-[10px] px-3.5 pt-[22px] pb-[13px] text-sm font-semibold whitespace-nowrap transition-[opacity,color] duration-180 motion-reduce:transition-none max-[760px]:px-3 max-[760px]:py-2.5 after:absolute after:right-2.5 after:bottom-0 after:left-2.5 after:h-[3px] after:rounded-t-[3px] after:bg-accent after:transition-[transform,opacity] after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] motion-reduce:after:transition-none focus-visible:rounded-xl focus-visible:outline-[2.5px] focus-visible:-outline-offset-[3px] focus-visible:outline-accent ${
+                      className={`group relative inline-flex items-center gap-2 rounded-t-[10px] px-3.5 py-3.5 text-sm font-semibold whitespace-nowrap transition-[opacity,color] duration-180 motion-reduce:transition-none max-[760px]:px-3 max-[760px]:py-2.5 after:absolute after:right-2.5 after:bottom-0 after:left-2.5 after:h-[3px] after:rounded-t-[3px] after:bg-accent after:transition-[transform,opacity] after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] motion-reduce:after:transition-none focus-visible:rounded-xl focus-visible:outline-[2.5px] focus-visible:-outline-offset-[3px] focus-visible:outline-accent ${
                         selected ? "text-accent opacity-100 after:scale-x-100 after:opacity-100" : "text-muted opacity-55 hover:text-fg hover:opacity-100 after:scale-x-0 after:opacity-0"
                       }`}
                       aria-selected={selected}
