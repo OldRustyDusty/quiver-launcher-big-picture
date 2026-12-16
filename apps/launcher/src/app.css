@@ -461,16 +461,90 @@ p.job-error { color: var(--danger); font-size: 13px; }
 main.app-main { padding: 0 0 40px; }
 /* Not clipped (its art and shade fill it exactly): the rating box's drop-down hangs out of it, over the tabs. */
 .app-backdrop { position: relative; z-index: 2; isolation: isolate; background: radial-gradient(120% 90% at 20% 0%, var(--backdrop-1) 0%, var(--backdrop-2) 55%, var(--bg) 100%); }
-.app-backdrop .backdrop-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 28%; opacity: var(--backdrop-art); }
-/* Top edge scrim + bottom blend into the page background (works cleanly in both Dark and Light mode). */
+.app-backdrop .backdrop-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 26%; opacity: var(--backdrop-art); filter: saturate(1.08) contrast(1.03); }
+/* Bottom edge blend into page background in Dark mode; crisp dark framing in Light mode so art pops at 100% saturation without chalky white washout. */
 .app-backdrop::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 28%, transparent 58%, var(--bg) 100%);
+  background: linear-gradient(180deg, rgb(8 12 18 / 0.22) 0%, transparent 26%, transparent 66%, var(--bg) 100%);
 }
-/* Theme-aware directional left scrim so long titles, byline, and buttons stay WCAG AA legible over bright artwork in both Dark and Light mode. */
+/* Directional left-side readability vignette only behind hero text; right half stays crystal clear and vibrant. */
 .app-backdrop::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 97%, transparent) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 46%, color-mix(in srgb, var(--bg) 52%, transparent) 72%, color-mix(in srgb, var(--bg) 22%, transparent) 100%);
+  background: linear-gradient(90deg, rgb(9 13 20 / 0.84) 0%, rgb(9 13 20 / 0.58) 38%, rgb(9 13 20 / 0.14) 62%, transparent 82%);
+}
+/* When hero art is present on an app/game page, protect all hero typography & controls on a crisp dark-scrim cinematic canvas in BOTH Light and Dark mode. */
+.app-page .app-backdrop.has-art {
+  --strong: #ffffff;
+  --fg: #eef3f8;
+  --text: #eef3f8;
+  --text-2: #d8e2ee;
+  --text-3: #c3d0df;
+  --muted: #b6c4d6;
+  --link: #7cc4ff;
+  --panel: rgb(12 17 25 / 0.62);
+  --field: rgb(12 17 25 / 0.64);
+  --field-hover: rgb(18 25 36 / 0.82);
+  --line: rgb(255 255 255 / 0.18);
+  --line-strong: rgb(255 255 255 / 0.28);
+  --chip-bg: rgb(12 17 25 / 0.56);
+  --chip-line: rgb(255 255 255 / 0.2);
+  --chip-fg: #eef3f8;
+  --green: #4ade80;
+  color: #eef3f8;
+}
+.app-page .app-backdrop.has-art :is(h1, .app-tagline, .app-path .eyebrow, .app-path .back-link) {
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.68);
+}
+.app-page .app-backdrop.has-art .app-actions > button:not(.primary, .danger),
+.app-page .app-backdrop.has-art .app-version .verified,
+.app-page .app-backdrop.has-art .feedback-box {
+  background: rgb(12 17 25 / 0.66);
+  border-color: rgb(255 255 255 / 0.22);
+  color: #f3f7fb;
+  backdrop-filter: blur(8px);
+}
+.app-page .app-backdrop.has-art .app-actions > button:not(.primary):hover {
+  background: rgb(20 28 40 / 0.84);
+  border-color: rgb(255 255 255 / 0.34);
+  color: #ffffff;
+}
+.app-page .app-backdrop.has-art .app-actions > button.danger {
+  background: rgb(12 17 25 / 0.66);
+  border-color: rgb(248 113 113 / 0.35);
+  color: #fca5a5;
+  backdrop-filter: blur(8px);
+}
+.app-page .app-backdrop.has-art .app-actions > button.danger:hover {
+  background: rgb(127 29 29 / 0.72);
+  border-color: rgb(248 113 113 / 0.6);
+  color: #ffffff;
+}
+.app-page .app-backdrop.has-art .easy-chip {
+  background: rgb(12 17 25 / 0.66);
+  border-color: rgb(125 211 252 / 0.38);
+  color: #7dd3fc;
+  backdrop-filter: blur(8px);
+}
+.app-page .app-backdrop.has-art .own-copy-chip {
+  background: rgb(12 17 25 / 0.66);
+  border-color: rgb(255 255 255 / 0.22);
+  color: #eef3f8;
+  backdrop-filter: blur(8px);
+}
+.app-page .app-backdrop.has-art .feedback-box .score.positive { color: #4ade80; }
+.app-page .app-backdrop.has-art .feedback-box .score.minor { color: #86efac; }
+.app-page .app-backdrop.has-art .feedback-box .score.caution { color: #fbbf24; }
+.app-page .app-backdrop.has-art .feedback-box .score.negative { color: #f87171; }
+.app-page .app-backdrop.has-art .feedback-box .score small { color: #cbd5e1; }
+:root[data-theme="light"] .app-page .app-backdrop.has-art {
+  border-bottom: 1px solid rgb(15 23 42 / 0.12);
+}
+:root[data-theme="light"] .app-page .app-backdrop.has-art::after {
+  background: linear-gradient(180deg, rgb(9 13 20 / 0.22) 0%, transparent 28%, rgb(9 13 20 / 0.16) 76%, rgb(9 13 20 / 0.52) 100%);
+}
+:root[data-theme="light"] .app-page .app-backdrop:not(.has-art)::before,
+:root[data-theme="light"] .app-page .app-backdrop:not(.has-art)::after {
+  background: none;
 }
 .backdrop-inner { position: relative; padding: 18px var(--gutter) 22px; }
 .app-page[data-tv] .app-backdrop.has-art .backdrop-inner { min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
@@ -4344,40 +4418,33 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .app-path-games .ways-chip .ways-count { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 700; transition: color 0.15s ease; }
 .app-path-games .ways-chip:is(:hover, :focus-visible, [aria-expanded="true"]) .ways-count { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .app-path-games .game-chip, .app-path-games .ways-chip .ways-count { transition: none; } }
-/* Over a cover picture, which may be bright or busy behind them: the pill frosted, dark with white text (in light, the page's white with dark text), and in dark the path's words lighter with a shadow under them. */
-.app-backdrop.has-art .app-path-games .game-chip { background: rgb(0 0 0 / 0.55); color: #fff; backdrop-filter: blur(6px); }
-.app-backdrop.has-art .app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: rgb(0 0 0 / 0.78); color: #fff; }
-.app-backdrop.has-art .app-path-games .ways-chip .ways-count { color: rgb(255 255 255 / 0.8); }
-:root:not([data-theme="light"]) .app-backdrop.has-art .app-path :is(.eyebrow, .back-link:not(:hover, :focus-visible)), :root:not([data-theme="light"]) .app-backdrop.has-art .app-path-games::before { color: rgb(255 255 255 / 0.82); text-shadow: 0 1px 6px rgb(0 0 0 / 0.75); }
-:root[data-theme="light"] .app-backdrop.has-art .app-path-games .game-chip { background: color-mix(in srgb, var(--bg) 78%, transparent); color: var(--text-2); }
-:root[data-theme="light"] .app-backdrop.has-art .app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--bg); color: var(--strong); }
-:root[data-theme="light"] .app-backdrop.has-art .app-path-games .ways-chip .ways-count { color: var(--text-3); }
-/* Light: the picture at full colour, as in dark, and the same fades at its sides in the page's white, not black, which the name and the description (dark there) couldn't be read on. Nothing lies over the whole picture: that washed it out. */
-:root[data-theme="light"] .app-backdrop::before { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 36%, color-mix(in srgb, var(--bg) 20%, transparent) 58%, transparent 75%, transparent 75%, color-mix(in srgb, var(--bg) 22%, transparent) 100%); }
+/* Over a cover picture: frosted dark pills and crisp light breadcrumb text in both Dark and Light mode. */
+.app-backdrop.has-art .app-path-games .game-chip { background: rgb(12 17 25 / 0.62); color: #fff; backdrop-filter: blur(8px); box-shadow: 0 2px 10px rgb(0 0 0 / 0.28); }
+.app-backdrop.has-art .app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: rgb(12 17 25 / 0.84); color: #fff; }
+.app-backdrop.has-art .app-path-games .ways-chip .ways-count { color: rgb(255 255 255 / 0.82); }
+.app-backdrop.has-art .app-path :is(.eyebrow, .back-link:not(:hover, :focus-visible)),
+.app-backdrop.has-art .app-path-games::before { color: rgb(255 255 255 / 0.88); text-shadow: 0 1px 8px rgb(0 0 0 / 0.72); }
 
-/* An app page coming in: the big cover fades in, then the path, then the icon and what it is, then the buttons.
-   backwards, not both: an animation held on at its end (translate) makes its part the box of anything position: fixed in it, in Chromium (WebView2) — Report a problem's dialog, in the buttons, came out a few pixels tall inside them (issue 668). */
+/* App page entrance: snappy, zero-delay fade so opening a card feels instantaneous (never holding buttons or content back). */
 @keyframes app-cover-in { from { opacity: 0; } }
-@keyframes app-part-in { from { opacity: 0; translate: 0 12px; } }
-/* Quick: each part starts 40 ms after the one before, and the last (the tab's content) is whole half a second after the page opens. Slower, the page's buttons and its README kept the player waiting each time. */
-.app-page .app-backdrop .backdrop-art { animation: app-cover-in 0.35s ease backwards; }
-.app-page .backdrop-inner > .app-path { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes app-part-in { from { opacity: 0; translate: 0 6px; } }
+.app-page .app-backdrop .backdrop-art { animation: app-cover-in 0.16s ease backwards; }
+.app-page .backdrop-inner > .app-path,
 .app-page .backdrop-inner > .app-hero > .artwork,
 .app-page .backdrop-inner > .app-hero > .app-heading > *,
-.app-page .backdrop-inner > .app-hero > .app-version { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards; }
-.app-page .backdrop-inner > .app-tagline { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards; }
-.app-page .backdrop-inner > :is(.app-main-actions, .app-feedback-spot) { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards; }
+.app-page .backdrop-inner > .app-hero > .app-version,
+.app-page .backdrop-inner > .app-tagline,
+.app-page .backdrop-inner > :is(.app-main-actions, .app-feedback-spot),
+.app-page .detail-bar,
+.app-page .app-columns { animation: app-part-in 0.14s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @media (prefers-reduced-motion: reduce) {
   .app-page .app-backdrop .backdrop-art,
   .app-page .backdrop-inner > :is(.app-path, .app-tagline, .app-main-actions, .app-feedback-spot),
   .app-page .backdrop-inner > .app-hero > :is(.artwork, .app-version),
-  .app-page .backdrop-inner > .app-hero > .app-heading > * { animation: none; }
+  .app-page .backdrop-inner > .app-hero > .app-heading > *,
+  .app-page :is(.detail-bar, .app-columns) { animation: none; }
 }
-.app-page .backdrop-inner > .app-tagline[data-open] { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards, tagline-open 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
-/* After the cover area: the tabs, then what the tab shows (backwards, as above: held on, the tab's dialogs in it would come out inside it) */
-.app-page .detail-bar { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.16s backwards; }
-.app-page .app-columns { animation: app-part-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
-@media (prefers-reduced-motion: reduce) { .app-page :is(.detail-bar, .app-columns) { animation: none; } }
+.app-page .backdrop-inner > .app-tagline[data-open] { animation: tagline-open 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
 /* The app icon on its own: no box behind it, just a soft shadow under its shape */
 .app-page:not(.game-page) .app-hero > .artwork { border: 0; background: none; box-shadow: none; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45)); }
 /* Library banners: the app icon before its name, the size of the name, with a soft shadow */
@@ -4397,16 +4464,10 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 @media (prefers-reduced-motion: reduce) { .app-tagline { transition: none; } }
 /* Its scrollbar's room kept only where there's a mouse: a phone's scrollbar is drawn over the page and takes none. */
 @media (hover: hover) and (pointer: fine) { .shell > main { scrollbar-gutter: stable; } }
-/* Light: the app icon's shadow fainter, which showed as a grey box around it on the pale cover. */
-:root[data-theme="light"] .app-page:not(.game-page) .app-hero > .artwork { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.18)); }
-/* Light, over a cover picture at full colour: no shadow under the words on it (only the icon has one). */
-/* On a phone the name and the description run right across the picture, past where the side's fade ends: there the white reaches across, thinning, so the dark words still read. */
+/* On a phone the name and description span across the cover, so extend the dark scrim softly across the full width. */
 @media (max-width: 600px) {
-  :root[data-theme="light"] .app-backdrop.has-art::before { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 74%, transparent) 50%, color-mix(in srgb, var(--bg) 52%, transparent) 100%); }
+  .app-page .app-backdrop.has-art::before { background: linear-gradient(90deg, rgb(9 13 20 / 0.86) 0%, rgb(9 13 20 / 0.68) 55%, rgb(9 13 20 / 0.44) 100%); }
 }
-:root[data-theme="light"] .app-backdrop.has-art .app-tagline { color: var(--text); }
-/* Light: the game's pill on the top line has a soft shadow under it, as the icon has. */
-:root[data-theme="light"] .app-backdrop.has-art .app-path-games .game-chip { box-shadow: 0 3px 10px rgb(0 0 0 / 0.2); }
 /*
  * A phone: the library's search on a row of its own, the whole width, and the sort under it at the right. Beside the
  * sort it was squeezed to a few letters, too narrow to see what you typed.

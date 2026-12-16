@@ -211,7 +211,10 @@ const FOCUSABLE = ":is(button, input, select, textarea):not(:disabled), a[href],
  * (details) but its summary: WebView2 still gives what's folded away a box, and the d-pad stopped at it, its focus refused.
  */
 const shown = (el: Element) =>
-  el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("[inert], details:not([open]) > :not(summary)");
+  el.isConnected &&
+  !el.closest("[hidden], [inert], details:not([open]) > :not(summary)") &&
+  el.getClientRects().length > 0 &&
+  getComputedStyle(el).visibility !== "hidden";
 
 /**
  * What Confirm presses on a library card (TV mode's library's too), in place of
@@ -266,9 +269,41 @@ const PAD_PAGES = ".topbar[data-pad-look] > nav button, .topbar[data-pad-look] >
 
 function candidates(near?: (el: HTMLElement) => boolean) {
   const scope = pickerPanel() ?? everywhere(DIALOGS).at(-1);
+  let pool: HTMLElement[];
+  if (scope) {
+    pool = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  } else {
+    const page = pageShowing();
+    if (page) {
+      // When a stacked page (AppPage, Settings, Downloads, Community) is active, the underlying Library/Discover
+      // tabLayer is [hidden] with thousands of cards. Query only the visible page, top bar, and floating menus.
+      const seen = new Set<HTMLElement>();
+      pool = [];
+      const addFrom = (root: Element | null) => {
+        if (!root) return;
+        for (const el of root.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+          if (!seen.has(el)) {
+            seen.add(el);
+            pool.push(el);
+          }
+        }
+      };
+      addFrom(topBar());
+      addFrom(page);
+      for (const extra of document.querySelectorAll(".menu.floating, .toast, .back-to-top, [role='menu'], [role='listbox']")) {
+        if (extra instanceof HTMLElement && extra.matches(FOCUSABLE) && !seen.has(extra)) {
+          seen.add(extra);
+          pool.push(extra);
+        }
+        addFrom(extra);
+      }
+    } else {
+      pool = everywhere(FOCUSABLE);
+    }
+  }
   // Not a mouse's helper either, kept out of the keys' order (tabindex -1): a shelf's arrows, the letters beside a
   // library, a download's name; the d-pad has its own way to each.
-  return (scope ? [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)] : everywhere(FOCUSABLE)).filter(
+  return pool.filter(
     (el) =>
       (!near || near(el)) &&
       !hiddenOnCard(el) &&

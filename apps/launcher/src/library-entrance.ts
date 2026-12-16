@@ -58,36 +58,3 @@ export function enterLibrary(layer: HTMLElement): () => void {
   watch.observe(layer, { childList: true, subtree: true });
   return stop;
 }
-
-/**
- * The library going (an app's page opened, another tab): a copy of it as it was, where it was scrolled to, fades out over
- * what comes, which comes in as it does (App.tsx's useEnterOnChange). A copy: the library itself is hidden at once. Put
- * in the page's scroll area, so the page's styles are its, but placed by the window, so it doesn't scroll with it.
- */
-/** Where the library sits in the page, kept while it shows: it's hidden by the time it's left. */
-export type LibrarySpot = { left: number; top: number; wide: number; at: number };
-
-export function librarySpot(layer: HTMLElement, scroller: HTMLElement): LibrarySpot {
-  return { left: layer.offsetLeft - scroller.offsetLeft, top: layer.offsetTop - scroller.offsetTop, wide: layer.offsetWidth, at: scroller.scrollTop };
-}
-
-export function leaveLibrary(layer: HTMLElement, scroller: HTMLElement, { left, top, wide, at }: LibrarySpot) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !layer.childElementCount) return;
-  // Its copy goes just where the library sat, not shifted aside.
-  const copy = layer.cloneNode(true) as HTMLElement;
-  copy.hidden = false;
-  Object.assign(copy.style, { position: "absolute", left: `${left}px`, top: `${top}px`, width: `${wide}px`, margin: "0", transform: `translateY(${-at}px)` });
-  const box = document.createElement("div");
-  box.className = "library-leaving";
-  box.setAttribute("aria-hidden", "true");
-  box.inert = true;
-  Object.assign(box.style, { position: "absolute", left: `${scroller.offsetLeft}px`, top: `${scroller.offsetTop}px`, width: `${scroller.clientWidth}px`, height: `${scroller.clientHeight}px`, overflow: "hidden", pointerEvents: "none", zIndex: "4" });
-  box.append(copy);
-  scroller.append(box);
-  box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease", fill: "forwards" }).finished.then(
-    () => box.remove(),
-    () => box.remove(),
-  );
-  // Gone in any case, should its fade not finish (a window in the background, whose animations wait).
-  setTimeout(() => box.remove(), 400);
-}

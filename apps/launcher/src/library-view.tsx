@@ -599,13 +599,13 @@ export function ViewOptions({ groups, inSettings, part }: { groups?: boolean; in
       {inSettings && part === "cards" && cards && <LibraryCardSample />}
       {/* In the window, its buttons in two rows, each under a title as Settings' groups have: General, then Cards (app.css orders them). */}
       {!inSettings && (
-        <div className="view-row-title col-span-full -order-9 flex items-center gap-1.5 min-[601px]:col-start-1" data-row="general">
+        <div className="view-row-title col-span-full -order-9 flex items-center gap-1.5 min-[601px]:col-span-1 min-[601px]:col-start-1" data-row="general">
           <SettingsGroup icon={<LayoutGrid size={16} aria-hidden="true" />} title={t({ message: "General", comment: "Library look window: title over the buttons for the library's layout, banners, search, playlists and background" })} />
           {cards && <LookLink group="general" />}
         </div>
       )}
       {!inSettings && showCards && cards && (
-        <div className="view-row-title col-span-full -order-7 mt-2.5 flex items-center gap-1.5 min-[601px]:col-start-1" data-row="cards">
+        <div className="view-row-title col-span-full -order-7 mt-2.5 flex items-center gap-1.5 min-[601px]:col-span-1 min-[601px]:col-start-1" data-row="cards">
           <SettingsGroup icon={<SquareStack size={16} aria-hidden="true" />} title={t({ message: "Cards", comment: "Library look window: title over the buttons for how the library's cards look" })} />
           <LookLink group="cards" />
         </div>

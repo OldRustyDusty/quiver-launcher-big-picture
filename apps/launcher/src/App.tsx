@@ -1,5 +1,5 @@
 import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { enterLibrary, leaveLibrary, librarySpot, type LibrarySpot } from "./library-entrance";
+import { enterLibrary } from "./library-entrance";
 import { overlayScrollbar } from "./overlay-scrollbar";
 import { SCROLL_SETTINGS } from "./card-menu";
 import type { Layout } from "./view";
@@ -349,12 +349,14 @@ export function App() {
       document.removeEventListener("focusin", rest);
     };
   }, [client]);
-  // The cards of the screen that shows come in (motion.ts): the top page's, or Library's or Browse's under it.
+  // The cards of the screen that shows come in (motion.ts): Discover or a stacked page, NOT when returning to Library
+  // (where instant restoration lets you immediately see the card you left off on).
   const main = useRef<HTMLElement>(null);
   // The page's scrollbar over the page, not beside it (overlay-scrollbar.ts).
   useEffect(() => (main.current ? overlayScrollbar(main.current) : undefined), []);
   const tabLayer = useRef<HTMLDivElement>(null);
-  useEnterOnChange(() => (top ? main.current?.querySelector(":scope > .page-layer:not([hidden])") : tabLayer.current), top ? viewKey(top) : `tab:${tab}`);
+  const screenKey = top ? viewKey(top) : `tab:${tab}`;
+  useEnterOnChange(() => (top ? main.current?.querySelector(":scope > .page-layer:not([hidden])") : tab === "browse" ? tabLayer.current : null), screenKey);
   // Its focus there as it's first drawn, the controller's hints with it, when what had the focus went with the screen
   // before (spatial.ts).
   useLayoutEffect(focusShownPage, [top ? viewKey(top) : `tab:${tab}`]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -469,32 +471,15 @@ export function App() {
     if (b === "announcements") return setAnnouncementsOpen(true);
     if (b === "downloads") return openDownloads();
   };
-  // The library coming into view (at the start, back from a page or from Discover): its parts come in one after another
-  // (library-entrance.ts), started before it's drawn, so nothing shows first.
+  // Play the library entrance only once on initial cold boot — returning from Discover or an App Page restores
+  // the library immediately at your exact scroll position without re-animating cards or cloning the library DOM.
   const libraryShown = tab === "library" && !top;
-  // Leaving it (for an app's page, Discover…): the library as it was fades out over what comes (leaveLibrary), from
-  // where it was scrolled to.
-  const libraryAt = useRef<LibrarySpot>({ left: 0, top: 0, wide: 0, at: 0 });
-  // Whether it still shows, as of this render: React runs the effect twice as it starts (in development), whose undoing
-  // isn't the library leaving.
-  const stillShown = useRef(libraryShown);
-  stillShown.current = libraryShown;
+  const libraryEntered = useRef(false);
   useLayoutEffect(() => {
     const layer = tabLayer.current;
-    const scroller = main.current;
-    if (!libraryShown || !layer || !scroller) return;
-    const keep = () => (libraryAt.current = librarySpot(layer, scroller));
-    keep();
-    scroller.addEventListener("scroll", keep, { passive: true });
-    const sized = new ResizeObserver(keep);
-    sized.observe(layer);
-    const stop = enterLibrary(layer);
-    return () => {
-      stop();
-      scroller.removeEventListener("scroll", keep);
-      sized.disconnect();
-      if (!stillShown.current) leaveLibrary(layer, scroller, libraryAt.current);
-    };
+    if (!libraryShown || !layer || libraryEntered.current) return;
+    libraryEntered.current = true;
+    return enterLibrary(layer);
   }, [libraryShown]);
   return (
     <DiscussionNavProvider value={discussionNav}>
