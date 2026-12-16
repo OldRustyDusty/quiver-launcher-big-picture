@@ -88,7 +88,11 @@ main { padding: 28px var(--gutter) 48px; }
 main.app-main { padding: 0 0 40px; }
 /* Not clipped (its art and shade fill it exactly): the rating box's drop-down hangs out of it, over the tabs. */
 .app-backdrop { position: relative; z-index: 2; isolation: isolate; background: radial-gradient(120% 90% at 20% 0%, var(--backdrop-1) 0%, var(--backdrop-2) 55%, var(--bg) 100%); }
+.app-backdrop.app-hero-split { background: var(--bg); }
+.app-backdrop.app-hero-split::before,
+.app-backdrop.app-hero-split::after { content: none; }
 .app-backdrop .backdrop-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 26%; opacity: var(--backdrop-art); filter: saturate(1.08) contrast(1.03); }
+.app-backdrop.app-hero-split .backdrop-art { opacity: 1; object-position: center 24%; }
 /* Bottom edge blend into page background in Dark mode; crisp dark framing in Light mode so art pops at 100% saturation without chalky white washout. */
 .app-backdrop::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -177,38 +181,9 @@ main.app-main { padding: 0 0 40px; }
   .save-row:has(.save-button.primary) { flex-wrap: wrap; }
   .save-row:has(.save-button.primary) .save-main { flex-basis: 100%; }
 }
+/* Legacy mobile overrides only apply to GamePage; two-zone AppPage uses responsive Tailwind utilities directly. */
 @media (max-width: 600px) {
-  .app-page:not(.game-page, [data-tv]) .backdrop-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 8px; align-items: center; padding-top: 10px; padding-bottom: 14px; }
-  .app-page:not(.game-page, [data-tv]) .backdrop-inner > * { grid-column: 1 / -1; }
-  .app-page:not(.game-page, [data-tv]) .back-link { justify-self: start; }
-  .app-page:not(.game-page, [data-tv]) :is(.app-hero, .app-heading) { display: contents; }
-  .app-page:not(.game-page, [data-tv]) .app-hero > .artwork { grid-column: 1; grid-row: 2; width: 60px; height: 60px; padding: 6px; border-radius: 12px; }
-  .app-page:not(.game-page, [data-tv]) .app-heading > .eyebrow { grid-column: 2; grid-row: 2; align-self: end; font-size: 10px; letter-spacing: 1.4px; }
-  .app-page:not(.game-page, [data-tv]) .app-heading > .app-title { grid-column: 2; grid-row: 2; align-self: center; }
-  .app-page:not(.game-page, [data-tv]) .app-hero h1 { font-size: 24px; line-height: 1.2; margin: 0; }
-  .app-page:not(.game-page, [data-tv]) .app-heading > :is(.app-tagline, .based-on) { grid-column: 1 / -1; }
-  .app-page:not(.game-page, [data-tv]) .app-tagline { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; }
-  .app-page:not(.game-page, [data-tv]) .app-hero .based-on { margin: -3px -5px; }
-  .app-page:not(.game-page, [data-tv]) .app-version { grid-column: 1 / -1; gap: 4px 14px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; font-size: 13px; }
-  .app-page:not(.game-page, [data-tv]) .app-version .muted { font-size: 13px; }
-  .app-page:not(.game-page, [data-tv]) .app-main-actions { align-items: stretch; gap: 10px; margin-top: 4px; }
-  .app-page:not(.game-page, [data-tv]) .app-actions { gap: 8px; }
-  .app-page:not(.game-page, [data-tv]) .app-actions button, .app-page:not(.game-page, [data-tv]) .app-actions .row > button { min-height: 44px; font-size: 15px; }
-  .app-page:not(.game-page, [data-tv]) .app-actions > :is(.primary, .wide, .get-split, .row, .progress-row) { flex: 1 1 150px; min-width: 0; }
-  .app-page:not(.game-page, [data-tv]) .app-actions > button:not(.primary, .own-copy-chip, .more-actions) { padding: 0 12px; }
-  .app-page:not(.game-page, [data-tv]) .app-actions > button.more-actions { width: 44px; }
-  .app-page:not(.game-page, [data-tv]) .app-actions .progress { flex: 1; width: auto; min-width: 0; height: 44px; }
-  .app-page:not(.game-page, [data-tv]) .app-feedback-spot { margin-top: 2px; }
-  /* The top line in two rows at most: the way back, then the console and the game, whose name is cut short ("…") when it's long. */
-  .app-page:not(.game-page, [data-tv]) .app-path { align-self: stretch; gap: 4px 12px; min-width: 0; }
-  .app-page:not(.game-page, [data-tv]) .app-path .back-link { flex: 0 0 100%; min-width: 0; letter-spacing: 1.2px; text-align: left; }
-  .app-page:not(.game-page, [data-tv]) .app-path .eyebrow { flex: none; }
-  .app-page:not(.game-page, [data-tv]) .app-path-games { flex: 1 1 0; flex-wrap: nowrap; }
-  .app-page:not(.game-page, [data-tv]) .app-path-games .game-chip { min-width: 0; max-width: 100%; }
-  .app-page:not(.game-page, [data-tv]) .app-path-games :is(.ways-game, .game-chip:not(.ways-chip)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* What it is, under the name and over the version and the buttons (it comes last in the page's markup). */
-  .app-page:not(.game-page, [data-tv]) :is(.app-version, .app-main-actions, .app-feedback-spot) { order: 1; }
-  .app-page:not(.game-page, [data-tv]) .backdrop-inner > .app-tagline { margin: 0; }
+  .app-page.game-page .backdrop-inner { padding-top: 10px; padding-bottom: 14px; }
 }
 
 .detail-tabs > button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; }
@@ -1321,14 +1296,7 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .menu.port-panel::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
 .menu.port-panel::-webkit-scrollbar-thumb:active { background-color: var(--accent); }
 .menu.port-panel::-webkit-scrollbar-button { display: none; }
-/* The app page, wide: its name closer to its icon, and that row lower, nearer the description, which comes up a little towards it, its left edge the icon picture's (inside its 8px padding). */
-@media (min-width: 980px) {
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-heading > .app-title { margin-left: -10px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) :is(.app-hero > .artwork, .app-heading > .app-title) { margin-top: 28px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .backdrop-inner > .app-tagline { margin-top: -8px; margin-left: 14px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-hero > .artwork { margin-left: 6px; }
-  .page-layer > .app-page:not(.game-page, [data-tv]) .app-path { margin-left: -6px; }
-}
+/* Two-zone AppPage hero uses Tailwind layout directly (no legacy negative optical margins). */
 :root:not([data-theme="light"]) .app-backdrop.has-art .app-path-games .game-chip:not(.ways-chip) { background: rgb(90 90 90 / 0.6); }
 :root:not([data-theme="light"]) .app-backdrop.has-art .app-path-games .game-chip:not(.ways-chip):is(:hover, :focus-visible) { background: rgb(110 110 110 / 0.75); }
 .console-section.boxed .group-row { margin-inline: 0; }

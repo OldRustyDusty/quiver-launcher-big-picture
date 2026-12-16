@@ -2183,42 +2183,123 @@ function AppPage({
       )}
     </>
   );
-  const heroBtnSurface = hero
+  const heroBtnSurface = tv && hero
     ? "border border-white/22 bg-[rgb(12_17_25/0.66)] text-[#f3f7fb] backdrop-blur-[8px] hover:border-white/34 hover:bg-[rgb(20_28_40/0.84)] hover:text-white focus-visible:border-white/34 focus-visible:bg-[rgb(20_28_40/0.84)] focus-visible:text-white"
-    : "border border-line-strong bg-[color-mix(in_srgb,var(--panel)_82%,transparent)] text-text-2 backdrop-blur-[6px] hover:border-line-strong hover:bg-[var(--button-hover)] hover:text-strong focus-visible:border-line-strong focus-visible:bg-[var(--button-hover)] focus-visible:text-strong";
-  const heroDangerSurface = hero
+    : "border border-line-strong bg-panel text-text-2 hover:border-line-strong hover:bg-field-hover hover:text-strong focus-visible:border-line-strong focus-visible:bg-field-hover focus-visible:text-strong";
+  const heroDangerSurface = tv && hero
     ? "border border-[rgb(248_113_113/0.35)] bg-[rgb(12_17_25/0.66)] text-[#fca5a5] backdrop-blur-[8px] hover:border-[rgb(248_113_113/0.6)] hover:bg-[rgb(127_29_29/0.72)] hover:text-white focus-visible:border-[rgb(248_113_113/0.6)] focus-visible:bg-[rgb(127_29_29/0.72)] focus-visible:text-white"
-    : "border border-line-strong bg-[color-mix(in_srgb,var(--panel)_82%,transparent)] text-danger backdrop-blur-[6px] hover:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] hover:bg-[color-mix(in_srgb,var(--danger)_16%,var(--panel))] hover:text-[var(--red-strong)] focus-visible:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] focus-visible:bg-[color-mix(in_srgb,var(--danger)_16%,var(--panel))] focus-visible:text-[var(--red-strong)]";
+    : "border border-line-strong bg-panel text-danger hover:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] hover:bg-[color-mix(in_srgb,var(--danger)_14%,var(--panel))] hover:text-[var(--red-strong)] focus-visible:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] focus-visible:bg-[color-mix(in_srgb,var(--danger)_14%,var(--panel))] focus-visible:text-[var(--red-strong)]";
   const heroGrowClass = `grow-label group inline-flex items-center justify-center gap-0 overflow-hidden font-semibold whitespace-nowrap transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 motion-reduce:transition-none [&_svg]:size-[18px] ${
     tv ? "min-h-[54px] min-w-[54px] rounded-xl px-3.5 text-lg" : "min-h-[44px] min-w-[44px] rounded-[10px] px-[13px] text-[15px]"
   }`;
   const growTextClass =
     "grow-text inline-block max-w-0 overflow-hidden opacity-0 transition-[max-width,margin-left,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:ml-2 group-hover:max-w-[180px] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[180px] group-focus-visible:opacity-100";
+  const capsule = entry.libraryArt?.capsule;
+  const splitHero = !tv;
+  const eyebrowText = [eyebrow, entry.games.length === 0 && PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])]
+    .filter(Boolean)
+    .join(" · ")
+    .toLocaleUpperCase(i18n.locale);
+  const versionBadge = (entry.verified || install || early) && (
+    <div className="app-version inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-line bg-panel px-2.5 py-0.5 text-xs">
+      {entry.verified && pulledVerified(catalog[entry.id]) ? (
+        <span className="verified withdrawn inline-flex items-center gap-1 text-danger" title={pulledVerified(catalog[entry.id])?.reason}>
+          <ShieldX size={13} />
+          <Trans>{verifiedVersion} · withdrawn</Trans>
+        </span>
+      ) : entry.verified && (
+        <span className="verified inline-flex items-center gap-1 font-medium text-green">
+          <ShieldCheck size={13} />
+          {isOwn(entry.id)
+            ? t`${verifiedVersion} · not checked by Quiver`
+            : entry.verified.pinned
+              ? verifiedVersion
+              : t`${verifiedVersion} · downloads can't be checked`}
+        </span>
+      )}
+      {install && !install.local && !(entry.verified && !pulledVerified(catalog[entry.id]) && versionKnown(install) && versionLabel(install.version) === verifiedVersion) && (
+        <span className="muted text-xs text-muted">
+          {versionKnown(install) ? (() => {
+            const installedVersion = boxVersion(versionLabel(install.version));
+            return <Trans>Installed {installedVersion}</Trans>;
+          })() : <Trans>Installed, version unknown</Trans>}
+        </span>
+      )}
+      {install?.unverified &&
+        (install.blocked ? (
+          <ReleaseBadge state="blocked" title={t`Quiver blocked it: ${blockedWhy}`} />
+        ) : (
+          <ReleaseBadge state="unverified" title={t`Installed before Quiver offered it`} />
+        ))}
+    </div>
+  );
+  const gameChips = entry.games.length > 0 && (
+    <div className="app-path-games flex min-w-0 flex-wrap items-center gap-1.5">
+      {site && entry.games.length === 1 ? (
+        <WaysToPlay entry={entry} onOpenApp={onOpenApp} onOpenGame={onOpenGame} />
+      ) : (
+        entry.games.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            className="game-chip inline-flex cursor-pointer items-center rounded-full border border-line bg-field px-2.5 py-0.5 text-xs font-medium text-fg transition-[background-color,color,border-color] duration-150 hover:border-line-strong hover:bg-field-hover hover:text-strong focus-visible:border-line-strong focus-visible:bg-field-hover focus-visible:text-strong motion-reduce:transition-none"
+            data-game={g.slug}
+            onClick={() => onOpenGame(g)}
+          >
+            <Disc3 size={12} className="game-chip-disc mr-1.5 align-[-1px] text-muted" aria-hidden="true" />
+            {g.title}
+          </button>
+        ))
+      )}
+    </div>
+  );
   return (
     <section ref={page} className="app-page" data-tv={tv || undefined} aria-label={entry.projectName}>
-      <div className={`app-backdrop${hero ? " has-art" : ""}`}>
-        {hero && <SourcedImage key={hero} className="backdrop-art" sources={launcherHero(hero)} alt="" priority onFail={() => {}} />}
+      <div className={`app-backdrop${tv && hero ? " has-art" : ""}${splitHero ? " app-hero-split relative z-[2] isolate bg-bg" : ""}`}>
+        {tv && hero && <SourcedImage key={hero} className="backdrop-art" sources={launcherHero(hero)} alt="" priority onFail={() => {}} />}
+        {splitHero && hero && (
+          <div className="app-hero-art pointer-events-none absolute inset-x-0 top-0 z-[-1] h-[clamp(200px,24vw,284px)] overflow-hidden max-[600px]:h-[150px]">
+            <SourcedImage
+              key={hero}
+              className="backdrop-art size-full object-cover object-[center_24%] opacity-100 saturate-[1.06] contrast-[1.02]"
+              sources={launcherHero(hero)}
+              alt=""
+              priority
+              onFail={() => {}}
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.16)_0%,transparent_20%,transparent_44%,color-mix(in_srgb,var(--bg)_78%,transparent)_76%,var(--bg)_100%)]"
+              aria-hidden="true"
+            />
+          </div>
+        )}
         <div
           className={`backdrop-inner relative mx-auto w-[min(100%,max(1200px,82%),1600px)] px-[var(--gutter)] ${
             tv
               ? `${hero ? "flex min-h-[max(360px,46vh)] flex-col justify-between gap-7 " : ""}pt-9 pb-[22px]`
-              : "flex flex-col gap-4 py-4 pb-5"
+              : `flex flex-col ${hero ? "pt-4 pb-5" : "gap-3.5 pt-4 pb-5"}`
           }`}
         >
-          {/* Top breadcrumb bar: Back + Prev/Next library switcher + console eyebrow + game/Ways to play pill */}
-          <div className="app-path flex flex-wrap items-center gap-x-3 gap-y-1.5 self-start">
+          {/* Top navigation bar: compact floating glass pill over art on desktop, full path in TV mode */}
+          <div
+            className={`app-path flex flex-wrap items-center gap-x-2.5 gap-y-1.5 self-start empty:hidden ${
+              splitHero && hero
+                ? "rounded-xl border border-white/15 bg-[rgb(12_17_25/0.62)] px-2.5 py-1 text-white shadow-[0_4px_16px_rgb(0_0_0/0.28)] backdrop-blur-md"
+                : ""
+            }`}
+          >
             {onClose && (
               <button
                 className={`back-link inline-flex items-center self-start bg-transparent font-semibold uppercase transition-[color,opacity] duration-150 motion-reduce:transition-none hover:opacity-100 focus-visible:opacity-100 [&>.lucide-arrow-left]:transition-[translate] [&>.lucide-arrow-left]:duration-300 [&>.lucide-arrow-left]:ease-[cubic-bezier(0.22,1,0.36,1)] hover:[&>.lucide-arrow-left]:-translate-x-1 focus-visible:[&>.lucide-arrow-left]:-translate-x-1 motion-reduce:[&>.lucide-arrow-left]:transition-none ${
-                  tv ? "gap-2.5 py-1.5 text-lg tracking-[1.8px]" : "gap-1.5 py-1 text-[11px] tracking-[1.8px]"
+                  tv ? "gap-2.5 py-1.5 text-lg tracking-[1.8px]" : "gap-1.5 py-0.5 text-[11px] tracking-[1.5px]"
                 } ${
                   hero
-                    ? "text-white/88 opacity-65 [text-shadow:0_1px_8px_rgb(0_0_0/0.72)] hover:text-strong focus-visible:text-strong"
-                    : "text-text-2 opacity-65 hover:text-strong focus-visible:text-strong"
+                    ? "text-white/92 opacity-90 hover:text-white focus-visible:text-white"
+                    : "text-text-2 opacity-75 hover:text-strong focus-visible:text-strong"
                 }`}
                 onClick={onClose}
               >
-                <ArrowLeft size={tv ? 18 : 15} />
+                <ArrowLeft size={tv ? 18 : 14} />
                 {toLibrary && <Library size={tv ? 16 : 13} aria-hidden="true" />}
                 {toDiscover && <Compass size={tv ? 16 : 13} aria-hidden="true" />}
                 {back}
@@ -2226,20 +2307,30 @@ function AppPage({
               </button>
             )}
             {librarySiblings && onReplaceApp && !tv && (
-              <div className="inline-flex items-center overflow-hidden rounded-lg border border-line-strong/80 bg-panel/75" role="group" aria-label={t`Library navigation`}>
+              <div
+                className={`inline-flex items-center overflow-hidden rounded-lg border ${
+                  hero ? "border-white/20 bg-white/10" : "border-line-strong/80 bg-panel/75"
+                }`}
+                role="group"
+                aria-label={t`Library navigation`}
+              >
                 <button
                   type="button"
-                  className="inline-flex h-6 w-6 items-center justify-center text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                  className={`inline-flex h-6 w-6 items-center justify-center transition-colors ${
+                    hero ? "text-white/85 hover:bg-white/15 hover:text-white" : "text-text-2 hover:bg-field-hover hover:text-strong"
+                  }`}
                   aria-label={t`Previous app: ${librarySiblings.prev.projectName}`}
                   title={librarySiblings.prev.projectName}
                   onClick={() => onReplaceApp(librarySiblings.prev)}
                 >
                   <ChevronLeft size={14} aria-hidden="true" />
                 </button>
-                <span className="h-3.5 w-px bg-line-strong/70" aria-hidden="true" />
+                <span className={`h-3.5 w-px ${hero ? "bg-white/20" : "bg-line-strong/70"}`} aria-hidden="true" />
                 <button
                   type="button"
-                  className="inline-flex h-6 w-6 items-center justify-center text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                  className={`inline-flex h-6 w-6 items-center justify-center transition-colors ${
+                    hero ? "text-white/85 hover:bg-white/15 hover:text-white" : "text-text-2 hover:bg-field-hover hover:text-strong"
+                  }`}
                   aria-label={t`Next app: ${librarySiblings.next.projectName}`}
                   title={librarySiblings.next.projectName}
                   onClick={() => onReplaceApp(librarySiblings.next)}
@@ -2248,57 +2339,68 @@ function AppPage({
                 </button>
               </div>
             )}
-            <div
-              className={`eyebrow font-semibold tracking-[1.4px] not-first:before:mr-2.5 not-first:before:content-['/'] ${tv ? "text-[13px]" : "text-[11px]"} ${
-                hero ? "text-white/88 [text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "text-muted"
-              }`}
-            >
-              {[eyebrow, entry.games.length === 0 && PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])].filter(Boolean).join(" / ").toLocaleUpperCase(i18n.locale)}
-            </div>
-            {entry.games.length > 0 && (
-              <div
-                className={`app-path-games flex min-w-0 flex-wrap items-center gap-1.5 before:mr-1 before:text-[11px] before:font-semibold before:content-['/'] ${
-                  hero ? "before:text-white/88 before:[text-shadow:0_1px_8px_rgb(0_0_0/0.72)]" : "before:text-muted"
-                }`}
-              >
-                {site && entry.games.length === 1 ? (
-                  <WaysToPlay entry={entry} onOpenApp={onOpenApp} onOpenGame={onOpenGame} />
-                ) : (
-                  entry.games.map((g) => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      className={`game-chip inline-flex cursor-pointer items-center rounded-full border-0 px-[11px] py-1 text-xs font-medium transition-[background-color,color] duration-150 motion-reduce:transition-none ${
-                        hero
-                          ? 'bg-[rgb(90_90_90/0.6)] text-white shadow-[0_2px_10px_rgb(0_0_0/0.28)] backdrop-blur-[8px] hover:bg-[rgb(110_110_110/0.75)] focus-visible:bg-[rgb(110_110_110/0.75)] [[data-theme="light"]_&]:bg-[rgb(12_17_25/0.62)] [[data-theme="light"]_&]:hover:bg-[rgb(12_17_25/0.84)] [[data-theme="light"]_&]:focus-visible:bg-[rgb(12_17_25/0.84)]'
-                          : 'bg-[color-mix(in_srgb,var(--strong)_18%,transparent)] text-fg hover:bg-[color-mix(in_srgb,var(--strong)_26%,transparent)] hover:text-strong focus-visible:bg-[color-mix(in_srgb,var(--strong)_26%,transparent)] focus-visible:text-strong [[data-theme="light"]_&]:bg-[color-mix(in_srgb,var(--strong)_9%,transparent)] [[data-theme="light"]_&]:hover:bg-[color-mix(in_srgb,var(--strong)_17%,transparent)] [[data-theme="light"]_&]:focus-visible:bg-[color-mix(in_srgb,var(--strong)_17%,transparent)]'
-                      }`}
-                      data-game={g.slug}
-                      onClick={() => onOpenGame(g)}
-                    >
-                      <Disc3 size={13} className="game-chip-disc mr-1.5 align-[-2px]" aria-hidden="true" />
-                      {g.title}
-                    </button>
-                  ))
-                )}
-              </div>
+            {tv && (
+              <>
+                <div className={`eyebrow font-semibold tracking-[1.4px] not-first:before:mr-2.5 not-first:before:content-['/'] text-[13px] ${hero ? "text-white/88 [text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "text-muted"}`}>
+                  {eyebrowText}
+                </div>
+                {gameChips}
+              </>
             )}
           </div>
 
-          {/* Compact identity row: Icon + Title/Byline/Tagline/Features on left, Version badge on right */}
-          <div className="app-hero flex flex-wrap items-start justify-between gap-4 md:flex-nowrap md:gap-5">
-            <div className="flex min-w-0 flex-1 items-start gap-4">
-              <Artwork
-                src={entry.artwork ?? entry.libraryArt?.logo}
-                name={entry.projectName}
-                className="size-[68px] shrink-0 rounded-[14px] border border-line-strong bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] p-2 shadow-[0_8px_24px_var(--shadow)]"
-              />
+          {/* Unobstructed art breathing space when hero art is present */}
+          {splitHero && hero && (
+            <div
+              className={
+                onClose
+                  ? "h-[clamp(132px,16.5vw,204px)] max-[600px]:h-[92px]"
+                  : "h-[clamp(160px,19vw,232px)] max-[600px]:h-[112px]"
+              }
+              aria-hidden="true"
+            />
+          )}
+
+          {/* Zone 2: Clean identity & action stage sitting on solid page background */}
+          <div className="app-hero flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
+            <div className="flex min-w-0 flex-1 items-start gap-5 max-[600px]:gap-3.5">
+              {splitHero && capsule ? (
+                <Artwork
+                  src={capsule}
+                  sources={cardSources(capsule, "220px")}
+                  name={entry.projectName}
+                  className={`aspect-[2/3] w-[114px] shrink-0 overflow-hidden rounded-xl border border-line-strong/90 bg-panel p-0 shadow-[0_14px_36px_rgb(0_0_0/0.42)] sm:w-[132px] max-[600px]:w-[84px] [&>img]:size-full [&>img]:object-cover ${
+                    hero ? "-mt-12 sm:-mt-16 max-[600px]:-mt-8" : ""
+                  }`}
+                />
+              ) : (
+                <Artwork
+                  src={entry.artwork ?? entry.libraryArt?.logo}
+                  name={entry.projectName}
+                  className={`size-[76px] shrink-0 rounded-2xl border border-line-strong bg-panel p-2.5 shadow-[0_10px_28px_rgb(0_0_0/0.24)] sm:size-[88px] max-[600px]:size-[64px] ${
+                    splitHero && hero ? "-mt-5 sm:-mt-7" : ""
+                  }`}
+                />
+              )}
               <div className="app-heading flex min-w-0 flex-1 flex-col gap-1.5">
+                {splitHero && (eyebrowText || gameChips) && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    {eyebrowText && (
+                      <div className="eyebrow inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[1.3px] text-accent">
+                        <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                        {eyebrowText}
+                      </div>
+                    )}
+                    {eyebrowText && gameChips && <span className="text-muted/50" aria-hidden="true">·</span>}
+                    {gameChips}
+                  </div>
+                )}
+
                 <div className="app-title group flex min-w-0 items-center gap-2">
                   <h1
-                    className={`m-0 min-w-0 font-semibold leading-[1.15] tracking-tight text-strong ${
-                      tv ? "text-[48px]" : "text-[26px] sm:text-[32px]"
-                    } ${hero ? "[text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "[text-shadow:var(--hero-shadow)]"}`}
+                    className={`m-0 min-w-0 font-bold leading-[1.12] tracking-tight text-strong ${
+                      tv ? "text-[48px] [text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "text-[26px] sm:text-[34px]"
+                    }`}
                     onDoubleClick={item && !tv ? () => askName(item.id) : undefined}
                   >
                     {entry.projectName}
@@ -2306,7 +2408,7 @@ function AppPage({
                   {item && !tv && (
                     <button
                       type="button"
-                      className="title-rename inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-muted opacity-55 group-hover:opacity-100 hover:bg-[color-mix(in_srgb,var(--fg)_12%,transparent)] hover:text-strong focus-visible:opacity-100"
+                      className="title-rename inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-muted opacity-55 group-hover:opacity-100 hover:bg-field-hover hover:text-strong focus-visible:opacity-100"
                       aria-label={t`Rename ${app}`}
                       title={t({ message: "Rename", comment: "Button beside an app's name on its page: gives it a name of the player's own" })}
                       onClick={() => askName(item.id)}
@@ -2317,7 +2419,7 @@ function AppPage({
                   {site && !tv && managesCatalog(user) && (
                     <button
                       type="button"
-                      className="title-rename title-admin inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-muted opacity-55 group-hover:opacity-100 hover:bg-[color-mix(in_srgb,var(--fg)_12%,transparent)] hover:text-strong focus-visible:opacity-100"
+                      className="title-rename title-admin inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-muted opacity-55 group-hover:opacity-100 hover:bg-field-hover hover:text-strong focus-visible:opacity-100"
                       aria-label={t({ message: "Edit in admin", comment: "Button beside an app's name on its page, only for catalog maintainers and admins: opens the app's entry on the website's admin pages" })}
                       title={t`Open ${app} in the catalog's admin pages on quiverlauncher.com`}
                       onClick={() => void native.openUrl(`${SITE}/admin/entries/${encodeURIComponent(entry.id)}/overview`)}
@@ -2327,9 +2429,9 @@ function AppPage({
                   )}
                 </div>
 
-                {/* High-signal byline above the fold: Developer + Platforms + Easy setup (#564) */}
-                {!tv && (developer || entry.supportedOS.length > 0 || hasEasySetup(entry)) && (
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-text-2">
+                {/* Calm byline row: Developer · Platforms · Version · Easy setup */}
+                {!tv && (developer || entry.supportedOS.length > 0 || hasEasySetup(entry) || versionBadge) && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] text-text-2">
                     {developer && (
                       <span className="inline-flex flex-wrap items-center gap-1.5">
                         <span className="text-muted">
@@ -2338,27 +2440,26 @@ function AppPage({
                         <DeveloperLink developer={developer} name={detail?.project.author || developer.name} own={!detail} badges={detail?.developerBadges} />
                       </span>
                     )}
-                    {developer && entry.supportedOS.length > 0 && <span className="text-muted/60" aria-hidden="true">·</span>}
+                    {developer && entry.supportedOS.length > 0 && <span className="text-muted/50" aria-hidden="true">·</span>}
                     {entry.supportedOS.length > 0 && (
                       <span className="inline-flex items-center gap-1.5 text-text-3">
                         <PlatformIcons os={entry.supportedOS} />
                         <span className="hidden sm:inline">{platformList(entry.supportedOS)}</span>
                       </span>
                     )}
+                    {versionBadge}
                     {hasEasySetup(entry) && <EasySetupChip />}
                   </div>
                 )}
 
                 {entry.description && <Tagline text={entry.description} />}
 
-                {/* Compact inline feature pills directly above the fold */}
+                {/* Quiet feature highlights separated by a light hairline */}
                 {!tv && features.length > 0 && (
-                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5" aria-label={t`Features`}>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-line/70 pt-2 text-[12px] font-medium text-text-3" aria-label={t`Features`}>
                     {features.slice(0, 6).map((f) => (
-                      <span
-                        key={f.tag}
-                        className="inline-flex items-center rounded-full border border-line-strong/75 bg-panel/75 px-2.5 py-0.5 text-[11px] font-medium text-text-2"
-                      >
+                      <span key={f.tag} className="inline-flex items-center gap-1.5">
+                        <span className="size-1 rounded-full bg-accent/70" aria-hidden="true" />
                         {f.label}
                       </span>
                     ))}
@@ -2367,74 +2468,21 @@ function AppPage({
               </div>
             </div>
 
-            {/* Compact version & safety pill on top right */}
-            {(entry.verified || install || early) && (
-              <div className="app-version flex max-w-[320px] shrink-0 flex-wrap items-center justify-end gap-x-3.5 gap-y-1.5 rounded-[10px] border border-line-strong bg-[color-mix(in_srgb,var(--panel)_84%,transparent)] px-[13px] py-[7px] text-[13px] backdrop-blur-[6px] max-[860px]:max-w-none max-[860px]:basis-full max-[860px]:justify-start max-[1240px]:[.library-pane_&]:max-w-none max-[1240px]:[.library-pane_&]:basis-full max-[1240px]:[.library-pane_&]:justify-start">
-                {entry.verified && pulledVerified(catalog[entry.id]) ? (
-                  <span className="verified withdrawn inline-flex items-center gap-[5px] text-danger" title={pulledVerified(catalog[entry.id])?.reason}>
-                    <ShieldX size={15} />
-                    <Trans>{verifiedVersion} · withdrawn</Trans>
-                  </span>
-                ) : entry.verified && (
-                  <span className="verified inline-flex items-center gap-[5px] text-green">
-                    <ShieldCheck size={15} />
-                    {isOwn(entry.id)
-                      ? t`${verifiedVersion} · not checked by Quiver`
-                      : entry.verified.pinned
-                        ? verifiedVersion
-                        : t`${verifiedVersion} · downloads can't be checked`}
-                  </span>
-                )}
-                {install && !install.local && !(entry.verified && !pulledVerified(catalog[entry.id]) && versionKnown(install) && versionLabel(install.version) === verifiedVersion) && (
-                  <span className="muted text-[13px] text-muted">
-                    {versionKnown(install) ? (() => {
-                      const installedVersion = boxVersion(versionLabel(install.version));
-                      return <Trans>Installed {installedVersion}</Trans>;
-                    })() : <Trans>Installed, version unknown</Trans>}
-                  </span>
-                )}
-                {install?.unverified &&
-                  (install.blocked ? (
-                    <ReleaseBadge state="blocked" title={t`Quiver blocked it: ${blockedWhy}`} />
-                  ) : (
-                    <ReleaseBadge state="unverified" title={t`Installed before Quiver offered it`} />
-                  ))}
-                {early && (
-                  <p className="release-pinned-line early-line m-0 flex basis-full flex-wrap items-center justify-end gap-1.5 text-right text-xs text-text-2">
-                    <span>
-                      {stillWaiting(early.releasedAt) ? (
-                        <Trans>{earlyVersion} is less than 48 hours old, so Quiver Launcher isn't offering it yet.</Trans>
-                      ) : (
-                        <Trans>{earlyVersion} is out, but Quiver Launcher isn't offering it yet.</Trans>
-                      )}
-                    </span>
-                    <button type="button" className={LINK_BTN_CLASS} onClick={() => void get(known, undefined, { early: true })}>
-                      {install ? <Trans>Update early…</Trans> : <Trans>Install latest…</Trans>}
-                    </button>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+            {tv && versionBadge}
 
-          {/* Primary action row + compact feedback quick-pill cleanly aligned on the same horizontal band */}
-          <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
-            <div className="app-main-actions flex min-w-0 flex-1 flex-col items-start gap-2.5">
-              {pulled && (
-                <div
-                  className="withdrawn-notice flex max-w-[640px] items-start gap-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_14%,color-mix(in_srgb,var(--panel)_80%,transparent))] px-4 py-3 backdrop-blur-[6px] [&>svg]:mt-px [&>svg]:flex-none [&>svg]:text-danger"
-                  role="alert"
-                >
-                  <ShieldX size={18} aria-hidden="true" />
-                  <p className="m-0 grid gap-0.5 text-sm leading-[1.45] text-[var(--red-text)]">
-                    <strong className="font-semibold text-[var(--red-strong)]">
-                      <Trans>{pulledVersion} was withdrawn</Trans>
-                    </strong>
-                    <span>{pulled.reason}</span>
-                  </p>
+            {/* Primary action & status cluster cleanly separated from identity */}
+            <div className="app-main-actions flex shrink-0 flex-col items-start gap-2.5 xl:items-end max-[600px]:items-stretch">
+              {!tv && (site || (install && foldersOn(config.os) && !(job && !("error" in job)))) && (
+                <div className="flex flex-wrap items-center gap-2 xl:justify-end">
+                  {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
+                  {site && (
+                    <div className="app-feedback-spot w-fit max-w-[min(400px,100%)] shrink-0">
+                      <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
+                    </div>
+                  )}
                 </div>
               )}
-              <div className="app-actions flex flex-wrap items-center gap-2.5" data-autofocus={tv || undefined}>
+              <div className="app-actions flex flex-wrap items-center gap-2 xl:justify-end max-[600px]:[&>.get-split]:min-w-0 max-[600px]:[&>.get-split]:flex-[1_1_150px] max-[600px]:[&>.primary]:min-w-0 max-[600px]:[&>.primary]:flex-[1_1_150px] max-[600px]:[&>.progress-row]:min-w-0 max-[600px]:[&>.progress-row]:flex-[1_1_150px] max-[600px]:[&>.row]:min-w-0 max-[600px]:[&>.row]:flex-[1_1_150px] max-[600px]:[&>.wide]:min-w-0 max-[600px]:[&>.wide]:flex-[1_1_150px]" data-autofocus={tv || undefined}>
                 <Action entry={entry} apart />
                 {!install && locatable(entry.id, install, job) && foldersOn(config.os) && !(job && "error" in job) && (
                   <button
@@ -2470,9 +2518,48 @@ function AppPage({
                     </span>
                   </button>
                 )}
-                {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} hero={Boolean(hero)} tv={tv} onSignIn={onSignIn} />}
-                {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
+                {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} hero={Boolean(hero && tv)} tv={tv} onSignIn={onSignIn} />}
+                {tv && install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
               </div>
+              {tv && site && (
+                <div className="app-feedback-spot w-fit max-w-[min(400px,100%)] shrink-0">
+                  <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Full-width status notices strip (only rendered when there's an alert, update, or early release) */}
+          {(pulled || early || problem || switchable.length > 0 || install?.differs || (install && !install.local && install.updates === "pinned") || (update && hasUpdate(known, install)) || (update && install?.updates !== "pinned" && declinedUpdate(known, install)) || (install && !install.local && updatesOf(settings, install) === "auto" && skipped(known, install))) && (
+            <div className="mt-3 flex flex-col gap-2 border-t border-line/60 pt-3">
+              {pulled && (
+                <div
+                  className="withdrawn-notice flex max-w-[680px] items-start gap-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_12%,var(--panel))] px-4 py-3 [&>svg]:mt-px [&>svg]:flex-none [&>svg]:text-danger"
+                  role="alert"
+                >
+                  <ShieldX size={18} aria-hidden="true" />
+                  <p className="m-0 grid gap-0.5 text-sm leading-[1.45] text-[var(--red-text)]">
+                    <strong className="font-semibold text-[var(--red-strong)]">
+                      <Trans>{pulledVersion} was withdrawn</Trans>
+                    </strong>
+                    <span>{pulled.reason}</span>
+                  </p>
+                </div>
+              )}
+              {early && (
+                <p className={RELEASE_PINNED_LINE_CLASS}>
+                  <span>
+                    {stillWaiting(early.releasedAt) ? (
+                      <Trans>{earlyVersion} is less than 48 hours old, so Quiver Launcher isn&apos;t offering it yet.</Trans>
+                    ) : (
+                      <Trans>{earlyVersion} is out, but Quiver Launcher isn&apos;t offering it yet.</Trans>
+                    )}
+                  </span>
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => void get(known, undefined, { early: true })}>
+                    {install ? <Trans>Update early…</Trans> : <Trans>Install latest…</Trans>}
+                  </button>
+                </p>
+              )}
               {problem && (
                 <p className="job-error text-[13px] text-danger" role="status">
                   {problem}
@@ -2573,12 +2660,7 @@ function AppPage({
                 </p>
               )}
             </div>
-            {site && (
-              <div className="app-feedback-spot w-fit max-w-[min(400px,100%)] shrink-0">
-                <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
       {changelogOpen && update && (
@@ -2669,7 +2751,7 @@ function AppPage({
                   <ThreadDetails id={thread.id} />
                 ) : (
                   <>
-                    {entry.libraryArt?.header && (
+                    {!capsule && entry.libraryArt?.header && (
                       <div className="panel rail-cover overflow-hidden rounded-xl border border-line bg-panel p-0 [&_.artwork]:block [&_.artwork]:aspect-[460/215] [&_.artwork]:w-full [&_.artwork]:rounded-none [&_.artwork]:p-0 [&_.artwork_img]:size-full [&_.artwork_img]:object-cover">
                         <Artwork src={entry.libraryArt.header} sources={cardSources(entry.libraryArt.header, "300px")} name={entry.projectName} />
                       </div>
