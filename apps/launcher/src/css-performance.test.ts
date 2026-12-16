@@ -4,7 +4,7 @@
  * is for, and how to measure a change, is in docs/ui-performance.md; e2e/perf.test.js counts the restyles in a real
  * browser.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -148,5 +148,16 @@ describe("the stylesheets", () => {
       return parts.length > 1 && ROOT_FLAG.test(parts[0]) && !named(parts.at(-1)!);
     });
     expect(bad.map(at)).toEqual([]);
+  });
+
+  it("never adds new .css files or grows legacy app.css beyond its Tailwind migration ceiling", () => {
+    // New and updated UI must use Tailwind CSS v4 utilities and @quiverlauncher/ui/theme.css tokens.
+    const cssFiles = readdirSync(import.meta.dirname)
+      .filter((f) => f.endsWith(".css"))
+      .sort();
+    expect(cssFiles).toEqual(["app.css", "base.css", "styles.css"]);
+
+    const appCssLines = readFileSync(resolve(import.meta.dirname, "app.css"), "utf8").split(/\r?\n/).length;
+    expect(appCssLines).toBeLessThanOrEqual(1603);
   });
 });

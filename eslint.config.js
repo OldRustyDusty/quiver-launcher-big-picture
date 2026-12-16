@@ -41,8 +41,33 @@ export default tseslint.config(
   {
     // All Tauri IPC calls must go through apps/launcher/src/native.ts so the IPC
     // boundary stays centralized and covered by ipc-contract.test.ts.
+    // Component CSS imports are also blocked so UI uses Tailwind CSS v4 utilities.
     files: ["apps/launcher/src/**/*.{ts,tsx}"],
-    ignores: ["apps/launcher/src/native.ts", "**/*.test.{ts,tsx}"],
+    ignores: ["apps/launcher/src/native.ts", "apps/launcher/src/main.tsx", "**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@tauri-apps/api/core",
+              importNames: ["invoke"],
+              message: "Call Tauri commands through apps/launcher/src/native.ts.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["*.css", "**/*.css"],
+              message:
+                "Style UI with Tailwind CSS v4 utilities using @quiverlauncher/ui/theme.css tokens instead of importing component stylesheets (only apps/launcher/src/main.tsx imports global CSS).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["apps/launcher/src/main.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -59,7 +84,7 @@ export default tseslint.config(
     },
   },
   {
-    // Shared packages are also consumed by quiverlauncher.com and must never depend on app code.
+    // Shared packages are also consumed by quiverlauncher.com and must never depend on app code or component CSS.
     files: ["packages/*/src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
     languageOptions: {
@@ -78,6 +103,11 @@ export default tseslint.config(
             {
               group: ["**/apps/**"],
               message: "Shared packages under packages/ must not import from apps/.",
+            },
+            {
+              group: ["*.css", "**/*.css"],
+              message:
+                "Style shared UI components with Tailwind CSS v4 utilities using packages/ui/src/theme.css tokens instead of importing component stylesheets.",
             },
           ],
         },
