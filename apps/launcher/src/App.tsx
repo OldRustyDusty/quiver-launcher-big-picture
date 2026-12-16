@@ -2195,6 +2195,7 @@ function AppPage({
   const growTextClass =
     "grow-text inline-block max-w-0 overflow-hidden opacity-0 transition-[max-width,margin-left,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:ml-2 group-hover:max-w-[180px] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[180px] group-focus-visible:opacity-100";
   const capsule = entry.libraryArt?.capsule;
+  const appIcon = entry.artwork ?? entry.libraryArt?.logo;
   const splitHero = !tv;
   const eyebrowText = [eyebrow, entry.games.length === 0 && PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])]
     .filter(Boolean)
@@ -2255,10 +2256,10 @@ function AppPage({
   );
   return (
     <section ref={page} className="app-page" data-tv={tv || undefined} aria-label={entry.projectName}>
-      <div className={`app-backdrop${tv && hero ? " has-art" : ""}${splitHero ? " app-hero-split relative z-[2] isolate bg-bg" : ""}`}>
+      <div className={`app-backdrop${tv && hero ? " has-art" : ""}${splitHero ? " app-hero-split @container/hero relative z-[2] isolate bg-bg" : ""}`}>
         {tv && hero && <SourcedImage key={hero} className="backdrop-art" sources={launcherHero(hero)} alt="" priority onFail={() => {}} />}
         {splitHero && hero && (
-          <div className="app-hero-art pointer-events-none absolute inset-x-0 top-0 z-[-1] h-[clamp(200px,24vw,284px)] overflow-hidden max-[600px]:h-[150px]">
+          <div className="app-hero-art pointer-events-none absolute inset-x-0 top-0 z-[-1] h-[clamp(150px,22cqw,280px)] overflow-hidden">
             <SourcedImage
               key={hero}
               className="backdrop-art size-full object-cover object-[center_24%] opacity-100 saturate-[1.06] contrast-[1.02]"
@@ -2273,10 +2274,11 @@ function AppPage({
             />
           </div>
         )}
+        <div className={splitHero ? "px-[var(--gutter)]" : undefined}>
         <div
-          className={`backdrop-inner relative mx-auto w-[min(100%,max(1200px,82%),1600px)] px-[var(--gutter)] ${
+          className={`backdrop-inner relative mx-auto w-[min(100%,max(1200px,82%),1600px)] ${
             tv
-              ? `${hero ? "flex min-h-[max(360px,46vh)] flex-col justify-between gap-7 " : ""}pt-9 pb-[22px]`
+              ? `${hero ? "flex min-h-[max(360px,46vh)] flex-col justify-between gap-7 " : ""}px-[var(--gutter)] pt-9 pb-[22px]`
               : `flex flex-col ${hero ? "pt-4 pb-5" : "gap-3.5 pt-4 pb-5"}`
           }`}
         >
@@ -2349,36 +2351,47 @@ function AppPage({
             )}
           </div>
 
-          {/* Unobstructed art breathing space when hero art is present */}
+          {/* Unobstructed art breathing space when hero art is present (locked to banner height via cqw) */}
           {splitHero && hero && (
             <div
               className={
                 onClose
-                  ? "h-[clamp(132px,16.5vw,204px)] max-[600px]:h-[92px]"
-                  : "h-[clamp(160px,19vw,232px)] max-[600px]:h-[112px]"
+                  ? "h-[clamp(86px,15.5cqw,196px)]"
+                  : "h-[clamp(108px,18cqw,224px)]"
               }
               aria-hidden="true"
             />
           )}
 
           {/* Zone 2: Clean identity & action stage sitting on solid page background */}
-          <div className="app-hero flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between xl:gap-8">
-            <div className="flex min-w-0 flex-1 items-start gap-5 max-[600px]:gap-3.5">
+          <div className="app-hero flex flex-col gap-4 @min-[1040px]/hero:flex-row @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-between @min-[1040px]/hero:gap-6">
+            <div className="flex min-w-0 flex-1 items-start gap-4 @min-[640px]/hero:gap-5">
               {splitHero && capsule ? (
-                <Artwork
-                  src={capsule}
-                  sources={cardSources(capsule, "220px")}
-                  name={entry.projectName}
-                  className={`aspect-[2/3] w-[114px] shrink-0 overflow-hidden rounded-xl border border-line-strong/90 bg-panel p-0 shadow-[0_14px_36px_rgb(0_0_0/0.42)] sm:w-[132px] max-[600px]:w-[84px] [&>img]:size-full [&>img]:object-cover ${
-                    hero ? "-mt-12 sm:-mt-16 max-[600px]:-mt-8" : ""
+                <div
+                  className={`relative shrink-0 ${
+                    hero ? "-mt-10 @min-[640px]/hero:-mt-14 @min-[1040px]/hero:-mt-16" : ""
                   }`}
-                />
+                >
+                  <Artwork
+                    src={capsule}
+                    sources={cardSources(capsule, "220px")}
+                    name={entry.projectName}
+                    className="aspect-[2/3] w-[92px] overflow-hidden rounded-xl border border-line-strong/90 bg-panel p-0 shadow-[0_14px_36px_rgb(0_0_0/0.42)] @min-[640px]/hero:w-[116px] @min-[1040px]/hero:w-[128px] [&>img]:size-full [&>img]:object-cover"
+                  />
+                  {appIcon && appIcon !== capsule && (
+                    <Artwork
+                      src={appIcon}
+                      name=""
+                      className="absolute -right-2 -bottom-2 size-9 rounded-[10px] border-2 border-bg bg-panel p-1 shadow-[0_6px_16px_rgb(0_0_0/0.45)] @min-[640px]/hero:size-10 [&>img]:size-full [&>img]:object-contain"
+                    />
+                  )}
+                </div>
               ) : (
                 <Artwork
-                  src={entry.artwork ?? entry.libraryArt?.logo}
+                  src={appIcon}
                   name={entry.projectName}
-                  className={`size-[76px] shrink-0 rounded-2xl border border-line-strong bg-panel p-2.5 shadow-[0_10px_28px_rgb(0_0_0/0.24)] sm:size-[88px] max-[600px]:size-[64px] ${
-                    splitHero && hero ? "-mt-5 sm:-mt-7" : ""
+                  className={`size-[68px] shrink-0 rounded-2xl border border-line-strong bg-panel p-2.5 shadow-[0_10px_28px_rgb(0_0_0/0.24)] @min-[640px]/hero:size-[84px] ${
+                    splitHero && hero ? "-mt-4 @min-[640px]/hero:-mt-6" : ""
                   }`}
                 />
               )}
@@ -2398,8 +2411,8 @@ function AppPage({
 
                 <div className="app-title group flex min-w-0 items-center gap-2">
                   <h1
-                    className={`m-0 min-w-0 font-bold leading-[1.12] tracking-tight text-strong ${
-                      tv ? "text-[48px] [text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "text-[26px] sm:text-[34px]"
+                    className={`m-0 min-w-0 font-bold leading-[1.14] tracking-tight text-strong ${
+                      tv ? "text-[48px] [text-shadow:0_1px_10px_rgb(0_0_0/0.68)]" : "text-[24px] @min-[640px]/hero:text-[28px] @min-[1040px]/hero:text-[32px]"
                     }`}
                     onDoubleClick={item && !tv ? () => askName(item.id) : undefined}
                   >
@@ -2471,18 +2484,18 @@ function AppPage({
             {tv && versionBadge}
 
             {/* Primary action & status cluster cleanly separated from identity */}
-            <div className="app-main-actions flex shrink-0 flex-col items-start gap-2.5 xl:items-end max-[600px]:items-stretch">
+            <div className="app-main-actions flex shrink-0 flex-col-reverse items-start gap-2.5 @min-[1040px]/hero:max-w-[380px] @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-end max-[600px]:items-stretch">
               {!tv && (site || (install && foldersOn(config.os) && !(job && !("error" in job)))) && (
-                <div className="flex flex-wrap items-center gap-2 xl:justify-end">
+                <div className="flex flex-wrap items-center gap-2 @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end">
                   {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
                   {site && (
-                    <div className="app-feedback-spot w-fit max-w-[min(400px,100%)] shrink-0">
+                    <div className="app-feedback-spot w-fit max-w-[min(380px,100%)] shrink-0">
                       <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
                     </div>
                   )}
                 </div>
               )}
-              <div className="app-actions flex flex-wrap items-center gap-2 xl:justify-end max-[600px]:[&>.get-split]:min-w-0 max-[600px]:[&>.get-split]:flex-[1_1_150px] max-[600px]:[&>.primary]:min-w-0 max-[600px]:[&>.primary]:flex-[1_1_150px] max-[600px]:[&>.progress-row]:min-w-0 max-[600px]:[&>.progress-row]:flex-[1_1_150px] max-[600px]:[&>.row]:min-w-0 max-[600px]:[&>.row]:flex-[1_1_150px] max-[600px]:[&>.wide]:min-w-0 max-[600px]:[&>.wide]:flex-[1_1_150px]" data-autofocus={tv || undefined}>
+              <div className="app-actions flex flex-wrap items-center gap-2 @min-[1040px]/hero:justify-end max-[600px]:[&>.get-split]:min-w-0 max-[600px]:[&>.get-split]:flex-[1_1_150px] max-[600px]:[&>.primary]:min-w-0 max-[600px]:[&>.primary]:flex-[1_1_150px] max-[600px]:[&>.progress-row]:min-w-0 max-[600px]:[&>.progress-row]:flex-[1_1_150px] max-[600px]:[&>.row]:min-w-0 max-[600px]:[&>.row]:flex-[1_1_150px] max-[600px]:[&>.wide]:min-w-0 max-[600px]:[&>.wide]:flex-[1_1_150px]" data-autofocus={tv || undefined}>
                 <Action entry={entry} apart />
                 {!install && locatable(entry.id, install, job) && foldersOn(config.os) && !(job && "error" in job) && (
                   <button
@@ -2661,6 +2674,7 @@ function AppPage({
               )}
             </div>
           )}
+        </div>
         </div>
       </div>
       {changelogOpen && update && (
