@@ -45,15 +45,34 @@ export function LetterIndex({ grid, letters }: { grid: RefObject<HTMLElement | n
   const shown = current ?? letters[0];
   return (
     <>
-      <nav className="letter-index" aria-label={t({ message: "Letters", comment: "The list of letters beside a library sorted by name, each going to its first app" })}>
-        {letters.map((letter) => (
-          <button key={letter} type="button" tabIndex={-1} data-current={letter === shown || undefined} onClick={(e) => go(letter, e.detail > 0)}>
-            {letter}
-          </button>
-        ))}
+      <nav
+        className="letter-index sticky top-3 flex flex-col items-center gap-px rounded-full bg-[color-mix(in_srgb,var(--panel)_70%,transparent)] px-1 py-1.5 min-[1150px]:ml-[calc((var(--gutter)-34px)/2)] min-[1150px]:w-max"
+        aria-label={t({ message: "Letters", comment: "The list of letters beside a library sorted by name, each going to its first app" })}
+      >
+        {letters.map((letter) => {
+          const isCurrent = letter === shown;
+          return (
+            <button
+              key={letter}
+              type="button"
+              tabIndex={-1}
+              className={`grid h-[22px] w-[26px] place-items-center rounded-lg p-0 text-xs leading-none font-bold [.tv-mode_&]:h-6 [.tv-mode_&]:w-[30px] [.tv-mode_&]:text-[13px] [@media(max-height:820px)]:[.tv-mode_&]:h-[18px] [@media(max-height:820px)]:[.tv-mode_&]:text-[11px] ${
+                isCurrent ? "bg-accent text-on-accent" : "bg-transparent text-text-3 hover:bg-field hover:text-strong"
+              }`}
+              data-current={isCurrent || undefined}
+              onClick={(e) => go(letter, e.detail > 0)}
+            >
+              {letter}
+            </button>
+          );
+        })}
       </nav>
       {big && (
-        <span key={big.at} className="letter-big" aria-hidden="true">
+        <span
+          key={big.at}
+          className="letter-big pointer-events-none fixed top-1/2 left-1/2 z-[900] grid size-[136px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] text-[80px] leading-none font-bold text-accent shadow-[0_20px_50px_var(--shadow)] animate-[letter-big_0.9s_ease_forwards] motion-reduce:animate-[letter-big-still_0.9s_ease_forwards]"
+          aria-hidden="true"
+        >
           {big.letter}
         </span>
       )}

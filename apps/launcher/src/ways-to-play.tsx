@@ -197,13 +197,16 @@ export function WaysToPlay({ entry, onOpenApp, onOpenGame }: { entry: Entry; onO
       label={plural(apps, { one: "# way to play", other: "# ways to play" })}
       panelLabel={t`Ways to play ${title}`}
       role="group"
-      className="game-chip ways-chip inline-flex items-center gap-2"
+      className="group game-chip ways-chip inline-flex items-center gap-2"
       panel="port-panel ways-panel w-[min(640px,calc(100vw-32px))] max-w-[calc(100vw-16px)] p-2"
       // The game's name, then the stack's icon and how many ways there are.
       icon={
         <>
-          <span className="ways-game">{title}</span>
-          <span className="ways-count inline-flex items-center gap-1 font-bold" aria-hidden="true">
+          <span className="ways-game max-[520px]:truncate">{title}</span>
+          <span
+            className="ways-count inline-flex shrink-0 items-center gap-1 font-bold text-muted transition-colors duration-150 motion-reduce:transition-none group-hover:text-inherit group-focus-visible:text-inherit group-aria-expanded:text-inherit [.app-backdrop.has-art_&]:text-white/82 [.app-backdrop.has-art_&]:group-hover:text-inherit [.app-backdrop.has-art_&]:group-focus-visible:text-inherit [.app-backdrop.has-art_&]:group-aria-expanded:text-inherit"
+            aria-hidden="true"
+          >
             <Layers size={13} />
             {apps}
           </span>

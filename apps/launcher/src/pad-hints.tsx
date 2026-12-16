@@ -52,9 +52,17 @@ export function TabPrompt({ step }: { step: "prevTab" | "nextTab" | "back" }) {
   const labels = usePadLabels();
   const binding = withDefaults(settings.pad, DEFAULT_PAD)[step][0];
   if (!pads.length || settings.padOff || settings.padHintsOff || labels?.desktop || !binding) return null;
+  const generic = settings.padPrompts === "generic";
   return (
-    <span className="tab-prompt" data-step={step} data-generic={settings.padPrompts === "generic" || undefined} aria-hidden="true">
-      {settings.padPrompts === "generic" ? <PadGlyph binding={binding} labels={labels} generic /> : label("pad", binding, labels)}
+    <span
+      className={`tab-prompt -mt-2.5 shrink-0 self-center rounded-lg bg-field text-xs font-semibold tracking-[0.02em] text-text-3 shadow-[0_2px_0_var(--line-strong),0_4px_10px_var(--shadow)] [.tv-mode_.topbar_&]:mt-0 [.app-page[data-tv]_.app-path_.back-link_&]:m-0 [.app-page[data-tv]_.app-path_.back-link_&]:ml-1 ${
+        generic ? "inline-flex px-1.5 py-0.5" : "px-[9px] py-[3px]"
+      }`}
+      data-step={step}
+      data-generic={generic || undefined}
+      aria-hidden="true"
+    >
+      {generic ? <PadGlyph binding={binding} labels={labels} generic /> : label("pad", binding, labels)}
     </span>
   );
 }
@@ -236,28 +244,39 @@ export function PadHints() {
         const bindings = action === "scrollDown" ? scrollBindings(bound) : bound[action].slice(0, 1);
         return bindings.length ? [{ action: action as string, bindings, does }] : [];
       });
-  const hint = ({ action, bindings, does }: (typeof hints)[number]) => (
-    <span key={action} data-action={action} data-minor={MAIN.includes(action) ? undefined : ""}>
-      {generic ? (
-        <span className="pad-glyph pad-glyph-drawn">
-          {bindings.map((b) => (
-            <PadGlyph key={b} binding={b} labels={labels} generic />
-          ))}
-        </span>
-      ) : (
-        <span className="pad-glyph">{bindings.map((b) => nameOf(b, labels)).join(" ")}</span>
-      )}
-      {does}
-    </span>
-  );
+  const hint = ({ action, bindings, does }: (typeof hints)[number]) => {
+    const isMinor = !MAIN.includes(action);
+    return (
+      <span key={action} className={`inline-flex items-center gap-2${isMinor ? " opacity-55" : ""}`} data-action={action} data-minor={isMinor ? "" : undefined}>
+        {generic ? (
+          <span className="pad-glyph pad-glyph-drawn inline-flex h-auto min-w-0 gap-0.5 border-0 p-0 text-strong [&_.pad-shape]:size-6">
+            {bindings.map((b) => (
+              <PadGlyph key={b} binding={b} labels={labels} generic />
+            ))}
+          </span>
+        ) : (
+          <span className="pad-glyph inline-grid h-6 min-w-6 place-items-center rounded-full border-[1.5px] border-line-strong px-[7px] text-xs leading-none font-bold text-strong">
+            {bindings.map((b) => nameOf(b, labels)).join(" ")}
+          </span>
+        )}
+        {does}
+      </span>
+    );
+  };
   const minor = hints.filter((h) => !MAIN.includes(h.action));
   const main = hints.filter((h) => MAIN.includes(h.action));
   return (
     // Only what the buttons say already: not for a screen reader, nor anything to move to.
-    <footer ref={bar} className="pad-hints" aria-hidden="true" data-kind={labels?.kind} style={left ? { left, right, minHeight: foot || undefined } : undefined}>
+    <footer
+      ref={bar}
+      className="pad-hints pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-wrap content-center items-center justify-center gap-x-[26px] gap-y-1.5 border-t border-line bg-[var(--topbar)] px-4 pt-[9px] pb-[calc(9px+env(safe-area-inset-bottom,0px))] text-[13px] text-muted"
+      aria-hidden="true"
+      data-kind={labels?.kind}
+      style={left ? { left, right, minHeight: foot || undefined } : undefined}
+    >
       {minor.map(hint)}
       {/* Between them: the face buttons' at the far right. */}
-      <i className="pad-hints-gap" />
+      <i className="pad-hints-gap flex-1" />
       {main.map(hint)}
     </footer>
   );

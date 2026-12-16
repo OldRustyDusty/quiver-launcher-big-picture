@@ -35,15 +35,26 @@ export function LinuxBuildNotice({ entry }: { entry: Entry }) {
   if (!offered.some((e) => e.id === entry.id)) return null;
   const name = entry.projectName;
   return (
-    <section className="panel content-panel share-setup-panel share-setup-prompt linux-build-prompt" aria-label={t`Linux version`}>
-      <p>
+    <section
+      className="panel content-panel share-setup-panel share-setup-prompt linux-build-prompt flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-lg border border-line bg-panel px-6 py-3.5"
+      aria-label={t`Linux version`}
+    >
+      <p className="m-0">
         <Trans>{name} has a Linux version now. Yours is the Windows version.</Trans>
       </p>
-      <div className="row">
-        <button type="button" className="button small" onClick={() => switchTo(entry)}>
+      <div className="row flex flex-wrap items-center gap-3.5">
+        <button
+          type="button"
+          className="button small inline-flex flex-none items-center justify-center gap-1.5 rounded-lg border border-transparent bg-accent px-3 py-[7px] text-xs font-semibold whitespace-nowrap text-on-accent hover:bg-accent-hover"
+          onClick={() => switchTo(entry)}
+        >
           <Trans>Switch to the Linux version</Trans>
         </button>
-        <button type="button" className="link-button" onClick={() => hide([entry.id])}>
+        <button
+          type="button"
+          className="link-button inline-flex w-auto flex-none cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-[13px] text-accent underline hover:text-strong focus-visible:text-strong"
+          onClick={() => hide([entry.id])}
+        >
           <Trans comment="Button: stop telling the player this app has a Linux version now">Not now</Trans>
         </button>
       </div>
@@ -89,28 +100,38 @@ export function LinuxBuildStrip() {
       {listed &&
         createPortal(
           <Dialog label={t`Linux versions`} onClose={() => setListed(false)}>
-            <div className="detail-body program-prompt linux-build-dialog">
+            <div className="detail-body program-prompt linux-build-dialog flex flex-col gap-3 px-6 pt-5 pb-6">
               <h2>
                 <Trans>Linux versions</Trans>
               </h2>
-              <p className="muted">
+              <p className="muted text-[13px] text-muted">
                 <Trans>These apps have a Linux version now. You have their Windows versions.</Trans>
               </p>
-              <ul className="linux-build-list">
+              <ul className="linux-build-list m-0 grid list-none gap-2.5 p-0">
                 {offered.map((entry, i) => (
-                  <li key={entry.id}>
-                    <strong>{entry.projectName}</strong>
-                    <button className="primary" autoFocus={i === 0} onClick={() => switchTo(entry)}>
+                  <li key={entry.id} className="flex flex-wrap items-center gap-2">
+                    <strong className="flex-[1_1_100%] [overflow-wrap:anywhere]">{entry.projectName}</strong>
+                    <button
+                      className="primary inline-flex min-h-9 flex-auto items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+                      autoFocus={i === 0}
+                      onClick={() => switchTo(entry)}
+                    >
                       <Trans>Switch to the Linux version</Trans>
                     </button>
-                    <button onClick={() => hide([entry.id])}>
+                    <button
+                      className="inline-flex min-h-9 flex-auto items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+                      onClick={() => hide([entry.id])}
+                    >
                       <Trans comment="Button: stop telling the player this app has a Linux version now; they stay on its Windows version">Keep the Windows version</Trans>
                     </button>
                   </li>
                 ))}
               </ul>
-              <div className="row">
-                <button onClick={() => setListed(false)}>
+              <div className="row flex flex-wrap items-center gap-2">
+                <button
+                  className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+                  onClick={() => setListed(false)}
+                >
                   <Trans>Close</Trans>
                 </button>
               </div>

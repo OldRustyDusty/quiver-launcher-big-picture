@@ -115,10 +115,22 @@ export function CloudSavesSettings() {
       return null;
     });
 
+  const cloudOn = !settings.cloudSavesOff;
   const toggle = (
     <div className="telemetry-setting grid gap-1">
-      <label className="toggle">
-        <input type="checkbox" checked={!settings.cloudSavesOff} onChange={(e) => setSettings({ ...settings, cloudSavesOff: e.target.checked ? undefined : true })} />
+      <label
+        className={`toggle flex cursor-pointer items-center gap-2 text-[14px] font-[550] transition-colors duration-180 ${
+          cloudOn
+            ? 'text-[color-mix(in_srgb,var(--text-2)_50%,#fff)] hover:text-white [[data-theme="light"]_&]:text-fg [[data-theme="light"]_&]:hover:text-strong'
+            : 'text-[color-mix(in_srgb,var(--text-2)_66%,transparent)] hover:text-white [[data-theme="light"]_&]:text-[color-mix(in_srgb,var(--text-2)_70%,transparent)] [[data-theme="light"]_&]:hover:text-strong'
+        }`}
+      >
+        <input
+          type="checkbox"
+          className="m-0 h-5 w-9 flex-none cursor-pointer appearance-none rounded-full bg-line-strong bg-[image:radial-gradient(circle,#fff_6px,transparent_6.5px)] bg-size-[20px_20px] bg-left bg-no-repeat transition-[background-position,background-color] duration-150 ease-in-out checked:bg-[color-mix(in_srgb,var(--accent)_85%,#000)] checked:bg-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          checked={cloudOn}
+          onChange={(e) => setSettings({ ...settings, cloudSavesOff: e.target.checked ? undefined : true })}
+        />
         <Trans>Cloud saves</Trans>
       </label>
       <p className="muted m-0 text-[13px] text-muted">
@@ -160,7 +172,7 @@ export function CloudSavesSettings() {
   return (
     <>
       {toggle}
-      <section className="settings-section cloud-usage grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Space used`}>
+      <section className="settings-section cloud-usage grid grid-cols-[minmax(0,1fr)] gap-3 border-t-0 pt-0" aria-label={t`Space used`}>
         <div
           className={full ? "storage-bar full h-2 max-w-[760px] overflow-hidden rounded-lg bg-field" : "storage-bar h-2 max-w-[760px] overflow-hidden rounded-lg bg-field"}
           role="progressbar"

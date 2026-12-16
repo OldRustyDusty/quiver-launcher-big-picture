@@ -34,9 +34,9 @@ export function CustomGames() {
     return changed.length ? [{ item, changed, entry: catalog[item.id] }] : [];
   });
   return (
-    <div className="custom-games" role="group" aria-label={t`Custom games`}>
+    <div className="custom-games grid gap-3" role="group" aria-label={t`Custom games`}>
       <SettingsGroup icon={<SlidersHorizontal size={16} aria-hidden="true" />} title={<Trans comment="Heading in Settings → Saves: the apps the player changed on their pages">Custom games</Trans>} />
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted">
         {games.length ? (
           <Trans>The games you changed on their pages, such as their name, pictures, folder or how they start.</Trans>
         ) : (
@@ -44,19 +44,24 @@ export function CustomGames() {
         )}
       </p>
       {games.length > 0 && (
-        <ul className="cloud-apps">
+        <ul className="cloud-apps m-0 grid max-w-[760px] list-none gap-2 p-0">
           {games.map(({ item, changed, entry }) => {
             const name = item.overrides?.name ?? entry?.projectName ?? item.slug;
             const art = entry?.artwork ?? entry?.libraryArt?.logo;
             return (
-              <li key={item.id} className="cloud-app">
-                <button type="button" className="cloud-app-row" disabled={!entry} onClick={() => entry && window.dispatchEvent(new CustomEvent(OPEN_APP, { detail: entry }))}>
-                  <span className="cloud-app-icon">
+              <li key={item.id} className="cloud-app rounded-lg border border-line bg-panel transition-colors hover:border-line-strong">
+                <button
+                  type="button"
+                  className="cloud-app-row flex min-h-0 w-full cursor-pointer items-center justify-start gap-2.5 rounded-lg bg-transparent px-3.5 py-2.5 text-left text-[13px] font-medium text-fg transition-colors hover:bg-transparent hover:text-strong disabled:cursor-not-allowed disabled:opacity-50 [&>svg]:flex-none [&>svg]:text-text-3"
+                  disabled={!entry}
+                  onClick={() => entry && window.dispatchEvent(new CustomEvent(OPEN_APP, { detail: entry }))}
+                >
+                  <span className="cloud-app-icon h-9 w-9 flex-none overflow-hidden rounded-lg bg-field [&_.artwork]:h-full [&_.artwork]:w-full">
                     <Artwork src={art} sources={art ? cardSources(art, "36px") : undefined} name={name} />
                   </span>
-                  <span className="save-main">
-                    <span>{name}</span>
-                    <span className="save-note">{changed.join(" · ")}</span>
+                  <span className="save-main flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-strong">{name}</span>
+                    <span className="save-note text-[12px] font-normal text-muted">{changed.join(" · ")}</span>
                   </span>
                 </button>
               </li>

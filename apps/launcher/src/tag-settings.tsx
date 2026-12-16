@@ -117,8 +117,19 @@ export function TagSettings() {
         </div>
       )}
       {(theirs.length > 0 || hidden?.hideNew) && (
-        <label className="toggle flex items-center gap-2 text-sm text-fg">
-          <input type="checkbox" checked={Boolean(hidden?.hideNew)} onChange={(e) => setSettings((s) => ({ ...s, hiddenTags: hideNewTags(s.hiddenTags, e.target.checked, known()) }))} />
+        <label
+          className={`toggle flex cursor-pointer items-center gap-2 text-sm font-[550] transition-colors duration-180 ${
+            hidden?.hideNew
+              ? 'text-[color-mix(in_srgb,var(--text-2)_50%,#fff)] hover:text-white [[data-theme="light"]_&]:text-fg [[data-theme="light"]_&]:hover:text-strong'
+              : 'text-[color-mix(in_srgb,var(--text-2)_66%,transparent)] hover:text-white [[data-theme="light"]_&]:text-[color-mix(in_srgb,var(--text-2)_70%,transparent)] [[data-theme="light"]_&]:hover:text-strong'
+          }`}
+        >
+          <input
+            type="checkbox"
+            className="m-0 h-5 w-9 flex-none cursor-pointer appearance-none rounded-full bg-line-strong bg-[image:radial-gradient(circle,#fff_6px,transparent_6.5px)] bg-size-[20px_20px] bg-left bg-no-repeat transition-[background-position,background-color] duration-150 ease-in-out checked:bg-[color-mix(in_srgb,var(--accent)_85%,#000)] checked:bg-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+            checked={Boolean(hidden?.hideNew)}
+            onChange={(e) => setSettings((s) => ({ ...s, hiddenTags: hideNewTags(s.hiddenTags, e.target.checked, known()) }))}
+          />
           <Trans>Hide tags the catalog adds from now on</Trans>
         </label>
       )}
@@ -160,7 +171,7 @@ export function TagsDialog({ tab: first, onClose }: { tab: TagsTab; onClose: () 
             type="button"
             role="tab"
             aria-selected={tab === key}
-            className="relative rounded-none bg-transparent px-3 py-3 text-sm font-medium text-text-2 transition-colors hover:text-strong aria-selected:text-strong"
+            className="relative rounded-none bg-transparent px-3 pt-[22px] pb-3 text-sm font-medium text-text-2 opacity-55 transition-[opacity,color] duration-180 hover:text-strong hover:opacity-100 aria-selected:text-strong aria-selected:opacity-100 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-accent after:opacity-0 after:transition-[transform,opacity] after:duration-300 after:content-[''] aria-selected:after:scale-x-100 aria-selected:after:opacity-100 motion-reduce:transition-none motion-reduce:after:transition-none"
             onClick={() => (setTab(key), setChose(true))}
           >
             {label}

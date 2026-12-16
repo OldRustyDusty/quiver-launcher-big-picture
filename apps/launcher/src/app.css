@@ -278,7 +278,6 @@ button.danger { color: var(--danger); }
 .banner > svg { flex-shrink: 0; color: var(--accent); }
 /* Where the Quiver Launcher 3 library is (old-library.tsx), under what's in it: a long path breaks anywhere. */
 .old-library-folder { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-.old-library-question { display: block; margin-bottom: 2px; color: var(--strong); }
 /* A quiet link in the setup's step, not one of its buttons. */
 .setup button.old-library-list, .setup button.old-library-list:hover { align-self: flex-start; padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 400; }
 .setup h2 { text-wrap: balance; }
@@ -323,14 +322,10 @@ p.job-error { color: var(--danger); font-size: 13px; }
 .loose { margin-top: 32px; } .loose h2 { font-size: 1rem; }
 .loose-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .loose-heading button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; font-size: 13px; }
-.launch-options > * { min-width: 0; } .launch-options label { display: grid; gap: 4px; } .launch-options select { width: 100%; min-width: 0; }
-.launch-program, .launch-prefix { display: grid; gap: 6px; } .launch-options .launch-program p { margin-bottom: 2px; }
-.launch-options h4 { margin: 0; } .launch-options p { margin: 0; } .launch-options .small { font-size: 12px; } .launch-options code { overflow-wrap: anywhere; }
 .topbar button.icon { background: none; border: 0; padding: 8px; border-radius: 50%; color: inherit; display: grid; place-items: center; }
 /* As the downloads button beside it. */
 .topbar button.icon:hover { background: var(--field); color: var(--strong); }
 .telemetry-setting { display: grid; gap: 4px; }
-.add-repo { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .add-repo input { min-width: 260px; } .add-repo p { flex-basis: 100%; }
 .options { margin: 12px 0; align-items: center; }
 .filters { gap: 10px; margin-top: -8px; }
 .toolbar select, :is(.detail-body, .app-page, .settings-pane) select:where(:not(.ql-field > *)) { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
@@ -351,81 +346,7 @@ p.job-error { color: var(--danger); font-size: 13px; }
 .chips input { padding: 4px 10px; font-size: 12px; min-width: 120px; }
 .tags { display: grid; gap: 8px; margin: 4px 0; }
 /* Its host's mark level with the first line, should the path take two. */
-.repo-link { display: inline-flex; align-items: flex-start; gap: 6px; color: var(--link); text-decoration: none; }
-.repo-link svg { flex: none; margin-top: 0.2em; }
-/* Onto another line between its parts, not inside one, unless one alone is wider than the line. */
-.repo-part { display: inline-block; max-width: 100%; }
-.repo-link:hover { text-decoration: underline; }
-.readme { padding: 26px 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-.readme h2 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
 .versions h3, .controls h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
-.readme-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 15px; flex-wrap: wrap; margin-bottom: 10px; }
-.readme-top h2 { margin-bottom: 0; }
-.readme-full { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: var(--link); text-decoration: none; }
-.readme-full:hover { text-decoration: underline; }
-/* Room inside its clipping for a link's focus ring (3px out, 2px wide). */
-.readme-body { position: relative; overflow: hidden; padding: 5px; margin: -5px; }
-.versions { container: versions / inline-size; display: grid; gap: 8px; }
-/* A column, not a grid: in a grid that scrolls, a row taller than one line overlapped the next. */
-.versions ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
-/*
- * One row per release, as tall as it needs: its badge's icon, the version (wrapping when it's long) with when under it,
- * Choose file…, Install or Installed (matching width so columns align across rows) and the pin at the right, and why it's blocked along the bottom.
- */
-.versions li {
-  flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "badge name actions" ". when actions";
-  align-items: center; gap: 2px 8px; min-height: 42px; padding: 7px 6px 7px 9px; border-radius: 8px; background: var(--panel); font-size: 13px;
-}
-.versions li > strong { grid-area: name; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
-/* Level with the version's first line when it wraps. */
-.versions li > .release-badge { grid-area: badge; align-self: start; height: 17.5px; gap: 0; font-size: 0; }
-.versions li > .version-date { grid-area: when; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; font-size: 12px; }
-.versions li > .version-date .prerelease-tag { padding: 0 5px; font-size: 11px; }
-.versions li > .version-date .other-system-tag { padding: 0 5px; border: 1px solid var(--muted); border-radius: 4px; color: var(--text-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
-.versions li > .version-date .version-installed-file { flex-basis: 100%; color: var(--muted); font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; }
-.versions li > .version-date .version-installed-file code { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-2); }
-.versions li > .version-actions { grid-area: actions; }
-.version-actions { display: inline-flex; align-items: center; gap: 6px; }
-.versions li .version-files { white-space: nowrap; }
-/* Same minimum width on Install and Installed so Choose file… stays aligned vertically across every row. */
-.versions li .version-primary { box-sizing: border-box; min-width: 80px; justify-content: center; text-align: center; white-space: nowrap; }
-.versions li .installed.version-primary { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px; font-weight: 600; }
-/* The pin: an icon, its label opening out smoothly on hover or focus like Open folder and Uninstall. */
-.versions li .pin-button { display: inline-flex; align-items: center; justify-content: center; gap: 0; min-width: 28px; height: 28px; padding: 0 7px; overflow: hidden; color: var(--muted); }
-.versions li .pin-button > svg { flex: none; }
-.versions li .pin-button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.versions li .pin-button .pin-label {
-  display: inline-block; max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap;
-  transition: max-width 0.25s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-}
-.versions li .pin-button:is(:hover, :focus-visible) .pin-label { max-width: 120px; margin-left: 6px; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .versions li .pin-button .pin-label { transition: none; } }
-/* Narrow panels and portrait phones: stack the action row neatly below the version and date so neither is squeezed. */
-@container versions (max-width: 440px) {
-  .versions li {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "badge name" ". when" "actions actions";
-    gap: 3px 8px;
-    padding: 9px 10px;
-  }
-  .versions li > .version-actions {
-    width: 100%;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    margin-top: 4px;
-    padding-top: 7px;
-    border-top: 1px solid var(--line);
-  }
-  .versions li .version-why { grid-column: 1 / -1; grid-row: 4; }
-}
-/* Blocked releases stand out in red with why under them; unverified ones are plain, with a grey badge. Their Install is quieter than a verified one's. */
-.versions li.blocked {
-  --release-tone: var(--danger); border: 1px solid color-mix(in srgb, var(--release-tone) 45%, var(--line)); background: color-mix(in srgb, var(--release-tone) 9%, var(--panel));
-}
-.version-why { grid-column: 2 / -1; grid-row: 3; margin-top: 3px; color: var(--text-2); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
-.versions li button.quiet { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
-.versions li button.quiet.blocked { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 50%, var(--line)); color: var(--danger); }
-/* A file's name, which can be long, has no spaces to break at. */
 .unverified-prompt p { overflow-wrap: anywhere; }
 .unverified-prompt .unverified-reasons { margin: 0; padding-left: 18px; color: var(--text-2); }
 .unverified-prompt .scan-line { color: var(--text-2); }
@@ -435,15 +356,6 @@ p.job-error { color: var(--danger); font-size: 13px; }
 .blocked-prompt h2 svg, .uninstall-prompt h2 svg { color: var(--danger); }
 .blocked-consent { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--strong); }
 .blocked-prompt .row button.danger:not(:disabled), .uninstall-prompt .row button.danger { box-shadow: inset 0 0 0 1px var(--danger); }
-.versions li button { height: 28px; padding: 0 10px; border-radius: 8px; background: var(--field); font-size: 13px; transition: background 0.12s, color 0.12s; }
-/* Install and the pin light up under the pointer; a pressed pin and a blocked Install keep their colour. */
-.versions li button:not(:disabled):hover { background: var(--field-hover); }
-.versions li .pin-button:not(:disabled):hover { color: var(--strong); }
-.versions li .pin-button[aria-pressed="true"]:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 85%, var(--strong)); color: var(--on-accent); }
-.versions li button.quiet.blocked:not(:disabled):hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
-.versions li .installed { font-size: 13px; }
-.installed { color: var(--green); }
-.shortcuts { display: grid; gap: 6px; }
 /* Controls table migrated to Tailwind v4 in controls.tsx; PadGlyph SVG primitives remain below. */
 .pad-bind { display: inline-flex; align-items: center; gap: 3px; }
 .pad-shape { width: 20px; height: 20px; flex: none; }
@@ -525,17 +437,6 @@ main.app-main { padding: 0 0 40px; }
   color: #7dd3fc;
   backdrop-filter: blur(8px);
 }
-.app-page .app-backdrop.has-art .own-copy-chip {
-  background: rgb(12 17 25 / 0.66);
-  border-color: rgb(255 255 255 / 0.22);
-  color: #eef3f8;
-  backdrop-filter: blur(8px);
-}
-.app-page .app-backdrop.has-art .feedback-box .score.positive { color: #4ade80; }
-.app-page .app-backdrop.has-art .feedback-box .score.minor { color: #86efac; }
-.app-page .app-backdrop.has-art .feedback-box .score.caution { color: #fbbf24; }
-.app-page .app-backdrop.has-art .feedback-box .score.negative { color: #f87171; }
-.app-page .app-backdrop.has-art .feedback-box .score small { color: #cbd5e1; }
 :root[data-theme="light"] .app-page .app-backdrop.has-art {
   border-bottom: 1px solid rgb(15 23 42 / 0.12);
 }
@@ -553,7 +454,6 @@ main.app-main { padding: 0 0 40px; }
 .app-path .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; color: var(--muted); }
 /* A slash before it, as a path: Library / its console / its kind (omitted when there is no leading Back link, e.g. List layout). */
 .app-path .eyebrow:not(:first-child)::before { content: "/"; margin-right: 10px; }
-.app-hero .hero-tags-icon { flex: none; color: var(--muted); }
 .back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 13px; font-weight: 500; background: none; padding: 4px 0; }
 .back-link:hover, .back-link:focus-visible { color: var(--strong); }
 .app-hero .artwork { flex-shrink: 0; width: 68px; height: 68px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 14px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: 0 8px 24px var(--shadow); }
@@ -567,8 +467,6 @@ main.app-main { padding: 0 0 40px; }
 .app-hero .based-on > * { flex-shrink: 0; }
 .app-hero .based-on > .game-chip { flex-shrink: 1; min-width: 0; }
 .app-hero .game-chip { white-space: normal; }
-.app-hero .based-on > .based-on-version { flex-shrink: 1; min-width: 0; }
-.app-page[data-tv] .app-hero .based-on-version { font-size: 15px; }
 /* The app's cover over its details in the column beside its tabs, as the website's. */
 .rail-cover { padding: 0; overflow: hidden; }
 .rail-cover .artwork { display: block; width: 100%; aspect-ratio: 460 / 215; padding: 0; border-radius: 0; }
@@ -585,29 +483,7 @@ main.app-main { padding: 0 0 40px; }
 .app-version .verified.withdrawn { color: var(--danger); }
 .app-main-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .app-feedback-spot { width: fit-content; max-width: min(400px, 100%); }
-.feedback-box { padding: 6px 8px 6px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(6px); }
-/* What was said wraps within its own room, so the arrow stays at its first line's end. */
-.feedback-box-head { display: flex; align-items: center; gap: 12px; }
-.feedback-box-head .score { flex: 1; min-width: 0; font-size: 13px; }
-.feedback-box-toggle { display: grid; place-items: center; flex: none; align-self: start; width: 30px; height: 30px; padding: 0; border-radius: 8px; color: var(--text-3); background: var(--field); }
-.feedback-box-toggle:is(:hover, :focus-visible) { color: var(--strong); background: var(--field-hover); }
-.feedback-box-toggle svg { transition: transform 0.16s; }
-.feedback-box[data-open] .feedback-box-toggle svg { transform: rotate(180deg); }
-/* Opened, the player's own say drops down under it, over the page, so the header doesn't move. */
-.feedback-box { position: relative; z-index: 3; }
-.feedback-box .report-prompt {
-  position: absolute; top: calc(100% + 8px); right: 0; width: max(100%, 340px); border: 1px solid var(--line-strong); border-radius: 12px;
-  background: var(--panel); box-shadow: 0 18px 40px var(--shadow);
-}
 /* Project details, folded to its heading or open over the README. */
-.project-details-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; background: none; color: var(--muted); font: inherit; letter-spacing: inherit; }
-.project-details-toggle svg { transition: transform 0.16s; }
-.project-details[data-open] .project-details-toggle svg { transform: rotate(180deg); }
-.project-details:not([data-open]) { padding-block: 16px; }
-/* Each fact as wide as it is, side by side, so all five (AI use too) sit on one row where the page has the room. */
-.project-details dl { display: flex; flex-wrap: wrap; gap: 0 26px; }
-.project-details dl > div { min-width: 0; max-width: 100%; }
-.app-main-actions .score-link .score, .app-main-actions .score-link-text { font-size: 14px; }
 .app-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .app-actions button, .app-actions .row > button { min-height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; gap: 8px; }
 /* Secondary hero controls (Open folder, Uninstall, More): framed surface so they stay crisp over bright hero artwork. */
@@ -667,24 +543,6 @@ main.app-main { padding: 0 0 40px; }
  * fifths, up to 1600px), still with room either side to keep the eye to the middle.
  */
 .detail-tabs { margin-inline: 0; }
-/*
- * Tabs too many for the window scroll sideways (tab-scroller.tsx): an arrow at the end there are more past, over a
- * fade of the band, so it's plain that the row goes on and where. The arrows are the mouse's; LB/RB and the keys move
- * along the tabs themselves.
- */
-.tab-scroller { --tab-scroll-room: 64px; position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
-.tab-scroller > .detail-tabs { flex: 1 1 auto; }
-.tab-scroll {
-  position: absolute; top: 6px; bottom: 0; z-index: 1; display: flex; align-items: center; width: var(--tab-scroll-room); padding: 0;
-  border: 0; border-radius: 0; color: var(--text-2);
-}
-.tab-scroll-back { left: 0; justify-content: flex-start; background: linear-gradient(to right, var(--panel) 55%, transparent); }
-.tab-scroll-on { right: 0; justify-content: flex-end; background: linear-gradient(to left, var(--panel) 55%, transparent); }
-.tab-scroll-dot {
-  display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: 50%;
-  background: var(--field); box-shadow: var(--shadow-menu); transition: background 0.12s, color 0.12s;
-}
-.tab-scroll:hover .tab-scroll-dot { background: var(--field-hover); color: var(--strong); }
 .app-columns { justify-items: center; }
 .app-columns > .app-content { width: min(100%, max(1200px, 82%), 1600px); }
 /* More like this's shelf at the foot, as wide as what's over it and in line with it. */
@@ -707,18 +565,9 @@ main.app-main { padding: 0 0 40px; }
 .app-rail :is(.project-details, .thread-details) dl { display: block; }
 .app-rail :is(.project-details, .thread-details) dl > div + div { margin-top: 2px; }
 .app-rail .content-panel > h2.eyebrow { margin: 0 0 12px; }
-.how-it-runs .score { display: block; font-size: 14px; }
-.how-it-runs .text-button { display: block; padding-bottom: 0; }
-.runs-bar { display: flex; gap: 2px; height: 6px; margin-top: 10px; border-radius: 3px; overflow: hidden; }
-.runs-bar > span { min-width: 6px; }
-.runs-bar > .runs-positive { background: var(--green); }
-.runs-bar > .runs-minor { background: var(--minor); }
-.runs-bar > .runs-caution { background: var(--caution); }
-.runs-bar > .runs-negative { background: var(--danger); }
 /* More like this (discover.tsx), across the page's foot under both columns. */
 .app-more { padding: 4px var(--gutter) 8px; }
 .app-content { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.app-side { align-self: start; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .app-panel { display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .app-panel h2 { font-size: 16px; font-weight: 600; }
 .app-panel .row { flex-wrap: wrap; }
@@ -758,19 +607,11 @@ main.app-main { padding: 0 0 40px; }
 .save-source, .save-said { margin: 0; }
 .save-said { font-size: 13px; }
 .save-said.error { color: var(--red-text); }
-.save-steps { padding-left: 20px; margin-top: 6px; display: grid; gap: 2px; }
-/* A backup that looks like more than saves: what it is and what to do, above Choose folder. */
-.save-look { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 8px; background: var(--field); }
 /* Cache, Cloud saves, and Sync folder Settings sections migrated to Tailwind v4. */
-.readme-kept { margin: 0 0 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 8px; background: var(--field); color: var(--muted); font-size: 13px; }
 .panel-action.opens::after {
   content: ""; flex: none; width: 6px; height: 6px; margin: 0 3px 0 auto;
   border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg);
 }
-.shortcuts { display: grid; gap: 8px; }
-.shortcuts .panel-action { white-space: normal; }
-.shortcuts p { font-size: 13px; }
-.steam-choices { display: grid; gap: 6px; }
 .field-label { font-size: 13px; font-weight: 500; color: var(--text-3); }
 .art-field { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; }
 .art-preview { width: 64px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field); }
@@ -800,29 +641,7 @@ main.app-main { padding: 0 0 40px; }
 .panel-close:hover { background: var(--field-hover); color: var(--strong); }
 .panel-form .row > button { min-height: 36px; }
 .panel-form .link-button { justify-self: start; font-size: 13px; }
-.app-panel .launch-options input { min-height: 38px; padding: 7px 11px; border-color: var(--line-strong); background: var(--input-bg); font-size: 14px; }
-.app-panel .versions { padding: 14px 10px 10px; }
-.app-panel .versions .panel-form-head { padding-left: 4px; }
-.app-panel .versions ul { max-height: 360px; }
-.app-panel .versions li { background: var(--panel); }
-/* Add files to folder (app-files.tsx), on an app's page or as a dialog. */
-.add-files { display: grid; gap: 12px; }
-.add-files .toggle { align-items: flex-start; color: var(--text-2); }
-.add-files .chips input { flex: 1 1 160px; width: auto; }
-.add-files-warning { margin: 0; color: var(--strong); font-size: 13px; }
 /* Playlists and tags: a label over a row of chips that ends in a place to type a new one. */
-.app-panel .tags { gap: 14px; margin: 6px 0 0; }
-.tag-field { display: grid; gap: 7px; }
-.app-panel .tags .chips { gap: 6px; }
-.app-panel .tags .chip { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; font-size: 13px; }
-.app-panel .tags .chip:not(.on):hover { border-color: var(--accent); color: var(--strong); }
-.app-panel .tags .new-playlist { display: contents; }
-.app-panel .tags input { flex: 1 1 110px; width: auto; min-width: 110px; height: 28px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: 999px; background: transparent; font-size: 13px; outline: 0; }
-.app-panel .tags input:focus { border-style: solid; border-color: var(--accent); }
-/* Add a console: a dropdown dressed as the tag field beside it. */
-.app-panel .tags select.add-console { height: 28px; padding: 0 10px; border: 1px dashed var(--line-strong); border-radius: 999px; background: transparent; color: var(--chip-muted); font-size: 13px; }
-.app-panel .tags select.add-console:is(:hover, :focus-visible) { border-style: solid; border-color: var(--accent); color: var(--strong); outline: 0; }
-.app-panel .tags .link-button { justify-self: start; font-size: 13px; }
 @media (max-width: 860px) {
   .app-columns { grid-template-columns: minmax(0, 1fr); }
   .app-hero { flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -862,7 +681,6 @@ main.app-main { padding: 0 0 40px; }
   .app-page:not(.game-page, [data-tv]) .app-path-games { flex: 1 1 0; flex-wrap: nowrap; }
   .app-page:not(.game-page, [data-tv]) .app-path-games .game-chip { min-width: 0; max-width: 100%; }
   .app-page:not(.game-page, [data-tv]) .app-path-games :is(.ways-game, .game-chip:not(.ways-chip)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .app-page:not(.game-page, [data-tv]) .app-path-games .ways-count { flex: none; }
   /* What it is, under the name and over the version and the buttons (it comes last in the page's markup). */
   .app-page:not(.game-page, [data-tv]) :is(.app-version, .app-main-actions, .app-feedback-spot) { order: 1; }
   .app-page:not(.game-page, [data-tv]) .backdrop-inner > .app-tagline { margin: 0; }
@@ -875,16 +693,6 @@ main.app-main { padding: 0 0 40px; }
 .app-hero button.game-chip:hover, .app-hero button.game-chip:focus-visible { border-color: var(--accent); color: var(--strong); }
 .tab-count { font-size: 11px; font-weight: 400; padding: 1px 7px; border-radius: 999px; background: var(--field); color: var(--text-3); }
 /* Choosing a file or folder in Game Mode (file-picker.tsx): places, Up and where it is, then a row a folder. */
-.detail.choose.file-picker { width: min(640px, 100%); }
-.file-picker .file-picker-places button { flex: 0 1 auto; }
-.file-picker .file-picker-path { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; color: var(--muted); }
-.file-picker .file-picker-path span { min-width: 0; overflow-wrap: anywhere; }
-.file-picker .file-picker-up { flex: none; }
-.file-picker-list { display: grid; gap: 4px; max-height: min(46vh, 360px); overflow: auto; margin: 0; padding: 0; list-style: none; }
-.file-picker-list button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; padding: 9px 12px; text-align: left; font-weight: 400; }
-.file-picker-list button > svg { flex: none; color: var(--accent); }
-.file-picker-list button span { min-width: 0; overflow-wrap: anywhere; }
-.file-picker-list li.muted { padding: 9px 12px; }
 .field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 
 /*
@@ -940,64 +748,8 @@ main.app-main { padding: 0 0 40px; }
 .detail-tabs > button[aria-selected="true"] .tab-count { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 /* A thick rounded ring inside the tab: the row scrolls sideways, so it clips anything outside. */
 .detail-tabs > button:focus-visible { outline: 2.5px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
-/* The shoulder buttons that change tab (pad-hints.tsx), at the row's ends, raised a little off it. */
-.tab-prompt {
-  flex-shrink: 0; align-self: center; margin-top: -10px; padding: 3px 9px; border-radius: 8px; background: var(--field); color: var(--text-3);
-  box-shadow: 0 2px 0 var(--line-strong), 0 4px 10px var(--shadow); font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
-}
 
-.score-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0; }
-.score-link .score { font-size: 12px; }
-.score-link-text { color: var(--link); font-size: 12px; }
-.score-link:hover .score-link-text, .score-link:focus-visible .score-link-text { text-decoration: underline; }
 
-.detail-description { white-space: pre-line; line-height: 1.7; color: var(--text-2); font-size: 14px; }
-
-.release-section { display: flex; flex-direction: column; }
-.release-section > .button { align-self: center; }
-.release { margin-bottom: 15px; overflow: hidden; }
-.release:not(.open) { margin-bottom: 8px; }
-/* Each release's title bar: a tinted bar across its top, lighter under the pointer, with a round chevron to open it. */
-.release-summary {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; width: 100%; padding: 14px 16px 14px 22px; border-radius: 0; text-align: left;
-  background: color-mix(in srgb, var(--strong) 4%, transparent); transition: background 0.12s;
-}
-.release-summary:hover, .release-summary:focus-visible { background: color-mix(in srgb, var(--strong) 8%, transparent); }
-/* Inside the bar: the release's rounded box clips anything outside. */
-.release-summary:focus-visible { outline-offset: -3px; }
-.release.open .release-summary { border-bottom: 1px solid var(--line); }
-/* The name and date keep their width; where the rest doesn't fit beside them (a phone), it goes under them, at the right. */
-.release-summary > span:first-child { flex: 1 0 auto; display: flex; flex-direction: column; gap: 3px; }
-.release-side { display: flex; align-items: center; justify-content: flex-end; gap: 8px 14px; margin-left: auto; min-width: 0; }
-.release-summary strong { display: flex; align-items: center; gap: 10px; color: var(--strong); font-size: 18px; }
-.release-summary small { font-size: 12px; }
-.release-chevron { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--field-hover); color: var(--text-2); transition: background 0.12s, color 0.12s; }
-.release-chevron svg { transition: transform 0.15s; }
-.release-summary:hover .release-chevron, .release-summary:focus-visible .release-chevron { background: var(--accent-soft); color: var(--accent); }
-.release.open .release-chevron svg { transform: rotate(180deg); }
-.release-details { padding: 20px 22px 22px; }
-.release-notes { font-size: 13px; overflow-wrap: anywhere; margin-top: 20px; }
-/* Long text cut to its start (Clipped, detail.tsx): it fades out over its last lines, and Read more is a link under it. */
-.clipped { overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent); }
-.clip-toggle { display: block; margin-top: 8px; padding: 2px 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; }
-.clip-toggle:hover { text-decoration: underline; }
-/* Opened: where the fold was, a place for the focus with nothing to see. */
-.clip-open { position: relative; }
-.clip-fold { position: absolute; left: 0; right: 0; height: 0; outline: none; }
-/* Release notes: greyer text, headings as big stops, and what's under a heading set in from it. */
-/* A release's notes over the page (NotesDialog, detail.tsx): its heading and buttons stay in sight as the notes scroll under them, and a link the d-pad lands on isn't left under either. */
-.detail.choose.changelog { width: min(680px, 100%); overflow-x: hidden; scroll-padding-block: 64px 72px; }
-.changelog-head, .changelog-foot { position: sticky; z-index: 1; padding-inline: 24px; background: var(--raised); }
-.changelog-head { top: 0; padding-block: 18px 12px; border-bottom: 1px solid var(--line); font-size: 18px; }
-.changelog-foot { bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-block: 12px; border-top: 1px solid var(--line); }
-.changelog-foot .changelog-other { margin-right: auto; }
-.changelog-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; min-height: 96px; padding: 16px 24px 20px; overflow-wrap: anywhere; }
-.changelog-notes article, .changelog-notes .release-notes, .changelog-notes .markdown { min-width: 0; max-width: 100%; }
-.changelog-notes img { max-width: 100%; height: auto; }
-.changelog-notes article > h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-size: 16px; font-weight: 700; }
-.changelog-notes article > h3 small { color: var(--muted); font-size: 12px; font-weight: 400; }
-.changelog-notes .release-notes { margin-top: 8px; }
-/* Under its version's heading, whichever level the release's own headings start at. */
 .changelog-notes .release-notes .markdown :is(.md-h1, .md-h2) { font-size: 1.15em; }
 .changelog-notes .release-notes .markdown :is(.md-h3, .md-h4, .md-h5, .md-h6) { font-size: 1em; }
 .changelog-notes .release-notes .markdown > :first-child { margin-top: 0; }
@@ -1008,262 +760,21 @@ main.app-main { padding: 0 0 40px; }
 .release-notes .markdown .md-h3 { font-size: 1.35em; }
 .release-notes .markdown :is(.md-h4, .md-h5, .md-h6) { font-size: 1.15em; }
 .release-notes .markdown :is(h1, h2, h3, h4, h5, h6) ~ :not(h1, h2, h3, h4, h5, h6) { margin-left: 16px; }
-.prerelease-tag {
-  display: inline-flex; align-items: center; padding: 2px 7px; border: 1px solid color-mix(in srgb, var(--warm) 45%, transparent); border-radius: 4px;
-  background: color-mix(in srgb, var(--warm) 14%, transparent); color: var(--warm); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.4;
-}
-.prerelease-notice {
-  margin-bottom: 15px; padding: 12px 15px; border: 1px solid color-mix(in srgb, var(--warm) 35%, transparent); border-radius: 8px;
-  background: color-mix(in srgb, var(--warm) 8%, transparent); color: var(--warm-text); font-size: 13px; line-height: 1.5;
-}
-.prerelease-notice strong { color: var(--warm); }
-/* Every release sits in release order. Unverified ones are grey and say why when opened; blocked ones stand out in red, as on the website. */
-.release-side > .release-badge { flex: none; flex-direction: row; white-space: nowrap; }
-/* In a release's title bar, right of its name: what players said of it, and whether it's withdrawn or installed here. */
-.release-tags { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 14px; min-width: 0; }
-/* What players said, in one bubble: its counts read as a group, apart from Installed and the release's state. */
-.release-said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 24px; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 500; background: color-mix(in srgb, var(--field) 70%, var(--raised)); box-shadow: inset 0 0 0 1px var(--button); }
-.release-said > span { display: inline-flex; align-items: center; gap: 5px; }
-.release-said .said-runs { color: var(--green); }
-.release-said .said-minor { color: var(--minor); }
-.release-said .said-major { color: var(--caution); }
-.release-said .said-broken { color: var(--danger); }
-.release-tag { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.release-tag.withdrawn { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent); }
-.release-tag.installed { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
-.release-intro { margin: 0 0 12px; font-size: 13px; }
-.release-unverified { --release-tone: var(--unverified); }
-.release-blocked {
-  --release-tone: var(--danger); border-color: color-mix(in srgb, var(--release-tone) 45%, var(--line));
-  background: color-mix(in srgb, var(--release-tone) 9%, var(--panel));
-}
-.release-why { padding: 12px 22px 0; font-size: 13px; line-height: 1.5; }
-.release-why:last-child { padding-bottom: 16px; }
-.release-why p { margin: 0; }
-.release-why p + p { margin-top: 4px; }
-.release-why strong { color: var(--release-tone); }
-.release-files-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--release-tone) 12%, transparent); font-size: 13px; line-height: 1.5; }
-/*
- * Getting a release (ReleaseCard, detail.tsx): a box of its own over the notes, tinted with the release's tone (blue
- * when it's verified). Install leads, with the file it installs beside it; the release's other files are rows under it.
- */
-.release { --get-tone: var(--release-tone, var(--accent)); }
-.release-get {
-  display: grid; gap: 14px; padding: 16px; border-radius: 10px;
-  background: color-mix(in srgb, var(--get-tone) 7%, var(--field)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--get-tone) 28%, var(--line));
-}
-/* One Quiver Launcher doesn't offer, or blocked: no tint, a plain line round it, so Install reads as a choice to make, not a go. */
-.release:is(.release-unverified, .release-blocked) .release-get { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--get-tone) 40%, var(--line)); }
-.release-get-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.release-get-file { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 220px; }
-.release-get-title, .release-notes-title { margin: 0 0 6px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-.release-get-main + .release-files, .release-get-main + .release-unoffered, .release-files + .release-unoffered { padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--get-tone) 18%, var(--line)); }
-.release-choose-file { height: 38px; padding: 0 14px; border-radius: 8px; background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 50%, var(--line)); color: var(--danger); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.release-choose-file:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
-/* The files besides the one Install names, folded under it. */
-.release-files-toggle { display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 0 -8px; padding: 6px 8px; border-radius: 6px; background: none; color: var(--text-2); font-size: 13px; font-weight: 600; }
-.release-files-toggle.unoffered-toggle { color: var(--link); }
-.release-files-toggle:hover { background: var(--field-hover); color: var(--strong); }
-.release-files-toggle svg { color: var(--muted); transition: transform 0.15s; }
-.release-files-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.release-files-toggle + .download-list { margin-top: 6px; }
-.release-unoffered { display: grid; gap: 8px; }
-.release-unoffered-note, .release-unoffered .suggest-signin { margin: 0; font-size: 12px; line-height: 1.5; }
-.release-notes-title { margin: 22px 0 0; }
-.release-notes-title + .release-notes { margin-top: 8px; }
-.download-list { display: flex; flex-direction: column; gap: 2px; margin-inline: -8px; }
-.download { display: flex; align-items: center; gap: 12px; padding: 9px 8px; border-radius: 6px; color: var(--text-3); text-decoration: none; }
-.download:hover { background: var(--field-hover); }
-.download > svg { flex: none; color: var(--muted); }
-.download:hover > svg { color: var(--text-2); }
-/* A file this computer runs installs: a button, as wide as the links beside it, saying so on its right. */
-button.download { width: 100%; text-align: left; }
-.download .download-go { flex: none; display: block; padding: 4px 10px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
-.download .download-go.quiet { background: var(--field); color: var(--text-2); }
-.download:hover .download-go.quiet { color: var(--strong); }
-.download.flagged .file-facts strong { color: var(--danger); }
-/* Installs the release, as Change version would: grey for an unverified one, red for a blocked one, as their badges. */
-.release-install {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 8px;
-  background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600;
-}
-.release-install:hover { background: var(--accent-hover); }
-.release-install:is(.unverified, .blocked) { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--strong); }
-.release-install.blocked { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 50%, var(--line)); color: var(--danger); }
-.release-install:is(.unverified, .blocked):hover { background: var(--field-hover); }
-.file-facts { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
-.file-facts strong { color: var(--text-2); font-size: 13px; }
-.file-facts small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-/* A file not verified with its release: one that changed since in orange, as on the website (an unverified release's
-   own badge stays grey here); one Quiver has no checksum for, plain. */
-.file-mark { flex: none; font-size: 11px; }
-.file-mark .release-badge.unverified, .file-facts .file-why, .file-mark.warning { color: var(--caution); }
-.file-mark.flagged { color: var(--danger); font-weight: 600; }
-.file-mark.unchecked, .file-mark.unapproved { color: var(--muted); }
-.app-page .empty.compact { padding: 32px 20px; }
 
-.feedback { display: flex; flex-direction: column; }
-.feedback > .button { align-self: center; margin-top: 4px; }
-.share-prompt { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 34px 24px; margin-bottom: 20px; }
-.share-prompt.compact { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px 16px; padding: 14px 18px; }
-.share-prompt.compact p { display: flex; align-items: center; gap: 8px; margin: 0; }
-.share-prompt.compact p svg { color: var(--green); flex-shrink: 0; }
-/* Update your notes, and Add another platform. */
-.share-prompt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.share-prompt > svg { color: var(--accent); margin-bottom: 4px; }
-.share-prompt h3 { font-size: 16px; }
-.share-prompt p { color: var(--text-3); font-size: 13px; margin: 0 0 8px; }
-.result-badge {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 8px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-  border-radius: 999px; background: color-mix(in srgb, currentColor 10%, transparent); font-size: 12px; font-weight: 600; white-space: nowrap;
-}
-.you-tag { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--you-bg); color: var(--you-fg); font-size: 11px; font-weight: 600; vertical-align: 1px; }
-.feedback .review { padding: 23px; margin: 0 0 15px; }
-.review-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.review-author { display: flex; align-items: center; gap: 10px; }
-.avatar { display: flex; align-items: center; justify-content: center; height: 32px; width: 32px; border-radius: 50%; background: var(--field-hover); font-size: 12px; }
-.review-author > div { display: flex; flex-direction: column; font-size: 12px; }
-.review-author small { color: var(--muted); font-size: 11px; }
-.review-body { white-space: pre-wrap; margin: 22px 0 0; font-size: 13px; color: var(--text-3); overflow-wrap: anywhere; }
-/* Developers' answers, and feedback a developer says an update fixed (feedback.tsx). */
-.developer-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); font-size: 11px; font-weight: 600; }
-.review-replies { margin: 14px 0 0 14px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--green) 45%, transparent); }
-.review-reply + .review-reply { margin-top: 10px; }
-.review-reply-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
-.review-reply-head small { color: var(--muted); font-size: 11px; }
-.review-reply p { white-space: pre-wrap; margin: 6px 0 0; font-size: 13px; color: var(--text-3); overflow-wrap: anywhere; }
-.fixed-note { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; color: var(--green); }
-.fixed-note.disputed { color: var(--caution); }
-.review-specs { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-size: 12px; color: var(--muted); }
-.review-specs > svg { flex: none; margin-top: 2px; }
-.review-specs .chip { margin-left: 8px; }
-.review-specs-choice { display: grid; gap: 4px; margin: 4px 0 16px; }
-.review-specs-choice .review-specs { margin: 0; }
-.review-specs-choice small { font-size: 12px; color: var(--muted); }
-.fixed-reviews > summary { cursor: pointer; margin: 4px 0 14px; color: var(--muted); font-size: 13px; }
-.developer-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 6px; vertical-align: 1px; }
-.trusted-badge, .verified-developer-badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-.trusted-badge { background: color-mix(in srgb, var(--caution) 16%, transparent); color: var(--caution); }
-.verified-developer-badge { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
-.developer-link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.project-details dd .trusted-badge, .project-details dd .verified-developer-badge { margin-left: 6px; vertical-align: 1px; }
 
-.review-editor { padding: 23px; margin: 0 0 20px; }
-.review-editor h3 { font-size: 16px; }
-.review-editor > p { font-size: 12px; margin: 8px 0; }
-.result-options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
-.result-options button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 4px; text-align: left; }
-.result-options button strong { font-size: 12px; }
-.result-options button small { color: var(--muted); font-size: 11px; }
-.result-options .selected { border-color: currentColor; background: color-mix(in srgb, currentColor 4%, transparent); }
-.result-options .selected small { color: inherit; opacity: 0.8; }
-.review-editor .field { display: flex; flex-direction: column; gap: 7px; font-size: 12px; color: var(--text-3); margin: 14px 0; }
-.review-editor textarea { width: 100%; background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 4px; padding: 10px 12px; }
-.form-row { display: flex; align-items: end; gap: 15px; }
-.form-row > .field { flex: 1; }
-.review-editor-actions { display: flex; gap: 10px; }
-.character-count { display: flex; justify-content: flex-end; gap: 8px; margin: -8px 0 14px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.character-count.full { color: var(--caution); }
-.review-editor [role="status"] { margin-top: 12px; color: var(--danger); font-size: 12px; }
-
-.report-prompt { padding: 18px 20px; border-color: var(--prompt-line); background: linear-gradient(160deg, var(--prompt-bg), var(--panel) 70%); }
-.report-prompt h2 { margin: 0 0 4px; font-size: 16px; }
-.report-prompt > p { margin: 0 0 14px; font-size: 12px; }
-.report-prompt-answers { display: grid; gap: 8px; }
-.report-answer {
-  display: block; padding: 9px 12px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px;
-  background: color-mix(in srgb, currentColor 10%, transparent); font-size: 13px; font-weight: 600; text-align: left; transition: background 0.15s;
-}
-.report-answer:hover, .report-answer:focus-visible { background: color-mix(in srgb, currentColor 20%, transparent); }
-.report-prompt.done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-color: var(--line); background: var(--panel); }
-.report-prompt.done p { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
-.report-prompt.done svg { color: var(--green); }
-.report-prompt.draft svg { color: var(--caution); }
 
 .content-panel { padding: 22px 24px; }
 .content-panel dl { font-size: 12px; margin: 6px 0 0; }
 .content-panel dt { color: var(--muted); margin-top: 17px; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
-/* A port's features (detail.tsx), under its other facts as on the website: one row of small chips, as tall as a fact. */
-.project-details .features > h3 { margin: 17px 0 0; color: var(--muted); font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; }
-.feature-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
-.feature-list li { padding: 3px 9px; border-radius: 4px; background: var(--field); font-size: 12px; line-height: 18px; }
-.feature-empty { margin: 6px 0 0; font-size: 13px; }
-/* The slim rail: each in a row of its own. */
-.app-rail .feature-list { flex-direction: column; }
 .content-panel dd { margin: 0; overflow-wrap: anywhere; }
-.content-panel .release-age.stale { color: var(--caution); }
-/* Under Project details: something wrong or missing on the page (correction.tsx). */
-.correction-prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-block: 14px; }
-.correction-prompt p { display: flex; align-items: center; gap: 8px; margin: 0; }
-.correction-prompt .link-button { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.correction-sent { color: var(--green); font-size: 13px; }
-.correction-dialog { width: min(560px, 100%); }
-.correction-dialog .correction-form { margin: 0; border: 0; background: none; box-shadow: none; }
-/* The dialog closes with Cancel, B or outside it, as the others do: no close button of the form's own. */
-.correction-dialog .panel-close { display: none; }
-.correction-thanks { display: grid; justify-items: start; gap: 16px; padding: 20px; }
-.correction-thanks .correction-sent { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
-.correction-status { display: grid; gap: 6px; min-width: 0; font-size: 13px; }
-.correction-status p { margin: 0; }
-.correction-status.done p { color: var(--green); }
-/* What the maintainer said back, on the app's page and in a notice. */
-.correction-reply { margin: 0; padding-left: 10px; border-left: 2px solid var(--line); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
-.correction-notice > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.correction-notice > div p { margin: 0; }
 /* Share your setup (share-setup-ui.tsx): the correction dialog's form, with a list of the player's files. */
-.share-setup-dialog { width: min(620px, 100%); }
-.share-setup-intro { margin: 0; }
-.share-setup-files { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.share-setup-file { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
-.share-setup-file-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.share-setup-file-head strong { min-width: 0; overflow-wrap: anywhere; }
-.share-setup-file-head .muted { flex: none; font-size: 13px; }
-.share-setup-dialog .share-setup-file-head .panel-close { display: grid; flex: none; width: 28px; height: 28px; min-height: 0; margin-left: auto; padding: 0; background: none; }
-.share-setup-dialog .share-setup-file-head .panel-close:hover { background: var(--field-hover); }
-.share-setup-ways { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.share-setup-ways label, .share-setup-credit { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-/* Its own sizes: opened from the Play row or the side panel, whose buttons are sized for them. */
-.share-setup-adds { display: flex; flex-wrap: wrap; gap: 10px; }
-.share-setup-dialog .share-setup-adds .button { display: inline-flex; flex: 1 1 180px; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 7px 12px; font-size: 13px; }
-.share-setup-reading { margin: 0; }
-/* Laid out as the correction panel it sits under, under its own name: that one is only there once the player has reported something. */
-.share-setup-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding-block: 14px; }
-.share-setup-panel p { margin: 0; }
-.share-setup-panel .link-button { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.share-setup-prompt .row { align-items: center; gap: 14px; }
-.share-setup-prompt .button { display: inline-flex; flex: none; align-items: center; gap: 6px; white-space: nowrap; }
-.share-setup-prompt .link-button { flex: none; width: auto; padding: 0; background: none; }
-/* The apps with a Linux version now (linux-build-ui.tsx): each with its two answers beside its name, under it when narrow. */
-.linux-build-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.linux-build-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.linux-build-list strong { flex: 1 1 100%; overflow-wrap: anywhere; }
-.linux-build-list button { flex: 1 1 auto; }
-.correction-form .field { display: grid; gap: 6px; }
-.correction-form textarea { resize: vertical; }
-.correction-form .character-count { margin: -6px 0 0; }
-.correction-hint, .correction-note { margin: -4px 0 0; }
 /* The finding and Evidence on one line, as tall as the facts beside it. */
-.ai-use { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
-.ai-evidence-toggle { display: flex; width: fit-content; align-items: center; gap: 3px; padding: 0; background: none; color: var(--muted); font-size: 12px; }
-.ai-evidence-toggle:hover { color: var(--strong); }
-.ai-evidence-toggle svg { transition: transform 0.16s; }
-.ai-evidence-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
-/* The AI use's evidence, opened: across the panel under all the facts, where it came from, then each point, side by side where there's the room. */
-.ai-evidence { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
-.ai-evidence > p { margin: 0; }
-.ai-evidence ul { margin: 8px 0 0; padding-left: 18px; columns: 2 300px; column-gap: 40px; }
-.ai-evidence li { break-inside: avoid; }
 @media (max-width: 760px) {
   .detail-tabs > button { padding: 10px 12px; }
   .form-row { flex-direction: column; align-items: stretch; gap: 0; }
 }
 
 /* A newer release Quiver hasn't verified yet (the website's release-checking-line), and links out from a release. */
-.release-hold-link { display: inline-flex; align-items: center; gap: 3px; margin-top: 6px; color: var(--accent); text-decoration: none; }
-.release-checking-line { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; color: var(--hold-text); font-size: 13px; }
-.release-checking-line svg { flex: none; color: var(--unverified); }
-.release-checking { display: inline-block; }
-.release-checking::first-letter { text-transform: uppercase; }
 .release-pinned-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; color: var(--text-2); font-size: 13px; }
 .release-pinned-line svg { flex: none; color: var(--accent); }
 .link-button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
@@ -1297,7 +808,6 @@ button.download { width: 100%; text-align: left; }
  */
 .more-select > select.active + svg { color: var(--strong); }
 .playlists .more-tabs select.active { color: var(--strong); border-color: var(--accent); background: var(--accent-soft); }
-.menu-box { position: relative; display: inline-flex; }
 .menu-button { display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 999px; color: var(--muted); }
 .playlists .menu-button { border: 1px solid transparent; }
 .menu-button:hover, .menu-button[aria-expanded="true"] { color: var(--strong); background: var(--panel); }
@@ -1384,29 +894,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .program-prompt .choices button { flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 14px; text-align: left; }
 .program-prompt .choices button .muted { font-size: 12px; overflow-wrap: anywhere; }
 /* The player's own copy of the game: a chip in the app page's Play row for each one it takes; and the dialog that sets it up. */
-.app-actions button.own-copy-chip { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; gap: 7px; border-radius: 999px; font-size: 14px; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.own-copy-chip .own-copy-name { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.own-copy-chip .own-copy-state { color: var(--muted); }
-.own-copy-chip.ready > svg, .own-copy-chip.ready .own-copy-state { color: var(--green); }
-.app-actions button.own-copy-chip.needed { color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
-.own-copy-chip .flipped { transform: rotate(180deg); }
-/* More than two, shown: on their own line under the Play row. */
-.own-copy-chips { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 8px; }
-.own-copy-prompt .choices { display: grid; gap: 6px; margin: 10px 0; }
-/* However many copies turn up, the list scrolls and the buttons under it stay in sight. */
-.own-copy-choices { max-height: min(42vh, 340px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
-.own-copy-others { display: block; margin: 0 0 10px; font-size: 13px; }
-.own-copy-looking { display: flex; align-items: center; gap: 8px; }
-.own-copy-looking .spinning { flex: none; animation: spin 1s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .own-copy-looking .spinning { animation: none; } }
-.own-copy-prompt .own-copy-add-folder { display: flex; align-self: flex-start; justify-self: start; margin-right: auto !important; align-items: center; gap: 6px; width: auto; min-height: 0; margin: 0 0 12px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; text-decoration: underline; }
-/* Under its buttons: the player set the game up themselves; and, when they have, asking again. */
-.own-copy-prompt .own-copy-already, .own-copy-prompt .own-copy-yours .link-button { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; text-decoration: underline; }
-.own-copy-prompt .own-copy-already { margin-top: 14px; }
-.own-copy-prompt .own-copy-already:hover, .own-copy-prompt .own-copy-yours .link-button:hover { color: var(--strong); }
-.own-copy-yours { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
-/* Its buttons' labels on one line each: they wrap as whole buttons onto a second row instead. */
-.own-copy-prompt .row > button { flex: 1 1 auto; white-space: nowrap; }
 /* Settings → Game copies: each console with the folders its copies are looked for in first. */
 .game-copy-consoles { display: grid; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
 .game-copy-consoles > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
@@ -1418,13 +905,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .game-copy-folder button.icon:hover, .game-copy-folder button.icon:focus-visible { color: var(--strong); }
 /* Its one column no wider than the box: a long console name in the dropdown would otherwise widen it past the box's edge on a phone. */
 .game-copy-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 360px; }
-.own-copy-prompt .choices button { flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 14px; text-align: left; }
-.own-copy-prompt .choices button .muted { font-size: 12px; overflow-wrap: anywhere; }
-.own-copy-prompt .progress { margin: 10px 0; }
-.own-copy-problem { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--danger); border-radius: 8px; }
-.own-copy-problem p { margin: 0 0 4px; }
-.own-copy-path { overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
-.own-copy-prompt .own-copy-picks { margin: -4px 0 14px; padding-left: 20px; overflow-wrap: anywhere; }
 .game-menu-new { margin: 2px 0 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; outline: 0; }
 .game-menu-new:focus { border-color: var(--accent); }
 .playlists { flex-wrap: nowrap; }
@@ -1675,12 +1155,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 /* The platform menu's button: the platforms shown, and how many apps it hides. */
 .page-tools .platform-filter .platform-icons { gap: 5px; color: inherit; font-size: 13px; }
 .menu.platform-panel { width: 240px; }
-.platform-choice .toggle svg { flex: none; color: var(--muted); }
-/* How many apps a platform not ticked would show, at the end of its line. */
-.platform-count { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--field); color: var(--text-2); font-size: 12px; font-weight: 600; text-align: center; }
-.platform-choice .platform-hint { margin: 2px 0 0; font-size: 12px; }
-.platform-choice .text-button { justify-self: start; padding: 0; color: var(--link); font-size: 13px; }
-.platform-choice .text-button:hover { text-decoration: underline; }
 
 /* The View menu, and the same options in Settings. */
 /* As wide as its widest row of choices (the sidebar's widths), so it never scrolls sideways; a tickbox's words wrap instead. */
@@ -1692,52 +1166,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 @media (prefers-reduced-motion: reduce) { .menu.floating.view-panel { animation: none; } }
 /* Kept open and where it was as Grid, List or Single row is picked on it: not slid in again. */
 .menu.floating.view-panel.pinned { animation: none; }
-.menu.view-panel .toggle, .menu.view-panel .platform-hint { contain: inline-size; }
-.view-options { display: grid; gap: 12px; }
-/*
- * Browse's card options: a sample card beside the boxes for its details. As wide as the page's cards before it's made
- * smaller, so what fits on theirs fits on it.
- */
-.card-preview { display: grid; grid-template-columns: max-content minmax(170px, 1fr); align-items: start; gap: 16px; }
-.card-preview > :only-child { grid-column: 1 / -1; }
-.card-sample { pointer-events: none; }
-.card-sample > .entry-card { zoom: 0.8; }
-.card-sample > .entry-card.box { width: 200px; }
-.card-sample > .entry-card.wide { width: 300px; }
-.settings-section > .card-options { max-width: 460px; }
-/* A phone: smaller still, which leaves the boxes room in the panel; a phone's wide cards are narrower too. */
-@media (max-width: 520px) {
-  .card-preview { grid-template-columns: max-content minmax(150px, 1fr); gap: 10px; }
-  .card-sample > .entry-card { zoom: 0.62; }
-  .card-sample > .entry-card.wide { width: 250px; }
-}
-/* A phone 360px wide, Wide art: the card at 250px left its boxes less than their 150px, and the panel scrolled sideways with its switches cut off. */
-@media (max-width: 400px) {
-  .card-sample > .entry-card.wide { width: 200px; }
-}
-/* The narrowest phones (320px): no room for the card beside its boxes, so the boxes go under it. */
-@media (max-width: 359px) {
-  .card-preview { grid-template-columns: minmax(0, 1fr); }
-}
-/* A short window: as much of the card in sight as there's room for. */
-@media (max-height: 720px) {
-  .card-sample > .entry-card { zoom: 0.62; }
-}
-.view-choice { display: grid; gap: 6px; }
-/* The card size slider, between a small card's picture and a large one's. */
-.card-size { display: flex; align-items: center; gap: 10px; padding: 6px 2px; color: var(--muted); }
-.card-size input { flex: 1; min-width: 0; accent-color: var(--accent); }
-.view-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
-.segmented { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--field); }
-:is(.view-options, .sheet-tools) .segmented button {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap;
-}
-:is(.view-options, .sheet-tools) .segmented button:hover { color: var(--strong); }
-:is(.view-options, .sheet-tools) .segmented button > svg { flex: none; color: var(--muted); }
-:is(.view-options, .sheet-tools) .segmented button[aria-pressed="true"] > svg { color: var(--accent); }
-:is(.view-options, .sheet-tools) .segmented button[aria-pressed="true"] { background: var(--segment-on); color: var(--strong); box-shadow: 0 1px 3px var(--card-shadow), inset 0 0 0 1px var(--line-strong); }
-.view-options .toggle { color: var(--text-2); }
-.view-options .toggle:has(input:disabled) { opacity: 0.55; }
 .settings-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
 /* Nothing in Settings wider than the box it's in, however narrow the window: a dropdown as wide as its longest choice or a field shrinks rather than spilling past the box's right edge. */
 .settings-pane :is(select, input:not([type="checkbox"], [type="radio"])) { min-width: 0; max-width: 100%; }
@@ -1751,8 +1179,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .settings-pane :is(.toggle, .ql-field, .view-options .toggle) { color: var(--text-3); }
 .settings-pane > :not(.settings-section, .settings-search-group, h2),
 .settings-search-group > :not(.settings-section, h2),
-.settings-section:not(.general-heading) > :not(h3) { margin-left: 32px; }
-/* A heading's icon before its name. */
 .settings-section h3:has(> svg) { display: flex; align-items: center; gap: 8px; }
 .settings-section h3 > svg { flex: none; color: var(--text-3); }
 /*
@@ -1783,7 +1209,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 /* Show button names (Settings → Top Bar): a button's name beside its icon, the button a pill to fit it; none in a top bar squeezed to fit (top-bar-fit.ts). */
 .topbar button.icon.named { display: inline-flex; align-items: center; gap: 7px; width: auto; height: 34px; padding: 0 12px 0 8px; border-radius: 999px; }
 .topbar-name { font-size: 13px; font-weight: 500; white-space: nowrap; }
-.topbar button.downloads-button.named .downloads-ring { inset: 0 auto auto 0; width: 34px; height: 34px; }
 .topbar:is([data-compact="2"], [data-compact="3"]) .topbar-name { display: none; }
 .topbar:is([data-compact="2"], [data-compact="3"]) button.icon.named { padding: 8px; }
 .menu-check-space { flex: none; width: 16px; }
@@ -1802,7 +1227,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 /* As tall as a tab (7px above and below a 24px line), and as wide with a name (14px either side). */
 .topbar button.icon.page-button { position: relative; width: auto; height: 38px; min-width: 38px; padding: 0 9px; border-radius: 8px; color: var(--text-3); }
 .topbar button.icon.page-button.named { padding: 0 14px; }
-.topbar button.downloads-button.page-button.named .downloads-ring { inset: 2px auto auto 6px; }
 .topbar button.icon.page-button:is(:hover, .active) { color: var(--strong); background: var(--field); }
 .topbar button.icon.page-button.active svg:not(.downloads-ring) { color: var(--accent); }
 .topbar button.icon.page-button::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px; border-radius: 4px; background: var(--accent); transform: scaleX(0); opacity: 0; transition: transform 0.18s ease, opacity 0.18s ease; }
@@ -1833,21 +1257,6 @@ html[data-navigating] .shelf-row { scroll-snap-type: none; }
 .top-bar-chip.held { outline: 2px dashed var(--accent); outline-offset: 2px; cursor: grabbing; }
 /* Moving the apps folder (settings-page.tsx): the panel asking, the move's bar, and old copies left behind. */
 /* The apps folders, one row each: path and what's in it on the left, its actions on the right. */
-.apps-folders-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; max-width: 760px; }
-.apps-folders-bar p { margin: 0; font-size: 13px; }
-.apps-folders { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 760px; }
-.apps-folder-row { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.apps-folder-main { display: grid; gap: 10px; padding: 12px 14px; }
-.apps-folder-row[data-default] { border-color: var(--line-strong); background: var(--panel); }
-.apps-folder-info { display: grid; gap: 2px; min-width: 0; }
-.apps-folder-info p { margin: 0; overflow-wrap: anywhere; }
-.apps-folder-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--strong); font-weight: 600; }
-.apps-folder-badge { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
-.apps-folder-row .row { flex: none; flex-wrap: wrap; gap: 8px; }
-.apps-folder-row .row > button { flex: none; white-space: nowrap; }
-.apps-folder-missing { border-top: 1px solid var(--line); background: color-mix(in srgb, var(--danger) 6%, transparent); }
-.settings-pane button.apps-folder-missing-toggle,
-button.apps-folder-missing-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; padding: 8px 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
 .settings-pane button.apps-folder-missing-toggle:hover,
 button.apps-folder-missing-toggle:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
 .apps-folder-missing-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
@@ -2204,27 +1613,10 @@ span.tile-mark[data-copy="failed"] { background: #ff6b6b; }
 .layout-grid .library-tile .tile-get-split > .tile-get { flex: 1; border-radius: 8px 0 0 8px; box-shadow: none; }
 .layout-grid .tile-get-split > .tile-get-more { position: static; width: 34px; height: auto; border: 0; border-left: 1px solid rgb(0 0 0 / 0.25); border-radius: 0 8px 8px 0; }
 /* Get's own choices, over the other versions: which build, and Get's button for the newest verified of it. */
-.get-choices { display: grid; gap: 12px; margin-bottom: 16px; }
-.get-choices .segmented button {
-  flex: 1; padding: 7px 10px; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500;
-}
-.get-choices .segmented button:hover { color: var(--strong); }
-.get-choices .segmented button[aria-pressed="true"] { background: var(--segment-on); color: var(--strong); box-shadow: 0 1px 3px var(--card-shadow), inset 0 0 0 1px var(--line-strong); }
-.get-choices > .primary { justify-self: start; min-height: 40px; padding: 0 20px; font-size: 14px; }
-.versions-heading { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
-/* One scrollbar, the list's, in what room the window leaves it. Wide enough for Choose file…, Install, and expanding Pin version on one row on desktop. */
-.detail.choose.versions-window { display: flex; flex-direction: column; width: min(600px, 100%); overflow: hidden; }
-.versions-dialog { min-height: 0; }
-.versions-dialog .versions { display: flex; flex-direction: column; min-height: 0; }
-.versions-dialog .versions ul { min-height: 96px; max-height: none; }
-/* In its own dialog, the list needs no frame of its own. */
-.versions-dialog .panel-form { padding: 0; border: 0; background: none; }
 /* The page stays put under a dialog: the wheel scrolls the dialog, never the library behind it. Its scrollbar's room stays, so nothing moves. */
 body:has(.overlay) .shell > main { overflow: hidden; scrollbar-gutter: stable; }
 .overlay .detail { overscroll-behavior: contain; }
 /* A dialog's buttons are padded for words: its close button is only the icon. */
-.versions-dialog .panel-close { padding: 0; background: none; }
-.versions-dialog .panel-close:hover { background: var(--field-hover); }
 .tile-anyway { padding: 4px 8px; border-radius: 8px; color: rgb(255 255 255 / 0.85); font-size: 12px; font-weight: 600; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 .tile-anyway:hover, .tile-anyway:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 /* Room for the version on a small card. */
@@ -2270,11 +1662,6 @@ body:has(.overlay) .shell > main { overflow: hidden; scrollbar-gutter: stable; }
 .layout-grid.size-large:not(.no-names, .image-icon, .names-inside) .library-tile .card-title { font-size: 16px; }
 :where(:root:not([data-navigating], [data-hover-off])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-round]:hover .card-body, .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-round][data-focus] .card-body { padding-right: 2px; }
 :where(:root:not([data-navigating], [data-hover-off])) .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-withdrawn]:hover .card-body, .layout-grid:not(.no-names, .image-icon, .names-inside) .library-tile[data-withdrawn][data-focus] .card-body { visibility: visible; }
-/* A game's card: how many ports it has, in the art's corner, over the shade hover puts on the art. */
-.tile-count {
-  position: absolute; top: 8px; right: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 7px; border-radius: 999px;
-  color: #fff; background: rgb(0 0 0 / 0.62); font-size: 12px; font-weight: 700; line-height: 1.2; pointer-events: none;
-}
 /* Its ports, from the card: each one's picture, names and state, the way into its page, and its button beside it. */
 .menu.port-panel { width: 440px; max-width: calc(100vw - 16px); padding: 6px; overflow: hidden auto; }
 .port-list { display: grid; gap: 2px; }
@@ -2299,18 +1686,7 @@ body:has(.overlay) .shell > main { overflow: hidden; scrollbar-gutter: stable; }
  * holds, so Get turning into a download's progress doesn't move the list about; a download's bar and its × side by side.
  */
 /* Ways to play, Snapshots, Tag settings, and Playlist icon picker migrated to Tailwind v4. */
-.app-hero .ways-chip { display: inline-flex; align-items: center; gap: 8px; }
-.app-hero .ways-chip .ways-count { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 700; }
-.app-hero .ways-chip:is(:hover, :focus-visible, [aria-expanded="true"]) .ways-count { color: inherit; }
-.ways-panel .ways-all .port-open { justify-content: space-between; }
 .ways-divider { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
-.way-tag { flex: none; padding: 1px 7px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.4; }
-.way-tag.positive { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
-.way-tag.caution { background: color-mix(in srgb, var(--caution) 16%, transparent); color: var(--caution); }
-.way-tag.negative { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
-.way-tag.muted { background: var(--field); color: var(--muted); }
-.way-tag.top { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.way-tag.here { border-color: var(--line-strong); color: var(--text-2); }
 .port-action { flex: none; width: 168px; }
 .port-action .row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; }
 .port-action .row.progress-row { flex-direction: row; align-items: center; gap: 4px; }
@@ -2486,9 +1862,6 @@ main:has(> div:not([hidden]) > .kept-screen > .kept-box > .library-split) > div 
 .sidebar-filters .quiet-select { height: 30px; }
 .sidebar-filters .save-playlist:disabled { opacity: 0.5; cursor: default; }
 /* The player's own play, under an app's buttons beside the sidebar. */
-.play-stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
-.play-stats dt { color: var(--text-3); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-.play-stats dd { margin: 0; color: var(--text-2); font-size: 14px; }
 .sidebar-filters-foot { gap: 10px; }
 /* Group by in the List layout's filters: a button the height of the Sort select beside it. Its 100% height (made to fill the
    grid's search row) took the whole wrapped row here, so its hover covered the line under it and pushed Expand/Collapse groups
@@ -2513,22 +1886,6 @@ main > div:not([hidden]) > .kept-screen > .kept-box > .library-split > .library-
    sets --steam-keyboard, its height): a dialog stays above it, scrolling if it must, rather than its field (a
    sign-in's password, on a Steam Deck) being under it. */
 .overlay { padding-bottom: calc(24px + max(var(--pad-hints, 0px), var(--steam-keyboard, 0px))); }
-.pad-hints {
-  position: fixed; inset: auto 0 0; z-index: 30; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 6px 26px;
-  padding: 9px 16px calc(9px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--topbar);
-  color: var(--muted); font-size: 13px; pointer-events: none;
-}
-.pad-hints > span { display: inline-flex; align-items: center; gap: 8px; }
-/* Top and Scroll at the left, fainter; the face buttons' at the far right (pad-hints.tsx). */
-.pad-hints > span[data-minor] { opacity: .55; }
-.pad-hints-gap { flex: 1; }
-.pad-glyph.pad-glyph-drawn { gap: 2px; display: inline-flex; min-width: 0; height: auto; padding: 0; border: 0; color: var(--strong); }
-.pad-glyph-drawn .pad-shape { width: 24px; height: 24px; }
-.tab-prompt[data-generic] { display: inline-flex; padding: 2px 6px; }
-.pad-glyph {
-  display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border: 1.5px solid var(--line-strong); border-radius: 999px;
-  color: var(--strong); font-size: 12px; font-weight: 700; line-height: 1;
-}
 /* Generic prompts: the face button by its place, the one meant lit among four circles. */
 [data-pad-glyph][data-pad-face]::after {
   content: ""; width: 20px; min-width: 20px; padding: 0; border: 0; border-radius: 0;
@@ -2550,29 +1907,11 @@ main > div:not([hidden]) > .kept-screen > .kept-box > .library-split > .library-
 .topbar button.downloads-button { position: relative; width: 34px; height: 34px; padding: 0; border-radius: 50%; }
 .topbar button.downloads-button:hover, .topbar button.downloads-button.active, .topbar button.settings-button.active { background: var(--field); }
 .topbar button.downloads-button.active svg:not(.downloads-ring), .topbar button.settings-button.active svg { color: var(--accent); }
-.downloads-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
-.downloads-ring circle { fill: none; stroke-width: 2.5; stroke: var(--line-strong); }
-.downloads-ring circle + circle { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.3s; }
-.downloads-ring circle.spin { transform-box: fill-box; transform-origin: center; animation: spin 1.2s linear infinite; }
 .downloads-count {
   position: absolute; top: -3px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
   background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; line-height: 17px; text-align: center;
 }
 /* The strip above the library while something is happening. */
-.downloads-strip { padding: 10px 14px; }
-.downloads-strip .strip-icon { display: none; }
-/* A phone: one row, See downloads and Not now as icons (their names kept for a screen reader). */
-@media (max-width: 520px) {
-  .downloads-strip { flex-wrap: nowrap; gap: 6px; padding: 8px 8px 8px 12px; }
-  .downloads-strip p { flex: 1 1 auto; min-width: 0; font-size: 13px; }
-  .downloads-strip button { padding: 7px 9px; }
-  .downloads-strip .strip-icon { display: block; }
-  .downloads-strip .strip-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-/* The Sidebar layout's foot: Add an app, and Downloads with how they're going. */
-.sidebar-downloads { min-width: 0; }
-.sidebar-downloads-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar-downloads[data-busy] svg { color: var(--accent); }
 /* Downloads page migrated to Tailwind v4 in downloads-page.tsx. */
 
 /*
@@ -2580,22 +1919,6 @@ main > div:not([hidden]) > .kept-screen > .kept-box > .library-split > .library-
  * down the left, kept in view, and the one picked beside it. Narrow, the list
  * is the page, a row per section, and a section opens on its own.
  */
-.settings-page { display: flex; flex-direction: column; gap: 20px; padding: 20px var(--gutter) 0; }
-.settings-page h1 { font-size: 28px; margin: -14px 0 -4px; }
-.settings-columns { display: flex; align-items: flex-start; gap: 40px; }
-.settings-nav { position: sticky; top: 20px; flex: 0 0 210px; display: grid; gap: 2px; }
-.settings-nav button { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 8px; background: none; color: var(--text-2); font-size: 14px; font-weight: 500; text-align: left; }
-.settings-nav button svg { flex-shrink: 0; color: var(--muted); }
-.settings-nav button:hover { background: var(--panel); color: var(--strong); }
-.settings-nav button[aria-current="page"] { background: var(--accent-soft); color: var(--strong); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
-.settings-nav button[aria-current="page"] svg { color: var(--accent); }
-.settings-nav-more { margin-left: auto; }
-/* Main's space under a page (main.app-main's 40px) inside the columns: outside them, it pushed the list up off a short window at the page's end, with room for all of it. */
-.settings-page[data-side-by-side] .settings-columns { margin-bottom: -40px; }
-.settings-page[data-side-by-side] .settings-pane { padding-bottom: 40px; }
-.settings-pane { flex: 1; min-width: 0; max-width: 680px; display: grid; align-content: start; gap: 14px; }
-.settings-pane h2 { font-size: 22px; }
-/* A setting's select, its label above it: no wider than its longest choice needs. */
 .settings-pane .ql-field { max-width: 320px; }
 /* A setting of the pane's own is a row: its name on the left, its control on the right; no line between it and the next (its heading has one under it). */
 :is(.settings-pane, .settings-search-group) > :is(.toggle, .ql-field), .settings-section > :is(.toggle, .ql-field) {
@@ -2613,23 +1936,12 @@ main > div:not([hidden]) > .kept-screen > .kept-box > .library-split > .library-
  * Searching (settings-search.ts): the field over the list, and every section's matching settings in one pane, each
  * section under its name; what doesn't match is hidden, and the words found are marked.
  */
-.settings-side { position: sticky; top: 20px; flex: 0 0 263px; display: grid; align-content: start; gap: 12px; }
-.settings-side .settings-nav { position: static; }
-.settings-search { min-width: 0; max-width: none; padding: 8px 10px; }
-.settings-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.settings-search input { min-width: 0; }
-.settings-results { gap: 36px; }
-.settings-search-group { display: grid; align-content: start; gap: 14px; min-width: 0; }
-.settings-no-match { color: var(--muted); font-size: 14px; }
 /* A line between results, not over a section's first (what was before it may be hidden). */
 .settings-search-group > :is(.toggle, .ql-field, .settings-section, .controls) { padding-top: 0; border-top: 0; }
 .settings-search-group > :not(h2, [data-search-hidden]) ~ :is(.toggle, .ql-field) { padding-top: 12px; }
 .settings-search-group > :not(h2, [data-search-hidden]) ~ :is(.settings-section, .controls) { padding-top: 14px; }
 [data-search-hidden] { display: none !important; }
 ::highlight(settings-search) { background-color: color-mix(in srgb, var(--accent) 32%, transparent); color: var(--strong); }
-.music-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.background-preview { width: min(280px, 100%); aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-.background-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /*
  * The player's picture, library-background.tsx: fixed to the window, under the shell's page and the top bar, so the
  * cards scroll over it. Its own layer, so a scroll doesn't draw a large picture again at each step. The top bar's see-
@@ -2652,30 +1964,7 @@ main > div:not([hidden]) > .kept-screen > .kept-box > .library-split > .library-
 @keyframes library-glow-drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.12) translate(calc(var(--dx, 0) * 4%), calc(var(--dy, 0) * 3%)); } }
 @keyframes library-glow-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .library-glow img[data-ready] { animation-duration: 0.01s; } }
-.settings-page:not([data-side-by-side]) .settings-columns { flex-direction: column; align-items: stretch; gap: 16px; }
-.settings-page:not([data-side-by-side]) .settings-side { position: static; flex: 1; }
-.settings-page:not([data-side-by-side]) .settings-nav { position: static; flex: 1; gap: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; }
-.settings-page:not([data-side-by-side]) .settings-nav button { padding: 15px 16px; border-radius: 0; font-size: 14px; }
-.settings-page:not([data-side-by-side]) .settings-nav button + button { border-top: 1px solid var(--line); }
-.settings-page:not([data-side-by-side]) .settings-nav button:hover { background: var(--field); }
 
-/* Announcements (announcements-ui.tsx): the top bar's button, as Downloads beside it, with how many are new. */
-.topbar button.announcements-button { position: relative; width: 34px; height: 34px; padding: 0; border-radius: 50%; }
-.announcement-banner > svg { flex-shrink: 0; color: var(--accent); }
-.announcement-banner p, .announcement-list p { overflow-wrap: break-word; white-space: pre-line; }
-.announcement-banner a, .announcement-list a { color: var(--link); text-decoration: underline; }
-.announcement-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.announcement { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
-.announcement > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.announcement .muted { font-size: 12px; }
-.announcement.dismissed { opacity: 0.7; }
-.choose .announcement button { flex-shrink: 0; padding: 5px 12px; }
-.choose .announcement button.announcement-dismiss { width: 30px; height: 30px; padding: 0; border-radius: 50%; background: none; color: var(--muted); }
-.choose .announcement button.announcement-dismiss:hover { background: var(--field); color: var(--strong); }
-/* The Sidebar layout's: a strip across the window under the top bar, edge to edge. */
-main:has(> div:not([hidden]) > .kept-screen > .kept-box > .library-split) > div > .banner-stack > .banner.announcement-banner.edge {
-  margin: 0; padding: 10px 14px; border-width: 0 0 1px; border-radius: 0;
-}
 
 /*
  * TV mode (App.tsx's .tv-mode): the library and Browse across a TV or a Steam Deck, for a controller from the couch.
@@ -2716,7 +2005,6 @@ body:has(.tv-mode) .account-menu-name { display: block; }
 .tv-mode .topbar nav button:is(.active, :hover) { background: none; }
 .tv-mode .topbar nav button.active { color: var(--accent); font-weight: 600; }
 .tv-mode .topbar nav button.active::after { bottom: 0; height: 4px; border-radius: 4px; }
-.tv-mode .topbar .tab-prompt { margin-top: 0; }
 /* The library's and Browse's tools, large enough to read and to find the focus on from across a room. */
 .tv-mode .library-bar { margin-bottom: 22px; }
 .tv-mode #library-filters { margin-top: -8px; }
@@ -2762,7 +2050,6 @@ body:has(.tv-mode) .account-menu-name { display: block; }
 .app-page[data-tv] .backdrop-inner { padding-top: 36px; }
 .app-page[data-tv] .app-hero h1 { font-size: 48px; }
 .app-page[data-tv] .app-path .back-link { gap: 10px; padding: 6px 0; font-size: 18px; }
-.app-page[data-tv] .app-path .back-link .tab-prompt { margin: 0 0 0 4px; }
 .app-page[data-tv] .app-path .eyebrow { font-size: 13px; }
 .app-page[data-tv] .app-tagline { max-width: 820px; font-size: 18px; }
 .app-page[data-tv] .app-actions button, .app-page[data-tv] .app-actions .row > button { min-height: 54px; padding: 0 28px; border-radius: 12px; font-size: 18px; }
@@ -2770,9 +2057,7 @@ body:has(.tv-mode) .account-menu-name { display: block; }
 .app-page[data-tv] .app-actions .get-split > .primary:first-child { border-radius: 12px 0 0 12px; }
 .app-page[data-tv] .app-actions .get-split > .get-more { width: 56px; padding: 0; border-radius: 0 12px 12px 0; }
 .app-page[data-tv] .app-actions .progress { width: 340px; height: 54px; border-radius: 12px; }
-.app-page[data-tv] .app-actions button.own-copy-chip { min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 16px; }
 .app-page[data-tv] .app-content { font-size: 16px; }
-.app-page[data-tv] .content-panel dl { font-size: 14px; }
 .tv-readme { width: 100%; justify-content: flex-start; padding: 18px 22px; border-radius: 12px; font-size: 16px; }
 /* A phone: Leave TV mode an icon (so it's on the screen, not past its edge), and no clock (the phone has its own). */
 @media (max-width: 600px) {
@@ -2785,28 +2070,6 @@ body:has(.tv-mode) .account-menu-name { display: block; }
  * Beside a grid sorted by name (letter-index.tsx): its letters down its right, staying in sight as it scrolls, the
  * focused app's in the accent; and the letter the triggers came to, large for a moment in the middle of the screen.
  */
-.letters-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: start; }
-.letter-index {
-  position: sticky; top: 12px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px;
-  border-radius: 999px; background: color-mix(in srgb, var(--panel) 70%, transparent);
-}
-/*
- * In the page's margin where there's room for them (the margin is 3.5% of the window's width): in a column of their own,
- * they left the grid a column fewer, its cards larger, so each of a held d-pad's steps scrolled farther and drew more,
- * and the library by name scrolled less smoothly than in another order.
- */
-@media (min-width: 1150px) {
-  .letters-wrap { grid-template-columns: minmax(0, 1fr) 0; column-gap: 0; }
-  .letters-wrap > .letter-index { width: max-content; margin-left: calc((var(--gutter) - 34px) / 2); }
-}
-.letter-index > button { display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border-radius: 8px; background: none; color: var(--text-3); font-size: 12px; font-weight: 700; line-height: 1; }
-.letter-index > button:hover { color: var(--strong); background: var(--field); }
-.letter-index > button[data-current] { color: var(--on-accent); background: var(--accent); }
-.letter-big {
-  position: fixed; left: 50%; top: 50%; z-index: 900; display: grid; place-items: center; width: 136px; height: 136px; translate: -50% -50%;
-  border-radius: 16px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: 0 20px 50px var(--shadow);
-  color: var(--accent); font-size: 80px; font-weight: 700; line-height: 1; pointer-events: none; animation: letter-big 0.9s ease forwards;
-}
 @keyframes letter-big {
   0% { opacity: 0; scale: 0.85; }
   12% { opacity: 1; scale: 1; }
@@ -2816,11 +2079,6 @@ body:has(.tv-mode) .account-menu-name { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .letter-big { animation-name: letter-big-still; }
   @keyframes letter-big-still { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
-}
-/* TV mode: a size up. A Steam Deck's short screen: closer together, so every letter fits. */
-.tv-mode .letter-index > button { width: 30px; height: 24px; font-size: 13px; }
-@media (max-height: 820px) {
-  .tv-mode .letter-index > button { height: 18px; font-size: 11px; }
 }
 .project-details dd.easy-setup {
   margin-top: 6px;
@@ -2924,7 +2182,6 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 .menu.floating .tick-menu { max-height: min(55vh, 360px); overflow-y: auto; min-width: 220px; }
 /* Scrolling, not squeezed: the headings keep their height. */
 .tick-menu > * { flex-shrink: 0; }
-.tick-menu button[aria-checked="mixed"] .game-menu-check { color: var(--muted); }
 .tv-mode .tick-bar .tool, .tv-mode .tick-bar .tick-done { height: 44px; font-size: 14px; }
 
 /* Settings › Apps folder: each console folder's name and place (console-folders.tsx), one line each in one box. */
@@ -2953,40 +2210,6 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
   .console-folder-edit { flex-wrap: wrap; }
   .console-folder-path { flex-basis: 100%; }
 }
-.system-naming { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0 10px; font-size: 14px; }
-.system-naming select { min-width: 0; max-width: 100%; }
-/* Apps that stay at the top of the apps folder, in groups by why: said once, then a line for each app. */
-.stays-group { margin: 10px 0 0; max-width: 760px; }
-.stays-head { margin: 0 0 6px; font-size: 13px; }
-.stays-head strong { color: var(--strong); }
-.stays-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 8px; }
-.stays-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 40px; padding: 5px 10px; }
-.stays-list li + li { border-top: 1px solid var(--line); }
-.stays-app { min-width: 0; color: var(--fg); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.settings-pane .stays-list .choose-system { flex: 0 1 13em; min-width: 0; padding: 4px 8px; font-size: 13px; }
-.choose-system-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
-.choose-system-row .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.choose-system-row .chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; font-size: 12px; cursor: pointer; }
-.choose-system-row .chip:hover { border-color: var(--accent); color: var(--strong); }
-.choose-system-to { flex-basis: 100%; text-align: right; font-size: 12px; color: var(--muted); }
-/* Settings › Apps folder: what's about system folders, set in under its toggle as that toggle's options. */
-.system-folders { display: grid; gap: 10px; margin: 2px 0 14px; padding: 2px 0 2px 14px; border-left: 2px solid var(--line); }
-.system-folders > p.muted { margin: 0; font-size: 13px; }
-.system-folders .system-naming, .system-folders .console-folders, .system-folders .apps-staying { margin: 0; }
-.system-sort { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 8px 8px 12px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-soft); border-radius: 8px; font-size: 14px; color: var(--fg); }
-.settings-pane .system-sort button { flex: 0 0 auto; }
-.system-folders .stays-group:first-of-type { margin-top: 8px; }
-/* Its two folds alike: the apps that stay, and the system folders' names and places. */
-.system-folders details > summary { cursor: pointer; color: var(--strong); font-size: 14px; font-weight: 600; }
-/* An apps folder's path on one line: what it's in shortens with an ellipsis, its own name stays (title: all of it). */
-.apps-folder-name { flex-wrap: nowrap; }
-.apps-folder-path { display: flex; min-width: 0; white-space: nowrap; }
-.apps-folder-path-head { min-width: 0; overflow: hidden; }
-.apps-folder-path[data-cut] > :last-child::before { content: "…"; }
-.apps-folder-name .apps-folder-badge { flex: none; }
-.apps-folder-info { grid-template-columns: minmax(0, 1fr); }
-.apps-folder-name, .apps-folder-path > span:last-child { min-width: 0; }
-.apps-folder-path > span:last-child { flex: 0 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 /* An app's release files filter (release-files.tsx): its patterns, and the newest release's files it keeps. */
 .release-files-current { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; color: var(--text-3); }
 .release-files input { font-family: var(--mono, ui-monospace, monospace); }
@@ -3212,9 +2435,6 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 @keyframes settings-pane-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .settings-page .settings-pane { animation: none; } }
 /* Settings' search at the top of the page, centred and as large as Discover's, a line under it saying what it finds. */
-.settings-search-row { flex-wrap: wrap; margin: 0 0 18px; }
-.settings-search-row .settings-search { padding: 0 10px 0 15px; }
-.settings-search-row .settings-search-note { flex: 0 0 100%; margin: 8px 0 0; text-align: center; font-size: 13px; }
 /* App updates' first row: Quiver Launcher's version on the left, Check for updates on the right, as tall as a setting's row. */
 .settings-pane .version-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: 0 -12px 0 20px; padding: 0 12px; font-size: 14px; color: var(--text-2); }
 /* The version number: larger, clicked rather than selected, brightening under the pointer (update.tsx). */
@@ -3254,65 +2474,19 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
 .settings-pane .settings-section[data-no-fold] > h3 { cursor: default; }
 
 /* Reset everything's question in place of its button: the question, then Reset (red) and Cancel. */
-.settings-pane .reset-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--strong); font-size: 14px; }
-.settings-pane .reset-confirm button.danger { background: color-mix(in srgb, #ef4444 75%, #000); color: #fff; }
-.settings-pane .reset-confirm button.danger:hover { background: #ef4444; }
 /*
  * View options (the library's and Discover's View menus), as Settings' rows: each option lit a dark blue under the
  * pointer, rounded; a tickbox a switch at the row's right end, its knob white; an option that's off a little dimmer.
  */
-:is(.menu.view-panel, .settings-pane) .view-options { gap: 6px; }
-:is(.menu.view-panel, .settings-pane) .view-options :is(.toggle, .view-choice) { margin: 0 -8px; padding: 8px; border-radius: 8px; transition: background-color 0.06s, color 0.15s; }
-:is(.menu.view-panel, .settings-pane) .view-options :is(.toggle, .view-choice):hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-:is(.menu.view-panel, .settings-pane) .view-options .toggle { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; color: var(--strong); }
-:is(.menu.view-panel, .settings-pane) .view-options .toggle:has(> input[type="checkbox"]:not(:checked)) { color: color-mix(in srgb, var(--text-2) 55%, transparent); }
-:is(.menu.view-panel, .settings-pane) .view-options .toggle > input[type="checkbox"] {
-  appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px; cursor: pointer;
-  background: radial-gradient(circle, #fff 6px, transparent 6.5px) no-repeat left center / 20px 20px, var(--line-strong);
-  transition: background-position 0.15s ease, background-color 0.15s ease;
-}
-:is(.menu.view-panel, .settings-pane) .view-options .toggle > input[type="checkbox"]:checked { background-position: right center; background-color: color-mix(in srgb, var(--accent) 85%, #000); }
-:is(.menu.view-panel, .settings-pane) .view-options .toggle > input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* A group of switches (what the cards show) isn't lit as a whole: each switch in it is. */
-:is(.menu.view-panel, .settings-pane) .view-options .view-choice:has(.toggle):hover { background: none; }
-:is(.menu.view-panel, .settings-pane) .view-options .view-choice .toggle { margin: 0 -8px; }
-
-/*
- * View options' Layout box (library-view.tsx): Grid or List, under it the cards' picture, then their size, all in one
- * box that lights as one; what's inside isn't a box of its own.
- */
-.view-choice.layout-group { gap: 8px; }
-:is(.menu.view-panel, .settings-pane) .view-options .layout-group .view-choice, .view-choice.layout-group .view-choice { margin: 0; padding: 0; background: none !important; }
-/* Its card size slider without its "Card size" label (still named for a screen reader by the slider's own). */
-.view-choice.layout-group .view-choice > .view-label { display: none; }
-
-/* View options: a line between its groups, and an option's icon before its name. */
-.view-options > hr.view-divider, .view-section-body > hr.view-divider { margin: 2px 0; border: 0; border-top: 1px solid var(--line); }
-.view-options .toggle-text { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
-.view-options .toggle-text > svg { flex: none; color: var(--muted); }
 
 /*
  * View options' card customisation: one line in the View menu (an icon, its name, a chevron, lit like the options) that
  * opens a side menu beside it with every option for how a card looks; the options that need the cards' names faded
  * while names are off, not hidden.
  */
-.view-options-split { display: flex; align-items: flex-start; gap: 14px; }
-.view-options-split > .view-options { min-width: 0; }
-.view-options-split > .view-side { width: 280px; padding-left: 14px; border-left: 1px solid var(--line); animation: view-side-in 0.14s ease-out; }
-@keyframes view-side-in { from { opacity: 0; transform: translateX(-6px); } }
-:is(.menu.view-panel, .settings-pane) .view-options button.view-submenu {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 8px;
-  border: 0; border-radius: 8px; background: none; color: var(--strong); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
-  transition: background-color 0.06s;
-}
 :is(.menu.view-panel, .settings-pane) .view-options button.view-submenu:hover, :is(.menu.view-panel, .settings-pane) .view-options button.view-submenu.open { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 :is(.menu.view-panel, .settings-pane) .view-options button.view-submenu > svg { color: var(--muted); transition: transform 0.15s ease; }
 :is(.menu.view-panel, .settings-pane) .view-options button.view-submenu.open > svg { transform: translateX(2px); color: var(--accent); }
-.view-options fieldset.view-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 6px; transition: opacity 0.15s ease; }
-.view-options fieldset.view-fieldset:disabled { opacity: 0.4; }
-.view-options fieldset.detail-options { display: contents; }
-.view-options fieldset.detail-options > .toggle { transition: opacity 0.15s ease; }
-.view-options fieldset.detail-options:disabled > .toggle { opacity: 0.4; }
 
 /*
  * The page's tool buttons (Filters, View options and the rest, in the library, Discover and the selection bar): no
@@ -3334,17 +2508,6 @@ main:has(.tick-bar) { scroll-padding-bottom: 96px; }
  * Group by's menu button (library-view.tsx), as the Sort menu beside it looks: its icon, its choice, a chevron; a light
  * grey under the pointer, blue while its menu is open, its text the accent while sections are on.
  */
-button.group-by-button { display: inline-flex; align-items: center; gap: 7px; height: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 0.06s; }
-button.group-by-button > svg { flex: none; color: var(--muted); }
-button.group-by-button:hover { background: var(--field); color: var(--strong); }
-button.group-by-button[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--strong); }
-button.group-by-button.on, button.group-by-button.on > svg { color: var(--link); }
-/* Its choices, one under another, the one picked ticked and lit. */
-.group-by-panel .view-options { gap: 2px; }
-.group-by-panel button.group-choice { display: flex; align-items: center; gap: 10px; margin: 0 -8px; padding: 8px; border: 0; border-radius: 8px; background: none; color: var(--text-2); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-.group-by-panel button.group-choice:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--strong); }
-.group-by-panel button.group-choice.on { color: var(--strong); }
-.group-by-panel button.group-choice.on > svg { color: var(--accent); }
 
 /* The tooltip for anything with data-tip (tooltips.ts): rounded, raised, a short fade in; wrapping past a width. */
 .fluent-tooltip {
@@ -3368,8 +2531,6 @@ button.group-by-button.on, button.group-by-button.on > svg { color: var(--link);
  * Settings' side list, larger and nearer the window's left edge (16px from it, not the page's gutter): wider, taller
  * rows, larger names and icons.
  */
-.settings-page[data-side-by-side] .settings-columns { margin-left: calc(16px - var(--gutter)); }
-.settings-page[data-side-by-side] .settings-side { flex-basis: 240px; }
 
 /*
  * Opening or folding a part never moves its heading, icon, chevron or box: folded parts keep the pane's usual gap
@@ -3422,15 +2583,6 @@ button.group-by-button.on, button.group-by-button.on > svg { color: var(--link);
 .settings-pane :is(.toggle, .ql-field):has(> input:disabled), .settings-pane :is(input, select, button):disabled { cursor: not-allowed; }
 
 /* Behavior's Add Quiver Launcher to Steam (settings-page.tsx) and Background's Picture file (library-background-setting.tsx): name and description left, buttons right. */
-:is(.settings-pane, .view-options) .steam-row-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-:is(.settings-pane, .view-options) .steam-row-text { display: grid; gap: 2px; min-width: 0; }
-:is(.settings-pane, .view-options) .steam-row-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
-:is(.settings-pane, .view-options) .steam-row-text > .muted { font-size: 12.5px; }
-:is(.settings-pane, .view-options) .steam-row-line > button { flex: none; }
-/* Add to Steam's name in the same colour as the other settings' names (light theme, where theirs is set). */
-:root[data-theme="light"] .settings-page .settings-pane .steam-row-name { color: var(--text-2); }
-/* Add's Steam logo, after its word, in Steam's own blue. */
-.settings-pane .steam-row-line > button .steam-logo { color: #1a9fff; }
 
 /*
  * A setting's text (settings-heading.tsx's OptionText): its short name in the row's colour, and under it a smaller,
@@ -3448,7 +2600,6 @@ button.group-by-button.on, button.group-by-button.on > svg { color: var(--link);
 :is(.settings-pane, .view-options) :is(.toggle, .ql-field > .ql-field-label, .steam-row-name, .option-name) { font-weight: 550; }
 :is(.settings-pane, .view-options) .option-description, :is(.settings-pane, .view-options) .steam-row-text > .muted { font-weight: 400; }
 /* A row's buttons on its right (Background music's and Background picture's), side by side. */
-:is(.settings-pane, .view-options) .steam-row-line > .music-buttons { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 
 /*
  * Settings → Top Bar's row of its buttons: on a rounded box of its own, the buttons centred in it, always one line
@@ -3639,81 +2790,18 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .banner-slides > .featured-controls { right: 18px; bottom: 18px; }
 
 /* View options: an icon before a heading (Banners, Playlists, Layout, Cards). */
-.view-label.with-icon { display: inline-flex; align-items: center; gap: 6px; }
-.view-label.with-icon > svg { flex: none; }
-
-/* View options sections: a bigger title with its icon, the whole row folding it and what's under it. */
-.view-section { display: grid; gap: 10px; }
-.view-section-body { display: grid; gap: 8px; }
-.view-section-head { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 4px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; text-align: left; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
-.view-section-head:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--strong); }
-.view-section-head > svg { flex: none; }
-.view-section-title { flex: 1; min-width: 0; }
-.view-section-chevron { color: var(--text-3); transition: transform 0.18s ease; }
-.view-section-head[aria-expanded="false"] > .view-section-chevron { transform: rotate(-90deg); }
-
-/*
- * The View options menu (library-view.tsx's .sectioned): its sections' buttons in a grid at the top, four to a row, and
- * the one picked's options under them, in a window that stays the same size. The sections lay out as if they weren't
- * there (display: contents), so their buttons and options are the grid's own: buttons first, then the options across
- * it, then anything else.
- */
-.view-options.sectioned { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; gap: 6px; width: min(540px, calc(100vw - 60px)); height: min(540px, calc(100vh - 140px)); overflow-y: auto; overscroll-behavior: contain; }
-.view-options.sectioned > .view-section { display: contents; }
-.view-options.sectioned > :not(.view-section) { grid-column: 1 / -1; order: 2; }
-/* Its title, with its icon, at the top; a sheet has a title bar of its own. */
-/* The window's title bar: its icon in a soft accent square and its name, light and modern, on the left; Grid, List and
-   Single row on the right. */
-.view-options.sectioned > .view-options-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; order: -1; min-height: 34px; margin: 0 2px 6px; }
-.view-options.sectioned > .view-options-title > .view-options-name { display: flex; align-items: center; gap: 10px; color: var(--strong); font-family: "Segoe UI Variable Display", "Segoe UI Variable Text", "SF Pro Display", "Inter", system-ui, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; line-height: 1; }
-.view-options.sectioned > .view-options-title .view-options-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-.view-options.sectioned > .view-options-title > .layout-group { flex: none; margin: 0; }
-.sheet .view-options.sectioned > .view-options-title { visibility: hidden; height: 0; margin: 0; overflow: hidden; }
-/* Its sections' buttons: small, the icon beside the name, on a light grey. */
-.view-options.sectioned > .view-section > .view-section-head { flex-direction: row; justify-content: center; align-items: center; gap: 6px; min-height: 0; padding: 6px 8px; border-radius: 7px; background: color-mix(in srgb, var(--strong) 10%, transparent); color: var(--text-3); font-size: 12px; font-weight: 400; letter-spacing: 0; text-align: center; transition: background-color 0.15s ease, color 0.15s ease; }
-/* Its name in its icon's colour, not bold: grey, then lighter under the pointer, blue while picked. */
-.view-options.sectioned > .view-section > .view-section-head:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--strong) 16%, transparent); color: var(--text-2); }
-.view-options.sectioned > .view-section > .view-section-head > svg { width: 14px; height: 14px; color: inherit; }
-.view-options.sectioned > .view-section > .view-section-head .view-section-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.view-options.sectioned > .view-section > .view-section-head > .view-section-chevron { display: none; }
-.view-options.sectioned > .view-section > .view-section-head[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 24%, transparent); color: color-mix(in srgb, var(--accent) 55%, white); }
-/* The open tab's options in one grey box filling the rest of the window (its last row, library-view.tsx), fading in as it opens. */
-.view-options.sectioned > .view-section > .view-section-body { position: relative; isolation: isolate; grid-column: 1 / -1; order: 1; align-content: start; margin-top: 8px; padding: 22px 10px 10px; border-top: 3px solid color-mix(in srgb, var(--strong) 18%, transparent); }
-.view-options.sectioned > .view-section > .view-section-body::before { content: ""; position: absolute; inset: 12px 0 0; z-index: -1; border-radius: 10px; background: color-mix(in srgb, var(--strong) 5%, transparent); }
 @media (prefers-reduced-motion: no-preference) { .view-options.sectioned > .view-section > .view-section-body:not([data-hidden]) { animation: view-body-in 0.18s ease both; } }
 /* That fade alone as a section's options show: nothing inside them moves or fades in by itself. */
 .view-options.sectioned > .view-section > .view-section-body *, .view-options.sectioned > .view-section > .view-section-body *::before, .view-options.sectioned > .view-section > .view-section-body *::after { animation: none !important; }
 @keyframes view-body-in { from { opacity: 0; } }
-.view-options.sectioned > .view-section > .view-section-body[data-hidden] { display: none; }
 /* Its rows inside its width, not out past it as they are elsewhere (which brought a sideways scroll bar), and a little more padded. */
 .menu.view-panel { overflow-x: hidden; }
 .view-options.sectioned { overflow-x: hidden; }
-.menu.view-panel .view-options.sectioned :is(.toggle, .view-choice) { margin: 0; padding: 8px 10px; }
-/* Its options on lighter greys than elsewhere (in dark mode most of all): each row, and the choices' boxes. */
-.menu.view-panel .view-options.sectioned .view-section-body > :is(.toggle, .view-choice, .view-fieldset) { border-radius: 8px; background: color-mix(in srgb, var(--strong) 6%, transparent); }
-.menu.view-panel .view-options.sectioned .view-section-body > .view-fieldset { padding: 2px 0; }
-.menu.view-panel .view-options.sectioned .segmented { background: color-mix(in srgb, var(--strong) 10%, transparent); }
-/* A list of switches (Card details): shorter rows, out to the edges of the box they are in, no further. */
-/* A list of switches in one box (Card details): every row alike, its own and the ones after them, and compact. */
-.menu.view-panel .view-options.sectioned .view-choice > .toggle, .menu.view-panel .view-options.sectioned .view-choice > .detail-options > .toggle { margin: 0 -10px; padding: 3px 10px; }
-.menu.view-panel .view-options.sectioned .view-choice.detail-list { gap: 2px; }
-/* A row of choices too wide for it goes on to a second line, rather than past its edge. */
-.menu.view-panel .view-options.sectioned :is(.view-choice, .segmented) { flex-wrap: wrap; min-width: 0; }
-
-/* View options: what's folded or swapped out stays, with no height and unseen, so the menu keeps its width. */
-.view-section-body[data-hidden], .view-options-page[data-hidden] { height: 0; margin-top: -10px; overflow: hidden; visibility: hidden; }
-.view-options-page[data-hidden] { margin-top: 0; }
-.view-options-swap { display: grid; }
-/* Card customisation's title, at its top: back to the rest of View options. */
-:is(.menu.view-panel, .settings-pane) .view-options button.view-back { display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); margin: 0 -8px 4px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--strong); font-size: 13px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; text-align: left; cursor: pointer; transition: background-color 0.15s; }
-:is(.menu.view-panel, .settings-pane) .view-options button.view-back:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--strong) 6%, transparent); }
-:is(.menu.view-panel, .settings-pane) .view-options button.view-back > svg { flex: none; color: var(--text-3); }
 /* Group by and Filters in a search, filled in blue while on. */
 .search-row .search button.search-filters.filled > svg { color: var(--link); fill: currentColor; }
 .search-row .search button.search-filters[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--strong); }
 .search-row .search button.search-groups { margin-right: 0; }
 /* Group by around its button, for a right-click on it (library-view.tsx): no box of its own, so it lays out as before. */
-.group-by-toggle { display: contents; }
 
 /* A group's colour, from its right-click menu: its box tinted. */
 .console-section.boxed.colored { background: color-mix(in srgb, var(--group-color) 16%, transparent); }
@@ -3743,19 +2831,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .layout-grid.two-lines .card-body .card-title.with-icon { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .layout-grid.two-lines .card-body .card-title.with-icon .scrolling-text { display: inline; }
 
-.card-preview-details { display: grid; gap: 6px; min-width: 0; }
-
-/* A section's single options (its switches) indented under its title, past its icon; its rows of buttons not. */
-.view-section-body .toggle { margin-left: 24px; }
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body .toggle { margin-left: 16px; }
-
-/* An open View options section: a mid-grey rounded box from its title round all its options. */
-.view-section { margin-inline: -6px; padding: 0 6px; border-radius: 10px; transition: background-color 0.18s ease; }
-.view-section:has(> .view-section-head[aria-expanded="true"]) { padding-block: 4px 10px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
-/* Hovered anywhere, the open box lights up a little. */
-.view-section[data-open]:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
-/* Its options: no blue band on hover. */
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body :is(.toggle, .view-choice):hover { background: none; }
 
 /* Hover: no blue border round a library card (the picture's, with names under it); the focus keeps its. */
 :where(:root:not([data-navigating], [data-hover-off])) .library-grid .library-tile:hover:not(:focus-within, [data-focus]) { border-color: var(--ql-card-line); }
@@ -3779,15 +2854,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 /* A combined card's ways to play: Choose… until one is chosen; then its Play with an arrow beside it, to choose again. */
 .tile-split { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tile-split > :first-child { flex: 1; min-width: 0; }
-.tile-port-arrow { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; color: var(--strong); background: var(--field); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); cursor: pointer; }
-.tile-port-arrow:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--field-hover); }
-.layout-grid.size-small .tile-port-arrow { height: 36px; width: 36px; }
-.port-choice-panel { min-width: 240px; padding: 6px; }
-.port-choice-panel button.port-choice { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border-radius: 8px; text-align: left; }
-.port-choice-panel .port-choice > :first-child { flex: none; width: 32px; height: 32px; border-radius: 6px; overflow: hidden; }
-.port-choice-names { display: grid; min-width: 0; flex: 1; }
-.port-choice-names strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
-.port-choice-names small { font-size: 12px; }
 .port-choice-on { flex: none; color: var(--link); }
 
 /* Names: Inside, over a dark gradient rising from the card's foot rather than a band. */
@@ -3985,14 +3051,9 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .search-row .search button.search-filters.fold-all > svg { width: 14px; height: 14px; }
 .search-row .search button.search-filters.fold-all:hover { color: color-mix(in srgb, var(--link) 65%, white); }
 /* View options: a section's single options sit evenly in its box, about as far from its left edge as their switch is from its right. */
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body .toggle { margin-left: 4px; margin-right: 0; }
-/* Opening a section leaves its title where it was: the box's room above it goes up, not the title down. */
-.view-section:has(> .view-section-head[aria-expanded="true"]) { margin-top: -4px; }
 /* The card size slider: no outline; its filled part a light blue, the rest a little darker than its box; the handle lights up under the pointer. */
-.card-size input[type="range"] { appearance: none; height: 4px; margin: 0; border: 0; border-radius: 999px; background: linear-gradient(to right, color-mix(in srgb, var(--accent) 70%, white) var(--fill, 50%), color-mix(in srgb, var(--strong) 16%, transparent) var(--fill, 50%)); cursor: pointer; }
 .card-size input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent) 45%, white); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: background-color 0.15s ease, box-shadow 0.15s ease; }
 .card-size input[type="range"]::-webkit-slider-thumb:hover, .card-size input[type="range"]:active::-webkit-slider-thumb { background: color-mix(in srgb, var(--accent) 20%, white); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent), 0 1px 3px rgb(0 0 0 / 0.3); }
-.card-size input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 /* Multi-choice toggles (segmented.ts): the chosen tile's white box glides from one choice to the next. */
 .segmented { position: relative; isolation: isolate; }
 .segmented[data-glide]::before { content: ""; position: absolute; top: 0; left: 0; z-index: -1; width: var(--seg-w); height: var(--seg-h); transform: translate(var(--seg-x), var(--seg-y)); border-radius: 8px; background: var(--segment-on); box-shadow: 0 1px 3px var(--card-shadow), inset 0 0 0 1px var(--line-strong); pointer-events: none; }
@@ -4041,90 +3102,10 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
  * under them, a chevron by its name), lit under the pointer; the open one's settings in the room on the right, from
  * the pane's top. No movement: nothing fades, turns or changes size.
  */
-.settings-pane[data-side-mode] { position: relative; max-width: none; grid-template-columns: minmax(0, 680px) minmax(320px, 1fr); column-gap: 56px; align-items: start; }
-.settings-pane[data-side-mode] > * { grid-column: 1; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) + .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) { margin: 0 0 0 -18px; padding: 12px 18px; border-top: 0; background: transparent; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; overflow: visible; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 { display: grid; grid-template-columns: 20px auto auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center; grid-column: 1; grid-row: 1; margin: 0; padding: 0; border-bottom: 0; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) > svg, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 > svg { grid-column: 1; grid-row: 1; margin: 0; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-text, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-text { display: contents; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-title, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-title { grid-column: 2; grid-row: 1; line-height: 26px; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-summary, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-summary { display: block; grid-column: 1 / -1; grid-row: 2; margin: 0; overflow: visible; white-space: normal; text-align: left; text-overflow: clip; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-details, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-details { display: none; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3)[role="button"]::after, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]::after { grid-column: 3; grid-row: 1; align-self: center; margin: 0 0 0 2px; translate: none; transform: rotate(-45deg); transition: none; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3)[role="button"]::before, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]::before { inset: -12px -18px; border-radius: 10px; background: transparent; transition: none; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3)[role="button"]:hover::before { background: color-mix(in srgb, var(--strong) 5%, transparent); }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]::before, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3[role="button"]:hover::before { background: color-mix(in srgb, var(--strong) 8%, transparent); }
-.settings-pane[data-side-mode] .settings-section > :not(h3), .settings-pane[data-side-mode] .settings-section > h3 { transition: none; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { grid-column: 2; position: relative; top: var(--side-shift, 0px); }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 + * { margin-top: 0; }
-/* The list only as wide as its headings' names and chevrons (a description wraps under them, not widening it); every heading the same width, lit or not, so nothing in it moves. */
-.settings-pane[data-side-mode] { grid-template-columns: max-content minmax(320px, 1fr); }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3), .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) + .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3) { margin: 0 -18px; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section > h3:is(h3) .heading-summary, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > h3 .heading-summary { width: 0; min-width: 100%; }
-.settings-pane[data-side-mode] { grid-template-columns: minmax(max-content, 300px) minmax(320px, 1fr); }
-/* Beside the list: the open part's settings on one rounded grey box, as in one column, and at most twice the list's width. */
-.settings-pane:not(.settings-results)[data-side-mode] { grid-template-columns: minmax(max-content, 300px) minmax(320px, var(--side-max, 600px)); justify-content: start; }
-/* The list column as wide as its widest thing, so nothing in it may be wider than 380px: a long translation, or a setting left loose in the pane, wraps rather than pushing the open part off the window (4.1.0's "Send usage data"). */
-.settings-pane:not(.settings-results)[data-side-mode] > :not(.settings-section) { max-width: 380px; }
-.settings-pane:not(.settings-results)[data-side-mode][data-side-box]::before { content: ""; position: absolute; top: calc(var(--side-box-top) - 14px); left: calc(var(--side-box-left) - 12px); width: calc(var(--side-box-width) + 24px); height: calc(var(--side-box-height) + 26px); border-radius: 12px; background: color-mix(in srgb, var(--strong) 4%, transparent); pointer-events: none; }
-/*
- * Beside the pane (data-side-mode), the parts' list is useFolding's own buttons, at the left of the open part: each its
- * icon, name and chevron, the short description under them, lit under the pointer and while open. The parts' headings
- * hide, as do the parts not open; the open one sits at the right, level with the list's top.
- */
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]) > h3 { display: none; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]):not([data-side-open]) { display: none; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { grid-column: 2; grid-row: 1; display: block; }
-.settings-pane .settings-side-list { grid-column: 1; grid-row: 1; display: grid; align-content: start; gap: 14px; }
-.settings-pane .settings-side-list > button.settings-side-item {
-  display: grid; grid-template-columns: 20px auto auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center;
-  margin: 0 -18px; padding: 12px 18px; border: 0; border-radius: 10px; background: transparent;
-  color: var(--text-2); font: inherit; font-size: 19px; font-weight: 700; text-align: left; justify-content: stretch; min-height: 0; cursor: pointer;
-}
-.settings-pane .settings-side-list > button.settings-side-item > svg { display: block; grid-column: 1; width: 20px; height: 20px; min-width: 20px; }
-.settings-side-name { grid-column: 2; line-height: 26px; }
-.settings-side-chevron { grid-column: 3; width: 7px; height: 7px; margin-left: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: 0.6; transform: rotate(-45deg); }
-.settings-side-about { grid-column: 1 / -1; width: 0; min-width: 100%; color: color-mix(in srgb, var(--muted) 80%, transparent); font-size: 13px; font-weight: 400; line-height: 1.45; }
-.settings-pane .settings-side-list > button.settings-side-item:hover { color: var(--strong); background: color-mix(in srgb, var(--strong) 5%, transparent); }
-.settings-pane .settings-side-list > button.settings-side-item[data-open] { color: var(--strong); background: color-mix(in srgb, var(--strong) 8%, transparent); }
-.settings-pane .settings-side-list > button.settings-side-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-:root[data-theme="light"] .settings-pane .settings-side-list > button.settings-side-item:not(:hover, [data-open]) { color: #536175; }
-:root[data-theme="light"] .settings-pane .settings-side-list > button.settings-side-item:is(:hover, [data-open]) { color: #334155; }
-/* In the three-column Settings (a pane with its parts' list beside it), no "Collapse all" button: nothing there folds. */
-.settings-page:has(.settings-pane[data-side-mode]) .settings-fold-all { display: none; }
-/* The open part's button square on its right, and the grey box of its settings starting at that edge, the same colour: the two joined. */
-.settings-pane .settings-side-list > button.settings-side-item { border-radius: 10px 0 0 10px; }
-.settings-pane:not(.settings-results)[data-side-mode][data-side-box]::before { left: var(--side-join, calc(var(--side-box-left) - 12px)); width: calc(var(--side-box-left) + var(--side-box-width) + 12px - var(--side-join, calc(var(--side-box-left) - 12px))); background: color-mix(in srgb, var(--strong) 8%, transparent); }
-/* The settings column closer: its grey box (12px out past them) starting where the open button (18px out past the list) ends. */
-.settings-pane:not(.settings-results)[data-side-mode] { column-gap: 30px; }
-/* The grey box is the open part itself, from the list's top: its left side (18px out past its settings' column) where the open button (18px out past the list) ends, 36px apart. No measuring. */
-.settings-pane:not(.settings-results)[data-side-mode] { column-gap: 36px; }
-.settings-pane:not(.settings-results)[data-side-mode][data-side-box]::before { content: none; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { border-radius: 12px; background: color-mix(in srgb, var(--strong) 9.2%, transparent); }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { top: 0; left: calc(-1 * var(--side-pull, 0px)); }
-/* The grey box ending level with its open button: its bottom left corner square, the two's bottom one line. */
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open][data-side-flush]:has(> h3) { border-bottom-left-radius: 0; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open][data-side-flush-top]:has(> h3) { border-top-left-radius: 0; }
-/* The open part's settings spaced as in one column (its 12px gaps, which their -12px margins count on): no option's light over the one above. */
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:has(> h3) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { grid-column: 1; }
-/* The list's grey and the open part's grey box fade in and out together (0.18s): every part in the settings column's one place, so one fading out as the next fades in. */
-.settings-pane .settings-side-list > button.settings-side-item { transition: background-color 0.18s ease, color 0.18s ease; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]) { grid-column: 2; grid-row: 1; transition: background-color 0.18s ease; }
 @starting-style { .settings-pane:not(.settings-results)[data-side-mode]:not([data-side-steady]) > .settings-section[data-side-open]:has(> h3) { background-color: transparent; } }
-@media (prefers-reduced-motion: reduce) { .settings-pane .settings-side-list > button.settings-side-item, .settings-pane:not(.settings-results)[data-side-mode] > .settings-section:has(> h3[role="button"]) { transition: none; } }
 /* Put away by a click: the grey box and its settings fade out, its button to the pointer's lighter grey, before it closes. Moving from one part to another, the box stays. */
-.settings-pane:not(.settings-results)[data-side-mode][data-side-closing] > .settings-section[data-side-open]:has(> h3) { background-color: transparent; }
-.settings-pane:not(.settings-results)[data-side-mode][data-side-closing] > .settings-section[data-side-open]:is(section) > :not(h3) { opacity: 0; transition: opacity 0.18s ease; }
-.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open] { background: color-mix(in srgb, var(--strong) 5%, transparent); }
-/* The open part's settings fade in as it opens (and out as it closes, above), with the grey. */
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { transition: opacity 0.18s ease 0.08s; }
 @starting-style { .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is(section) > :not(h3) { transition: none; } }
 /* The list's buttons apart from the grey box (18px), each rounded all round; the box rounded all round too. */
-.settings-pane .settings-side-list > button.settings-side-item { margin-right: 0; border-radius: 10px; }
-.settings-pane:not(.settings-results)[data-side-mode] > .settings-section[data-side-open]:is([data-side-flush], [data-side-flush-top]):has(> h3) { border-radius: 12px; }
 /*
  * The top bar's colour (Settings → Top Bar → Colour; App.tsx's data-color): the page's own background with no line
  * under it (match), or its usual colour fading out downwards into the page, no line either (gradient).
@@ -4136,25 +3117,12 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .shell > .topbar[data-color="acrylic"] { background: color-mix(in srgb, var(--topbar) 55%, transparent); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); border-top-color: transparent; }
 .shell > .topbar[data-color="match"][data-overflows] .window-controls { background: var(--bg); }
 /* The open part's button as the picked section is in the first column: a blue line at its left edge, growing from its middle, and its icon blue. */
-.settings-pane .settings-side-list > button.settings-side-item { position: relative; }
-.settings-pane .settings-side-list > button.settings-side-item::after { content: ""; position: absolute; left: 5px; top: 50%; width: 3px; height: 22px; border-radius: 3px; background: var(--accent); transform: translateY(-50%) scaleY(0); opacity: 0; transition: transform 0.18s ease, opacity 0.18s ease; }
-.settings-pane .settings-side-list > button.settings-side-item[data-open]::after { transform: translateY(-50%) scaleY(1); opacity: 1; }
-.settings-pane .settings-side-list > button.settings-side-item > svg { transition: color 0.18s ease; }
-.settings-pane .settings-side-list > button.settings-side-item[data-open] > svg { color: var(--accent); }
-.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open]::after { transform: translateY(-50%) scaleY(0); opacity: 0; }
-.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open] > svg { color: inherit; }
 /* A switch that's off: its setting's name a little fainter still (its own colour back under the pointer). */
 :root:not([data-theme="light"]) .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) { color: color-mix(in srgb, var(--text-2) 66%, transparent); }
 :root[data-theme="light"] .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) { color: color-mix(in srgb, var(--text-2) 70%, transparent); }
 :root:not([data-theme="light"]) :is(.settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) .option-description, .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) + p.muted) { color: color-mix(in srgb, var(--muted) 76%, transparent); }
 :root[data-theme="light"] :is(.settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) .option-description, .settings-page .settings-pane .toggle:has(> input[type="checkbox"]:not(:checked, :disabled)):not(:hover, :has(+ p.muted:hover)) + p.muted) { color: color-mix(in srgb, var(--muted) 85%, transparent); }
 /* The parts' list stays put as the page scrolls, as the sections' list does (top 20px): only the open part's settings scroll. */
-.settings-pane .settings-side-list { position: sticky; top: 20px; align-self: start; }
-/* The chevron only on the open part's button, at its right, in its middle, sliding in as it opens. */
-.settings-pane .settings-side-list > button.settings-side-item .settings-side-chevron { position: absolute; right: 16px; top: 50%; margin: 0; opacity: 0; transform: translate(-6px, -50%) rotate(-45deg); transition: opacity 0.18s ease, transform 0.18s ease; }
-.settings-pane .settings-side-list > button.settings-side-item[data-open] .settings-side-chevron { opacity: 0.6; transform: translate(0, -50%) rotate(-45deg); }
-.settings-pane[data-side-mode][data-side-closing] .settings-side-list > button.settings-side-item[data-open] .settings-side-chevron { opacity: 0; transform: translate(-6px, -50%) rotate(-45deg); }
-@media (prefers-reduced-motion: reduce) { .settings-pane .settings-side-list > button.settings-side-item .settings-side-chevron { transition: none; } }
 /* Light mode: the banners' slide dots dark, not white (the chosen one still blue). */
 :root[data-theme="light"] .banner-slides .featured-dot:not([aria-current])::before { background: rgb(15 23 42 / 0.4); }
 :root[data-theme="light"] .continue::before { background: #fff; }
@@ -4182,10 +3150,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 /* Library look's Grid, List and Single row on its title bar: the same toggle as those in the window. */
 .menu.floating.sheet > .sheet-bar > .sheet-tools .segmented { background: color-mix(in srgb, var(--strong) 10%, transparent); }
 /* The toggles' buttons not picked: a soft light coming in under the pointer. */
-:is(.view-options, .sheet-tools) .segmented button { transition: background-color 0.18s ease, color 0.18s ease; }
-:is(.view-options, .sheet-tools) .segmented button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--strong) 8%, transparent); }
-:is(.view-options, .sheet-tools) .segmented button:not([aria-pressed="true"]) > svg { transition: color 0.18s ease; }
-:is(.view-options, .sheet-tools) .segmented button:not([aria-pressed="true"]):hover > svg { color: var(--text-2); }
 .menu.floating.sheet > .sheet-bar > button.sheet-close { display: grid; place-items: center; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); }
 .menu.floating.sheet > .sheet-bar > button.sheet-close:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--strong) 8%, transparent); color: var(--strong); }
 /* A group's number of titles, in a circle after its name. */
@@ -4233,31 +3197,12 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 /* Show installed: a small tick beside the name of one installed. */
 .tile-mark[data-copy="installed"] { color: #5fd38d; }
 /* The hover sliders: four steps, a tick under each (lit up to the one picked). */
-.level-slider > .level-track { position: relative; display: grid; flex: 1; min-width: 0; }
-.level-slider > .level-track > input { width: 100%; }
-.level-slider .level-ticks { display: flex; justify-content: space-between; margin-top: 5px; padding: 0 6px; pointer-events: none; }
-.level-slider .level-ticks > span { width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--strong) 25%, transparent); }
-.level-slider .level-ticks > span[data-on] { background: color-mix(in srgb, var(--accent) 60%, white); }
-/* A hover slider at 0 is off: the bar greyed out, all but its handle (grey too, darker in light mode). */
-.level-slider[data-off] { color: color-mix(in srgb, var(--muted) 50%, transparent); }
-.level-slider[data-off] input[type="range"] { background: color-mix(in srgb, var(--strong) 8%, transparent); }
-.level-slider[data-off] .level-ticks > span { background: color-mix(in srgb, var(--strong) 12%, transparent); }
 .level-slider[data-off] input[type="range"]::-webkit-slider-thumb { background: color-mix(in srgb, var(--strong) 55%, var(--bg)); }
 :root[data-theme="light"] .level-slider[data-off] input[type="range"]::-webkit-slider-thumb { background: rgb(15 23 42 / 0.6); }
 /* Card names' Font: the names (and the lines under them) in the font picked; the choices wrap where the menu is narrow. */
 /* On what's in the name's box, not the box: it has hover looks, so going between the mouse and the keys restyles it, and
    a font it hands down would take everything in it along, on every card (docs/ui-performance.md). */
 .library-grid .library-tile .card-body > * { font-family: var(--card-font, inherit); }
-.segmented.card-fonts { flex-wrap: wrap; }
-/* The View options' sliders (Card size, Darken and Blur on hover): shorter, centred under their names. */
-.view-options .card-size { box-sizing: border-box; width: 260px; max-width: 100%; margin-inline: auto; align-self: center; justify-self: center; }
-/* Every option's name in a section in line with the switches, and its control (choices, sliders) centred under it. */
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice { margin-left: 4px; margin-right: 0; }
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice > :not(.view-label) { justify-self: center; }
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice > .view-choice { justify-self: stretch; }
-/* Card layout's choices: full width, as Banners' are. */
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice.layout-group { margin: 0; padding: 0; }
-:is(.menu.view-panel, .settings-pane) .view-options .view-section-body > .view-choice.layout-group > .segmented { justify-self: stretch; }
 /* Customise library and Add an app: after 2 seconds without the pointer on the tools, both fade to 30% together; the pointer there, or one open, brings both back at once. */
 @keyframes tools-wake { from { opacity: 1; } }
 .library-tools > :is(.view-options-button, .add-app) { opacity: 0.3; transition: opacity 0.4s ease 2s, visibility 0.2s; animation: tools-wake 0.4s ease 2s backwards; }
@@ -4285,11 +3230,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 /* A right-click menu's name, at its top over a line. */
 .menu-title { padding: 6px 10px 4px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
 /* Settings' Library look: a small drawing of the library's top (library-view.tsx, LibraryLookPreview). */
-.look-preview { position: relative; display: flex; gap: 8px; height: 190px; padding: 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-/* The Background section's choices in it, simply (LookBackdrop): behind the rest, the picture, then bubbles, waves or blurred colours. */
-.look-preview > :is(.look-panel, .look-page) { position: relative; }
-.look-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.look-backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .look-bubble { position: absolute; bottom: -16px; width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 24%, transparent); animation: look-rise 7s linear infinite, look-sway 2.4s ease-in-out infinite alternate; }
 .look-bubble:nth-child(odd) { width: 6px; height: 6px; animation-duration: 9s, 1.9s; }
 .look-bubble:nth-child(3n) { width: 14px; height: 14px; animation-duration: 11s, 3s; }
@@ -4312,44 +3252,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .look-glow:nth-child(3) { bottom: -30%; left: 25%; background: var(--accent); animation-delay: -5s; }
 @keyframes look-drift { to { transform: translate(12%, 8%) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .look-backdrop * { animation: none; } }
-.look-panel { flex: none; width: 56px; border-radius: 6px; background: color-mix(in srgb, var(--strong) 8%, transparent); }
-.look-page { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
-.look-banner { position: relative; flex: none; height: 36px; transition: margin 0.25s ease; border-radius: 6px; background: color-mix(in srgb, var(--strong) 12%, transparent); }
-.look-banner.tall { height: 56px; }
-.look-bar { display: flex; flex: none; align-items: center; gap: 8px; transition: margin 0.25s ease; }
-/* Padding (Compact, Normal, Comfortable): more room under the banners and under the search bar's row, as the library has. */
-.look-preview[data-padding="1"] .look-banner { margin-bottom: 5px; }
-.look-preview[data-padding="1"] .look-bar { margin-bottom: 5px; }
-.look-preview[data-padding="2"] .look-banner { margin-bottom: 10px; }
-.look-preview[data-padding="2"] .look-bar { margin-bottom: 10px; }
-.look-bar.centred > .look-start { display: flex; flex: 1; min-width: 0; overflow: hidden; }
-.look-gap { flex: 1; }
-.look-search { flex: none; width: 38%; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--strong) 14%, transparent); }
-.look-preview[data-size="0"] .look-search { height: 9px; }
-.look-preview[data-size="2"] .look-search { height: 16px; }
-.look-bar:not(.centred) > .look-tabs { flex: 1; justify-content: center; }
-.look-tabs { display: flex; gap: 5px; }
-.look-tabs > span { width: 26px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--strong) 12%, transparent); }
-.look-tabs > span.on { background: color-mix(in srgb, var(--strong) 24%, transparent); }
-.look-tools { display: flex; flex: none; gap: 4px; }
-.look-bar.centred > .look-tools { flex: 1; justify-content: flex-end; }
-.look-tools > span { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--strong) 14%, transparent); }
-.look-cards { display: grid; flex: 1; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; min-height: 0; }
-.look-cards > span { border-radius: 5px; background: color-mix(in srgb, var(--strong) 10%, transparent); }
-/* Layout open or under the pointer: the cards it lays out lit blue, as the other parts are for theirs. */
-.look-preview[data-lit="layout"] .look-cards > span { background: color-mix(in srgb, var(--accent) 40%, transparent); }
-.look-cards > span { transition: background-color 0.25s ease; }
-/* The List layout's: a narrow sidebar full of games, each an icon and its name, lit blue as the cards are; the app picked open beside it. */
-.look-list { display: flex; flex: 1; gap: 8px; min-height: 0; }
-.look-list-names { display: flex; flex: none; flex-direction: column; gap: 4px; width: 24%; min-height: 0; overflow: hidden; }
-.look-list-names > span { display: flex; flex: none; align-items: center; gap: 4px; height: 7px; }
-.look-list-names > span::before, .look-list-names > span::after { content: ""; height: 7px; border-radius: 2px; background: color-mix(in srgb, var(--strong) 10%, transparent); transition: background-color 0.25s ease; }
-.look-list-names > span::before { flex: none; width: 7px; }
-.look-list-names > span::after { flex: 1; height: 5px; }
-.look-list-names > span:nth-child(3n + 2)::after { margin-right: 18%; }
-.look-list-names > span:nth-child(3n)::after { margin-right: 34%; }
-.look-list-page { flex: 1; border-radius: 6px; background: color-mix(in srgb, var(--strong) 6%, transparent); }
-.look-preview[data-lit="layout"] .look-list-names > span::before, .look-preview[data-lit="layout"] .look-list-names > span::after { background: color-mix(in srgb, var(--accent) 40%, transparent); }
 /* Search in the middle: playlists in column 1, search+sort in column 2, tools in column 3 — dedicated tracks with a gap so playlists/+ never collide with the search bar. */
 .library-bar:not(.stacked, .with-panel, .search-left, .simple-bar) { grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); column-gap: 16px; }
 .library-bar:not(.stacked, .with-panel, .search-left, .simple-bar) > .playlists { grid-column: 1; grid-row: 1; justify-self: start; min-width: 0; max-width: 100%; margin-right: 0; }
@@ -4358,46 +3260,15 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .library-bar:not(.stacked, .with-panel, .search-left, .simple-bar) > .library-tools { grid-column: 3; grid-row: 1; justify-self: end; }
 .library-bar:not(.stacked, .with-panel, .search-left, .simple-bar):has(> .playlists) > :is(.search-row, .library-tools) { grid-row: 1; }
 /* The part the open box changes, in blue. */
-.look-preview[data-lit="banners"] .look-banner { background: color-mix(in srgb, var(--accent) 45%, transparent); }
-.look-preview[data-lit="search-bar"] .look-search { background: color-mix(in srgb, var(--accent) 55%, transparent); }
-.look-preview[data-lit="playlists"] :is(.look-tabs > span, .look-panel) { background: color-mix(in srgb, var(--accent) 35%, transparent); }
-.look-preview[data-lit="playlists"] .look-tabs > span.on { background: var(--accent); }
-/* The preview banner's slide dots: dark, down its right side from the middle, three whole, the next fainter, the rest gone. */
-.look-dots { position: absolute; top: 50%; right: 5px; }
-.look-dots > span { position: absolute; top: 0; right: 0; width: 3px; height: 3px; border-radius: 999px; background: rgb(15 23 42 / 0.75); transform: translateY(calc(var(--y) - 50%)); }
-.look-dots > span[data-current] { height: 7px; }
-.look-dots > span[data-far="2"] { opacity: 0.35; }
-.look-dots > span[data-far="3"] { opacity: 0; }
 .menu-title { display: flex; align-items: center; gap: 6px; }
 /* The playlists' side panel: less room at its left. */
 .library-panelled > .playlist-panel { margin-left: -12px; }
 /* In Settings (Library look, Library cards look): the closed sections' grey bars a little lighter. */
-.settings-pane .view-section-head[aria-expanded="false"]:not(:hover, :focus-visible) { background: color-mix(in srgb, var(--field), white 4%); }
-/* An open one: its box a brighter blue, its bar clear on it. */
-.settings-pane .view-section[data-open] { background: color-mix(in srgb, var(--accent) 20%, transparent); }
-.settings-pane .view-section[data-open]:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); }
-.settings-pane .view-section[data-open] > .view-section-head:not(:hover, :focus-visible) { background: transparent; }
-/* The preview's parts light up and go grey again gently. */
-.look-preview :is(.look-banner, .look-search, .look-tabs > span, .look-panel) { transition: background 0.25s ease, background-color 0.25s ease; }
 /*
  * Settings' Library cards look (library-view.tsx): the library's own cards, as wide as the library's are at this card
  * size and with its gap, as many as fit side by side, centred. The text as the library has it, not Settings' greyer, smaller
  * text.
  */
-.library-card-sample { container-type: inline-size; display: grid; justify-items: center; overflow: hidden; }
-.library-card-sample .library-grid {
-  display: grid; grid-template-columns: repeat(var(--sample-cards, 3), min(100cqw, calc(var(--card-min) * var(--card-scale, 1))));
-  justify-content: center; width: max-content; max-width: 100%; margin: 0; padding: 0;
-  color: var(--fg); font-size: 1rem; font-weight: 400; line-height: 1.5; text-align: start;
-}
-/*
- * Settings' Library look and Library cards look: the whole width of the section's box, the preview centred in it.
- * Stretched by the section's grid, not width: 100%, which added the box's left margin (32px, the settings' indent) on
- * top and pushed the options past the box's right edge.
- */
-.settings-pane .settings-section > .view-options { width: auto; min-width: 0; max-width: none; }
-.settings-pane .settings-section > .view-options > :is(.look-sample, .library-card-sample) { justify-self: stretch; }
-.settings-pane .settings-section > .view-options > :is(.look-sample, .library-card-sample) > .view-label { justify-self: center; }
 
 /* App page tabs: unselected ones fainter, the selected line grows in (like the Settings side list) */
 .detail-tabs > button { padding-top: 22px; transition: opacity 0.18s ease, color 0.18s ease; }
@@ -4414,14 +3285,10 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 /* Game name pills on the path line: no border, a soft fill that brightens on hover, with the cards' easing */
 .app-path-games .game-chip { border: 0; padding: 4px 11px; background: color-mix(in srgb, var(--strong) 9%, transparent); color: var(--fg); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
 .app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: color-mix(in srgb, var(--strong) 17%, transparent); color: var(--strong); }
-.app-path-games .ways-chip { display: inline-flex; align-items: center; gap: 8px; }
-.app-path-games .ways-chip .ways-count { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 700; transition: color 0.15s ease; }
-.app-path-games .ways-chip:is(:hover, :focus-visible, [aria-expanded="true"]) .ways-count { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .app-path-games .game-chip, .app-path-games .ways-chip .ways-count { transition: none; } }
 /* Over a cover picture: frosted dark pills and crisp light breadcrumb text in both Dark and Light mode. */
 .app-backdrop.has-art .app-path-games .game-chip { background: rgb(12 17 25 / 0.62); color: #fff; backdrop-filter: blur(8px); box-shadow: 0 2px 10px rgb(0 0 0 / 0.28); }
 .app-backdrop.has-art .app-path-games .game-chip:is(:hover, :focus-visible, [aria-expanded="true"]) { background: rgb(12 17 25 / 0.84); color: #fff; }
-.app-backdrop.has-art .app-path-games .ways-chip .ways-count { color: rgb(255 255 255 / 0.82); }
 .app-backdrop.has-art .app-path :is(.eyebrow, .back-link:not(:hover, :focus-visible)),
 .app-backdrop.has-art .app-path-games::before { color: rgb(255 255 255 / 0.88); text-shadow: 0 1px 8px rgb(0 0 0 / 0.72); }
 
@@ -4477,12 +3344,9 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
   .library-bar.library-bar > .search-row.search-row > .search { flex: 1 1 100%; width: 100%; min-width: 0; max-width: none; }
 }
 /* Add Quiver Launcher to Steam: straight under the row before it, as the other rows are, not set lower by the space a part has. */
-.settings-pane .settings-section > .settings-section.steam-row { margin-top: -12px; padding-top: 0; border-top: 0; }
 /* Every other slider (Settings' Volume and Opacity, a port's settings) as the View options' ones: a thin bar, filled to its handle. */
-:is(.settings-pane .ql-field, .port-slider) input[type="range"] { appearance: none; height: 4px; margin: 0; border: 0; border-radius: 999px; background: linear-gradient(to right, color-mix(in srgb, var(--accent) 70%, white) var(--fill, 50%), color-mix(in srgb, var(--strong) 16%, transparent) var(--fill, 50%)); cursor: pointer; }
 :is(.settings-pane .ql-field, .port-slider) input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--accent) 45%, white); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: background-color 0.15s ease, box-shadow 0.15s ease; }
 :is(.settings-pane .ql-field, .port-slider) input[type="range"]:not(:disabled)::-webkit-slider-thumb:hover, :is(.settings-pane .ql-field, .port-slider) input[type="range"]:not(:disabled):active::-webkit-slider-thumb { background: color-mix(in srgb, var(--accent) 20%, white); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent), 0 1px 3px rgb(0 0 0 / 0.3); }
-:is(.settings-pane .ql-field, .port-slider) input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .port-slider input[type="range"]:disabled { cursor: default; opacity: 0.5; }
 /* Library look's Padding: more room between the banners and the search bar's row, and between that row and the games. Low is as before. */
 :is(.library-panelled, .library-unpanelled)[data-padding="1"] .banner-slides { margin-bottom: 64px; }
@@ -4490,57 +3354,12 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 :is(.library-panelled, .library-unpanelled)[data-padding="2"] .banner-slides { margin-bottom: 88px; }
 :is(.library-panelled, .library-unpanelled)[data-padding="2"] .library-bar { margin-bottom: 72px; }
 /* Library look window: two rows of five buttons, General's then Cards', each under a title as Settings' groups have (a grey icon, the name, a line). */
-.view-options.sectioned > .view-row-title { grid-column: 1 / -1; order: -9; }
-.view-options.sectioned > .view-options-title { order: -10; }
-.view-options.sectioned > .view-row-title[data-row="cards"] { order: -7; margin-top: 8px; }
-.view-options.sectioned > .view-section > .view-section-head { order: -8; }
-.view-options.sectioned > .view-section:is([data-section="card-names"], [data-section="card-details"], [data-section="card-hover"], [data-section="cards"]) > .view-section-head { order: -6; }
-.view-options.sectioned > .view-section[data-section="card-shape"] > .view-section-head { order: -6; }
-.view-options.sectioned > .view-row-title > .settings-group-title { display: flex; align-items: center; gap: 8px; margin: 2px 2px 0; color: var(--text-2); font-size: 13px; font-weight: 600; opacity: 0.55; }
-.view-options.sectioned > .view-row-title > .settings-group-title > svg { flex: none; color: var(--muted); }
-.view-options.sectioned > .view-row-title > .settings-group-title::after { content: ""; flex: 1; border-top: 2px solid var(--line-strong); border-radius: 1px; }
-/* A side menu down the left as Settings' has (.settings-nav), under the General and Cards titles; the section picked's
-   options beside it. --nav-rows (library-view.tsx): the menu's titles and buttons, one row each. */
-.view-options.sectioned { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto repeat(var(--nav-rows, 12), auto) 1fr; column-gap: 16px; row-gap: 2px; width: min(760px, calc(100vw - 60px)); }
-.view-options.sectioned > .view-row-title { grid-column: 1; }
-.view-options.sectioned > .view-row-title[data-row="cards"] { margin-top: 10px; }
-.view-options.sectioned > .view-section > .view-section-head { grid-column: 1; justify-content: flex-start; gap: 12px; padding: 10px 14px; border-radius: 8px; background: none; color: var(--text-2); font-size: 14px; font-weight: 500; text-align: left; }
-.view-options.sectioned > .view-section > .view-section-head > svg { flex-shrink: 0; width: 16px; height: 16px; color: var(--muted); }
-.view-options.sectioned > .view-section > .view-section-head:is(:hover, :focus-visible) { background: var(--panel); color: var(--strong); }
-.view-options.sectioned > .view-section > .view-section-head[aria-expanded="true"] { background: var(--accent-soft); color: var(--strong); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
-.view-options.sectioned > .view-section > .view-section-head[aria-expanded="true"] > svg { color: var(--accent); }
-.view-options.sectioned > .view-section > .view-section-body { grid-column: 2; grid-row: 2 / -1; margin-top: 0; padding: 10px; border-top: 0; }
-.view-options.sectioned > .view-section > .view-section-body::before { inset: 0; }
-.view-options.sectioned > .view-section > .view-section-head { text-transform: none; letter-spacing: 0; }
-/* As Settings' side list (side by side): the picked one on the field's grey, its icon blue, a small blue line at its left
-   edge growing from its middle; the others a little darker, lit under the pointer, which picks them (library-view.tsx). */
-.view-options.sectioned { row-gap: 4px; }
-.view-options.sectioned > .view-section > .view-section-head { position: relative; gap: 14px; padding: 13px 16px; border-radius: 10px; color: var(--text-3); font-size: 15px; box-shadow: none; transition: background-color 0.18s ease, color 0.18s ease; }
-.view-options.sectioned > .view-section > .view-section-head > svg { width: 20px; height: 20px; color: color-mix(in srgb, var(--muted) 80%, transparent); transition: color 0.18s ease; }
-.view-options.sectioned > .view-section > .view-section-head:is(:hover, :focus-visible) { background: var(--field); color: var(--strong); }
-.view-options.sectioned > .view-section > .view-section-head[aria-expanded="true"] { background: var(--field); color: var(--strong); box-shadow: none; }
-.view-options.sectioned > .view-section > .view-section-head[aria-expanded="true"] > svg { color: var(--accent); }
-.view-options.sectioned > .view-section > .view-section-head::after { content: ""; position: absolute; left: 5px; top: 50%; width: 3px; height: 22px; border-radius: 3px; background: var(--accent); transform: translateY(-50%) scaleY(0); opacity: 0; transition: transform 0.18s ease, opacity 0.18s ease; }
-.view-options.sectioned > .view-section > .view-section-head[aria-expanded="true"]::after { transform: translateY(-50%) scaleY(1); opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .view-options.sectioned > .view-section > .view-section-head, .view-options.sectioned > .view-section > .view-section-head::after { transition: none; } }
-.sheet .view-options.sectioned > .view-options-title { min-height: 0; }
-/* The General and Cards rows: the title, its line, and the link button at the line's end, on one row. */
-.view-options.sectioned > .view-row-title { display: flex; align-items: center; gap: 6px; }
-.view-options.sectioned > .view-row-title > .settings-group-title { flex: 1; min-width: 0; }
-.view-options.sectioned > .view-row-title > .look-link { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-top: 2px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); opacity: 0.7; transition: background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease; }
-.view-options.sectioned > .view-row-title > .look-link:is(:hover, :focus-visible) { background: var(--field); color: var(--strong); opacity: 1; }
-.view-options.sectioned > .view-row-title > .look-link.on { color: var(--accent); opacity: 1; }
 /* On phones, stack the Library look section buttons above the active section's options and fade vertically so the sheet never overflows sideways. */
 @keyframes view-panel-in-phone { from { opacity: 0; translate: 0 12px; } }
 @media (max-width: 600px) {
   .menu.floating.sheet { box-sizing: border-box; }
   .menu.floating.view-panel { animation-name: view-panel-in-phone; }
   .menu.view-panel { scrollbar-gutter: auto; }
-  .view-options.sectioned { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; gap: 6px; width: 100%; height: auto; }
-  .view-options.sectioned > .view-row-title { grid-column: 1 / -1; }
-  .view-options.sectioned > .view-section > .view-section-head { grid-column: auto; gap: 8px; padding: 9px 12px; font-size: 13px; }
-  .view-options.sectioned > .view-section > .view-section-head > svg { width: 16px; height: 16px; }
-  .view-options.sectioned > .view-section > .view-section-body { grid-column: 1 / -1; grid-row: auto; margin-top: 6px; }
 }
 /* Sticky search bar with the top bar Transparent: no shade behind the bar; the cards and group titles scrolling under it fade out as they go, the background showing (library.tsx sets --under-bar, the bar's bottom). */
 @supports (animation-timeline: view()) {
@@ -4553,9 +3372,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .ways-more .port-open > svg { flex: none; color: var(--muted); }
 .ways-more .port-open > svg:last-child { margin-left: auto; }
 /* An app page's list of its game's apps: Show all ports, a blue button on the right of the results line, lifting a little under the pointer. */
-.ways-heading > .ways-all-button { display: inline-flex; flex: none; align-items: center; gap: 6px; margin-left: auto; padding: 4px 10px; border: 0; border-radius: 7px; background: var(--accent); color: white; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; }
-.ways-heading > .ways-all-button:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 85%, white); transform: translateY(-1px); box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--accent) 70%, transparent); }
-.ways-heading > .ways-all-button:active { transform: none; box-shadow: none; }
 /* An app page's game, alone: a disc before its name. */
 .game-chip > .game-chip-disc { vertical-align: -2px; margin-right: 6px; }
 /* An app's menu: More, its arrow turning as it unfolds the rest. */
@@ -4597,24 +3413,10 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .app-path .back-link:not(:hover, :focus-visible) { opacity: 0.65; }
 /* An app page's list of its game's apps: On this page's box round its heading and the open app; more room between the parts; the installed pill's tick; those not for this computer fainter till pointed at. */
 .ways-panel .ways-divider { margin: 12px 4px; }
-.ways-panel .ways-group { padding-top: 16px; }
-.way-tag.installed { display: inline-flex; align-items: center; gap: 3px; }
-.way-tag.installed > svg { flex: none; color: var(--green); }
-.way-row[data-far] { opacity: 0.5; transition: opacity 0.15s ease; }
-.way-row[data-far]:is(:hover, :focus-within) { opacity: 1; }
-/* A game's apps: a platform it doesn't run on, faint in its place. */
-.way-row .port-open > .platform-icons > svg[data-off] { opacity: 0.2; }
 /* A group colour menu's Neutral: a faint white circle in dark mode, a faint dark one in light mode. */
 .group-color-dot.no-color { background: rgb(255 255 255 / 0.25); box-shadow: none; }
 :root[data-theme="light"] .group-color-dot.no-color { background: rgb(0 0 0 / 0.22); }
 /* Library look's dropdowns (Font). */
-.view-choice > .view-select, .view-choice > .view-select-wrap > .view-select { flex: 0 1 180px; min-width: 0; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--fg); font-size: 13px; outline: 0; cursor: pointer; }
-.view-choice > .view-select:hover, .view-choice > .view-select-wrap > .view-select:hover { border-color: var(--muted); }
-.view-choice > .view-select:focus-visible, .view-choice > .view-select-wrap > .view-select:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-/* A Library look option with its name and its choices on one row, the choices only as wide as they need (On click, Button colour). */
-.view-choice.inline-choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
-.view-choice.inline-choice > .view-label { flex: none; }
-.view-options .view-choice.inline-choice > .segmented > button { flex: none; padding-inline: 8px; }
 /* Single row groups (group-row.tsx): each group's cards on one row out to the window's edges, cut there where there are
    more, which fade out at that end; a big arrow at each such end slides the row along. */
 .group-row { position: relative; margin-inline: calc(-1 * var(--gutter)); }
@@ -4693,12 +3495,6 @@ body:has(.topbar .account.icon-only) .account-menu-name { display: flex; align-i
 .library-grid.light-buttons .library-tile :is(.tile-play, .tile-versions, .tile-get-more, .tile-fix, .tile-main .primary, .tile-icon, .tile-icons .menu-button, .tile-overlay > .tile-ports) { color: #15171c; background: rgb(255 255 255 / var(--light-alpha, 0.64)); backdrop-filter: blur(8px) saturate(1.4); }
 .library-grid.light-buttons .library-tile :is(.tile-play, .tile-versions, .tile-get-more, .tile-fix, .tile-main .primary, .tile-icon, .tile-icons .menu-button, .tile-overlay > .tile-ports):is(:hover, :focus-visible, [aria-expanded="true"]) { color: #000; background: rgb(255 255 255 / calc(var(--light-alpha, 0.64) + 0.16)); }
 /* A Library look dropdown with its icons for the list beside it (Background's Colour). */
-.view-choice > .view-select-wrap { flex: 0 1 180px; min-width: 0; display: flex; }
-.view-choice > .view-select-wrap > .view-select { flex: 1; }
-/* A dropdown with its option's circle inside it, before its words. */
-.view-choice > .view-select-wrap.with-dot { position: relative; }
-.view-choice > .view-select-wrap.with-dot > .view-select-dot { position: absolute; left: 11px; top: 50%; translate: 0 -50%; pointer-events: none; }
-.view-choice > .view-select-wrap.with-dot > .view-select { padding-left: 32px; }
 /* A tooltip with an icon before its words (tooltips.ts's data-tip-icon). */
 .fluent-tooltip .tip-main { display: flex; align-items: center; gap: 6px; }
 .fluent-tooltip .tip-main > svg { flex: none; }
@@ -4862,14 +3658,6 @@ body { user-select: none; -webkit-user-select: none; }
    name, on a darker track, the one picked brighter. */
 .menu.view-panel { --segment-on: rgb(255 255 255 / 0.2); }
 :root[data-theme="light"] .menu.view-panel { --segment-on: #fff; }
-.menu.view-panel .view-options.sectioned .segmented, .menu.floating.view-panel > .sheet-bar > .sheet-tools .segmented { background: rgb(0 0 0 / 0.3); }
-:root[data-theme="light"] .menu.view-panel .view-options.sectioned .segmented, :root[data-theme="light"] .menu.floating.view-panel > .sheet-bar > .sheet-tools .segmented { background: color-mix(in srgb, var(--strong) 14%, transparent); }
-.menu.view-panel .view-options.sectioned .view-section-body .segmented { width: fit-content; max-width: 100%; }
-.menu.view-panel .view-options.sectioned .view-section-body .segmented > button { flex: none; padding-inline: 10px; }
-/* Library look's sliders on one row, as its toggles are: the icon and name on the left, the slider on the right. */
-.menu.view-panel .view-options .view-choice.slider-choice { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.menu.view-panel .view-options .view-choice.slider-choice > .view-label { flex: none; }
-.menu.view-panel .view-options .view-choice.slider-choice > .card-size { flex: 0 1 260px; margin: 0; }
 /* The search bar's Colour (Library look): Transparent, the bar and its buttons see-through, turning flat and neutral as
    they're clicked; Acrylic, frosted glass. */
 .library-bar:is(.search-look-clear, .search-look-acrylic) :is(.library-search, .page-tools .tool) { transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
@@ -4894,24 +3682,6 @@ body { user-select: none; -webkit-user-select: none; }
 :where(:root:not([data-navigating], [data-hover-off])) .library-grid .library-tile:hover, :where(:root:not([data-navigating], [data-hover-off])) .library-grid .library-tile:hover .card-cover, .library-grid .library-tile:is(:focus-within, [data-focus], [data-grown]), .library-grid .library-tile:is(:focus-within, [data-focus], [data-grown]) .card-cover { box-shadow: none !important; }
 
 /* Library look's rows: no box until the pointer is on one, then a slightly dark one fades in; all lined up alike. */
-.menu.view-panel .view-options.sectioned .view-section-body > .view-fieldset { background: transparent; }
-.menu.view-panel .view-options.sectioned .view-section-body > :is(.toggle, .view-choice), .menu.view-panel .view-options.sectioned .view-section-body > .view-fieldset > :is(.toggle, .view-choice) { margin: 0; border-radius: 8px; background: transparent; transition: background-color 0.18s ease; }
-.menu.view-panel .view-options.sectioned .view-section-body > :is(.toggle, .view-choice):hover, .menu.view-panel .view-options.sectioned .view-section-body > .view-fieldset > :is(.toggle, .view-choice):hover { background: rgb(0 0 0 / 0.18); }
-:root[data-theme="light"] .menu.view-panel .view-options.sectioned .view-section-body > :is(.toggle, .view-choice):hover, :root[data-theme="light"] .menu.view-panel .view-options.sectioned .view-section-body > .view-fieldset > :is(.toggle, .view-choice):hover { background: color-mix(in srgb, var(--strong) 6%, transparent); }
-.menu.view-panel .view-options.sectioned .view-section-body > .view-fieldset:disabled > :is(.toggle, .view-choice):hover { background: transparent; }
-
-/* Simple: the playlists on a row of their own over the search bar. */
-.library-bar.simple-bar:not(.stacked, .with-panel):has(> .playlists) > .playlists { grid-column: 1 / -1; grid-row: 1; }
-.library-bar.simple-bar:not(.stacked, .with-panel):has(> .playlists) > :is(.search-row, .library-tools) { grid-row: 2; }
-/* Search bar shadow off (Library look). */
-.library-bar.no-search-shadow > .search-row > .search, :root[data-theme="light"] .library-bar.no-search-shadow > .search-row > .search { box-shadow: none !important; }
-/* Card details' switches: on, the name and its icon white; off, both muted alike; a slight lighten under the pointer. */
-.menu.view-panel .view-options.sectioned .detail-list .toggle { border-radius: 6px; transition: background-color 0.18s ease; }
-.menu.view-panel .view-options.sectioned .detail-list .toggle .toggle-text { color: var(--muted); transition: color 0.18s ease; }
-/* Its icon the words' colour, so the rule below needn't name it: a :has() rule ending on a bare svg restyled every icon on the page as anything came or went (docs/ui-performance.md). */
-.menu.view-panel .view-options.sectioned .detail-list .toggle .toggle-text > svg { color: inherit; }
-.menu.view-panel .view-options.sectioned .detail-list .toggle:has(> input:checked) .toggle-text { color: var(--strong); }
-.menu.view-panel .view-options.sectioned .detail-list .toggle:hover { background: color-mix(in srgb, var(--strong) 6%, transparent); }
 /* Sort's icon the same colour as its text. */
 .library-sort > svg.quiet-select-icon { color: var(--text-2); }
 .library-sort:is(:hover, :focus-within) > svg.quiet-select-icon { color: #fff; }
@@ -5007,8 +3777,6 @@ body { user-select: none; -webkit-user-select: none; }
 /* Downloads page now uses Inter Variable (tokens.css) and Tailwind v4 in downloads-page.tsx. */
 /* Settings with a controller or the keys (spatial.ts's markSide): the column the focus isn't in, its section list or the
    section's settings, at 70%, so where the next press goes is plain. */
-.settings-columns > :is(.settings-side, .settings-pane) { transition: opacity 0.2s ease; }
-.settings-columns[data-focus-side="list"] > .settings-pane, .settings-columns[data-focus-side="page"] > .settings-side { opacity: 0.7; }
 /* Ignore mouse hover selection (Settings → Mouse and rows, App.tsx's [data-hover-off]): a library card under the mouse
    stays as at rest, but the one the wheel picked (its focus, [data-focus]). */
 :root[data-hover-off] .library-grid .library-tile:hover:not([data-focus], [data-busy], [data-grown]) .tile-overlay { --btn-shown: 0; visibility: hidden; }
@@ -5044,50 +3812,10 @@ body { user-select: none; -webkit-user-select: none; }
 .group-row.bottom-row .library-grid > .library-tile[data-grown]:not(:hover, [data-fresh], [data-focus="keys"], [data-busy]) .tile-overlay { --btn-shown: 0; --btn-delay: 1.5s; }
 
 /* Settings → Sounds' UI sounds, Advanced: each sound set in under it, its name, which sound and its level in one line. */
-.settings-pane .home-choice.sound-list .view-choice { min-height: 40px; gap: 12px; }
-.settings-pane .home-choice.sound-list .view-label { flex: 1; font-size: 13.5px; font-weight: 500; }
-.settings-pane .home-choice.sound-list .view-select { flex: 1; height: 32px; }
-.settings-pane .home-choice.sound-list .view-select:disabled { opacity: 0.4; cursor: not-allowed; }
-/* Its groups (Cards, Rows, Navigation): each a line of its own with Off, On and Advanced, its sounds under it with
-   Advanced, set in. They open and close by their height, fading in and out, what's under them pushed along. */
-.settings-pane .settings-section > .sound-list { padding: 0 12px; }
-.settings-pane .home-choice.sound-list .sound-group-head .view-label { font-size: 14px; font-weight: 550; }
-/* Hidden once folded (after its fade), so nothing in it is there to reach. */
-.settings-pane .sound-slots { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.35s ease, opacity 0.2s ease, visibility 0s linear 0.35s; }
-.settings-pane .sound-slots > div { min-height: 0; overflow: hidden; padding-left: 24px; }
-.settings-pane .sound-group[data-open] > .sound-slots { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows 0.35s ease, opacity 0.3s ease 0.12s, visibility 0s; }
-@media (prefers-reduced-motion: reduce) { .settings-pane .sound-slots, .settings-pane .sound-group[data-open] > .sound-slots { transition: none; } }
-.settings-pane .home-choice.sound-list .view-select-wrap { flex: 0 0 190px; }
-.settings-pane .home-choice.sound-list .sound-dot { display: flex; color: var(--muted); }
-.settings-pane .home-choice.sound-list .view-select:disabled ~ .sound-dot, .settings-pane .home-choice.sound-list .view-select-wrap:has(> .view-select:disabled) > .sound-dot { opacity: 0.4; }
-/* A group's Advanced: a small button beside its switch, filled while its sounds show. */
-.settings-pane .sound-advanced { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 12.5px; cursor: pointer; }
-.settings-pane .sound-advanced:hover { border-color: var(--muted); color: var(--fg); }
-.settings-pane .sound-advanced[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
-
-/* Settings: a part's Global, List, Grid and Simple (settings-page.tsx's LayoutPick), past its title's line, the one being
-   edited lit blue; a dot on a layout with its own. The title's softness is on its name and line, not on these. */
-.settings-pane .settings-section > .settings-group-title::after { order: 1; }
-.settings-pane .settings-group-title > .layout-pick { order: 2; display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; }
-.settings-pane .layout-pick > button { position: relative; display: grid; place-items: center; width: 28px; height: 24px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
-.settings-pane .layout-pick > button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
-/* The one picked: its icon blue. A layout with none of its own: softer. */
-.settings-pane .layout-pick > button[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.settings-pane .layout-pick > button:not(:first-child, [data-own]) { opacity: 0.4; }
-.settings-pane .layout-pick > button[data-own]::after { content: ""; position: absolute; top: 3px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-/* After a setting's name, while the layout picked has its own value for it. */
-.settings-pane .custom-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: middle; flex: none; }
-.ql-dialog .restore-list { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 2px; }
 
 /* A setting that depends on the one above it (works only with that on): its name and description set in a little. */
-.settings-pane .toggle.settings-dependent > .option-text, .settings-pane .ql-field.settings-dependent > .ql-field-label, .settings-pane .settings-dependent .view-label { margin-left: 20px; }
 /* A layout that can't have its own of that part yet: fainter still, not clickable. */
-.settings-pane .layout-pick > button[data-soon] { opacity: 0.25; cursor: not-allowed; }
-.settings-pane .layout-pick > button[data-soon]:hover { background: transparent; color: var(--muted); }
 /* Settings with a controller or the keys: the mouse resting over it lights nothing (no hover backgrounds), only the
    focus shows; it moving again ends that (spatial.ts drops [data-navigating]). */
 :root[data-navigating] .settings-page { pointer-events: none; }
 /* Browser cache limit input (Settings → Quiver App → Browser cache). */
-.browser-cache-limit { display: flex; align-items: center; gap: 8px; }
-.browser-cache-limit input[type="number"] { width: 96px; font-variant-numeric: tabular-nums; }
-.browser-cache-unit { font-size: 13px; color: var(--muted); }

@@ -58,18 +58,30 @@ export function TabScroller({ open, children }: { open: string; children: ReactN
   };
 
   return (
-    <div ref={box} className="tab-scroller">
+    <div ref={box} className="tab-scroller [--tab-scroll-room:64px] relative flex min-w-0 flex-auto [&>.detail-tabs]:flex-auto">
       {children}
       {!ends.start && (
-        <button type="button" className="tab-scroll tab-scroll-back" tabIndex={-1} aria-label={t`Scroll the tabs back`} onClick={() => page(-1)}>
-          <span className="tab-scroll-dot">
+        <button
+          type="button"
+          className="group tab-scroll tab-scroll-back absolute top-1.5 bottom-0 left-0 z-[1] flex w-[var(--tab-scroll-room)] items-center justify-start rounded-none border-0 bg-[linear-gradient(to_right,var(--panel)_55%,transparent)] p-0 text-text-2"
+          tabIndex={-1}
+          aria-label={t`Scroll the tabs back`}
+          onClick={() => page(-1)}
+        >
+          <span className="tab-scroll-dot grid size-8 place-items-center rounded-full border border-line-strong bg-field shadow-[var(--shadow-menu)] transition-[background-color,color] duration-[120ms] group-hover:bg-field-hover group-hover:text-strong">
             <ChevronLeft size={18} aria-hidden="true" />
           </span>
         </button>
       )}
       {!ends.end && (
-        <button type="button" className="tab-scroll tab-scroll-on" tabIndex={-1} aria-label={t`More tabs`} onClick={() => page(1)}>
-          <span className="tab-scroll-dot">
+        <button
+          type="button"
+          className="group tab-scroll tab-scroll-on absolute top-1.5 right-0 bottom-0 z-[1] flex w-[var(--tab-scroll-room)] items-center justify-end rounded-none border-0 bg-[linear-gradient(to_left,var(--panel)_55%,transparent)] p-0 text-text-2"
+          tabIndex={-1}
+          aria-label={t`More tabs`}
+          onClick={() => page(1)}
+        >
+          <span className="tab-scroll-dot grid size-8 place-items-center rounded-full border border-line-strong bg-field shadow-[var(--shadow-menu)] transition-[background-color,color] duration-[120ms] group-hover:bg-field-hover group-hover:text-strong">
             <ChevronRight size={18} aria-hidden="true" />
           </span>
         </button>

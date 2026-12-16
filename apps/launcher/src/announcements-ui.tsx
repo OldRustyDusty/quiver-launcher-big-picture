@@ -108,9 +108,9 @@ export function AnnouncementsButton({ onOpen, name }: { onOpen: () => void; name
       onClick={onOpen}
     >
       <Megaphone size={18} />
-      {name && <span className="topbar-name">{name}</span>}
+      {name && <span className="topbar-name text-[13px] font-medium whitespace-nowrap">{name}</span>}
       {waiting > 0 && (
-        <span className="downloads-count" aria-hidden="true">
+        <span className="downloads-count absolute -top-[3px] -right-[5px] h-[17px] min-w-[17px] rounded-full bg-accent px-1 text-center text-[11px] leading-[17px] font-bold text-on-accent" aria-hidden="true">
           {waiting}
         </span>
       )}
@@ -130,11 +130,14 @@ export function AnnouncementBanner({ onOpen, onOpenApp, edge = false }: { onOpen
   const openNotice = useOpenNotice(onOpenApp);
   const bannerBtn =
     "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover";
+  const bannerBox = `flex flex-wrap items-center gap-4 border-[color-mix(in_srgb,var(--accent)_33%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] text-sm ${
+    edge ? "edge m-0 rounded-none border-0 border-b px-3.5 py-2.5" : "mb-5 rounded-xl border px-4 py-3.5"
+  }`;
   // The player's own news first: a correction of theirs decided.
   const notice = correctionNotices?.[0];
   if (notice)
     return (
-      <div className={`banner announcement-banner correction-notice${edge ? " edge" : " rounded-xl"}`} role="status" aria-label={t`Your problem report`}>
+      <div className={`banner announcement-banner correction-notice ${bannerBox}`} role="status" aria-label={t`Your problem report`}>
         <Flag size={18} className="shrink-0 text-accent" aria-hidden="true" />
         <div className="grid min-w-0 flex-[1_1_200px] gap-1">
           <Decided notice={notice} />
@@ -158,7 +161,7 @@ export function AnnouncementBanner({ onOpen, onOpenApp, edge = false }: { onOpen
   const newest = list && bannerAnnouncement(list, dismissed);
   if (!newest) return null;
   return (
-    <div className={`banner announcement-banner${edge ? " edge" : " rounded-xl"}`} role="status" aria-label={t`Announcement`}>
+    <div className={`banner announcement-banner ${bannerBox}`} role="status" aria-label={t`Announcement`}>
       <Megaphone size={18} className="shrink-0 text-accent" aria-hidden="true" />
       <p className="m-0 min-w-0 flex-[1_1_200px] whitespace-pre-line text-sm text-fg [overflow-wrap:break-word]">
         <Message announcement={newest} />
@@ -210,7 +213,7 @@ export function AnnouncementsDialog({ onClose }: { onClose: () => void }) {
       </div>
       {gone ? (
         <button
-          className="shrink-0 rounded-lg border border-line bg-field px-3 py-[5px] text-[13px] font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3 py-[5px] text-[13px] font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
           onClick={() => restore(a.id)}
         >
           <Trans>Show again</Trans>
@@ -228,9 +231,9 @@ export function AnnouncementsDialog({ onClose }: { onClose: () => void }) {
     </li>
   );
   return (
-    <div className="overlay" {...closesOutside(onClose)}>
+    <div className="overlay fixed inset-0 z-10 flex items-center justify-center bg-overlay p-6 pb-[calc(24px+max(var(--pad-hints,0px),var(--steam-keyboard,0px)))]" {...closesOutside(onClose)}>
       <section
-        className="detail choose announcements w-[min(480px,100%)] rounded-xl border border-line bg-raised"
+        className="detail choose announcements relative max-h-full w-[min(480px,100%)] overflow-auto rounded-xl border border-line bg-raised"
         role="dialog"
         aria-label={t`Announcements`}
         onClick={(e) => e.stopPropagation()}
@@ -277,7 +280,7 @@ export function AnnouncementsDialog({ onClose }: { onClose: () => void }) {
           <div className="row mt-1 flex flex-wrap items-center justify-end gap-2">
             {hidden.length > 0 && (
               <button
-                className="rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
                 onClick={() => setShowDismissed(!showDismissed)}
               >
                 {showDismissed ? t`Hide dismissed` : t`Show dismissed (${count})`}
@@ -285,14 +288,14 @@ export function AnnouncementsDialog({ onClose }: { onClose: () => void }) {
             )}
             {shown.length > 1 && (
               <button
-                className="rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
                 onClick={() => dismiss(...shown.map((a) => a.id))}
               >
                 <Trans>Dismiss all</Trans>
               </button>
             )}
             <button
-              className="primary rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+              className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
               autoFocus
               onClick={onClose}
             >

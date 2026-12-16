@@ -225,7 +225,7 @@ function CorrectionForm({
   return (
     <form
       ref={form}
-      className="panel-form correction-form m-0 grid gap-3 border-0 bg-transparent p-5 shadow-none [&_.character-count]:-mt-1.5"
+      className="panel-form correction-form m-0 grid gap-3 border-0 bg-transparent p-5 shadow-none [&_.character-count]:-mt-1.5 [&_.character-count]:mb-0"
       aria-label={t`Report a problem`}
       onSubmit={(e) => {
         e.preventDefault();

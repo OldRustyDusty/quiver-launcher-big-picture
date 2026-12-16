@@ -84,7 +84,7 @@ function AddFilesForm({ entry, head, className, onClose }: { entry: Entry; head:
   };
   return (
     <form
-      className={`add-files ${className}`}
+      className={`add-files grid gap-3 ${className}`}
       aria-label={t`Add files to folder`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -92,7 +92,7 @@ function AddFilesForm({ entry, head, className, onClose }: { entry: Entry; head:
       }}
     >
       {head}
-      <label className="toggle">
+      <label className="toggle flex items-start gap-2 text-[13px] text-text-2">
         <input type="checkbox" checked={portable} disabled={!present} onChange={(e) => setPortable(e.target.checked)} />
         <span>
           <Trans comment="Adding this file to an app's folder has the app keep its saves there">
@@ -101,21 +101,28 @@ function AddFilesForm({ entry, head, className, onClose }: { entry: Entry; head:
         </span>
       </label>
       {present && portable !== wasPortable && played && (
-        <p className="add-files-warning" role="status">
+        <p className="add-files-warning m-0 text-[13px] text-strong" role="status">
           <Trans>This app may stop finding its saves and settings, because it will look for them in a different place. Nothing is deleted.</Trans>
         </p>
       )}
-      <div className="tag-field">
-        <span className="field-label">
+      <div className="tag-field grid gap-[7px]">
+        <span className="field-label text-[13px] font-medium text-text-3">
           <Trans comment="Files to add to an app's folder, other than portable.txt">Other files</Trans>
         </span>
-        <div className="chips">
+        <div className="chips flex flex-wrap items-center gap-1.5">
           {others.map((name) => (
-            <button type="button" key={name} className="chip on" aria-label={t`Remove ${name}`} onClick={() => setOthers(others.filter((n) => n !== name))}>
+            <button
+              type="button"
+              key={name}
+              className="chip on rounded-full border border-chip-line bg-chip-bg px-2.5 py-[3px] text-xs text-chip-fg"
+              aria-label={t`Remove ${name}`}
+              onClick={() => setOthers(others.filter((n) => n !== name))}
+            >
               {name} ×
             </button>
           ))}
           <input
+            className="w-auto min-w-[120px] flex-[1_1_160px] rounded-lg border border-line bg-panel px-2.5 py-1 text-xs outline-none focus:border-accent"
             aria-label={t`Other files`}
             placeholder={t`File name, like config.ini`}
             maxLength={255}
@@ -128,20 +135,27 @@ function AddFilesForm({ entry, head, className, onClose }: { entry: Entry; head:
             }}
           />
         </div>
-        <span className="muted small">
+        <span className="muted small text-xs text-muted">
           <Trans>Creates an empty file with each name. Separate several names with commas. Some apps look for these files to change how they run.</Trans>
         </span>
       </div>
       {error && (
-        <p className="job-error" role="status">
+        <p className="job-error text-[13px] text-danger" role="status">
           {error}
         </p>
       )}
-      <div className="row">
-        <button className="primary" disabled={busy || !present}>
+      <div className="row flex flex-wrap items-center gap-2">
+        <button
+          className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+          disabled={busy || !present}
+        >
           <Trans comment="Saves the files for an app's folder">Save</Trans>
         </button>
-        <button type="button" onClick={onClose}>
+        <button
+          type="button"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+          onClick={onClose}
+        >
           <Trans>Cancel</Trans>
         </button>
       </div>
@@ -154,11 +168,21 @@ export function AddFilesButton({ entry }: { entry: Entry }) {
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button className="panel-action opens" onClick={() => setOpen(true)}>
-        <FilePlus size={16} aria-hidden="true" /> <Trans>Add files to folder</Trans>
+      <button
+        className="panel-action opens flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap hover:bg-field-hover after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']"
+        onClick={() => setOpen(true)}
+      >
+        <FilePlus size={16} aria-hidden="true" className="flex-none text-text-3" /> <Trans>Add files to folder</Trans>
       </button>
     );
-  return <AddFilesForm entry={entry} className="panel-form" head={<PanelFormHead title={t`Add files to folder`} onClose={() => setOpen(false)} />} onClose={() => setOpen(false)} />;
+  return (
+    <AddFilesForm
+      entry={entry}
+      className="panel-form rounded-lg border border-line bg-[color-mix(in_srgb,var(--panel)_55%,var(--bg))] p-3.5"
+      head={<PanelFormHead title={t`Add files to folder`} onClose={() => setOpen(false)} />}
+      onClose={() => setOpen(false)}
+    />
+  );
 }
 
 /** The same form as a dialog's body, for an app's menu; `Dialog` is App.tsx's, around it. */
@@ -166,7 +190,7 @@ export function AddFilesDialogBody({ entry, onClose }: { entry: Entry; onClose: 
   return (
     <AddFilesForm
       entry={entry}
-      className="detail-body"
+      className="detail-body px-6 pt-5 pb-6"
       onClose={onClose}
       head={
         <h2>
@@ -212,11 +236,12 @@ export function PortableDefaultSetting() {
         </>
       )}
       {config.os === "linux" && (
-        <label className="panel-field">
-          <span className="field-label">
+        <label className="panel-field grid gap-[5px]">
+          <span className="field-label text-[13px] font-medium text-text-3">
             <Trans>Download format</Trans>
           </span>
           <select
+            className="min-w-0 max-w-full rounded-lg border border-line bg-panel px-2.5 py-[7px]"
             value={installPreference(settings)}
             onChange={(e) => {
               const { preferFlatpak: _, ...rest } = settings;
@@ -229,7 +254,7 @@ export function PortableDefaultSetting() {
             <option value="appimage">AppImage</option>
             <option value="flatpak">Flatpak</option>
           </select>
-          <small className="muted">
+          <small className="muted text-[13px] text-muted">
             <Trans>When a release has the same Linux build as an archive, an AppImage or a Flatpak, new installs take this one. Each app keeps its own on updates, and you can change it on its Manage tab.</Trans>
           </small>
         </label>

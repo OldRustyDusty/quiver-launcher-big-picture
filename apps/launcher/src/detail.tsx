@@ -103,7 +103,7 @@ export function useListed(entry: Entry): Entry[] {
 export function PrereleaseTag() {
   return (
     <span
-      className="prerelease-tag"
+      className="prerelease-tag inline-flex items-center rounded border border-[color-mix(in_srgb,var(--warm)_45%,transparent)] bg-[color-mix(in_srgb,var(--warm)_14%,transparent)] px-[7px] py-0.5 text-[11px] leading-[1.4] font-bold tracking-[0.06em] text-[var(--warm)] uppercase [.version-date_&]:px-[5px] [.version-date_&]:py-0"
       title={t`An early or experimental build the developer marked as a pre-release. It may change how things work or leave out some systems.`}
     >
       <Trans comment="A release its developer marked as a pre-release: an early or experimental build">Pre-release</Trans>
@@ -235,12 +235,17 @@ export function RepositoryLink({ source }: { source: Source }) {
   const Mark = source.provider === "github" ? Github : source.provider === "gitlab" ? Gitlab : GitBranch;
   const parts = source.repository.split("/");
   return (
-    <a className="repo-link" href={source.url} title={`${host}: ${source.repository}`} aria-label={`${host}: ${source.repository}`}>
-      <Mark size={14} aria-hidden="true" />
+    <a
+      className="repo-link inline-flex min-w-0 items-start gap-1.5 text-link no-underline [overflow-wrap:anywhere] hover:underline"
+      href={source.url}
+      title={`${host}: ${source.repository}`}
+      aria-label={`${host}: ${source.repository}`}
+    >
+      <Mark size={14} aria-hidden="true" className="mt-[0.2em] flex-none" />
       {/* Each part whole (a name's hyphens aren't where it breaks), its slash at the end of the line before. */}
       <span>
         {parts.map((part, i) => (
-          <span key={i} className="repo-part">
+          <span key={i} className="repo-part inline-block max-w-full">
             {part}
             {i < parts.length - 1 && "/"}
           </span>
@@ -276,18 +281,22 @@ function Clipped({ height, opened = false, children }: { height: number; opened?
     <>
       <div
         ref={body}
-        className={folded ? "clipped" : "clip-open"}
+        className={
+          folded
+            ? "clipped overflow-hidden [mask-image:linear-gradient(to_bottom,#000_calc(100%-72px),transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_calc(100%-72px),transparent)]"
+            : "clip-open relative"
+        }
         style={folded ? { maxHeight: height } : undefined}
         // Tab to a link under the fold: it opens, so what has the focus shows.
         onFocus={(e) => folded && e.target.getBoundingClientRect().bottom > e.currentTarget.getBoundingClientRect().bottom && setOpen(true)}
       >
         {children}
-        {long && open && <span ref={fold} className="clip-fold" tabIndex={-1} style={{ top: height }} />}
+        {long && open && <span ref={fold} className="clip-fold absolute right-0 left-0 h-0 outline-none" tabIndex={-1} style={{ top: height }} />}
       </div>
       {long && (
         <button
           type="button"
-          className="clip-toggle"
+          className="clip-toggle mt-2 block bg-transparent px-0 py-0.5 text-[13px] font-semibold text-accent hover:underline"
           aria-expanded={open}
           onClick={(e) => {
             const button = e.currentTarget;
@@ -311,7 +320,10 @@ function Clipped({ height, opened = false, children }: { height: number; opened?
 function KeptReadmeNote({ at }: { at: number }) {
   const when = new Date(at).toLocaleDateString(i18n.locale, { year: "numeric", month: "short", day: "numeric" });
   return (
-    <p className="readme-kept" role="note">
+    <p
+      className="readme-kept mt-0 mb-3 rounded-lg border border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] bg-field px-3 py-2 text-[13px] text-muted"
+      role="note"
+    >
       <Trans>quiverlauncher.com can't be reached, so this is the copy saved in your download cache on {when}.</Trans>
     </p>
   );
@@ -351,7 +363,7 @@ export function Readme({ entry, source, asked, tall, onArrived }: { entry: Entry
   useEffect(() => {
     if (arrived) onArrived?.();
   }, [arrived]); // eslint-disable-line react-hooks/exhaustive-deps
-  const top = asked && <span ref={start} className="clip-fold" tabIndex={-1} />;
+  const top = asked && <span ref={start} className="clip-fold absolute right-0 left-0 h-0 outline-none" tabIndex={-1} />;
   useEffect(() => {
     if (source === undefined || isLocal(entry.id)) return;
     let live = true;
@@ -377,30 +389,30 @@ export function Readme({ entry, source, asked, tall, onArrived }: { entry: Entry
   // No README: what the catalog says about it, as on the website.
   if (readme === null && entry.description.trim() && !isLocal(entry.id))
     return (
-      <section className="readme">
+      <section className="readme rounded-lg border border-line bg-panel px-[30px] py-[26px]">
         {top}
-        <h2>
+        <h2 className="mb-2.5 text-lg font-semibold">
           <Trans>About this app</Trans>
         </h2>
-        <p className="detail-description">{entry.description}</p>
+        <p className="detail-description whitespace-pre-line text-sm leading-[1.7] text-text-2">{entry.description}</p>
       </section>
     );
   if (!readme) return null;
   const host = source && providerName(source.provider, source.host);
   return (
-    <section className="readme">
+    <section className="readme rounded-lg border border-line bg-panel px-[30px] py-[26px]">
       {top}
-      <div className="readme-top">
-        <h2>README</h2>
+      <div className="readme-top mb-2.5 flex flex-wrap items-baseline justify-between gap-x-[15px] gap-y-1.5">
+        <h2 className="mb-0 text-lg font-semibold">README</h2>
         {/* The whole README, store badges included, as its host shows it. */}
         {source && (
-          <a className="readme-full" href={source.url}>
+          <a className="readme-full inline-flex items-center gap-[3px] text-[13px] text-link no-underline hover:underline" href={source.url}>
             <Trans>View full README on {host}</Trans>
             <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         )}
       </div>
-      <div className="readme-body">
+      <div className="readme-body relative -m-[5px] overflow-hidden p-[5px]">
         <Clipped height={tall ? Math.max(320, Math.round(windowHeight * 0.6)) : 320} opened={asked}>
           {readme.keptAt !== undefined && <KeptReadmeNote at={readme.keptAt} />}
           <Markdown text={readme.markdown} rawBase={readme.rawBase} htmlBase={readme.htmlBase} alertTitles={alertTitles()} images={readme.images} />
@@ -497,31 +509,45 @@ function ReleaseCard({
   const fileVerb = installed
     ? t({ message: "Switch", comment: "Button on the currently installed release that switches to a different download file of the same version" })
     : t({ message: "Install", comment: "Button that installs this version" });
+  const hasGetMain = Boolean(mainInstall || (state === "blocked" && install && onPickFile));
+  const releaseToneClass =
+    state === "blocked"
+      ? "[--release-tone:var(--danger)] [--get-tone:var(--danger)] border-[color-mix(in_srgb,var(--danger)_45%,var(--line))] bg-[color-mix(in_srgb,var(--danger)_9%,var(--panel))]"
+      : state === "unverified"
+        ? "[--release-tone:var(--unverified)] [--get-tone:var(--unverified)] border-line bg-panel"
+        : "[--get-tone:var(--accent)] border-line bg-panel";
+  const releaseDividerClass = "border-t border-[color-mix(in_srgb,var(--get-tone)_18%,var(--line))] pt-3";
   return (
-    <article className={`panel release release-${state}${open ? " open" : ""}`}>
-      <button type="button" className="release-summary" aria-expanded={open} onClick={onToggle}>
-        <span>
-          <strong>
+    <article className={`panel release release-${state}${open ? " open mb-[15px]" : " mb-2"} overflow-hidden rounded-lg border ${releaseToneClass}`}>
+      <button
+        type="button"
+        className={`release-summary group flex w-full flex-wrap items-center justify-between gap-x-3.5 gap-y-2.5 rounded-none bg-strong/4 py-3.5 pr-4 pl-[22px] text-left transition-[background-color] duration-120 hover:bg-strong/8 focus-visible:bg-strong/8 focus-visible:-outline-offset-[3px]${open ? " border-b border-line" : ""}`}
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        <span className="flex flex-[1_0_auto] flex-col gap-[3px]">
+          <strong className="flex items-center gap-2.5 text-lg text-strong">
             {release.version}
-            {release.prerelease && (
-              <PrereleaseTag />
-            )}
+            {release.prerelease && <PrereleaseTag />}
           </strong>
-          <small className="muted">
+          <small className="muted text-xs text-muted">
             {fullDate(release.releasedAt)} · {plural(files, { one: "# file", other: "# files" })}
           </small>
         </span>
         {/* Everything right of the name, together: on a narrow screen it goes under the name as one. */}
-        <span className="release-side">
-          <span className="release-tags">
+        <span className="release-side ml-auto flex min-w-0 items-center justify-end gap-x-3.5 gap-y-2 [&>.release-badge]:flex-none [&>.release-badge]:flex-row [&>.release-badge]:whitespace-nowrap">
+          <span className="release-tags flex min-w-0 flex-[0_1_auto] flex-wrap items-center justify-end gap-x-3.5 gap-y-1.5">
             {said && <SaidLine said={said} />}
             {withdrawn && (
-              <span className="release-tag withdrawn" title={withdrawn.reason}>
+              <span
+                className="release-tag withdrawn inline-flex h-6 items-center gap-[5px] rounded-full bg-danger/14 px-[9px] text-xs font-semibold whitespace-nowrap text-danger shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--danger)_45%,transparent)]"
+                title={withdrawn.reason}
+              >
                 <Ban size={13} aria-hidden="true" /> <Trans comment="A release that was taken back">Withdrawn</Trans>
               </span>
             )}
             {installed && (
-              <span className="release-tag installed">
+              <span className="release-tag installed inline-flex h-6 items-center gap-[5px] rounded-full bg-accent-soft px-[9px] text-xs font-semibold whitespace-nowrap text-accent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_45%,transparent)]">
                 <Check size={13} strokeWidth={3} aria-hidden="true" /> <Trans context="release" comment="This release is the one on this computer">Installed</Trans>
               </span>
             )}
@@ -534,8 +560,8 @@ function ReleaseCard({
                 offered ? (
                   t({ message: "Available", comment: "A release Quiver Launcher offers: its files have been out for 48 hours" })
                 ) : checking ? (
-                  // Worded to follow "Version 1.2 is": here it stands alone, so its first letter is a capital (app.css).
-                  <span className="release-checking">
+                  // Worded to follow "Version 1.2 is": here it stands alone, so its first letter is a capital.
+                  <span className="release-checking inline-block first-letter:uppercase">
                     <CheckingStatus checking={checking} />
                   </span>
                 ) : undefined
@@ -543,13 +569,16 @@ function ReleaseCard({
               title={offered ? t`Apps are set to update to the newest release right away, so Quiver Launcher offers this one now` : undefined}
             />
           )}
-          <span className="release-chevron" aria-hidden="true">
-            <ChevronDown size={20} />
+          <span
+            className="release-chevron grid size-[34px] flex-none place-items-center rounded-full bg-field-hover text-text-2 transition-[background-color,color] duration-120 group-hover:bg-accent-soft group-hover:text-accent group-focus-visible:bg-accent-soft group-focus-visible:text-accent"
+            aria-hidden="true"
+          >
+            <ChevronDown size={20} className={`transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
           </span>
         </span>
       </button>
       {(state === "blocked" || (state === "unverified" && open)) && (
-        <div className="release-why">
+        <div className="release-why px-[22px] pt-3 pb-0 text-[13px] leading-normal last:pb-4 [&_p]:m-0 [&_p+p]:mt-1 [&_strong]:text-[var(--release-tone)]">
           {release.reasons.map((r) => (
             <p key={r}>{r}</p>
           ))}
@@ -561,7 +590,7 @@ function ReleaseCard({
                   other: "It's in its 48-hour waiting period, which ends in about # hours.",
                 })}
               </p>
-              <p className="muted">
+              <p className="muted text-[13px] text-muted">
                 <Trans>Quiver waits until each file has been out for 48 hours, so a hacked or malicious update can be caught before it reaches you.</Trans>
               </p>
             </>
@@ -582,7 +611,7 @@ function ReleaseCard({
             </p>
           )}
           {scan?.url && (scan.verdict === "flagged" || scan.verdict === "warning") && (
-            <a className="release-hold-link" href={scan.url}>
+            <a className="release-hold-link mt-1.5 inline-flex items-center gap-[3px] text-accent no-underline" href={scan.url}>
               VirusTotal: {engines}
               <ArrowUpRight size={13} aria-hidden="true" />
             </a>
@@ -590,9 +619,9 @@ function ReleaseCard({
         </div>
       )}
       {open && (
-        <div className="release-details">
+        <div className="release-details px-[22px] pt-5 pb-[22px]">
           {state === "blocked" ? (
-            <p className="release-files-note">
+            <p className="release-files-note mt-0 mb-3 rounded-lg bg-[color-mix(in_srgb,var(--release-tone)_12%,transparent)] px-3 py-2.5 text-[13px] leading-normal">
               {withdrawn
                 ? t`This release was withdrawn, so it doesn't link its files. Installing it asks you to accept the risk first.`
                 : t`Quiver blocked this release, so it doesn't link its files. Installing it asks you to accept the risk first.`}
@@ -602,59 +631,98 @@ function ReleaseCard({
             state === "unverified" &&
             offered &&
             scanAsks(scan) && (
-              <p className="release-files-note">
+              <p className="release-files-note mt-0 mb-3 rounded-lg bg-[color-mix(in_srgb,var(--release-tone)_12%,transparent)] px-3 py-2.5 text-[13px] leading-normal">
                 <Trans>VirusTotal hasn&apos;t cleared this release, so installing it asks you to confirm first.</Trans>
               </p>
             )
           )}
           {/* Getting it, in a box of its own over the notes: Install, the file it installs beside it, and the release's other files. */}
-          {(mainInstall || (state === "blocked" && install && onPickFile) || listed.length > 0 || otherAssets.length > 0) && (
-            <section className="release-get" aria-label={t`Get ${version}`}>
-              {(mainInstall || (state === "blocked" && install && onPickFile)) && (
-                <div className="release-get-main">
+          {(hasGetMain || listed.length > 0 || otherAssets.length > 0) && (
+            <section
+              className={`release-get grid gap-3.5 rounded-[10px] p-4 ${
+                state === "verified"
+                  ? "bg-[color-mix(in_srgb,var(--get-tone)_7%,var(--field))] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--get-tone)_28%,var(--line))]"
+                  : "bg-transparent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--get-tone)_40%,var(--line))]"
+              }`}
+              aria-label={t`Get ${version}`}
+            >
+              {hasGetMain && (
+                <div className="release-get-main flex flex-wrap items-center gap-x-4 gap-y-2.5">
                   {mainInstall && (
-                    <button type="button" className={`release-install ${state}`} onClick={() => mainInstall(one?.filename)}>
+                    <button
+                      type="button"
+                      className={`release-install ${state} inline-flex h-10 flex-none items-center gap-2 rounded-lg px-[18px] text-sm font-semibold ${
+                        state === "verified"
+                          ? "bg-accent text-on-accent hover:bg-accent-hover"
+                          : state === "blocked"
+                            ? "bg-transparent text-danger shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--danger)_50%,var(--line))] hover:bg-field-hover"
+                            : "bg-transparent text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-field-hover"
+                      }`}
+                      onClick={() => mainInstall(one?.filename)}
+                    >
                       <Download size={18} aria-hidden="true" /> {installLabel(version)}
                     </button>
                   )}
                   {state === "blocked" && install && onPickFile && (
-                    <button type="button" className="release-choose-file" onClick={onPickFile}>
+                    <button
+                      type="button"
+                      className="release-choose-file h-[38px] rounded-lg bg-transparent px-3.5 text-[13px] font-semibold whitespace-nowrap text-danger shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--danger)_50%,var(--line))] hover:bg-danger/12"
+                      onClick={onPickFile}
+                    >
                       <Trans comment="Button on a version row that opens the file picker for that release">Choose file…</Trans>
                     </button>
                   )}
                   {one && (
-                    <span className="release-get-file">
+                    <span className="release-get-file flex min-w-0 flex-[1_1_220px] items-center gap-3">
                       <FileFacts file={one} release={release} />
                     </span>
                   )}
                 </div>
               )}
               {listed.length > 0 && (
-                <div className="release-files">
+                <div className={`release-files${hasGetMain ? ` ${releaseDividerClass}` : ""}`}>
                   {/* Under the file Install names, the rest fold away, so Install stays the first thing in sight. */}
                   {one ? (
-                    <button type="button" className="release-files-toggle" aria-expanded={others} onClick={() => setOthers((o) => !o)}>
+                    <button
+                      type="button"
+                      className="release-files-toggle -mt-1 -ml-2 inline-flex items-center gap-1.5 rounded-md bg-transparent px-2 py-1.5 text-[13px] font-semibold text-text-2 hover:bg-field-hover hover:text-strong"
+                      aria-expanded={others}
+                      onClick={() => setOthers((o) => !o)}
+                    >
                       {plural(listed.length, { one: "# other file", other: "# other files" })}
-                      <ChevronDown size={16} aria-hidden="true" />
+                      <ChevronDown size={16} aria-hidden="true" className={`text-muted transition-transform duration-150 ${others ? "rotate-180" : ""}`} />
                     </button>
                   ) : (
-                    (mainInstall || installed) && <h4 className="release-get-title">{t({ message: "Files", comment: "Over a release's files" })}</h4>
+                    (mainInstall || installed) && (
+                      <h4 className="release-get-title mt-0 mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
+                        {t({ message: "Files", comment: "Over a release's files" })}
+                      </h4>
+                    )
                   )}
                   {(!one || others) && (
-                    <div className="download-list">
+                    <div className={`download-list -mx-2 flex flex-col gap-0.5${one ? " mt-1.5" : ""}`}>
                       {listed.map((a) =>
                         // One this computer runs installs, as the player chose it; any other opens on its host.
                         install && runsHere(a) ? (
-                          <button type="button" className="download" key={a.id} onClick={() => install(a.filename)}>
-                            <Download size={16} aria-hidden="true" />
+                          <button
+                            type="button"
+                            className="download group flex w-full items-center gap-3 rounded-md px-2 py-[9px] text-left text-text-3 no-underline hover:bg-field-hover"
+                            key={a.id}
+                            onClick={() => install(a.filename)}
+                          >
+                            <Download size={16} aria-hidden="true" className="flex-none text-muted group-hover:text-text-2" />
                             <FileFacts file={a} release={release} />
-                            <span className="download-go">{fileVerb}</span>
+                            <span className="download-go block flex-none rounded-md bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">{fileVerb}</span>
                           </button>
                         ) : (
-                          <a className="download" key={a.id} href={a.url}>
-                            <Download size={16} aria-hidden="true" />
+                          <a
+                            className="download group flex items-center gap-3 rounded-md px-2 py-[9px] text-text-3 no-underline hover:bg-field-hover"
+                            key={a.id}
+                            href={a.url}
+                          >
+                            <Download size={16} aria-hidden="true" className="flex-none text-muted group-hover:text-text-2" />
                             <FileFacts file={a} release={release} />
-                            <ExternalLink size={14} aria-hidden="true" />
+                            <ExternalLink size={14} aria-hidden="true" className="flex-none text-muted group-hover:text-text-2" />
                           </a>
                         ),
                       )}
@@ -663,38 +731,52 @@ function ReleaseCard({
                 </div>
               )}
               {otherAssets.length > 0 && (
-                <div className="release-unoffered">
+                <div className={`release-unoffered grid gap-2${hasGetMain || listed.length > 0 ? ` ${releaseDividerClass}` : ""}`}>
                   {files > 0 ? (
-                    <button type="button" className="release-files-toggle unoffered-toggle" aria-expanded={unofferedOpen} onClick={() => setShowUnoffered((o) => !o)}>
+                    <button
+                      type="button"
+                      className="release-files-toggle unoffered-toggle -mt-1 -ml-2 inline-flex items-center gap-1.5 rounded-md bg-transparent px-2 py-1.5 text-[13px] font-semibold text-link hover:bg-field-hover hover:text-strong"
+                      aria-expanded={unofferedOpen}
+                      onClick={() => setShowUnoffered((o) => !o)}
+                    >
                       {unofferedOpen
                         ? plural(otherAssets.length, { one: "Hide # file Quiver doesn't offer", other: "Hide # files Quiver doesn't offer" })
                         : plural(otherAssets.length, { one: "Show # file Quiver doesn't offer", other: "Show # files Quiver doesn't offer" })}
-                      <ChevronDown size={16} aria-hidden="true" />
+                      <ChevronDown size={16} aria-hidden="true" className={`text-muted transition-transform duration-150 ${unofferedOpen ? "rotate-180" : ""}`} />
                     </button>
                   ) : (
-                    <h4 className="release-get-title">
+                    <h4 className="release-get-title mt-0 mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
                       <Trans comment="Over a release's files that Quiver doesn't offer">Files Quiver doesn&apos;t offer</Trans>
                     </h4>
                   )}
                   {unofferedOpen && (
                     <>
-                      <p className="muted release-unoffered-note">
+                      <p className="muted release-unoffered-note m-0 text-xs leading-normal text-muted">
                         <Trans>These files aren&apos;t offered by Quiver and may not run on your computer. Installing one asks you to confirm first.</Trans>
                       </p>
-                      <div className="download-list">
+                      <div className="download-list -mx-2 flex flex-col gap-0.5">
                         {otherAssets.map((a) => {
                           const flagged = a.scan?.verdict === "flagged";
                           return install && canInstallFile(a) ? (
-                            <button type="button" className={`download unoffered${flagged ? " flagged" : ""}`} key={a.id} onClick={() => install(a.filename)}>
-                              <Download size={16} aria-hidden="true" />
+                            <button
+                              type="button"
+                              className={`download unoffered group flex w-full items-center gap-3 rounded-md px-2 py-[9px] text-left text-text-3 no-underline hover:bg-field-hover${flagged ? " flagged" : ""}`}
+                              key={a.id}
+                              onClick={() => install(a.filename)}
+                            >
+                              <Download size={16} aria-hidden="true" className="flex-none text-muted group-hover:text-text-2" />
                               <UnofferedFileFacts file={a} />
-                              <span className="download-go quiet">{fileVerb}</span>
+                              <span className="download-go quiet block flex-none rounded-md bg-field px-2.5 py-1 text-xs font-semibold text-text-2 group-hover:text-strong">{fileVerb}</span>
                             </button>
                           ) : (
-                            <a className={`download unoffered${flagged ? " flagged" : ""}`} key={a.id} href={a.url}>
-                              <Download size={16} aria-hidden="true" />
+                            <a
+                              className={`download unoffered group flex items-center gap-3 rounded-md px-2 py-[9px] text-text-3 no-underline hover:bg-field-hover${flagged ? " flagged" : ""}`}
+                              key={a.id}
+                              href={a.url}
+                            >
+                              <Download size={16} aria-hidden="true" className="flex-none text-muted group-hover:text-text-2" />
                               <UnofferedFileFacts file={a} />
-                              <ExternalLink size={14} aria-hidden="true" />
+                              <ExternalLink size={14} aria-hidden="true" className="flex-none text-muted group-hover:text-text-2" />
                             </a>
                           );
                         })}
@@ -713,22 +795,22 @@ function ReleaseCard({
             </section>
           )}
           {/* Its notes after its files, cut to their start: a long changelog doesn't push them out of sight. */}
-          <h4 className="release-notes-title">
+          <h4 className="release-notes-title mt-[22px] mb-0 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
             <Trans comment="Over a release's notes">Release notes</Trans>
           </h4>
           {release.notes.trim() ? (
-            <div className="release-notes">
+            <div className="release-notes mt-2 text-[13px] [overflow-wrap:anywhere]">
               <Clipped height={180}>
                 <Markdown text={release.notes} alertTitles={alertTitles()} />
               </Clipped>
             </div>
           ) : (
-            <p className="muted release-notes">
+            <p className="muted release-notes mt-2 text-[13px] text-muted [overflow-wrap:anywhere]">
               <Trans>No release notes provided.</Trans>
             </p>
           )}
           {state !== "verified" && release.upstreamUrl && (
-            <a className="release-hold-link" href={release.upstreamUrl}>
+            <a className="release-hold-link mt-1.5 inline-flex items-center gap-[3px] text-accent no-underline" href={release.upstreamUrl}>
               <Trans>
                 View {version} on {host}
               </Trans>
@@ -750,20 +832,22 @@ function FileFacts({ file: a, release }: { file: Asset; release: HistoryRelease 
   const changed = why === "changed" ? changedFile(a.checkEndsAt) : undefined;
   return (
     <>
-      <span className="file-facts">
-        <strong>
+      <span className="file-facts flex min-w-0 flex-1 flex-col gap-px">
+        <strong className="text-[13px] text-text-2 [.flagged_&]:text-danger">
           {a.os === "unknown" ? t`Platform unspecified` : (OS_NAMES[a.os] ?? a.os)} · {a.architecture}
         </strong>
-        <small>{a.filename}</small>
-        {changed && <small className="file-why">{changed}</small>}
+        <small className="text-xs text-muted [overflow-wrap:anywhere]">{a.filename}</small>
+        {changed && <small className="file-why text-xs text-caution [overflow-wrap:anywhere]">{changed}</small>}
       </span>
       {changed && (
-        <span className="file-mark">
+        <span className="file-mark flex-none text-[11px] [&_.release-badge.unverified]:text-caution">
           <ReleaseBadge state="unverified" title={changed} />
         </span>
       )}
       {why === "unchecked" && (
-        <span className="file-mark unchecked">{t({ message: "Not checked by Quiver", comment: "A release's file Quiver has no checksum for, though it has for the release's other files" })}</span>
+        <span className="file-mark unchecked flex-none text-[11px] text-muted">
+          {t({ message: "Not checked by Quiver", comment: "A release's file Quiver has no checksum for, though it has for the release's other files" })}
+        </span>
       )}
     </>
   );
@@ -785,16 +869,22 @@ function UnofferedFileFacts({ file: a }: { file: Asset }) {
         : verdict === "pending"
           ? t({ message: "Virus scan not finished", comment: "A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files" })
           : t({ message: "Not approved", comment: "A release file a maintainer didn't tick for the app, in Which download?'s Show all files" });
+  const markTone =
+    verdict === "flagged"
+      ? "flagged font-semibold text-danger"
+      : verdict === "warning"
+        ? "warning text-caution"
+        : "unapproved text-muted";
   return (
     <>
-      <span className="file-facts">
-        <strong>
+      <span className="file-facts flex min-w-0 flex-1 flex-col gap-px">
+        <strong className="text-[13px] text-text-2 [.flagged_&]:text-danger">
           {a.os === "unknown" ? t`Platform unspecified` : (OS_NAMES[a.os] ?? a.os)}
           {a.architecture !== "unknown" ? ` · ${a.architecture}` : ""}
         </strong>
-        <small>{a.filename}</small>
+        <small className="text-xs text-muted [overflow-wrap:anywhere]">{a.filename}</small>
       </span>
-      <span className={`file-mark ${verdict === "flagged" ? "flagged" : verdict === "warning" ? "warning" : "unapproved"}`}>{mark}</span>
+      <span className={`file-mark flex-none text-[11px] ${markTone}`}>{mark}</span>
     </>
   );
 }
@@ -825,19 +915,19 @@ export function SuggestPlatform({
   const [state, setState] = useState<"busy" | "sent" | { error: string }>();
   if (!user)
     return (
-      <p className="muted suggest-signin">
+      <p className="muted suggest-signin m-0 text-xs leading-normal text-muted">
         <Trans>Sign in to tell the maintainers which file is for which system.</Trans>
       </p>
     );
   if (state === "sent")
     return (
-      <p className="correction-sent" role="status">
+      <p className="correction-sent text-[13px] text-green" role="status">
         <CircleCheck size={14} aria-hidden="true" /> <Trans>Sent. A maintainer will take a look.</Trans>
       </p>
     );
   if (!open)
     return (
-      <button type="button" className="show-all" onClick={() => setOpen(true)}>
+      <button type="button" className="show-all self-start border-0 bg-transparent px-0 py-1 text-[13px] text-link hover:underline" onClick={() => setOpen(true)}>
         <Trans>Tell the maintainers which file is for which system</Trans>
       </button>
     );
@@ -858,13 +948,21 @@ export function SuggestPlatform({
     );
   };
   return (
-    <div className="suggest-platform" role="group" aria-labelledby={`suggest-platform-title-${version}`}>
-      <h3 id={`suggest-platform-title-${version}`}>
+    <div
+      className="suggest-platform grid grid-cols-[1fr_auto_auto] items-end gap-2 max-[520px]:grid-cols-[minmax(0,1fr)]"
+      role="group"
+      aria-labelledby={`suggest-platform-title-${version}`}
+    >
+      <h3 id={`suggest-platform-title-${version}`} className="col-span-full mt-1 mb-0 text-[13px] font-semibold">
         <Trans>Submit a correction for a release file&apos;s platform</Trans>
       </h3>
-      <label className="field">
+      <label className="field grid min-w-0 gap-1 text-xs text-muted">
         <Trans>File</Trans>
-        <select value={file} onChange={(e) => setFile(e.target.value)}>
+        <select
+          className="min-w-0 rounded-lg border border-line bg-panel px-2.5 py-[7px] text-fg"
+          value={file}
+          onChange={(e) => setFile(e.target.value)}
+        >
           {files.map((a) => (
             <option key={a.id} value={a.id}>
               {a.filename}
@@ -872,9 +970,13 @@ export function SuggestPlatform({
           ))}
         </select>
       </label>
-      <label className="field">
+      <label className="field grid min-w-0 gap-1 text-xs text-muted">
         <Trans comment="Which download?: the system a release file is the build for, to tell the maintainers">Is for</Trans>
-        <select value={os} onChange={(e) => setOs(e.target.value)}>
+        <select
+          className="min-w-0 rounded-lg border border-line bg-panel px-2.5 py-[7px] text-fg"
+          value={os}
+          onChange={(e) => setOs(e.target.value)}
+        >
           {Object.entries(OS_NAMES).map(([id, name]) => (
             <option key={id} value={id}>
               {name}
@@ -882,11 +984,16 @@ export function SuggestPlatform({
           ))}
         </select>
       </label>
-      <button type="button" disabled={state === "busy"} onClick={send}>
+      <button
+        type="button"
+        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+        disabled={state === "busy"}
+        onClick={send}
+      >
         <Trans comment="Sends the maintainers which system a release file is for">Send</Trans>
       </button>
       {typeof state === "object" && (
-        <p className="job-error" role="status">
+        <p className="job-error col-span-full m-0 text-[13px] text-danger" role="status">
           {state.error}
         </p>
       )}
@@ -999,11 +1106,11 @@ export function ReleasesTab({
   };
 
   return (
-    <section className="release-section">
+    <section className="release-section flex flex-col">
       {/* As on the website: a newer release the site is still checking. */}
       {/* How releases are offered, first: the notices under it are about this app's own. */}
       {releases && releases.length > 0 && (
-        <p className="muted release-intro">
+        <p className="muted release-intro mt-0 mb-3 text-[13px] text-muted">
           {settings.appUpdates === "newest" ? (
             <Trans>Apps are set to update to the newest release right away (Settings, Updates), so Quiver Launcher offers an app&apos;s newest release as soon as it&apos;s out, without the 48-hour wait. A release marked Not offered or Blocked installs only if you choose it and confirm. Quiver Launcher checks that every download hasn&apos;t changed since its release came out.</Trans>
           ) : (
@@ -1013,8 +1120,8 @@ export function ReleasesTab({
       )}
       {/* Only when its release isn't in the list below, whose header says it. */}
       {checking && !checkingListed && !(early && bare(early) === bare(checking.version)) && (
-        <p className="release-checking-line">
-          <ShieldAlert size={14} aria-hidden="true" />
+        <p className="release-checking-line mt-2.5 mb-0 flex items-center gap-1.5 text-[13px] text-[var(--hold-text)]">
+          <ShieldAlert size={14} aria-hidden="true" className="flex-none text-[var(--unverified)]" />
           <span>
             <Trans>
               Version {checkingVersion} is <CheckingStatus checking={checking} />
@@ -1023,7 +1130,10 @@ export function ReleasesTab({
         </p>
       )}
       {onlyPrereleases(catalog[entry.id] ?? entry) && (
-        <div className="prerelease-notice" role="note">
+        <div
+          className="prerelease-notice mb-[15px] rounded-lg border border-[color-mix(in_srgb,var(--warm)_35%,transparent)] bg-[color-mix(in_srgb,var(--warm)_8%,transparent)] px-[15px] py-3 text-[13px] leading-normal text-[var(--warm-text)] [&_strong]:text-[var(--warm)]"
+          role="note"
+        >
           <Trans>This project only publishes pre-releases, so Quiver Launcher offers its newest one.</Trans>
         </div>
       )}
@@ -1042,13 +1152,13 @@ export function ReleasesTab({
         />
       )}
       {releases === undefined ? (
-        <div className="more" role="status" aria-label={t`Loading releases`}>
+        <div className="more flex justify-center p-6" role="status" aria-label={t`Loading releases`}>
           <span className="spinner" />
         </div>
       ) : releases.length === 0 ? (
-        <div className="empty compact panel">
+        <div className="empty compact panel flex flex-col items-center gap-3 rounded-lg border border-line bg-panel px-5 py-8 text-center text-muted">
           <Package size={28} />
-          <h3>
+          <h3 className="text-strong">
             <Trans>Releases are being cataloged</Trans>
           </h3>
           <p>
@@ -1062,7 +1172,7 @@ export function ReleasesTab({
           </p>
           <button
             type="button"
-            className="text-button mt-2"
+            className="text-button mt-2 py-2 text-xs text-link"
             onClick={() => {
               setKindFilter("all");
               setVerifiedOnly(false);
@@ -1111,7 +1221,11 @@ export function ReleasesTab({
       )}
       {chosen && <VersionsDialog entry={catalog[entry.id] ?? entry} start={chosen} onClose={() => setChosen(null)} />}
       {history.more && (
-        <button className="button secondary mt-2" disabled={history.loading} onClick={history.loadMore}>
+        <button
+          className="button secondary mt-2 inline-flex items-center justify-center gap-[9px] self-center rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover"
+          disabled={history.loading}
+          onClick={history.loadMore}
+        >
           <Trans>Show older releases</Trans>
         </button>
       )}
@@ -1144,30 +1258,30 @@ export function NotesDialog({
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
   // Over the page, as Change version's dialog is.
   return createPortal(
-    <Dialog label={title} className="changelog" onClose={onClose}>
-      <h2 className="changelog-head">{title}</h2>
-      <div className="changelog-notes">
+    <Dialog label={title} className="changelog w-[min(680px,100%)] overflow-x-hidden [scroll-padding-block:64px_72px]" onClose={onClose}>
+      <h2 className="changelog-head sticky top-0 z-[1] border-b border-line bg-raised px-6 pt-[18px] pb-3 text-lg">{title}</h2>
+      <div className="changelog-notes grid min-h-24 min-w-0 grid-cols-[minmax(0,1fr)] gap-6 px-6 pt-4 pb-5 [overflow-wrap:anywhere] [&_.markdown]:min-w-0 [&_.markdown]:max-w-full [&_img]:h-auto [&_img]:max-w-full">
         {releases === undefined ? (
-          <div className="more" role="status" aria-label={t`Loading releases`}>
+          <div className="more flex justify-center p-6" role="status" aria-label={t`Loading releases`}>
             <span className="spinner" />
           </div>
         ) : releases.length === 0 ? (
-          <p className="muted">
+          <p className="muted text-[13px] text-muted">
             <Trans>Couldn&apos;t load the release notes.</Trans>
           </p>
         ) : (
           releases.map((release) => (
-            <article key={release.version}>
-              <h3>
+            <article key={release.version} className="min-w-0 max-w-full">
+              <h3 className="flex flex-wrap items-baseline gap-2.5 text-base font-bold">
                 {versionLabel(release.version)}
-                {release.releasedAt ? <small>{fullDate(release.releasedAt)}</small> : null}
+                {release.releasedAt ? <small className="text-xs font-normal text-muted">{fullDate(release.releasedAt)}</small> : null}
               </h3>
               {release.notes.trim() ? (
-                <div className="release-notes">
+                <div className="release-notes mt-2 min-w-0 max-w-full text-[13px] [overflow-wrap:anywhere]">
                   <Markdown text={release.notes} alertTitles={alertTitles()} />
                 </div>
               ) : (
-                <p className="muted release-notes">
+                <p className="muted release-notes mt-2 min-w-0 max-w-full text-[13px] text-muted [overflow-wrap:anywhere]">
                   <Trans>No release notes provided.</Trans>
                 </p>
               )}
@@ -1175,9 +1289,14 @@ export function NotesDialog({
           ))
         )}
       </div>
-      <div className="changelog-foot">
+      <div className="changelog-foot sticky bottom-0 z-[1] flex flex-wrap justify-end gap-2 border-t border-line bg-raised px-6 py-3">
         {other}
-        <button type="button" ref={close} onClick={onClose}>
+        <button
+          type="button"
+          ref={close}
+          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+          onClick={onClose}
+        >
           <Trans>Close</Trans>
         </button>
         {update}
@@ -1224,13 +1343,21 @@ export function ChangelogDialog({
       title={t`What's new in ${name}`}
       releases={releases}
       other={
-        <button type="button" className="changelog-other" onClick={onAll}>
+        <button
+          type="button"
+          className="changelog-other mr-auto inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+          onClick={onAll}
+        >
           <Trans>See all releases</Trans>
         </button>
       }
       update={
         onUpdate && (
-          <button type="button" className="primary" onClick={onUpdate}>
+          <button
+            type="button"
+            className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+            onClick={onUpdate}
+          >
             <Download size={15} /> <Trans>Update to {out}</Trans>
           </button>
         )
@@ -1251,9 +1378,15 @@ function SaidLine({ said }: { said: Said }) {
     ["broken", plural(broken, { one: "# broken", other: "# broken" }), <CircleX size={13} aria-hidden="true" />],
   ];
   const total = runs + minor + major + broken;
+  const saidTone: Record<keyof Said, string> = {
+    runs: "text-green",
+    minor: "text-minor",
+    major: "text-caution",
+    broken: "text-danger",
+  };
   return (
     <span
-      className="release-said"
+      className="release-said inline-flex min-h-6 flex-wrap items-center gap-x-3 gap-y-0.5 rounded-xl bg-[color-mix(in_srgb,var(--field)_70%,var(--raised))] px-2.5 py-0.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--button)]"
       title={plural(total, {
         one: "From the newest player feedback: # report on this version",
         other: "From the newest player feedback: # reports on this version",
@@ -1262,7 +1395,7 @@ function SaidLine({ said }: { said: Said }) {
       {parts
         .filter(([key]) => said[key])
         .map(([key, words, icon]) => (
-          <span key={key} className={`said-${key}`}>
+          <span key={key} className={`said-${key} inline-flex items-center gap-[5px] ${saidTone[key]}`}>
             {icon} {words}
           </span>
         ))}
@@ -1320,16 +1453,26 @@ export function DeveloperLink({ developer, name, own, badges }: { developer: { k
   if (!profile) return <>{name}</>;
   return (
     <>
-      <a className="developer-link" href={`https://quiverlauncher.com/developers/${encodeURIComponent(developer.key)}`} title={t`See ${profile.name} on quiverlauncher.com`}>
+      <a
+        className="developer-link cursor-pointer border-0 bg-transparent p-0 font-[inherit] text-inherit underline underline-offset-[3px]"
+        href={`https://quiverlauncher.com/developers/${encodeURIComponent(developer.key)}`}
+        title={t`See ${profile.name} on quiverlauncher.com`}
+      >
         {name}
       </a>
       {profile.trusted && (
-        <span className="trusted-badge" title={t`Quiver's maintainers trust this creator`}>
+        <span
+          className="trusted-badge inline-flex items-center gap-1 rounded-full bg-caution/16 px-[7px] py-px text-[11px] font-semibold whitespace-nowrap text-caution"
+          title={t`Quiver's maintainers trust this creator`}
+        >
           <ShieldCheck size={12} aria-hidden="true" /> <Trans>Trusted creator</Trans>
         </span>
       )}
       {!profile.trusted && profile.verified && (
-        <span className="verified-developer-badge" title={t`The developer proved they make this app`}>
+        <span
+          className="verified-developer-badge inline-flex items-center gap-1 rounded-full bg-green/16 px-[7px] py-px text-[11px] font-semibold whitespace-nowrap text-green"
+          title={t`The developer proved they make this app`}
+        >
           <BadgeCheck size={12} aria-hidden="true" /> <Trans>Verified</Trans>
         </span>
       )}
@@ -1373,21 +1516,21 @@ export function ProjectDetails({
     : "min-w-0 max-w-full py-1.5";
   return (
     <section
-      className={`panel content-panel project-details rounded-xl border border-line bg-panel ${compact ? "p-4" : "p-5"}`}
+      className={`panel content-panel project-details rounded-xl border border-line bg-panel ${compact ? (open ? "p-4" : "px-4 py-3.5") : open ? "p-5" : "px-5 py-4"}`}
       data-open={open || undefined}
       aria-label={t`App details`}
     >
       <button
         type="button"
-        className="eyebrow project-details-toggle flex w-full items-center justify-between text-[11px] font-semibold tracking-[0.08em] text-muted"
+        className="eyebrow project-details-toggle flex w-full items-center justify-between bg-transparent p-0 text-[11px] font-semibold tracking-[0.08em] text-muted"
         aria-expanded={open}
         onClick={() => setSettings({ ...settings, projectDetailsClosed: open || undefined })}
       >
         <Trans>APP DETAILS</Trans>
-        <ChevronDown size={15} aria-hidden="true" />
+        <ChevronDown size={15} aria-hidden="true" className={`transition-transform duration-[160ms] ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <dl className={compact ? "mt-2.5 flex flex-col divide-y divide-line text-[13px]" : "mt-3 flex flex-wrap gap-x-7 gap-y-2 text-[13px]"}>
+        <dl className={compact ? "mt-2.5 flex flex-col divide-y divide-line text-[13px] [[data-tv]_&]:text-sm" : "mt-3 flex flex-wrap gap-x-7 gap-y-2 text-[13px] [[data-tv]_&]:text-sm"}>
           {developer && (
             <div className={rowClass}>
               <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-muted">
@@ -1434,7 +1577,7 @@ export function ProjectDetails({
             </dt>
             <dd className="m-0 font-medium text-fg tabular-nums">
               {latest ? (
-                <span className={stale ? "release-age stale" : ""} title={fullDate(latest.at)}>
+                <span className={stale ? "release-age stale text-caution" : ""} title={fullDate(latest.at)}>
                   {latest.version ? `${latest.version} · ` : ""}
                   {relativeTime(latest.at)}
                 </span>
@@ -1492,17 +1635,19 @@ function Features({ entry }: { entry: Entry }) {
   const features = FEATURES.filter(([tag]) => has.has(tag));
   return (
     <div className="features">
-      <h3 className="eyebrow">
+      <h3 className="eyebrow mt-[17px] mb-0 text-[11px] font-normal tracking-[0.06em] text-muted uppercase">
         <Trans comment="Heading over a port's features, as Widescreen or Controller support">FEATURES</Trans>
       </h3>
       {features.length ? (
-        <ul className="feature-list">
+        <ul className="feature-list mt-1.5 mb-0 flex list-none flex-wrap gap-1.5 p-0 [.app-rail_&]:flex-col">
           {features.map(([tag, name]) => (
-            <li key={tag}>{i18n._(name)}</li>
+            <li key={tag} className="rounded bg-field px-[9px] py-[3px] text-xs leading-[18px]">
+              {i18n._(name)}
+            </li>
           ))}
         </ul>
       ) : (
-        <p className="muted feature-empty">
+        <p className="muted feature-empty mt-1.5 mb-0 text-[13px] text-muted">
           <Trans>No features listed yet.</Trans>
         </p>
       )}
@@ -1526,22 +1671,35 @@ export function Shortcuts({ entry }: { entry: Entry }) {
       (e) => setMessage({ text: String(e), error: true }),
     );
   return (
-    <div className="shortcuts">
-      <button className="panel-action" onClick={() => run(native.createShortcut(request))}>
-        <Monitor size={16} aria-hidden="true" /> <Trans>Desktop shortcut</Trans>
+    <div className="shortcuts grid gap-2">
+      <button
+        className="panel-action flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-normal hover:bg-field-hover"
+        onClick={() => run(native.createShortcut(request))}
+      >
+        <Monitor size={16} aria-hidden="true" className="flex-none text-text-3" /> <Trans>Desktop shortcut</Trans>
       </button>
-      <div className="steam-choices">
-        <p className="muted"><Trans>Add to Steam</Trans></p>
-        <button className="panel-action" disabled={config.steamRunsUs && config.os !== "linux"} onClick={() => run(native.addToSteam(request))}>
-          <FaSteam size={15} aria-hidden="true" /> <Trans>Launch through Quiver</Trans>
+      <div className="steam-choices grid gap-1.5">
+        <p className="muted text-[13px] text-muted">
+          <Trans>Add to Steam</Trans>
+        </p>
+        <button
+          className="panel-action flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-normal hover:bg-field-hover"
+          disabled={config.steamRunsUs && config.os !== "linux"}
+          onClick={() => run(native.addToSteam(request))}
+        >
+          <FaSteam size={15} aria-hidden="true" className="flex-none text-text-3" /> <Trans>Launch through Quiver</Trans>
         </button>
-        <button className="panel-action" disabled={config.steamRunsUs && config.os !== "linux"} onClick={() => run(native.addToSteam(request, true))}>
-          <FaSteam size={15} aria-hidden="true" /> <Trans>Bypass Quiver (no cloud saves)</Trans>
+        <button
+          className="panel-action flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-normal hover:bg-field-hover"
+          disabled={config.steamRunsUs && config.os !== "linux"}
+          onClick={() => run(native.addToSteam(request, true))}
+        >
+          <FaSteam size={15} aria-hidden="true" className="flex-none text-text-3" /> <Trans>Bypass Quiver (no cloud saves)</Trans>
         </button>
       </div>
-      {config.steamRunsUs && config.os !== "linux" && <p className="muted">{steamRunsUsNote()}</p>}
+      {config.steamRunsUs && config.os !== "linux" && <p className="muted text-[13px] text-muted">{steamRunsUsNote()}</p>}
       {message && (
-        <p className={message.error ? "job-error" : "muted"} role="status">
+        <p className={message.error ? "job-error text-[13px] text-danger" : "muted text-[13px] text-muted"} role="status">
           {message.text}
         </p>
       )}
@@ -1552,9 +1710,15 @@ export function Shortcuts({ entry }: { entry: Entry }) {
 /** The title of a form opened in the app page's side panel, and its close button. */
 export function PanelFormHead({ title, onClose }: { title: string; onClose: () => void }) {
   return (
-    <div className="panel-form-head">
-      <h4>{title}</h4>
-      <button type="button" className="panel-close" aria-label={t({ message: `Close ${title}`, comment: "Close button of a form; {title} is the form's name" })} title={t`Close`} onClick={onClose}>
+    <div className="panel-form-head -mt-1 -mr-1.5 -mb-0.5 ml-0 flex items-center justify-between gap-2 [.app-panel_.versions_&]:pl-1">
+      <h4 className="m-0 text-sm">{title}</h4>
+      <button
+        type="button"
+        className="panel-close grid size-7 min-h-0 place-items-center rounded-lg bg-transparent p-0 text-text-3 hover:bg-field-hover hover:text-strong"
+        aria-label={t({ message: `Close ${title}`, comment: "Close button of a form; {title} is the form's name" })}
+        title={t`Close`}
+        onClick={onClose}
+      >
         <X size={16} aria-hidden="true" />
       </button>
     </div>
@@ -1610,9 +1774,23 @@ function PinButton({ pressed, onClick }: { pressed: boolean; onClick: () => void
     ? t({ message: "Unpin", comment: "Short label shown on hover/focus over a pinned version's pin button" })
     : t({ message: "Pin version", comment: "Short label shown on hover/focus over a version's pin button" });
   return (
-    <button type="button" className="pin-button" aria-pressed={pressed} aria-label={hint} title={hint} onClick={onClick}>
-      <Pin size={14} aria-hidden="true" />
-      <span className="pin-label" aria-hidden="true">
+    <button
+      type="button"
+      className={`pin-button group inline-flex h-7 min-h-0 min-w-7 items-center justify-center gap-0 overflow-hidden rounded-lg px-[7px] py-0 text-[13px] transition-[background-color,color] duration-120 ${
+        pressed
+          ? "bg-accent text-on-accent hover:enabled:bg-[color-mix(in_srgb,var(--accent)_85%,var(--strong))] hover:enabled:text-on-accent"
+          : "bg-field text-muted hover:enabled:bg-field-hover hover:enabled:text-strong"
+      }`}
+      aria-pressed={pressed}
+      aria-label={hint}
+      title={hint}
+      onClick={onClick}
+    >
+      <Pin size={14} aria-hidden="true" className="flex-none" />
+      <span
+        className="pin-label inline-block max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,margin-left,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:ml-1.5 group-hover:max-w-[120px] group-hover:opacity-100 group-focus-visible:ml-1.5 group-focus-visible:max-w-[120px] group-focus-visible:opacity-100 motion-reduce:transition-none"
+        aria-hidden="true"
+      >
         {label}
       </span>
     </button>
@@ -1737,23 +1915,23 @@ export function Versions({
     const { version } = release;
     return (
       <Dialog label={withdrawn ? t`Install a withdrawn release` : t`Install a blocked release`} onClose={close}>
-        <div className="detail-body unverified-prompt blocked-prompt">
+        <div className="detail-body unverified-prompt blocked-prompt flex flex-col gap-3 px-6 pt-5 pb-6 [&_p]:[overflow-wrap:anywhere]">
           <h2>
-            <ShieldX size={18} /> {withdrawn ? t`Install a withdrawn release?` : t`Install a blocked release?`}
+            <ShieldX size={18} className="text-danger" /> {withdrawn ? t`Install a withdrawn release?` : t`Install a blocked release?`}
           </h2>
           <p>
             {withdrawn ? t`${version} was withdrawn, so it's not meant to be installed.` : t`Quiver blocked ${version}, so it's not meant to be installed.`}{" "}
             <Trans>Quiver Launcher never updates to it. Install it only if you know why you need this exact version and accept the risk.</Trans>
           </p>
           {reasons.length > 0 && (
-            <ul className="unverified-reasons">
+            <ul className="unverified-reasons m-0 list-disc pl-[18px] text-text-2">
               {reasons.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
           )}
           {scan && (
-            <p className="scan-line">
+            <p className="scan-line text-text-2 [&_a]:text-link">
               VirusTotal: {scanText(scan)}{" "}
               {scan.url && (
                 <a href={scan.url} target="_blank" rel="noreferrer">
@@ -1762,7 +1940,7 @@ export function Versions({
               )}
             </p>
           )}
-          <label className="blocked-consent">
+          <label className="blocked-consent flex items-center gap-2 font-semibold text-strong">
             <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />{" "}
             {withdrawn ? t`I understand this release was withdrawn, and I accept the risk` : t`I understand Quiver blocked this release`}
           </label>
@@ -1771,13 +1949,17 @@ export function Versions({
               <Trans>{app} then stays on this version until you unpin it.</Trans>
             </p>
           )}
-          <div className="row">
+          <div className="row flex flex-wrap items-center gap-2">
             {/* Keeping what they have is the easy choice: it's first, and where a controller starts. */}
-            <button className="primary" autoFocus onClick={close}>
+            <button
+              className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+              autoFocus
+              onClick={close}
+            >
               {keep ? t`Keep ${keep}` : t`Cancel`}
             </button>
             <button
-              className="danger"
+              className="danger inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-danger enabled:shadow-[inset_0_0_0_1px_var(--danger)] hover:enabled:bg-field-hover hover:enabled:text-strong"
               disabled={!understood}
               onClick={() => {
                 setInsisting(null);
@@ -1811,7 +1993,7 @@ export function Versions({
         : t`Install ${release} before Quiver offers it?`;
     return (
       <Dialog label={scanned || chose ? title : t`Install a release before Quiver offers it`} onClose={close}>
-        <div className="detail-body unverified-prompt">
+        <div className="detail-body unverified-prompt flex flex-col gap-3 px-6 pt-5 pb-6 [&_p]:[overflow-wrap:anywhere]">
           <h2>
             <ShieldAlert size={18} /> {title}
           </h2>
@@ -1825,14 +2007,14 @@ export function Versions({
               : t`Quiver hasn't checked this release's files. It downloads straight from ${host}, as the developer published it.`}
           </p>
           {version.reasons.length > 0 && (
-            <ul className="unverified-reasons">
+            <ul className="unverified-reasons m-0 list-disc pl-[18px] text-text-2">
               {version.reasons.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
           )}
           {version.scan && (
-            <p className="scan-line">
+            <p className="scan-line text-text-2 [&_a]:text-link">
               VirusTotal: {scanText(version.scan)}{" "}
               {version.scan.url && (
                 <a href={version.scan.url} target="_blank" rel="noreferrer">
@@ -1842,8 +2024,8 @@ export function Versions({
             </p>
           )}
           {waits && (
-            <p className="wait-line">
-              <ShieldCheck size={14} aria-hidden="true" />{" "}
+            <p className="wait-line flex items-center gap-1.5 text-strong">
+              <ShieldCheck size={14} aria-hidden="true" className="flex-none text-green" />{" "}
               {plural(hours, {
                 one: "If you wait, its 48 hours are up in about # hour, and it's offered as an update then.",
                 other: "If you wait, its 48 hours are up in about # hours, and it's offered as an update then.",
@@ -1855,12 +2037,17 @@ export function Versions({
               <Trans>{app} then stays on this version until you unpin it.</Trans>
             </p>
           )}
-          <div className="row">
+          <div className="row flex flex-wrap items-center gap-2">
             {/* Waiting is the easy choice: it's first, and where a controller starts. */}
-            <button className="primary" autoFocus onClick={close}>
+            <button
+              className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+              autoFocus
+              onClick={close}
+            >
               {waits ? t({ message: "Wait", comment: "Button: waits for the release to be verified instead of installing it now" }) : t`Cancel`}
             </button>
             <button
+              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
               onClick={() => {
                 setAsking(null);
                 void installVersion(version, pin, pickFile);
@@ -1886,22 +2073,36 @@ export function Versions({
   const missing = build && t`No ${build} build`;
   const version = versionLabel(newestRelease?.version);
   const head = getting && (
-    <div className="get-choices">
+    <div className="get-choices mb-4 grid gap-3">
       <PanelFormHead title={t`Install ${app}`} onClose={onClose!} />
       {builds.length > 0 && (
-        <div className="segmented" role="group" aria-label={t({ message: "Build", comment: "Which platform's build of an app to install, as Linux or Windows through Wine" })}>
+        <div
+          className="segmented flex gap-0.5 rounded-lg bg-field p-[3px]"
+          role="group"
+          aria-label={t({ message: "Build", comment: "Which platform's build of an app to install, as Linux or Windows through Wine" })}
+        >
           {builds.map((os) => (
-            <button key={os} type="button" aria-pressed={os === platform} onClick={() => setPlatform(os)}>
+            <button
+              key={os}
+              type="button"
+              className={`min-h-0 flex-1 rounded-lg px-2.5 py-[7px] text-[13px] font-medium hover:text-strong ${
+                os === platform
+                  ? "bg-[var(--segment-on)] text-strong shadow-[0_1px_3px_var(--card-shadow),inset_0_0_0_1px_var(--line-strong)]"
+                  : "bg-transparent text-text-2"
+              }`}
+              aria-pressed={os === platform}
+              onClick={() => setPlatform(os)}
+            >
               {buildName(os)}
             </button>
           ))}
         </div>
       )}
       {newestRelease && lacks(newestRelease) ? (
-        <p className="muted">{missing}</p>
+        <p className="muted text-[13px] text-muted">{missing}</p>
       ) : (
         <button
-          className="primary"
+          className="primary inline-flex min-h-10 items-center justify-center gap-1.5 justify-self-start rounded-lg bg-accent px-5 py-0 text-sm font-semibold text-on-accent hover:bg-accent-hover"
           autoFocus
           onClick={async () => {
             const result = await get(entry, undefined, platform ? { platform } : undefined);
@@ -1916,8 +2117,13 @@ export function Versions({
   // As a dialog: the list, or how it's loading, in one.
   const shown = (body: ReactNode) =>
     onClose ? (
-      <Dialog label={getting ? t`Install ${app}` : t`Versions`} className="versions-window" onClose={onClose} over={over}>
-        <div className="detail-body versions-dialog">
+      <Dialog
+        label={getting ? t`Install ${app}` : t`Versions`}
+        className="versions-window flex w-[min(600px,100%)] flex-col overflow-hidden"
+        onClose={onClose}
+        over={over}
+      >
+        <div className="detail-body versions-dialog flex min-h-0 flex-col gap-3 px-6 pt-5 pb-6">
           {head}
           {body}
         </div>
@@ -1927,27 +2133,43 @@ export function Versions({
     );
   if (versions === null)
     return onClose ? null : (
-      <button className="panel-action opens" onClick={load}>
-        <History size={16} aria-hidden="true" /> <Trans>Change version</Trans>
+      <button
+        className="panel-action opens flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap hover:bg-field-hover after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']"
+        onClick={load}
+      >
+        <History size={16} aria-hidden="true" className="flex-none text-text-3" /> <Trans>Change version</Trans>
       </button>
     );
   if (typeof versions === "string")
-    return shown(versions === "loading" ? <span className="spinner" /> : <p className="job-error">{versions}</p>);
+    return shown(versions === "loading" ? <span className="spinner" /> : <p className="job-error text-[13px] text-danger">{versions}</p>);
+  const fileBtnClass = (blocked: boolean) =>
+    `quiet version-files inline-flex h-7 min-h-0 items-center justify-center rounded-lg bg-transparent px-2.5 py-0 text-[13px] font-semibold whitespace-nowrap transition-[background-color,color] duration-120 ${
+      blocked
+        ? "blocked text-danger shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--danger)_50%,var(--line))] hover:enabled:bg-danger/12"
+        : "text-text-2 shadow-[inset_0_0_0_1px_var(--line)] hover:enabled:bg-field-hover"
+    }`;
   return shown(
-    <section className="panel-form versions" aria-label={t`Versions`}>
+    <section
+      className={
+        onClose
+          ? "panel-form versions @container/versions flex min-h-0 flex-col gap-2 rounded-lg border-0 bg-transparent p-0"
+          : "panel-form versions @container/versions grid gap-2 rounded-lg border border-line bg-[color-mix(in_srgb,var(--panel)_55%,var(--bg))] px-2.5 pt-3.5 pb-2.5"
+      }
+      aria-label={t`Versions`}
+    >
       {getting ? (
-        <h3 className="versions-heading">
+        <h3 className="versions-heading mt-0 mb-1.5 text-[13px] font-semibold text-text-2">
           <Trans comment="Over the list of an app's versions, under Get's own button for its newest">Other versions</Trans>
         </h3>
       ) : (
         <PanelFormHead title={onClose ? t`${app} versions` : t`Versions`} onClose={onClose ?? (() => setVersions(null))} />
       )}
       {versions.length === 0 && (
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           <Trans>No releases found.</Trans>
         </p>
       )}
-      <ul>
+      <ul className={`m-0 flex list-none flex-col gap-1.5 overflow-auto p-0 ${onClose ? "min-h-24 max-h-none" : "max-h-[360px]"}`}>
         {versions.map((version) => {
           const { release, state, reasons } = version;
           const hasOtherFiles = Boolean(release.otherAssets?.some((a) => !AUXILIARY.test(a.filename)));
@@ -1974,62 +2196,85 @@ export function Versions({
           const installTitle = recFile
             ? t`Install recommended download (${recFile})`
             : t`Install recommended download for this computer`;
+          const isBlocked = !custom && state === "blocked";
           // One row each: the badge as its icon (its word for screen readers and on hover), the version with when under it, its buttons, and why.
           return (
-            <li key={release.id + release.version} className={`version ${custom ? "verified" : state}`}>
+            <li
+              key={release.id + release.version}
+              className={`version ${custom ? "verified" : state} grid min-h-[42px] flex-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 rounded-lg py-[7px] pr-1.5 pl-[9px] text-[13px] [grid-template-areas:'badge_name_actions'_'._when_actions'] [&>.release-badge]:h-[17.5px] [&>.release-badge]:gap-0 [&>.release-badge]:self-start [&>.release-badge]:text-[0px] [&>.release-badge]:[grid-area:badge] @max-[440px]/versions:grid-cols-[auto_minmax(0,1fr)] @max-[440px]/versions:gap-y-[3px] @max-[440px]/versions:px-2.5 @max-[440px]/versions:py-[9px] @max-[440px]/versions:[grid-template-areas:'badge_name'_'._when'_'actions_actions'] ${
+                isBlocked
+                  ? "[--release-tone:var(--danger)] border border-[color-mix(in_srgb,var(--danger)_45%,var(--line))] bg-[color-mix(in_srgb,var(--danger)_9%,var(--panel))]"
+                  : "bg-panel"
+              }`}
+            >
               {!custom && <ReleaseBadge state={badge} title={reasons.join(" ") || undefined} />}
-              <strong>{release.version}</strong>
+              <strong className="min-w-0 leading-[1.35] [grid-area:name] [overflow-wrap:anywhere]">{release.version}</strong>
               {(release.releasedAt || release.prerelease || elsewhere.length > 0 || installedName) && (
-                <span className="version-date muted">
+                <span className="version-date muted flex min-w-0 flex-wrap items-center gap-x-2 gap-y-[3px] text-xs text-muted [grid-area:when]">
                   {release.releasedAt ? <span>{fullDate(release.releasedAt)}</span> : null}
                   {release.prerelease && <PrereleaseTag />}
                   {elsewhere.length > 0 && (
-                    <span className="other-system-tag">
+                    <span className="other-system-tag rounded border border-muted px-[5px] py-0 text-[11px] font-semibold whitespace-nowrap text-text-2">
                       <Trans comment="A release with files for these systems and none for this computer, as 'Linux only'">{systems} only</Trans>
                     </span>
                   )}
                   {installedName && (
-                    <span className="version-installed-file" title={installedName}>
-                      <Trans comment="Label before the filename of the currently installed download on a version row">Installed file:</Trans> <code>{installedName}</code>
+                    <span className="version-installed-file basis-full text-[11.5px] leading-[1.4] text-muted [overflow-wrap:anywhere]" title={installedName}>
+                      <Trans comment="Label before the filename of the currently installed download on a version row">Installed file:</Trans>{" "}
+                      <code className="font-mono text-[11px] text-text-2">{installedName}</code>
                     </span>
                   )}
                 </span>
               )}
               {isInstalled ? (
-                <span className="version-actions">
+                <span className="version-actions inline-flex items-center gap-1.5 [grid-area:actions] @max-[440px]/versions:mt-1 @max-[440px]/versions:w-full @max-[440px]/versions:flex-wrap @max-[440px]/versions:justify-end @max-[440px]/versions:border-t @max-[440px]/versions:border-line @max-[440px]/versions:pt-[7px]">
                   {canPickFiles && (
-                    <button type="button" className={state === "blocked" && !custom ? "quiet blocked version-files" : "quiet version-files"} title={t`Switch to a different file from ${release.version}`} onClick={() => pick(version, false, true)}>
+                    <button type="button" className={fileBtnClass(isBlocked)} title={t`Switch to a different file from ${release.version}`} onClick={() => pick(version, false, true)}>
                       <Trans comment="Button on a version row that opens the file picker for that release">Choose file…</Trans>
                     </button>
                   )}
-                  <span className="installed version-primary">
+                  <span className="installed version-primary box-border inline-flex h-7 min-w-20 items-center justify-center px-2.5 text-center text-[13px] font-semibold whitespace-nowrap text-green">
                     <Trans context="release" comment="This version is the one on this computer">Installed</Trans>
                   </span>
                   <PinButton pressed={pinned} onClick={() => setUpdates(entry.id, pinned ? undefined : "pinned")} />
                 </span>
               ) : unavailable ? null : lacks(release) ? (
-                <span className="version-actions muted">
+                <span className="version-actions muted inline-flex items-center gap-1.5 text-[13px] text-muted [grid-area:actions] @max-[440px]/versions:mt-1 @max-[440px]/versions:w-full @max-[440px]/versions:flex-wrap @max-[440px]/versions:justify-end @max-[440px]/versions:border-t @max-[440px]/versions:border-line @max-[440px]/versions:pt-[7px]">
                   {canPickFiles && (
-                    <button type="button" className={state === "blocked" && !custom ? "quiet blocked version-files" : "quiet version-files"} title={t`Choose a specific file from ${release.version} to install`} onClick={() => pick(version, false, true)}>
+                    <button type="button" className={fileBtnClass(isBlocked)} title={t`Choose a specific file from ${release.version} to install`} onClick={() => pick(version, false, true)}>
                       <Trans comment="Button on a version row that opens the file picker for that release">Choose file…</Trans>
                     </button>
                   )}
                   {missing}
                 </span>
               ) : (
-                <span className="version-actions">
+                <span className="version-actions inline-flex items-center gap-1.5 [grid-area:actions] @max-[440px]/versions:mt-1 @max-[440px]/versions:w-full @max-[440px]/versions:flex-wrap @max-[440px]/versions:justify-end @max-[440px]/versions:border-t @max-[440px]/versions:border-line @max-[440px]/versions:pt-[7px]">
                   {canPickFiles && (
-                    <button type="button" className={state === "blocked" && !custom ? "quiet blocked version-files" : "quiet version-files"} title={t`Choose a specific file from ${release.version} to install`} onClick={() => pick(version, false, true)}>
+                    <button type="button" className={fileBtnClass(isBlocked)} title={t`Choose a specific file from ${release.version} to install`} onClick={() => pick(version, false, true)}>
                       <Trans comment="Button on a version row that opens the file picker for that release">Choose file…</Trans>
                     </button>
                   )}
-                  <button className={state === "verified" || custom ? "version-primary" : `version-primary quiet ${state}`} title={installTitle} onClick={() => pick(version)}>
+                  <button
+                    className={
+                      state === "verified" || custom
+                        ? "version-primary box-border inline-flex h-7 min-h-0 min-w-20 items-center justify-center rounded-lg bg-field px-2.5 py-0 text-center text-[13px] font-semibold whitespace-nowrap transition-[background-color,color] duration-120 hover:enabled:bg-field-hover"
+                        : isBlocked
+                          ? "version-primary quiet blocked box-border inline-flex h-7 min-h-0 min-w-20 items-center justify-center rounded-lg bg-transparent px-2.5 py-0 text-center text-[13px] font-semibold whitespace-nowrap text-danger shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--danger)_50%,var(--line))] transition-[background-color,color] duration-120 hover:enabled:bg-danger/12"
+                          : `version-primary quiet ${state} box-border inline-flex h-7 min-h-0 min-w-20 items-center justify-center rounded-lg bg-transparent px-2.5 py-0 text-center text-[13px] font-semibold whitespace-nowrap text-text-2 shadow-[inset_0_0_0_1px_var(--line)] transition-[background-color,color] duration-120 hover:enabled:bg-field-hover`
+                    }
+                    title={installTitle}
+                    onClick={() => pick(version)}
+                  >
                     <Trans comment="Button that installs this version">Install</Trans>
                   </button>
                   <PinButton pressed={false} onClick={() => pick(version, true)} />
                 </span>
               )}
-              {why && <span className="version-why">{why}</span>}
+              {why && (
+                <span className="version-why col-[2/-1] row-start-3 mt-[3px] text-xs leading-[1.45] text-text-2 [overflow-wrap:anywhere] @max-[440px]/versions:col-span-full @max-[440px]/versions:row-start-4">
+                  {why}
+                </span>
+              )}
             </li>
           );
         })}
@@ -2084,22 +2329,33 @@ export function Consoles({ id }: { id: string }) {
   const { consoleNames } = useLauncher();
   const { chosen, brands, own, toggle, reset } = useConsolePicks(id);
   return (
-    <section className="tags" aria-label={t`Consoles`}>
-      <div className="tag-field">
-        <span className="field-label">
+    <section className="tags mt-1.5 mb-0 grid gap-3.5" aria-label={t`Consoles`}>
+      <div className="tag-field grid gap-[7px]">
+        <span className="field-label text-[13px] font-medium text-text-3">
           <Trans>Consoles</Trans>
         </span>
-        <div className="chips">
+        <div className="chips flex flex-wrap items-center gap-1.5">
           {chosen.map((c) => {
             const name = consoleNames[c] ?? c.toUpperCase();
             return (
-              <button type="button" key={c} className="chip on" aria-label={t`Remove console ${name}`} onClick={() => toggle(c)}>
+              <button
+                type="button"
+                key={c}
+                className="chip on inline-flex h-7 items-center rounded-full border border-chip-line bg-chip-bg px-3 py-0 text-[13px] text-chip-fg"
+                aria-label={t`Remove console ${name}`}
+                onClick={() => toggle(c)}
+              >
                 {name} ×
               </button>
             );
           })}
           {/* Picking one adds it; the choice goes back to the prompt. */}
-          <select className="add-console" aria-label={t`Add a console`} value="" onChange={(e) => e.target.value && toggle(e.target.value)}>
+          <select
+            className="add-console h-7 rounded-full border border-dashed border-line-strong bg-transparent px-2.5 py-0 text-[13px] text-chip-muted outline-none hover:border-solid hover:border-accent hover:text-strong focus-visible:border-solid focus-visible:border-accent focus-visible:text-strong"
+            aria-label={t`Add a console`}
+            value=""
+            onChange={(e) => e.target.value && toggle(e.target.value)}
+          >
             <option value="">{t`Add a console…`}</option>
             {brands.map(({ brand, label, consoles }) => (
               <optgroup key={brand} label={label}>
@@ -2115,7 +2371,11 @@ export function Consoles({ id }: { id: string }) {
           </select>
         </div>
         {own && (
-          <button type="button" className="link-button" onClick={reset}>
+          <button
+            type="button"
+            className="link-button cursor-pointer justify-self-start border-0 bg-transparent p-0 text-[13px] text-accent underline hover:text-strong focus-visible:text-strong"
+            onClick={reset}
+          >
             <Trans>Use the catalog&apos;s consoles</Trans>
           </button>
         )}
@@ -2139,17 +2399,17 @@ export function Tags({ id }: { id: string }) {
   const has = (tag: string) => tags.some((t) => t.toLowerCase() === tag.toLowerCase());
   const toggle = (tag: string) => setTags(id, has(tag) ? tags.filter((t) => t.toLowerCase() !== tag.toLowerCase()) : [...tags, tag]);
   return (
-    <section className="tags" aria-label={t`Playlists and tags`}>
-      <div className="tag-field">
-        <span className="field-label">
+    <section className="tags mt-1.5 mb-0 grid gap-3.5" aria-label={t`Playlists and tags`}>
+      <div className="tag-field grid gap-[7px]">
+        <span className="field-label text-[13px] font-medium text-text-3">
           <Trans>Playlists</Trans>
         </span>
-        <div className="chips">
+        <div className="chips flex flex-wrap items-center gap-1.5 [&>.chip]:inline-flex [&>.chip]:h-7 [&>.chip]:items-center [&>.chip]:px-3 [&>.chip]:py-0 [&>.chip]:text-[13px] [&>.chip:not(.on):hover]:border-accent [&>.chip:not(.on):hover]:text-strong [&_.new-playlist]:contents [&_.new-playlist_input]:h-7 [&_.new-playlist_input]:w-auto [&_.new-playlist_input]:min-w-[110px] [&_.new-playlist_input]:flex-[1_1_110px] [&_.new-playlist_input]:rounded-full [&_.new-playlist_input]:border [&_.new-playlist_input]:border-dashed [&_.new-playlist_input]:border-line-strong [&_.new-playlist_input]:bg-transparent [&_.new-playlist_input]:px-3 [&_.new-playlist_input]:py-0 [&_.new-playlist_input]:text-[13px] [&_.new-playlist_input]:outline-none [&_.new-playlist_input:focus]:border-solid [&_.new-playlist_input:focus]:border-accent">
           <PlaylistChoices id={id} playlists={collections.filter((c) => !c.follows)} />
         </div>
       </div>
       <form
-        className="tag-field"
+        className="tag-field grid gap-[7px]"
         onSubmit={(e) => {
           e.preventDefault();
           const next = withTag(tags, input);
@@ -2157,24 +2417,36 @@ export function Tags({ id }: { id: string }) {
           setInput("");
         }}
       >
-        <span className="field-label">
+        <span className="field-label text-[13px] font-medium text-text-3">
           <Trans>Your tags</Trans>
         </span>
-        <div className="chips">
+        <div className="chips flex flex-wrap items-center gap-1.5">
           {tags.map((tag) => (
-            <button type="button" key={tag} className="chip on" aria-label={t`Remove tag ${tag}`} onClick={() => toggle(tag)}>
+            <button
+              type="button"
+              key={tag}
+              className="chip on inline-flex h-7 items-center rounded-full border border-chip-line bg-chip-bg px-3 py-0 text-[13px] text-chip-fg"
+              aria-label={t`Remove tag ${tag}`}
+              onClick={() => toggle(tag)}
+            >
               {tag} ×
             </button>
           ))}
-          <input aria-label={t`Add a tag`} placeholder={t`Add a tag…`} value={input} onChange={(e) => setInput(e.target.value)} />
+          <input
+            className="h-7 w-auto min-w-[110px] flex-[1_1_110px] rounded-full border border-dashed border-line-strong bg-transparent px-3 py-0 text-[13px] outline-none focus:border-solid focus:border-accent"
+            aria-label={t`Add a tag`}
+            placeholder={t`Add a tag…`}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
         </div>
       </form>
       {theirs.length > 0 && (
-        <div className="tag-field">
-          <span className="field-label">
+        <div className="tag-field grid gap-[7px]">
+          <span className="field-label text-[13px] font-medium text-text-3">
             <Trans comment="Label on an app's page, over the tags the catalog gave it">From the catalog</Trans>
           </span>
-          <div className="chips">
+          <div className="chips flex flex-wrap items-center gap-1.5">
             {theirs.map((tag) => {
               const off = hiddenOnApp(settings.hiddenTags, id, tag);
               const name = tagLabel(tag);
@@ -2182,7 +2454,11 @@ export function Tags({ id }: { id: string }) {
                 <button
                   type="button"
                   key={tag}
-                  className={off ? "chip" : "chip on"}
+                  className={
+                    off
+                      ? "chip inline-flex h-7 items-center rounded-full border border-chip-line px-3 py-0 text-[13px] text-chip-muted hover:border-accent hover:text-strong"
+                      : "chip on inline-flex h-7 items-center rounded-full border border-chip-line bg-chip-bg px-3 py-0 text-[13px] text-chip-fg"
+                  }
                   aria-pressed={!off}
                   aria-label={off ? t`Show the catalog's tag ${name} on this app` : t`Hide the catalog's tag ${name} on this app`}
                   onClick={() => setSettings((s) => ({ ...s, hiddenTags: hideOnApp(s.hiddenTags, id, tag, !off) }))}

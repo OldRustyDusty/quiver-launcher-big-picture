@@ -68,21 +68,21 @@ export function AiUseCompactRow({
 }) {
   const { label, from } = aiUseFindings(ai);
   return (
-    <div className="ai-use">
+    <div className="ai-use flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
       <strong>{label}</strong>
       {ai ? (
         <button
           type="button"
-          className="ai-evidence-toggle"
+          className="ai-evidence-toggle flex w-fit cursor-pointer items-center gap-[3px] border-0 bg-transparent p-0 text-xs text-muted hover:text-strong"
           aria-expanded={evidenceOpen}
           aria-controls="ai-evidence"
           onClick={onToggleEvidence}
         >
-          <ChevronRight size={14} aria-hidden="true" />
+          <ChevronRight size={14} aria-hidden="true" className={`transition-transform duration-[160ms] ${evidenceOpen ? "rotate-90" : ""}`} />
           {t`Evidence`}
         </button>
       ) : (
-        <span className="muted"> · {from}</span>
+        <span className="muted text-muted"> · {from}</span>
       )}
     </div>
   );
@@ -93,12 +93,14 @@ export function AiUseEvidencePanel({ ai, externalLinks = false }: { ai: AiUse; e
   const { from, developer } = aiUseFindings(ai);
   const linkProps = externalLinks ? { target: "_blank" as const, rel: "noreferrer" } : {};
   return (
-    <div className="ai-evidence" id="ai-evidence">
-      <p className="muted">{developer ? `${from} · ${developer}` : from}</p>
+    <div className="ai-evidence mt-[18px] border-t border-line pt-3.5 text-[13px] leading-normal" id="ai-evidence">
+      <p className="muted m-0 text-muted">{developer ? `${from} · ${developer}` : from}</p>
       {ai.evidence.length > 0 && (
-        <ul>
+        <ul className="mt-2 mb-0 list-disc pl-[18px] [columns:2_300px] [column-gap:40px]">
           {ai.evidence.map((e, i) => (
-            <li key={i}>{e.url ? <a href={e.url} {...linkProps}>{e.detail}</a> : e.detail}</li>
+            <li key={i} className="break-inside-avoid">
+              {e.url ? <a href={e.url} {...linkProps}>{e.detail}</a> : e.detail}
+            </li>
           ))}
         </ul>
       )}

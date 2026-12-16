@@ -38,8 +38,17 @@ export function DiscoverRowOptions() {
           const name = names[key] ?? key;
           return (
             <li key={key} className="flex items-center gap-1">
-              <label className="toggle min-w-0 flex-1">
-                <input type="checkbox" checked={!hidden} onChange={(e) => change((saved) => hiddenRow(usual, saved, key, !e.target.checked))} />
+              <label
+                className={`toggle -mx-2 flex min-w-0 flex-1 cursor-pointer flex-row-reverse items-center justify-between gap-4 rounded-lg p-2 text-[13px] font-[550] transition-[background-color,color] duration-150 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] in-[.view-panel]:[contain:inline-size] ${
+                  !hidden ? "text-strong" : "text-[color-mix(in_srgb,var(--text-2)_55%,transparent)]"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="m-0 h-5 w-9 flex-none cursor-pointer appearance-none rounded-full bg-line-strong bg-[image:radial-gradient(circle,#fff_6px,transparent_6.5px)] bg-size-[20px_20px] bg-left bg-no-repeat transition-[background-position,background-color] duration-150 ease-in-out checked:bg-[color-mix(in_srgb,var(--accent)_85%,#000)] checked:bg-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+                  checked={!hidden}
+                  onChange={(e) => change((saved) => hiddenRow(usual, saved, key, !e.target.checked))}
+                />
                 {name}
               </label>
               <button type="button" className="tool icon-only inline-grid size-[26px] min-h-0 shrink-0 place-items-center rounded-lg border border-transparent bg-transparent p-0 text-text-2 transition-colors hover:bg-field hover:text-strong disabled:opacity-30" data-row={key} data-move={-1} disabled={i === 0} aria-label={t({ message: `Move ${name} up`, comment: "Button beside a row's name in the list of Discover's rows: puts the row one place higher on Discover" })} title={t({ message: "Move up", comment: "Tooltip of the button that puts a row of Discover one place higher" })} onClick={() => move(key, -1)}>

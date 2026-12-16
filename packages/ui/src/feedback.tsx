@@ -35,6 +35,13 @@ export const REVIEW_DOT_CLASS: Record<ReviewResult, string> = {
   broken: "bg-danger",
 };
 
+export const REVIEW_TONE_CLASS: Record<ReviewResult, string> = {
+  runs: "text-green",
+  minor: "text-minor",
+  major: "text-caution",
+  broken: "text-danger",
+};
+
 const AVATAR_TONES = [
   "bg-sky-500/15 text-sky-400 border-sky-500/25",
   "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
@@ -49,14 +56,20 @@ export function ReviewAvatar({ name, className = "" }: { name: string; className
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
   const tone = AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
-  return <span className={`avatar border ${tone} ${className}`.trim()}>{name.slice(0, 1).toUpperCase()}</span>;
+  return (
+    <span className={`avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs ${tone} ${className}`.trim()}>
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
 }
 
 /** Semantic status pill for a single review result (Runs great / Minor issues / Major issues / Doesn't run). */
 export function ResultBadge({ result }: { result: ReviewResult }) {
   const { label, tone, Icon } = REVIEW_RESULTS[result];
   return (
-    <span className={`result-badge ${tone}`}>
+    <span
+      className={`result-badge ${tone} ${REVIEW_TONE_CLASS[result]} inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[color-mix(in_srgb,currentColor_40%,transparent)] bg-[color-mix(in_srgb,currentColor_10%,transparent)] py-[5px] pr-[11px] pl-2 text-xs font-semibold`}
+    >
       <Icon size={15} aria-hidden="true" /> {i18n._(label)}
     </span>
   );
@@ -83,13 +96,13 @@ export function SpecsLine({
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
-    <p className="review-specs">
-      <Cpu size={13} aria-hidden="true" />
+    <p className="review-specs mt-3 mb-0 flex items-start gap-2 text-xs text-muted [.review-specs-choice_&]:mt-0">
+      <Cpu size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>
         <span className="sr-only">{t({ message: "PC specs:", comment: "Before the computer a player tried an app on" })}</span>
         {parts.join(" · ")}
         {specsPublic === false && (
-          <span className={privateBadgeClassName}>
+          <span className={`${privateBadgeClassName} ml-2`}>
             {t({ message: "Not shown to other players", comment: "On PC specs only the app's developer and the player who shared them can see" })}
           </span>
         )}
@@ -123,7 +136,10 @@ export function HowItRunsCard({
   const total = said.runs + issues + said.broken;
   const activeTiers = REVIEW_TIERS.filter((tier) => said[tier] > 0);
   return (
-    <section className="panel content-panel how-it-runs rounded-xl border border-line bg-panel p-4" aria-labelledby="how-it-runs-title">
+    <section
+      className="panel content-panel how-it-runs rounded-xl border border-line bg-panel p-4 [&_.score]:block [&_.score]:text-sm"
+      aria-labelledby="how-it-runs-title"
+    >
       <h2 id="how-it-runs-title" className="eyebrow m-0 mb-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted">
         {t({ message: "HOW IT RUNS", comment: "Heading beside an app's README: what players said of how it runs" })}
       </h2>
@@ -131,7 +147,11 @@ export function HowItRunsCard({
       {total > 0 && (
         <div className="runs-bar mt-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
           {activeTiers.map((result) => (
-            <span key={result} className={`runs-${REVIEW_RESULTS[result].tone} runs-${result}`} style={{ flexGrow: said[result] }} />
+            <span
+              key={result}
+              className={`runs-${REVIEW_RESULTS[result].tone} runs-${result} min-w-[6px] ${REVIEW_DOT_CLASS[result]}`}
+              style={{ flexGrow: said[result] }}
+            />
           ))}
         </div>
       )}
@@ -152,7 +172,7 @@ export function HowItRunsCard({
         </div>
       )}
       {onOpen && (
-        <button type="button" className="text-button text-link mt-2.5 block pb-0 text-[13px]" onClick={() => onOpen()}>
+        <button type="button" className="text-button text-link mt-2.5 block pt-2 pb-0 text-[13px] text-link hover:underline" onClick={() => onOpen()}>
           {total ? (ctaLabel ?? t`See all player feedback`) : t`Be the first to say how it runs`}
         </button>
       )}

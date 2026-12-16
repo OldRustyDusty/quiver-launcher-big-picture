@@ -65,6 +65,40 @@ const SECTIONS: [Section, MessageDescriptor, ReactNode][] = [
 /** The narrowest window, in CSS pixels at the interface size, the list fits beside a section in. */
 const SIDE_BY_SIDE_WIDTH = 720;
 
+const SETTINGS_SWITCH_CLASS =
+  "m-0 h-5 w-9 flex-none cursor-pointer appearance-none rounded-full bg-line-strong bg-[image:radial-gradient(circle,#fff_6px,transparent_6.5px)] bg-size-[20px_20px] bg-left bg-no-repeat transition-[background-position,background-color] duration-150 ease-in-out checked:bg-[color-mix(in_srgb,var(--accent)_85%,#000)] checked:bg-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45";
+
+function settingsToggleClass(checked: boolean, opts?: { disabled?: boolean; dependent?: boolean }) {
+  const base =
+    "toggle box-border ml-5 -mr-3 flex min-h-12 max-w-none flex-row-reverse flex-nowrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-3 py-0 text-[14px] font-[550] transition-[background-color,color] duration-180 [.settings-section_.settings-section>&]:-ml-3 [.toggle+&]:-mt-3 [.ql-field+&]:-mt-3";
+  const dep = opts?.dependent ? " settings-dependent [&>.option-text]:ml-5" : "";
+  if (opts?.disabled) {
+    return `${base}${dep} cursor-not-allowed opacity-40 grayscale hover:bg-transparent`;
+  }
+  const tone = checked
+    ? 'cursor-pointer text-[color-mix(in_srgb,var(--text-2)_50%,#fff)] hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-white [[data-theme="light"]_&]:text-fg [[data-theme="light"]_&]:hover:text-strong'
+    : 'cursor-pointer text-[color-mix(in_srgb,var(--text-2)_66%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-white [&_.option-description]:text-[color-mix(in_srgb,var(--muted)_76%,transparent)] hover:[&_.option-description]:text-muted [[data-theme="light"]_&]:text-[color-mix(in_srgb,var(--text-2)_70%,transparent)] [[data-theme="light"]_&]:hover:text-strong [[data-theme="light"]_&_.option-description]:text-[color-mix(in_srgb,var(--muted)_85%,transparent)]';
+  return `${base}${dep} ${tone}`;
+}
+
+const SETTINGS_FIELD_CLASS =
+  'box-border ml-5 -mr-3 flex min-h-12 max-w-none cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg px-3 py-0 text-[14px] text-text-2 transition-[background-color,color] duration-180 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-white [[data-theme="light"]_&]:hover:text-strong [.settings-section_.settings-section>&]:-ml-3 [.toggle+&]:-mt-3 [.ql-field+&]:-mt-3 [&>.ql-field-label]:text-[14px] [&>.ql-field-label]:font-[550] [&>.ql-field-label]:text-inherit [&>select]:w-auto [&>select]:min-w-0 [&>select]:max-w-full [&>select]:flex-[0_1_220px] [&>select]:cursor-pointer [&>select]:transition-[background-color,color] [&>select]:duration-200 [&>select]:hover:border-line [&[data-on-control]>select]:bg-[color-mix(in_srgb,var(--accent)_5%,var(--field))] [&>.ql-field-hint]:basis-full [&>.ql-field-error]:basis-full';
+
+const SETTINGS_SECTION_CLASS =
+  "settings-section -mx-[min(18px,var(--gutter))] -mt-[7px] grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border-t-0 bg-strong/[0.046] p-[18px] pt-[25px] transition-[background-color] duration-180 motion-reduce:transition-none data-[folded=true]:mt-0 data-[folded=true]:pt-[18px] data-[folded=true]:not-data-[side-open]:bg-transparent data-[side-open]:bg-strong/[0.092] in-[.settings-results]:m-0 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 in-[[data-side-mode]]:mx-[-18px] in-[[data-side-mode]]:my-0 in-[[data-side-mode]]:px-[18px] in-[[data-side-mode]]:py-3 in-[[data-side-mode]]:data-[side-open]:col-start-2 in-[[data-side-mode]]:data-[side-open]:row-start-1 in-[[data-side-mode]]:data-[side-open]:content-start in-[[data-side-mode]]:data-[side-open]:[&>h3]:hidden! in-[[data-side-closing]]:data-[side-open]:bg-transparent in-[[data-side-closing]]:data-[side-open]:[&>:not(h3)]:opacity-0 in-[[data-side-closing]]:data-[side-open]:[&>:not(h3)]:transition-opacity in-[[data-side-closing]]:data-[side-open]:[&>:not(h3)]:duration-180 in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:relative in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:top-0 in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:left-[calc(-1*var(--side-pull,0px))] in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:col-start-1 in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:transition-opacity in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:delay-[80ms] in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:duration-180 motion-reduce:in-[[data-side-mode]]:data-[side-open]:[&>:not(h3)]:transition-none [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden [&:not([data-folded='true'])>h3+*]:mt-3 in-[[data-side-mode]]:data-[side-open]:[&>h3+*]:mt-0 [&>:not(h3,.settings-group-title,.settings-divider,.toggle,.ql-field,.home-choice)]:ml-8 [&_.settings-section>:not(h3)]:ml-0 [&>button]:justify-self-start";
+
+const HOME_CHOICE_CLASS = "view-options home-choice mr-[-12px] ml-5 grid w-auto max-w-none gap-1.5 px-3 py-0";
+const HOME_CHOICE_ROW_CLASS =
+  "view-choice -mx-2 flex min-h-12 items-center justify-between gap-4 rounded-lg px-2 py-2 transition-[background-color,color] duration-180 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] max-[520px]:flex-wrap max-[520px]:gap-y-1.5";
+const HOME_CHOICE_LABEL_CLASS = "view-label text-[14px] font-[550] tracking-normal normal-case text-inherit";
+const HOME_SEGMENTED_CLASS =
+  "segmented relative isolate inline-flex flex-none gap-0.5 rounded-lg bg-field p-[3px] max-[520px]:min-w-0 max-[520px]:max-w-full max-[520px]:flex-[0_1_auto] max-[520px]:flex-wrap";
+const HOME_SEG_BTN_CLASS =
+  "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-transparent px-2.5 py-[5px] text-[12.5px] font-medium whitespace-nowrap text-text-2 transition-[background-color,color] duration-180 hover:text-strong aria-[pressed=false]:hover:bg-[color-mix(in_srgb,var(--strong)_8%,transparent)] aria-[pressed=false]:hover:[&>svg]:text-text-2 aria-pressed:bg-[var(--segment-on)] aria-pressed:text-strong aria-pressed:shadow-[0_1px_3px_var(--card-shadow),inset_0_0_0_1px_var(--line-strong)] aria-pressed:[&>svg]:text-accent in-[[data-glide]]:aria-pressed:bg-transparent in-[[data-glide]]:aria-pressed:shadow-none disabled:cursor-not-allowed max-[520px]:min-w-0 max-[520px]:px-1.5 max-[520px]:whitespace-normal [&>svg]:shrink-0 [&>svg]:text-muted [&>svg]:transition-colors [&>svg]:duration-180";
+
+const SETTINGS_RANGE_CLASS =
+  "m-0 h-1 cursor-pointer appearance-none rounded-full border-0 bg-[linear-gradient(to_right,color-mix(in_srgb,var(--accent)_70%,white)_var(--fill,50%),color-mix(in_srgb,var(--strong)_16%,transparent)_var(--fill,50%))] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+
 /** Whether the list and a section fit side by side. */
 function useSideBySide() {
   const { config, settings } = useLauncher();
@@ -318,7 +352,7 @@ export function SettingsPage({
                 {sideBySide && !searching && section && (
                   <button
                     type="button"
-                    className="settings-fold-all grid h-[30px] w-[30px] place-items-center rounded-md p-0 text-muted transition-colors hover:bg-accent/18 hover:text-strong"
+                    className="settings-fold-all grid h-[30px] w-[30px] place-items-center rounded-md p-0 text-muted transition-colors hover:bg-accent/18 hover:text-strong in-[[data-three-col]]:hidden"
                     // For a mouse, over its section's row: the d-pad and Tab fold each part by its heading instead.
                     tabIndex={-1}
                     aria-label={folding.allShut ? t`Expand all` : t`Collapse all`}
@@ -355,7 +389,7 @@ export function SettingsPage({
           section && (
             <div
               key={section}
-              className={`settings-pane grid min-w-0 max-w-[760px] flex-1 content-start gap-3.5 text-text-3 transition-opacity duration-200 data-[side-mode]:max-w-none [&_.settings-section[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden [&[data-side-mode]:not(.settings-results)>.settings-section:has(>h3[role='button']):not([data-side-open])]:hidden [&[data-side-mode]:not(.settings-results)>.settings-section:has(>h3[role='button'])>h3]:hidden${sideBySide ? " pb-10" : ""}`}
+              className={`settings-pane grid min-w-0 max-w-[760px] flex-1 content-start gap-3.5 text-text-3 transition-opacity duration-200 data-[side-mode]:relative data-[side-mode]:max-w-none data-[side-mode]:grid-cols-[minmax(max-content,300px)_minmax(320px,var(--side-max,600px))] data-[side-mode]:items-start data-[side-mode]:justify-start data-[side-mode]:gap-x-9 data-[side-mode]:[&>:not([data-side-open])]:col-start-1 data-[side-mode]:[&>:not(.settings-section)]:max-w-[380px] [&_select]:min-w-0 [&_select]:max-w-full [&_.settings-section[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden data-[side-mode]:[&>.settings-section[data-folded='true']:not([data-side-open])]:hidden${sideBySide ? " pb-10" : ""}`}
               role="region"
               aria-label={name}
             >
@@ -412,7 +446,7 @@ function CloudSavesPart({ shown }: { shown?: boolean }) {
     >
       {/* Its places, each a group under its title, as Interface's: Cloud saves, Sync folder (not on Android), and the apps given settings of their own. */}
       <SettingsGroup icon={<Cloud size={16} aria-hidden="true" />} title={<Trans>Cloud saves</Trans>} />
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted">
         {config.os === "android"
           ? t({ message: "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another device. See how much space they use.", comment: "Settings on Android: description under the Cloud saves heading, while it's open" })
           : t({ message: "While you're signed in, backups of your saves are kept with your Quiver account too, so they follow you to another computer. See how much space they use.", comment: "Settings: description under the Cloud saves heading, while it's open" })}
@@ -651,14 +685,14 @@ function ScrollSettings({ rows }: { rows?: boolean }) {
   return (
     <>
       <SettingsGroup icon={<Mouse size={16} aria-hidden="true" />} title={<Trans comment="Settings → Controllers → Controls: the group of the mouse wheel's speed and smooth scrolling">Mouse and scrolling</Trans>} />
-      <div className="view-options home-choice">
-        <div className="view-choice">
-          <span className="view-label">
+      <div className={HOME_CHOICE_CLASS}>
+        <div className={HOME_CHOICE_ROW_CLASS}>
+          <span className={HOME_CHOICE_LABEL_CLASS}>
             <Trans comment="Setting in Settings → Controllers → Mouse and scrolling: how far a turn of the mouse wheel scrolls">Mouse wheel speed</Trans>
           </span>
-          <div className="segmented" role="group" aria-label={t({ message: "Mouse wheel speed", comment: "Setting in Settings → Controllers → Mouse and scrolling: how far a turn of the mouse wheel scrolls" })}>
+          <div className={HOME_SEGMENTED_CLASS} role="group" aria-label={t({ message: "Mouse wheel speed", comment: "Setting in Settings → Controllers → Mouse and scrolling: how far a turn of the mouse wheel scrolls" })}>
             {WHEEL_SPEEDS.map((speed) => (
-              <button key={speed} type="button" data-search={t({ message: "scroll", comment: "Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Mouse wheel speed" })} aria-pressed={(settings.scrollSpeed ?? 1) === speed} onClick={() => setSettings({ ...settings, scrollSpeed: speed === 1 ? undefined : speed })}>
+              <button key={speed} type="button" className={HOME_SEG_BTN_CLASS} data-search={t({ message: "scroll", comment: "Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Mouse wheel speed" })} aria-pressed={(settings.scrollSpeed ?? 1) === speed} onClick={() => setSettings({ ...settings, scrollSpeed: speed === 1 ? undefined : speed })}>
                 {WHEEL_ICONS[speed]}
                 {speed === 1 ? t({ message: "Normal", comment: "Mouse wheel speed: the system's" }) : t({ message: `${speed}×`, comment: "Mouse wheel speed: times as far as the system's, such as 2×" })}
               </button>
@@ -666,24 +700,24 @@ function ScrollSettings({ rows }: { rows?: boolean }) {
           </div>
         </div>
       </div>
-      <label className="toggle">
-        <input type="checkbox" checked={!settings.smoothScrollOff} onChange={(e) => setSettings({ ...settings, smoothScrollOff: e.target.checked ? undefined : true })} />
+      <label className={settingsToggleClass(!settings.smoothScrollOff)}>
+        <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={!settings.smoothScrollOff} onChange={(e) => setSettings({ ...settings, smoothScrollOff: e.target.checked ? undefined : true })} />
         <Trans comment="Setting: the mouse wheel and a controller's steps ease the page there, rather than jumping">Smooth scrolling</Trans>
       </label>
       <span ref={rowsAt} hidden />
       <SettingsGroup icon={<MoveHorizontal size={16} aria-hidden="true" />} title={<Trans comment="Settings → Controllers → Controls: the group of how the mouse and its wheel move along the library's rows">Mouse horizontal scrolling</Trans>} extra={<LayoutPick edit={rowsEdit} only={["grid", "row"]} />} />
-      <div className="view-options home-choice">
-        <div className="view-choice">
-          <span className="view-label">
+      <div className={HOME_CHOICE_CLASS}>
+        <div className={HOME_CHOICE_ROW_CLASS}>
+          <span className={HOME_CHOICE_LABEL_CLASS}>
             <Trans comment="Setting in Settings → Controllers → Mouse and scrolling: what the mouse wheel does over a row of cards in the library (Simple's, or Grid's rows)">When mouse hovers on row, scrolling</Trans>
             <CustomDot on={rowsEdit.differs((x) => Boolean(x.rowWheelCards))} />
           </span>
-          <div className="segmented" role="group" aria-label={t({ message: "When mouse hovers on row, scrolling", comment: "Setting in Settings → Controllers → Mouse and scrolling: what the mouse wheel does over a row of cards in the library (Simple's, or Grid's rows)" })}>
-            <button type="button" aria-pressed={!rs.rowWheelCards} onClick={() => rowsEdit.set({ ...rs, rowWheelCards: undefined })}>
+          <div className={HOME_SEGMENTED_CLASS} role="group" aria-label={t({ message: "When mouse hovers on row, scrolling", comment: "Setting in Settings → Controllers → Mouse and scrolling: what the mouse wheel does over a row of cards in the library (Simple's, or Grid's rows)" })}>
+            <button type="button" className={HOME_SEG_BTN_CLASS} aria-pressed={!rs.rowWheelCards} onClick={() => rowsEdit.set({ ...rs, rowWheelCards: undefined })}>
               <ArrowLeftRight size={15} aria-hidden="true" />
               {t({ message: "Entire row", comment: "Scrolling on a row setting: each turn of the wheel slides the entire row along 3 or 4 cards" })}
             </button>
-            <button type="button" aria-pressed={Boolean(rs.rowWheelCards)} onClick={() => rowsEdit.set({ ...rs, rowWheelCards: true })}>
+            <button type="button" className={HOME_SEG_BTN_CLASS} aria-pressed={Boolean(rs.rowWheelCards)} onClick={() => rowsEdit.set({ ...rs, rowWheelCards: true })}>
               <StepForward size={15} aria-hidden="true" />
               {t({ message: "Card by card", comment: "Scrolling on a row setting: each notch of the wheel picks the next card along" })}
             </button>
@@ -691,9 +725,9 @@ function ScrollSettings({ rows }: { rows?: boolean }) {
         </div>
       </div>
       {/* Only with Card by card, the wheel then the one way to pick a game. */}
-      <label className="toggle settings-dependent">
+      <label className={settingsToggleClass(!rs.rowHoverOff, { disabled: !rs.rowWheelCards, dependent: true })}>
         {/* Saved the other way round (rowHoverOff): on, the mouse no longer picks the card. */}
-        <input type="checkbox" checked={!rs.rowHoverOff} disabled={!rs.rowWheelCards} onChange={(e) => rowsEdit.set({ ...rs, rowHoverOff: e.target.checked ? undefined : true })} />
+        <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={!rs.rowHoverOff} disabled={!rs.rowWheelCards} onChange={(e) => rowsEdit.set({ ...rs, rowHoverOff: e.target.checked ? undefined : true })} />
         <OptionText
           name={
             <>
@@ -712,7 +746,7 @@ function SubSection({ icon, title, summary, details, children, ref, startFolded 
   return (
     <section
       ref={ref}
-      className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      className={SETTINGS_SECTION_CLASS}
       aria-label={title}
       data-start-folded={startFolded ? "" : undefined}
     >
@@ -815,24 +849,26 @@ function useFolding(page: { current: HTMLElement | null }) {
       list?.remove();
       listed = now;
       list = document.createElement("div");
-      list.className = "settings-side-list";
+      list.className = "settings-side-list sticky top-5 col-start-1 row-start-1 grid content-start gap-3.5 self-start";
       for (const h of hs) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "settings-side-item";
+        b.className =
+          'settings-side-item relative mr-0 -ml-[18px] grid min-h-0 cursor-pointer grid-cols-[20px_auto_auto_1fr] items-center justify-stretch gap-x-2.5 gap-y-0.5 rounded-[10px] border-0 bg-transparent px-[18px] py-3 text-left text-[19px] font-bold text-text-2 transition-[background-color,color] duration-180 hover:bg-[color-mix(in_srgb,var(--strong)_5%,transparent)] hover:text-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent data-[open]:bg-[color-mix(in_srgb,var(--strong)_8%,transparent)] data-[open]:text-strong in-[[data-side-closing]]:data-[open]:bg-[color-mix(in_srgb,var(--strong)_5%,transparent)] motion-reduce:transition-none [[data-theme="light"]_&]:text-[#536175] [[data-theme="light"]_&]:hover:text-[#334155] [[data-theme="light"]_&]:data-[open]:text-[#334155] after:absolute after:top-1/2 after:left-[5px] after:h-[22px] after:w-[3px] after:-translate-y-1/2 after:scale-y-0 after:rounded-[3px] after:bg-accent after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[\'\'] data-[open]:after:scale-y-100 data-[open]:after:opacity-100 in-[[data-side-closing]]:data-[open]:after:scale-y-0 in-[[data-side-closing]]:data-[open]:after:opacity-0 [&>svg]:col-start-1 [&>svg]:block [&>svg]:h-5 [&>svg]:w-5 [&>svg]:min-w-5 [&>svg]:transition-colors [&>svg]:duration-180 data-[open]:[&>svg]:text-accent in-[[data-side-closing]]:data-[open]:[&>svg]:text-inherit';
         b.dataset.key = keyOf(h);
         const icon = h.querySelector(":scope > svg");
         if (icon) b.append(icon.cloneNode(true));
         const name = document.createElement("span");
-        name.className = "settings-side-name";
+        name.className = "settings-side-name col-start-2 leading-[26px]";
         name.textContent = (h.querySelector(".heading-title") ?? h).textContent;
         const chevron = document.createElement("span");
-        chevron.className = "settings-side-chevron";
+        chevron.className =
+          "settings-side-chevron absolute top-1/2 right-4 m-0 h-[7px] w-[7px] translate-x-[-6px] -translate-y-1/2 -rotate-45 border-r-2 border-b-2 border-current opacity-0 transition-[opacity,transform] duration-180 motion-reduce:transition-none [[data-open]>&]:translate-x-0 [[data-open]>&]:opacity-60 [[data-side-closing]_[data-open]>&]:translate-x-[-6px] [[data-side-closing]_[data-open]>&]:opacity-0";
         b.append(name, chevron);
         const about = h.querySelector(".heading-summary")?.textContent;
         if (about) {
           const p = document.createElement("span");
-          p.className = "settings-side-about";
+          p.className = "settings-side-about col-span-full w-0 min-w-full text-[13px] leading-[1.45] font-normal text-[color-mix(in_srgb,var(--muted)_80%,transparent)]";
           p.textContent = about;
           b.append(p);
         }
@@ -1115,7 +1151,7 @@ function SectionBody({ section, v3, topBar, rows, part, onRunSetup, onOpen }: { 
             details={t({ message: "Put your library back as it was in one of its backups, or run the first start's setup again.", comment: "Settings: description under the Restore and Reset heading, while it's open" })}
           >
             {/* Two parts of it, each a title of its own that doesn't fold (data-no-fold) over its button, a line between them. */}
-            <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Restore from backup`} data-no-fold="">
+            <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 border-t-0 pt-0 [&>button]:justify-self-start" aria-label={t`Restore from backup`} data-no-fold="">
               <SettingsHeading
                 icon={<ArchiveRestore size={17} aria-hidden="true" />}
                 title={<Trans>Restore from backup</Trans>}
@@ -1154,12 +1190,13 @@ function TraySettings() {
   }, []);
   return (
     <>
-      <label className="toggle">
-        <input type="checkbox" checked={Boolean(settings.closeToTray)} onChange={(e) => setSettings({ ...settings, closeToTray: e.target.checked || undefined })} />
+      <label className={settingsToggleClass(Boolean(settings.closeToTray))}>
+        <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={Boolean(settings.closeToTray)} onChange={(e) => setSettings({ ...settings, closeToTray: e.target.checked || undefined })} />
         <OptionText name={<Trans comment="Setting: closing the window leaves Quiver running in the system tray">Close to tray</Trans>} description={<Trans comment="Under the Close to tray setting">Quiver keeps running and updating apps in the system tray.</Trans>} />
       </label>
-      <label className="toggle">
+      <label className={settingsToggleClass(Boolean(starts), { disabled: starts === null })}>
         <input
+          className={SETTINGS_SWITCH_CLASS}
           type="checkbox"
           disabled={starts === null}
           checked={Boolean(starts)}
@@ -1207,12 +1244,12 @@ const onComputer = (os: string) => os === "windows" || os === "linux" || os === 
 /** A setting as a tab slider, its name at the left and its choices (each its name, and an icon where it has one) at the right, as Top Bar's Home button. */
 function TabChoice<V extends string | number | boolean>({ name, label, search, value, choices, disabled, onChange }: { name: ReactNode; label: string; search?: string; value: V; choices: [V, string, ReactNode?][]; disabled?: boolean; onChange: (value: V) => void }) {
   return (
-    <div className="view-options home-choice">
-      <div className="view-choice">
-        <span className="view-label">{name}</span>
-        <div className="segmented" role="group" aria-label={label} data-search={search}>
+    <div className={`${HOME_CHOICE_CLASS}${disabled ? " cursor-not-allowed opacity-40 grayscale" : ""}`}>
+      <div className={`${HOME_CHOICE_ROW_CLASS}${disabled ? " hover:bg-transparent" : ""}`}>
+        <span className={HOME_CHOICE_LABEL_CLASS}>{name}</span>
+        <div className={HOME_SEGMENTED_CLASS} role="group" aria-label={label} data-search={search}>
           {choices.map(([v, says, icon]) => (
-            <button key={String(v)} type="button" aria-pressed={value === v} disabled={disabled} onClick={() => onChange(v)}>
+            <button key={String(v)} type="button" className={HOME_SEG_BTN_CLASS} aria-pressed={value === v} disabled={disabled} onClick={() => onChange(v)}>
               {icon}
               {says}
             </button>
@@ -1265,8 +1302,9 @@ function GeneralSettings({ onRunSetup: _onRunSetup }: { onRunSetup: () => void }
           <SettingsGroup icon={<PanelBottom size={16} aria-hidden="true" />} title={<Trans comment="Settings → Behavior: the group of closing to the tray and starting with Windows">System tray</Trans>} />
           <TraySettings />
           <SettingsGroup icon={<Monitor size={16} aria-hidden="true" />} title={<Trans comment="Settings → Behavior: the group of GPU hardware acceleration for Quiver's window">Graphics</Trans>} />
-          <label className="toggle">
+          <label className={settingsToggleClass(settings.hardwareAcceleration !== false)}>
             <input
+              className={SETTINGS_SWITCH_CLASS}
               type="checkbox"
               checked={settings.hardwareAcceleration !== false}
               onChange={(e) => {
@@ -1284,8 +1322,8 @@ function GeneralSettings({ onRunSetup: _onRunSetup }: { onRunSetup: () => void }
       )}
       {(onComputer(config.os) || shortcutsOn(config.os)) && <SettingsGroup icon={<Plug size={16} aria-hidden="true" />} title={<Trans comment="Settings → Behavior: the group of showing what's played on Discord, and adding Quiver to Steam">Discord and Steam</Trans>} />}
       {onComputer(config.os) && (
-        <label className="toggle">
-          <input type="checkbox" checked={!settings.discordPresenceOff} onChange={(e) => setSettings({ ...settings, discordPresenceOff: e.target.checked ? undefined : true })} />
+        <label className={settingsToggleClass(!settings.discordPresenceOff)}>
+          <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={!settings.discordPresenceOff} onChange={(e) => setSettings({ ...settings, discordPresenceOff: e.target.checked ? undefined : true })} />
           <OptionText name={<Trans comment="Setting: Discord shows what the player is playing">Show on Discord</Trans>} description={<Trans comment="Under the Show on Discord setting">What you're playing, or that you're in Quiver.</Trans>} />
         </label>
       )}
@@ -1299,20 +1337,21 @@ function GeneralSettings({ onRunSetup: _onRunSetup }: { onRunSetup: () => void }
         details={t({ message: "Whether Settings' parts start open or collapsed, and whether wide windows show them beside their list.", comment: "Settings: description under the Settings layout heading, while it's open" })}
       >
       <SettingsGroup icon={<Columns3 size={16} aria-hidden="true" />} title={<Trans comment="Settings → Settings layout: the group of how Settings is laid out in a wide window">Layout</Trans>} />
-      <label className="toggle">
-        <input type="checkbox" checked={!settings.settingsThreeColumnsOff} onChange={(e) => setSettings({ ...settings, settingsThreeColumnsOff: e.target.checked ? undefined : true })} />
+      <label className={settingsToggleClass(!settings.settingsThreeColumnsOff)}>
+        <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={!settings.settingsThreeColumnsOff} onChange={(e) => setSettings({ ...settings, settingsThreeColumnsOff: e.target.checked ? undefined : true })} />
         <OptionText name={<Trans comment="Setting: in a wide enough window, Settings shows a section's parts in a list with the open one's settings beside it (three columns)">Allow 3-column layout</Trans>} description={<Trans comment="Under the Allow 3-column layout setting">When the window is wide enough, use the 3-column layout.</Trans>} />
       </label>
       <SettingsGroup icon={<ListCollapse size={16} aria-hidden="true" />} title={<Trans comment="Settings → Settings layout: the group of how Settings' parts open and fold, which applies only to its 2-column layout">Sections (2-column layout)</Trans>} />
       {/* Settings' own parts: how they start, and whether they stay as they were left (useFolding). */}
-      <Field label={<OptionText name={<Trans comment="Setting: whether the parts of a Settings section start open or folded away">Sections start</Trans>} description={<Trans comment="Under the Sections start setting">Whether Settings sections open expanded or collapsed.</Trans>} />}>
+      <Field className={SETTINGS_FIELD_CLASS} label={<OptionText name={<Trans comment="Setting: whether the parts of a Settings section start open or folded away">Sections start</Trans>} description={<Trans comment="Under the Sections start setting">Whether Settings sections open expanded or collapsed.</Trans>} />}>
         <select value={settings.settingsStartFolded ? "folded" : "open"} onChange={(e) => setSettings({ ...settings, settingsStartFolded: e.target.value === "folded" || undefined })}>
           <option value="open">{t({ message: "Expanded", comment: "Settings sections start: open" })}</option>
           <option value="folded">{t({ message: "Collapsed", comment: "Settings sections start: folded away" })}</option>
         </select>
       </Field>
-      <label className="toggle">
+      <label className={settingsToggleClass(Boolean(settings.settingsRememberFolds))}>
         <input
+          className={SETTINGS_SWITCH_CLASS}
           type="checkbox"
           checked={Boolean(settings.settingsRememberFolds)}
           onChange={(e) => {
@@ -1467,6 +1506,7 @@ function BrowserCacheSetting() {
           : t`Checking folder size…`}
       </p>
       <Field
+        className={SETTINGS_FIELD_CLASS}
         label={<Trans comment="Browser cache setting: maximum HTTP disk cache size in MB">Cache limit</Trans>}
         hint={t`Between ${WEBVIEW_CACHE_MIN_MB} and ${WEBVIEW_CACHE_MAX_MB} MB (default ${WEBVIEW_CACHE_DEFAULT_MB} MB). Applies on restart; WebView2's own profile files still use around 30–50 MB.`}
         error={limitError ?? undefined}
@@ -1565,7 +1605,7 @@ function ResetEverything() {
     setNotice(t`Settings are back to their defaults.`);
   };
   return (
-    <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Reset everything to default`} data-no-fold="">
+    <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 border-t-0 pt-0 [&>button]:justify-self-start" aria-label={t`Reset everything to default`} data-no-fold="">
       <SettingsHeading
         icon={<ListRestart size={17} aria-hidden="true" />}
         title={<Trans comment="Heading in Settings → Quiver App → Restore and Reset">Reset everything to default</Trans>}
@@ -1585,7 +1625,7 @@ function ResetEverything() {
           </Button>
         </div>
       ) : (
-        <Button onClick={() => setAsking(true)}>
+        <Button className="justify-self-start" onClick={() => setAsking(true)}>
           <Trans>Reset everything to default…</Trans>
         </Button>
       )}
@@ -1596,14 +1636,14 @@ function ResetEverything() {
 /** The first start's setup, again (Settings → Updates + Restore). */
 function RunSetupAgain({ onRunSetup }: { onRunSetup: () => void }) {
   return (
-    <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Run setup again`} data-no-fold="">
+    <section className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 border-t-0 pt-0 [&>button]:justify-self-start" aria-label={t`Run setup again`} data-no-fold="">
       <SettingsHeading
         icon={<RefreshCw size={17} aria-hidden="true" />}
         title={<Trans comment="Heading in Settings → Quiver App → Restore and Reset">Setup</Trans>}
         summary={t({ message: "Run the first start's setup again", comment: "Settings: short description under the Setup heading" })}
         details={t({ message: "The first start's questions, in turn: the language, adding apps from Quiver Launcher 3, where apps install, usage data and signing in.", comment: "Settings: description under the Setup heading" })}
       />
-      <Button onClick={onRunSetup}>
+      <Button className="justify-self-start" onClick={onRunSetup}>
         <Trans>Run setup again</Trans>
       </Button>
     </section>
@@ -1629,7 +1669,7 @@ function AddQuiverToSteam() {
     ).finally(() => setBusy(false));
   };
   return (
-    <div className="settings-section steam-row -mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 pt-0">
+    <div className="settings-section steam-row -mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 border-t-0 pt-0">
       {/* One row as a setting's: its name and a short line on the left, the button on the right. */}
       <div className="steam-row-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 transition-colors duration-180">
         <span className="steam-row-text grid min-w-0 gap-0.5">
@@ -1659,7 +1699,10 @@ function AddQuiverToSteam() {
 export function LanguageSetting() {
   const { settings, setSettings } = useLauncher();
   return (
-    <Field label={<Trans>Language</Trans>}>
+    <Field
+      className='in-[.settings-pane]:box-border in-[.settings-pane]:-mr-3 in-[.settings-pane]:ml-5 in-[.settings-pane]:flex in-[.settings-pane]:min-h-12 in-[.settings-pane]:max-w-none in-[.settings-pane]:cursor-pointer in-[.settings-pane]:flex-wrap in-[.settings-pane]:items-center in-[.settings-pane]:justify-between in-[.settings-pane]:gap-x-4 in-[.settings-pane]:gap-y-1 in-[.settings-pane]:rounded-lg in-[.settings-pane]:px-3 in-[.settings-pane]:py-0 in-[.settings-pane]:text-[14px] in-[.settings-pane]:text-text-2 in-[.settings-pane]:transition-[background-color,color] in-[.settings-pane]:duration-180 in-[.settings-pane]:hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] in-[.settings-pane]:hover:text-white in-[.settings-pane]:[[data-theme="light"]_&]:hover:text-strong in-[.settings-pane]:[&>.ql-field-label]:text-[14px] in-[.settings-pane]:[&>.ql-field-label]:font-[550] in-[.settings-pane]:[&>.ql-field-label]:text-inherit in-[.settings-pane]:[&>select]:w-auto in-[.settings-pane]:[&>select]:min-w-0 in-[.settings-pane]:[&>select]:max-w-full in-[.settings-pane]:[&>select]:flex-[0_1_220px] in-[.settings-pane]:[&>select]:cursor-pointer in-[.settings-pane]:[&>select]:transition-[background-color,color] in-[.settings-pane]:[&>select]:duration-200 in-[.settings-pane]:[&>select]:hover:border-line in-[.settings-pane]:[&[data-on-control]>select]:bg-[color-mix(in_srgb,var(--accent)_5%,var(--field))]'
+      label={<Trans>Language</Trans>}
+    >
       <select
         data-search={t({ message: "translation", comment: "Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Language" })}
         value={settings.language ?? "system"}
@@ -1736,7 +1779,7 @@ function LookSettings({ topBar }: { topBar?: boolean }) {
         <ViewOptions groups inSettings part="cards" />
       </SubSection>
       <section
-        className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+        className={SETTINGS_SECTION_CLASS}
         aria-label={t({ message: "Cards – Discover", comment: "Settings section: how the catalog's cards look in Discover" })}
         data-start-folded=""
       >
@@ -1848,15 +1891,15 @@ function InterfaceSounds({ edit }: { edit: PartEdit }) {
     return () => el.removeEventListener(OPTION_HOVER, hovered);
   }, []);
   return (
-    <div className="view-options home-choice sound-list px-3" ref={list}>
+    <div className={`${HOME_CHOICE_CLASS} sound-list`} ref={list}>
       {SOUND_GROUPS.map(([group, members]) => {
         const mode = groupMode(settings, group);
         const shown = Boolean(open[group]) && mode !== "off";
         const [title, icon] = groupNames[group];
         return (
           <div className="sound-group" key={group} data-open={shown || undefined}>
-            <div className="view-choice sound-group-head flex min-h-10 items-center justify-between gap-3">
-              <span className="view-label with-icon flex-1 text-[14px] font-[550]">
+            <div className="view-choice sound-group-head -mx-2 flex min-h-10 items-center justify-between gap-3 rounded-lg px-2 py-2 transition-[background-color,color] duration-180 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] max-[520px]:flex-wrap max-[520px]:gap-y-1.5">
+              <span className="view-label with-icon inline-flex flex-1 items-center gap-1.5 text-[14px] font-[550] tracking-normal normal-case text-inherit [&>svg]:shrink-0">
                 {icon}
                 {title}
                 <CustomDot on={edit.differs((x) => groupMode(x, group))} />
@@ -1871,7 +1914,7 @@ function InterfaceSounds({ edit }: { edit: PartEdit }) {
                 <SlidersHorizontal size={14} aria-hidden="true" />
                 {t({ message: "Advanced", comment: "Settings → Sounds, a group of sounds: a button that shows its sounds, each set on its own" })}
               </button>
-              <input type="checkbox" aria-label={title} checked={mode !== "off"} onChange={(e) => setMode(group, e.target.checked ? "on" : "off", e.currentTarget)} />
+              <input className={SETTINGS_SWITCH_CLASS} type="checkbox" aria-label={title} checked={mode !== "off"} onChange={(e) => setMode(group, e.target.checked ? "on" : "off", e.currentTarget)} />
             </div>
             {/* Its sounds, shown with Advanced: kept as they are with On or Off, only hidden (and faded out). */}
             <div
@@ -1885,18 +1928,18 @@ function InterfaceSounds({ edit }: { edit: PartEdit }) {
                 const volume = level === "low" ? 0.4 : 1;
                 const [name, slotIcon] = slotNames[slot];
                 return (
-                  <div className="view-choice sound-row flex min-h-10 items-center justify-between gap-3" key={slot}>
-                    <span className="view-label with-icon flex-1 text-[13.5px] font-medium">
+                  <div className="view-choice sound-row -mx-2 flex min-h-10 items-center justify-between gap-3 rounded-lg px-2 py-2 transition-[background-color,color] duration-180 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] max-[520px]:flex-wrap max-[520px]:gap-y-1.5" key={slot}>
+                    <span className="view-label with-icon inline-flex flex-1 items-center gap-1.5 text-[13.5px] font-medium tracking-normal normal-case text-inherit [&>svg]:shrink-0">
                       {slotIcon}
                       {name}
                       <CustomDot on={edit.differs((x) => [x.uiSoundSlots?.[slot]?.level ?? "on", x.uiSoundSlots?.[slot]?.sound ?? own[slot]])} />
                     </span>
-                    <span className="view-select-wrap with-dot flex-[0_0_190px]">
-                      <span className={`view-select-dot sound-dot flex text-muted${level === "off" ? " opacity-40" : ""}`} aria-hidden="true">
+                    <span className="view-select-wrap with-dot relative flex min-w-0 flex-[0_0_190px]">
+                      <span className={`view-select-dot sound-dot pointer-events-none absolute top-1/2 left-[11px] flex -translate-y-1/2 text-muted${level === "off" ? " opacity-40" : ""}`} aria-hidden="true">
                         {soundNames[picked][1]}
                       </span>
                       <select
-                        className="view-select h-8 flex-1 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="view-select h-8 min-w-0 flex-1 cursor-pointer rounded-lg border border-line bg-field pr-3 pl-8 text-[13px] text-fg outline-0 hover:border-muted focus-visible:border-accent focus-visible:shadow-[0_0_0_1px_var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label={t`Sound for ${name}`}
                         value={picked}
                         disabled={level === "off"}
@@ -1920,9 +1963,9 @@ function InterfaceSounds({ edit }: { edit: PartEdit }) {
                         ))}
                       </span>
                     </span>
-                    <div className="segmented" role="group" aria-label={t`Level of ${name}`}>
+                    <div className={HOME_SEGMENTED_CLASS} role="group" aria-label={t`Level of ${name}`}>
                       {levels.map(([v, says, levelIcon]) => (
-                        <button key={v} type="button" aria-pressed={level === v} onClick={() => setSlot(slot, { level: v })}>
+                        <button key={v} type="button" className={HOME_SEG_BTN_CLASS} aria-pressed={level === v} onClick={() => setSlot(slot, { level: v })}>
                           {levelIcon}
                           {says}
                         </button>
@@ -1963,7 +2006,7 @@ function MusicSetting() {
   };
   return (
     <section
-      className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      className={SETTINGS_SECTION_CLASS}
       aria-label={t({ message: "Sounds", comment: "Settings → General: the sounds Quiver plays, such as background music" })}
     >
       <SettingsHeading
@@ -1995,7 +2038,7 @@ function MusicSetting() {
       </div>
       {music && (
         <Field
-          className="settings-dependent"
+          className={`${SETTINGS_FIELD_CLASS} settings-dependent [&>.ql-field-label]:ml-5 [&>input]:w-auto [&>input]:min-w-0 [&>input]:max-w-full [&>input]:flex-[0_1_220px]`}
           label={
             <>
               <Trans comment="Background music's volume">Volume</Trans>
@@ -2003,11 +2046,11 @@ function MusicSetting() {
             </>
           }
         >
-          <input type="range" min={0} max={100} step={5} value={volume} style={{ "--fill": `${volume}%` } as CSSProperties} onChange={(e) => setSettings({ ...settings, musicVolume: Number(e.target.value) / 100 })} />
+          <input className={SETTINGS_RANGE_CLASS} type="range" min={0} max={100} step={5} value={volume} style={{ "--fill": `${volume}%` } as CSSProperties} onChange={(e) => setSettings({ ...settings, musicVolume: Number(e.target.value) / 100 })} />
         </Field>
       )}
       {problem && (
-        <p className="job-error" role="status">
+        <p className="job-error m-0 text-[13px] text-danger" role="status">
           {problem}
         </p>
       )}
@@ -2548,7 +2591,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
     return counts;
   }, [visibleRows]);
   return (
-    <section className="settings-section apps-folder grid grid-cols-[minmax(0,1fr)] gap-3 pt-0" aria-label={t`Apps folders`}>
+    <section className="settings-section apps-folder grid grid-cols-[minmax(0,1fr)] gap-3 border-t-0 pt-0 [&>button]:justify-self-start" aria-label={t`Apps folders`}>
       {!inSetup && desktop && (
         <div className="apps-folders-bar flex max-w-[760px] flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="muted m-0 text-[13px] text-muted">
@@ -2729,18 +2772,18 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
         <Panel className="move-confirm max-w-[620px] border-accent" role="group" aria-label={t`Change the default apps folder`} heading="h4" title={t`Install new apps in ${asking.to} from now on?`}>
           {homeHasLiveApps && (
             <div className="move-choice grid gap-1.5" role="radiogroup">
-              <label className="toggle">
+              <label className="toggle flex cursor-pointer items-center gap-2 text-[13px] text-text-3">
                 <input type="radio" name="apps-keep" checked={keep} onChange={() => setKeep(true)} />
                 <span>{plural(count, { one: `Keep your # installed app where it is, in ${dir}`, other: `Keep your # installed apps where they are, in ${dir}` })}</span>
               </label>
-              <label className="toggle">
+              <label className="toggle flex cursor-pointer items-center gap-2 text-[13px] text-text-3">
                 <input type="radio" name="apps-keep" checked={!keep} onChange={() => setKeep(false)} />
                 <span>{plural(count, { one: `Move it to ${asking.to} too`, other: `Move them to ${asking.to} too` })}</span>
               </label>
             </div>
           )}
           {count > 0 && !homeHasLiveApps && (
-            <p className="muted">
+            <p className="muted m-0 text-[13px] text-muted">
               {plural(count, {
                 one: `Your # installed app in ${dir} wasn't found in ${asking.to}. It will stay listed under ${dir} until you locate its folder or reconnect its drive.`,
                 other: `Your # installed apps in ${dir} weren't found in ${asking.to}. They will stay listed under ${dir} until you locate their folder or reconnect their drive.`,
@@ -2748,8 +2791,8 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
             </p>
           )}
           {!keep && homeHasLiveApps && kept > 0 && (
-            <label className="toggle">
-              <input type="checkbox" checked={bring} onChange={(e) => setBring(e.target.checked)} />
+            <label className="toggle flex cursor-pointer items-center gap-2 text-[13px] text-text-3">
+              <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={bring} onChange={(e) => setBring(e.target.checked)} />
               {plural(kept, { one: "Include # app from your other apps folders", other: "Include # apps from your other apps folders" })}
             </label>
           )}
@@ -2778,7 +2821,7 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
               : t`Found ${locating.found.length} of ${plural(locating.target.apps.length, { one: "# app", other: "# apps" })} in ${locating.to}.`
           }
         >
-          <p className="muted">
+          <p className="muted m-0 text-[13px] text-muted">
             {locating.found.length === locating.target.apps.length
               ? locating.target.changeDefault
                 ? t`Use this folder as your default apps folder and update their locations? No files will be moved.`
@@ -2830,12 +2873,12 @@ export function AppsFolder({ inSetup, onBusy }: { inSetup?: boolean; onBusy?: (b
       {/* Where each app goes is the desktop's: on a phone the system keeps apps where it does. */}
       {desktop && !inSetup && (
         <>
-          <label className="toggle">
-            <input type="checkbox" checked={Boolean(settings.askWhereToInstall)} onChange={(e) => setSettings({ ...settings, askWhereToInstall: e.target.checked || undefined })} />
+          <label className={settingsToggleClass(Boolean(settings.askWhereToInstall))}>
+            <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={Boolean(settings.askWhereToInstall)} onChange={(e) => setSettings({ ...settings, askWhereToInstall: e.target.checked || undefined })} />
             <OptionText name={<Trans comment="Setting: every new install asks where it goes">Ask each time</Trans>} description={<Trans comment="Under the Ask each time setting">Ask where to install each new app.</Trans>} />
           </label>
-          <label className="toggle">
-            <input type="checkbox" checked={Boolean(settings.groupByConsole)} onChange={(e) => setSettings({ ...settings, groupByConsole: e.target.checked || undefined })} />
+          <label className={settingsToggleClass(Boolean(settings.groupByConsole))}>
+            <input className={SETTINGS_SWITCH_CLASS} type="checkbox" checked={Boolean(settings.groupByConsole)} onChange={(e) => setSettings({ ...settings, groupByConsole: e.target.checked || undefined })} />
             <OptionText name={<Trans comment="Setting: new installs go in a folder for their system">System folders</Trans>} description={<Trans comment="Under the System folders setting">Put each new app in a folder for its system.</Trans>} />
           </label>
         </>
@@ -2988,7 +3031,7 @@ export function MoveOldApps({ dirs, onBusy, onKeep }: { dirs: string[]; onBusy: 
     return (
       <>
         <MovingApps moving={moving} />
-        <p className="muted">{t`Desktop and Steam shortcuts you made point at the old folder, so make them again after.`}</p>
+        <p className="muted m-0 text-[13px] text-muted">{t`Desktop and Steam shortcuts you made point at the old folder, so make them again after.`}</p>
       </>
     );
   if (!count) return outcome ? <MoveMessage message={outcome} /> : null;
@@ -3018,7 +3061,7 @@ export function MoveOldApps({ dirs, onBusy, onKeep }: { dirs: string[]; onBusy: 
       </div>
       {outcome && <MoveMessage message={outcome} />}
       {checking ? (
-        <p className="muted" role="status">{t`Checking there's room…`}</p>
+        <p className="muted m-0 text-[13px] text-muted" role="status">{t`Checking there's room…`}</p>
       ) : (
         <div className="old-library-choices mt-1 grid grid-cols-1 gap-2.5 border-t border-line pt-4 sm:grid-cols-2">
           <button
@@ -3087,7 +3130,7 @@ function MovingApps({ moving }: { moving: AppsMoving }) {
         <div className="bar" style={{ width: `${width}%` }} />
         <span>{t`${done} of ${total} apps moved`}</span>
       </div>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted">
         {folder ? (size ? t`Copying ${folder}… ${percent}%` : t`Moving ${folder}…`) : done ? t`Moving apps…` : t`Getting ready…`} {t`Keep Quiver open until it's done.`}
       </p>
     </div>

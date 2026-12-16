@@ -51,52 +51,80 @@ function Browser({ ask, onDone }: { ask: PickAsk; onDone: (path: string | null) 
   const wanted = (name: string) => !ask.extensions.length || ask.extensions.includes(name.split(".").pop()?.toLowerCase() ?? "");
   const shown = listing?.entries.filter((e) => e.folder || (!ask.folder && wanted(e.name))) ?? [];
   return (
-    <div className="overlay" {...closesOutside(() => onDone(null))}>
-      <section className="detail choose file-picker" role="dialog" aria-label={ask.title} onClick={(e) => e.stopPropagation()}>
-        <div className="detail-body" ref={list}>
+    <div className="overlay fixed inset-0 z-10 flex items-center justify-center bg-overlay p-6" {...closesOutside(() => onDone(null))}>
+      <section
+        className="detail choose file-picker relative max-h-full w-[min(640px,100%)] overflow-auto overscroll-contain rounded-xl border border-line bg-raised"
+        role="dialog"
+        aria-label={ask.title}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="detail-body flex flex-col gap-3 px-6 pt-5 pb-6" ref={list}>
           <h2>{ask.title}</h2>
           {listing && listing.places.length > 0 && (
-            <div className="row file-picker-places" role="group" aria-label={t`Places`}>
+            <div className="row file-picker-places flex flex-wrap items-center gap-2" role="group" aria-label={t`Places`}>
               {listing.places.map((place) => (
-                <button key={place.path} className={place.path === listing.path ? "chosen" : undefined} onClick={() => void go(place.path)}>
+                <button
+                  key={place.path}
+                  className={
+                    place.path === listing.path
+                      ? "chosen inline-flex min-h-9 flex-[0_1_auto] items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent"
+                      : "inline-flex min-h-9 flex-[0_1_auto] items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+                  }
+                  onClick={() => void go(place.path)}
+                >
                   {place.name}
                 </button>
               ))}
             </div>
           )}
           {listing && (
-            <div className="file-picker-path">
-              <button className="file-picker-up" disabled={!listing.parent} onClick={() => void go(listing.parent ?? null)}>
+            <div className="file-picker-path flex min-w-0 items-center gap-2.5 text-xs text-muted">
+              <button
+                className="file-picker-up inline-flex min-h-9 flex-none items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:enabled:bg-field-hover hover:enabled:text-strong"
+                disabled={!listing.parent}
+                onClick={() => void go(listing.parent ?? null)}
+              >
                 <ArrowUp size={15} aria-hidden="true" /> <Trans comment="Goes to the folder around the one shown">Up</Trans>
               </button>
-              <span>{listing.path}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{listing.path}</span>
             </div>
           )}
           {listing && (
-            <ul className="file-picker-list" aria-label={t`In this folder`}>
+            <ul className="file-picker-list m-0 grid max-h-[min(46vh,360px)] list-none gap-1 overflow-auto p-0" aria-label={t`In this folder`}>
               {shown.map((entry) => (
                 <li key={entry.name}>
-                  <button onClick={() => (entry.folder ? void go(inside(entry.name)) : onDone(inside(entry.name)))}>
-                    {entry.folder ? <Folder size={16} aria-hidden="true" /> : <File size={16} aria-hidden="true" />}
-                    <span>{entry.name}</span>
+                  <button
+                    className="flex min-h-9 w-full items-center justify-start gap-2.5 rounded-lg bg-field px-3 py-[9px] text-left text-[13px] font-normal hover:bg-field-hover hover:text-strong"
+                    onClick={() => (entry.folder ? void go(inside(entry.name)) : onDone(inside(entry.name)))}
+                  >
+                    {entry.folder ? <Folder size={16} aria-hidden="true" className="flex-none text-accent" /> : <File size={16} aria-hidden="true" className="flex-none text-accent" />}
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{entry.name}</span>
                   </button>
                 </li>
               ))}
-              {!shown.length && <li className="muted">{ask.folder ? t`No folders in here.` : t`Nothing to choose in this folder.`}</li>}
+              {!shown.length && (
+                <li className="muted px-3 py-[9px] text-[13px] text-muted">{ask.folder ? t`No folders in here.` : t`Nothing to choose in this folder.`}</li>
+              )}
             </ul>
           )}
           {problem && (
-            <p className="job-error" role="status">
+            <p className="job-error text-[13px] text-danger" role="status">
               {problem}
             </p>
           )}
-          <div className="row">
+          <div className="row flex flex-wrap items-center gap-2">
             {ask.folder && listing && (
-              <button className="primary" onClick={() => onDone(listing.path)}>
+              <button
+                className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+                onClick={() => onDone(listing.path)}
+              >
                 <Trans>Choose this folder</Trans>
               </button>
             )}
-            <button onClick={() => onDone(null)}>
+            <button
+              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+              onClick={() => onDone(null)}
+            >
               <Trans>Cancel</Trans>
             </button>
           </div>
