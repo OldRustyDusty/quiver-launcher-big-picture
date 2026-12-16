@@ -3,7 +3,7 @@
  * Pure Tailwind v4 presentation components (zero data fetching or platform IPC).
  */
 import type { ReactNode } from "react";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, BadgeCheck, ChevronDown, CircleCheck, CircleX, Cpu, MessageSquare, Monitor, PackageCheck, TriangleAlert } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, BadgeCheck, CircleCheck, CircleX, Cpu, MessageSquare, Monitor, PackageCheck, TriangleAlert } from "lucide-react";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
 import type { FeedbackSpecs, FeedbackTier } from "@quiverlauncher/api";
@@ -268,23 +268,19 @@ export function FeedbackFilterBar({
           ))}
         </div>
         {showSmartFilters && sortOrder && onSortChange && (
-          <span className="relative inline-flex items-center">
+          <button
+            type="button"
+            aria-label={t`Sort feedback`}
+            onClick={() => onSortChange(sortOrder === "newest" ? "oldest" : "newest")}
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1 text-xs font-medium text-strong transition-colors hover:border-line-strong hover:bg-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
             {sortOrder === "newest" ? (
-              <ArrowDownWideNarrow size={14} className="pointer-events-none absolute left-2.5 text-muted" aria-hidden="true" />
+              <ArrowDownWideNarrow size={14} className="shrink-0 text-muted" aria-hidden="true" />
             ) : (
-              <ArrowUpNarrowWide size={14} className="pointer-events-none absolute left-2.5 text-muted" aria-hidden="true" />
+              <ArrowUpNarrowWide size={14} className="shrink-0 text-muted" aria-hidden="true" />
             )}
-            <select
-              aria-label={t`Sort feedback`}
-              value={sortOrder}
-              onChange={(e) => onSortChange(e.target.value as "newest" | "oldest")}
-              className="h-8 cursor-pointer appearance-none [-webkit-appearance:none] rounded-full border border-line bg-panel py-1 pr-7 pl-8 text-xs font-medium text-strong transition-colors hover:border-line-strong hover:bg-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <option value="newest">{t`Newest first`}</option>
-              <option value="oldest">{t`Oldest first`}</option>
-            </select>
-            <ChevronDown size={13} className="pointer-events-none absolute right-2.5 text-muted" aria-hidden="true" />
-          </span>
+            <span>{sortOrder === "newest" ? t`Newest first` : t`Oldest first`}</span>
+          </button>
         )}
       </div>
       {showSmartFilters && (
