@@ -8,7 +8,6 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "./base.css" layer(base);
-@import "@quiverlauncher/ui/controls.css" layer(legacy);
 @import "@quiverlauncher/ui/catalog.css" layer(legacy);
 @import "./app.css" layer(legacy);
 @import "tailwindcss/utilities.css" layer(utilities);

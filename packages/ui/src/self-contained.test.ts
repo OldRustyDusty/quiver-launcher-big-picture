@@ -10,7 +10,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC_DIR = import.meta.dirname;
-const ALLOWED_CSS = ["catalog.css", "controls.css", "fonts.css", "theme.css", "tokens.css"];
+const ALLOWED_CSS = ["catalog.css", "fonts.css", "theme.css", "tokens.css"];
 const FORBIDDEN_APP_CLASSES = ["quiet-select", "quiet-select-icon", "detail-bar", "library-split", "settings-pane"];
 
 describe("@quiverlauncher/ui self-containment", () => {

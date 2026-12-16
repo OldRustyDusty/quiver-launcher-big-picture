@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const SHEETS = ["styles.css", "app.css", "base.css", "../../../packages/ui/src/catalog.css", "../../../packages/ui/src/controls.css"];
+const SHEETS = ["styles.css", "app.css", "base.css", "../../../packages/ui/src/catalog.css"];
 
 /** Every selector of every rule in a stylesheet (a list's, each on its own), with the line its rule starts on. */
 export function selectorsOf(css: string) {
