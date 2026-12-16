@@ -2,7 +2,9 @@ import type { Asset, Os } from "@quiverlauncher/api";
 
 /** Checksums, signatures, symbols and source archives: never the app itself. */
 export const AUXILIARY =
-  /\.(json|sha\d*|md5|sig|asc|minisig|pdb|txt)$|(^|[._-])(checksums?|sha\d*sums?|sources?|src|debug|symbols)([._-]|$)/i;
+  /\.(json|sha\d*|md5|sig|asc|minisig|pdb|txt)$|(^|[._-])(checksums?|sha\d*sums?|sources?|src|symbols)([._-]|$)/i;
+/** A debug build, as an Android port's "app-debug.apk": taken only where there's nothing else. */
+const DEBUG = /(^|[._-])debug([._-]|$)/i;
 /** What the launcher can install, best first. */
 const FORMATS = [
   /\.zip$/i,
@@ -90,7 +92,7 @@ export const hasLinuxBuild = (assets: Asset[], arch: string, filter?: string) =>
  */
 export function otherSystems(assets: Asset[], os: Os, arch: string): Os[] {
   if (assets.some((a) => runsHere(a, os, arch))) return [];
-  const files = assets.filter((a) => !AUXILIARY.test(a.filename) && formatRank(a.filename) >= 0);
+  const files = releaseFiles(assets);
   if (files.some((a) => a.os === os)) return [];
   return [...new Set(files.map((a) => a.os).filter((o) => o !== "unknown"))];
 }
@@ -217,14 +219,21 @@ export function keepFormatStrict(candidates: Asset[], format: LinuxFormat): { ma
  * A release's files for any system: its builds, without the checksums, signatures, debug symbols and source archives
  * beside them. What the download cache keeps of a release for every platform (cache.ts).
  */
-export const releaseFiles = (assets: Asset[]): Asset[] => assets.filter((a) => !AUXILIARY.test(a.filename) && formatRank(a.filename) >= 0);
+export const releaseFiles = (assets: Asset[]): Asset[] => withoutExtras(assets).filter((a) => formatRank(a.filename) >= 0);
+
+/** The files to list for a release: not the auxiliary ones, nor a debug build where its system has another build. */
+export function withoutExtras(assets: Asset[]): Asset[] {
+  const files = assets.filter((a) => !AUXILIARY.test(a.filename));
+  const built = new Set(files.filter((a) => !DEBUG.test(a.filename) && formatRank(a.filename) >= 0).map((a) => a.os));
+  return files.filter((a) => !DEBUG.test(a.filename) || !built.has(a.os));
+}
 
 /**
  * Every release file this computer could install, whatever system the site
  * says it's for: the player's pick when none is marked for this computer.
  */
 export function installable(assets: Asset[], os: Os): Asset[] {
-  return assets.filter(
+  const found = assets.filter(
     (a) =>
       !AUXILIARY.test(a.filename) &&
       formatRank(a.filename) >= 0 &&
@@ -236,6 +245,8 @@ export function installable(assets: Asset[], os: Os): Asset[] {
       // Not a RAR there, which Android can't unpack yet.
       (os === "android" ? isApk(a.filename) || (isArchive(a.filename) && !/\.rar$/i.test(a.filename)) : !isApk(a.filename)),
   );
+  const builds = found.filter((a) => !DEBUG.test(a.filename));
+  return builds.length ? builds : found;
 }
 
 /**

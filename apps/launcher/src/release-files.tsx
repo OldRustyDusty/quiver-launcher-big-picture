@@ -8,7 +8,7 @@ import { Check, FileSearch, X } from "lucide-react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Asset, Entry, Release } from "@quiverlauncher/api";
-import { AUXILIARY, parseFileFilter, wantedFiles } from "./assets";
+import { parseFileFilter, wantedFiles, withoutExtras } from "./assets";
 import { PanelFormHead, type Source } from "./detail";
 import { isCustom } from "./custom";
 import { useLauncher } from "./store";
@@ -25,7 +25,7 @@ function useNewestFiles(entry: Entry, source: Source | null | undefined, on: boo
         : Promise.resolve(undefined)
       : client.releases(entry.slug, 1, null, true).then((p) => p.items[0]);
     newest.then(
-      (r) => setFiles(r ? { version: r.version, assets: [...r.assets, ...(r.otherAssets ?? [])].filter((a) => !AUXILIARY.test(a.filename)) } : null),
+      (r) => setFiles(r ? { version: r.version, assets: withoutExtras([...r.assets, ...(r.otherAssets ?? [])]) } : null),
       () => setFiles(null),
     );
   }, [on, source]); // eslint-disable-line react-hooks/exhaustive-deps
