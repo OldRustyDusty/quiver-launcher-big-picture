@@ -9,7 +9,7 @@ set -euo pipefail
 REV=6beeb209b5514f597a26f48b7a5b9fe4c59b5f12
 cli=$HOME/.cache/tauri-cef-cli
 
-# patchelf for the AppImage bundling; NSS, ALSA and libxkbcommon-x11 for the bundler to copy in.
+# patchelf for the AppImage bundling; NSS, ALSA, PulseAudio and libxkbcommon-x11 for the bundler to copy in.
 # CI workflows install these inside the cached System libraries step; fall back to apt-install.sh when invoked standalone.
 # Ubuntu 24.04 and later (the aarch64 job) name ALSA's library package libasound2t64.
 lib=/usr/lib/$(uname -m)-linux-gnu
@@ -17,8 +17,9 @@ asound=libasound2; apt-cache show libasound2t64 > /dev/null 2>&1 && asound=libas
 if ! command -v patchelf >/dev/null 2>&1 \
   || [ ! -e $lib/libxkbcommon-x11.so.0 ] \
   || { [ ! -e $lib/nss/libsoftokn3.so ] && [ ! -e $lib/libsoftokn3.so ]; } \
-  || [ ! -e $lib/libasound.so.2 ]; then
-  "$(dirname "$0")/apt-install.sh" patchelf libnss3 "$asound" libxkbcommon-x11-0
+  || [ ! -e $lib/libasound.so.2 ] \
+  || [ ! -e $lib/libpulse.so.0 ]; then
+  "$(dirname "$0")/apt-install.sh" patchelf libnss3 "$asound" libpulse0 libxkbcommon-x11-0
 fi
 
 # Ubuntu keeps NSS's modules in nss/, where the bundler doesn't look. Without them in the AppImage, Chromium loads the
