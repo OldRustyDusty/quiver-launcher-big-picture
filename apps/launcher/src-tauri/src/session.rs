@@ -339,13 +339,15 @@ mod tests {
     #[test]
     fn closing_a_game_ends_what_it_started_too() {
         // A "game" that starts another process and ignores being asked to quit, so it has to be forced.
+        let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs().saturating_sub(1);
         let mut game = std::process::Command::new("sh").args(["-c", "trap '' TERM; sleep 30 & wait"]).stdout(Stdio::null()).spawn().unwrap();
         std::thread::sleep(Duration::from_millis(300));
         let mut system = System::new();
         let root = Pid::from_u32(game.id());
-        let started = game_processes(&mut system, Some(root), None, u64::MAX);
+        assert!(game_processes(&mut system, Some(root), None, u64::MAX).is_empty(), "ignores a root started before `since`");
+        let started = game_processes(&mut system, Some(root), None, since);
         assert!(started.len() >= 2, "{started:?}");
-        let outcome = close_tree(Some(root), None, u64::MAX, Duration::from_millis(500));
+        let outcome = close_tree(Some(root), None, since, Duration::from_millis(500));
         assert!(outcome.contains(&format!("{} forced", started.len())), "{outcome}");
         assert!(game.wait().is_ok());
         system.refresh_processes(ProcessesToUpdate::All, true);
