@@ -3440,10 +3440,12 @@ msgid "Couldn't reach quiverlauncher.com. Check your connection and try again."
 msgstr "quiverlauncher.com war nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/store.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this computer for now."
 msgstr "Deine Cloud-Spielstände sind nicht erreichbar. Sicherungen bleiben vorerst auf diesem Computer."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/store.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this device for now."
 msgstr "Deine Cloud-Spielstände sind nicht erreichbar. Sicherungen bleiben vorerst auf diesem Gerät."
 

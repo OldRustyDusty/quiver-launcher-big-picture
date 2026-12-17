@@ -3440,10 +3440,12 @@ msgid "Couldn't reach quiverlauncher.com. Check your connection and try again."
 msgstr "Не удалось связаться с quiverlauncher.com. Проверьте подключение и попробуйте ещё раз."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/store.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this computer for now."
 msgstr "Не удалось связаться с облачными сохранениями. Копии пока остаются на этом компьютере."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/store.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this device for now."
 msgstr "Не удалось связаться с облачными сохранениями. Копии пока остаются на этом устройстве."
 

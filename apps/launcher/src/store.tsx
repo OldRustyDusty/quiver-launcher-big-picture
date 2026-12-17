@@ -2355,11 +2355,22 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
   const cloudCatchUp = useRef(() => {
     for (const id of noRoomFor.current) void sendNow.current(id).catch(() => {});
   });
+  /** Said once until a send gets there again: with no connection, every backup would say it. */
+  const cloudFailed = useRef(false);
   useEffect(() => {
     const again = retries((id) => sendNow.current(id));
-    const off = onSent((id, how, manual) => {
+    const off = onSent((id, how, manual, why) => {
       again.note(id, how);
+      if (how === "later") {
+        // Each one in quiver.log, retries too, for a report; said once, where the player didn't ask for it (their Saves tab says it then).
+        void native.logError(`cloud saves: ${forUsage.current.catalog[id]?.projectName ?? id}'s backup didn't get to the account: ${why ?? "no reason given"}`).catch(() => {});
+        if (!manual && !cloudFailed.current) {
+          cloudFailed.current = true;
+          setNotice(config.os === "android" ? t`Couldn't reach your cloud saves. Backups stay on this device for now.` : t`Couldn't reach your cloud saves. Backups stay on this computer for now.`);
+        }
+      }
       if (how === "sent") {
+        cloudFailed.current = false;
         noRoomFor.current.delete(id);
         setSettings((s) => (s.cloudFullTold ? { ...s, cloudFullTold: undefined } : s));
       }
@@ -3904,8 +3915,14 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
         }).catch(() => ({ go: true }) as Awaited<ReturnType<typeof beforePlay>>);
         if (!synced.go) return refuse();
         const device = synced.fetched?.device;
+        const notGot = config.os === "android" ? t`Couldn't get your cloud saves. The app starts with the saves on this device.` : t`Couldn't get your cloud saves. The app starts with the saves on this computer.`;
         if (device) setNotice(t`Your saves from ${device} were put in place. The saves that were here are backed up.`);
-        else if (synced.problem !== undefined) setNotice(synced.problem || (config.os === "android" ? t`Couldn't get your cloud saves. The app starts with the saves on this device.` : t`Couldn't get your cloud saves. The app starts with the saves on this computer.`), { stays: true });
+        else if (synced.problem !== undefined) setNotice(synced.problem || notGot, { stays: true });
+        else if (synced.unreached !== undefined) {
+          // The account didn't answer in time (a handheld just back on Wi-Fi, say): said, and in quiver.log for a report.
+          void native.logError(`cloud saves: couldn't reach the account before ${entry.projectName} started, so it has the saves here: ${synced.unreached}`).catch(() => {});
+          setNotice(notGot);
+        }
       }
       // And with the sync folder's (sync-folder.ts), the same way, for any app and with no account.
       if (syncFolder) {

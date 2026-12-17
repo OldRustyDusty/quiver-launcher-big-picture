@@ -154,7 +154,13 @@ it("starts the app as it is when the saves match, cloud saves are off, or the ac
 
   const down = world({ state: { hash: A, synced: A, off: false, os: "windows" }, copies: [copy(B)] });
   down.api.mine.mockRejectedValue(new Error("offline"));
-  expect(await beforePlay(of, entry, down.via)).toEqual({ go: true });
+  // Said, with why, so the player knows their saves weren't checked and a report can show it.
+  expect(await beforePlay(of, entry, down.via)).toEqual({ go: true, unreached: "offline" });
+  expect(down.api.download).not.toHaveBeenCalled();
+  // This computer's side failing isn't the account: it starts as it is, as before, with nothing said.
+  const local = world({ state: { hash: A, synced: A, off: false, os: "windows" }, copies: [copy(B)] });
+  local.native.savesCloud.mockRejectedValue("no saves folder");
+  expect(await beforePlay(of, entry, local.via)).toEqual({ go: true });
 
   for (const more of [{ on: false }, { allowed: false }]) {
     const none = world({ state: { hash: A, synced: A, off: false, os: "windows" }, copies: [copy(B)], mine: more });
@@ -273,6 +279,44 @@ it("asks when both changed, and does what the player picks", async () => {
   // This computer's saves go up and become the newest, so it isn't asked again.
   expect(here.native.savesUpload).toHaveBeenCalledWith("e1", "5.zip", "https://bucket/put", expect.anything());
   expect(here.state).toMatchObject({ hash: C, synced: C });
+});
+
+it("starts the app with the saves here when the account doesn't answer within 6 seconds, and says so", async () => {
+  vi.useFakeTimers();
+  try {
+    const slow = world({ state: { hash: A, synced: A, off: false, os: "windows" }, copies: [copy(B)] });
+    slow.api.mine.mockReturnValue(new Promise(() => {}));
+    const started = beforePlay(of, entry, slow.via);
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(await started).toEqual({ go: true, unreached: "no answer in 6 s" });
+    expect(slow.api.download).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("says what kept a send from getting there", async () => {
+  const heard: unknown[] = [];
+  const off = onSent((id, how, _manual, why) => heard.push([id, how, why]));
+  const offline = world({ state: { hash: A, off: false, os: "windows" } });
+  offline.api.begin.mockRejectedValue(new Error("Failed to fetch"));
+  await sendBackup(of, "e1", backup(A), offline);
+  const refused = world({ state: { hash: A, off: false, os: "windows" } });
+  refused.native.savesUpload.mockRejectedValue("Cloud saves didn't take that backup (403).");
+  await sendBackup(of, "e1", backup(A), refused);
+  await sendBackup(of, "e1", backup(A), world({ state: { hash: A, off: false, os: "windows" }, begin: { status: "busy" } }));
+  const partial = world({ state: { hash: A, off: false, os: "windows" } });
+  partial.api.finish.mockResolvedValue(false);
+  await sendBackup(of, "e1", backup(A), partial);
+  await sendBackup(of, "e1", backup(A), world({ state: { hash: A, off: false, os: "windows" } }));
+  off();
+  expect(heard).toEqual([
+    ["e1", "later", "Failed to fetch"],
+    ["e1", "later", "Cloud saves didn't take that backup (403)."],
+    ["e1", "later", "the account is busy with another upload"],
+    ["e1", "later", "the account didn't take the upload"],
+    ["e1", "sent", undefined],
+  ]);
 });
 
 it("tells whoever listens how each send went, and whether the player asked for it", async () => {

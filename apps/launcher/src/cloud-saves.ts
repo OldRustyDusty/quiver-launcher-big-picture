@@ -75,6 +75,9 @@ export type CloudApi = {
   remove: (what: { id: string } | { entryId: string }) => Promise<void>;
 };
 
+/** What an error says, for quiver.log. */
+const whyNot = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
 /** The site's refusal of a copy over what one can be, which it words this way (cloudSaves.ts there). */
 const tooBig = (e: unknown) => /too big/i.test(String((e as { data?: unknown } | null)?.data ?? (e as Error | null)?.message ?? e));
 
@@ -85,7 +88,8 @@ export type Sent = "sent" | "full" | "big" | "off" | "later";
 const said = new Map<string, Sent>();
 export const lastSent = (id: string) => said.get(id);
 
-type SentListener = (id: string, how: Sent, manual: boolean) => void;
+/** `why`: what kept one that ended "later" from getting there, for quiver.log. */
+type SentListener = (id: string, how: Sent, manual: boolean, why?: string) => void;
 const sentListeners = new Set<SentListener>();
 /** Told how each send went, as it ends (store.tsx: the full-account question, and trying again later). `manual`: the player asked for it and is looking at the answer. */
 export function onSent(listener: SentListener) {
@@ -162,9 +166,9 @@ const SYSTEMS = ["windows", "linux", "macos", "android"];
  * backup, or the next start of the app, sends what's newest then.
  */
 export async function sendBackup(of: SavesOf, entryId: string, backup: SaveBackup, via: { api: CloudApi; native: Pick<Native, "savesUpload" | "savesSynced">; manual?: boolean }): Promise<Sent> {
-  const done = (how: Sent) => {
+  const done = (how: Sent, why?: string) => {
     said.set(of.id, how);
-    for (const listener of sentListeners) listener(of.id, how, Boolean(via.manual));
+    for (const listener of sentListeners) listener(of.id, how, Boolean(via.manual), why);
     return how;
   };
   if (!SYSTEMS.includes(backup.os)) return done("off");
@@ -181,15 +185,15 @@ export async function sendBackup(of: SavesOf, entryId: string, backup: SaveBacku
       madeAt: backup.at,
     });
     if (begun.status === "full" || begun.status === "off") return done(begun.status);
-    if (begun.status === "busy") return done("later");
+    if (begun.status === "busy") return done("later", "the account is busy with another upload");
     if (begun.status === "upload") {
       await via.native.savesUpload(of.id, backup.name, begun.url, begun.headers);
-      if (!(await via.api.finish(begun.id))) return done("later");
+      if (!(await via.api.finish(begun.id))) return done("later", "the account didn't take the upload");
     }
     await via.native.savesSynced(of, backup.hash);
     return done("sent");
   } catch (e) {
-    return done(tooBig(e) ? "big" : "later");
+    return tooBig(e) ? done("big") : done("later", whyNot(e));
   }
 }
 
@@ -289,7 +293,7 @@ export function fromNewer(made: string | undefined, installed: string | undefine
  * player's account, or their sync folder (sync-folder.ts).
  */
 export type Elsewhere = {
-  /** The saves here beside the copies kept there, newest first. Null when it isn't used for this app, or can't be reached now: the app starts as it is. */
+  /** The saves here beside the copies kept there, newest first. Null when it isn't used for this app; rejects when it can't be reached now. Either way the app starts as it is. */
   look: () => Promise<{ hash?: string | null; synced?: string | null; os: string; copies: CloudCopy[]; anywhere?: boolean } | null>;
   /** Takes one of its copies in among the app's backups, where Restore can put it back. */
   take: (copy: CloudCopy) => Promise<SaveBackup>;
@@ -300,21 +304,23 @@ export type Elsewhere = {
   from?: "folder";
 };
 
-const within = <T>(work: Promise<T>, ms: number) => Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+const within = <T>(work: Promise<T>, ms: number) => Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`no answer in ${ms / 1000} s`)), ms))]);
 
 /**
  * Before an app starts: brings its saves in line with the account's. Resolves to whether to start it ("stop" only
- * when the player closed the question), with `problem` when the account's copy couldn't be put in place.
+ * when the player closed the question), with `problem` when the account's copy couldn't be put in place, and
+ * `unreached` (why) when the account couldn't be asked: the app then starts with the saves here.
  */
 export function beforePlay(
   of: SavesOf,
   entry: Pick<Entry, "id" | "projectName" | "launcher">,
   via: { api: CloudApi; native: Native; ask: (conflict: Conflict) => Promise<"cloud" | "here" | null>; changed: (id: string) => void },
-): Promise<{ go: boolean; fetched?: CloudCopy; problem?: string }> {
+): Promise<{ go: boolean; fetched?: CloudCopy; problem?: string; unreached?: string }> {
   const account: Elsewhere = {
     async look() {
-      const state = await via.native.savesCloud(of);
-      if (state.off) return null;
+      // Only the account not answering is said: this computer's side failing starts the app as it is, as it always has.
+      const state = await via.native.savesCloud(of).catch(() => null);
+      if (!state || state.off) return null;
       // Never long in the way of playing.
       const mine = await within(via.api.mine(entry.id), 6000);
       return mine?.on && mine.allowed ? { ...state, copies: mine.copies } : null;
@@ -340,10 +346,11 @@ export async function inLine(
   entry: Pick<Entry, "id" | "projectName" | "launcher">,
   elsewhere: Elsewhere,
   via: { native: Pick<Native, "savesInfo" | "savesRestorePlan" | "savesRestore" | "savesBackup">; ask: (conflict: Conflict) => Promise<"cloud" | "here" | null>; changed: (id: string) => void },
-): Promise<{ go: boolean; fetched?: CloudCopy; problem?: string }> {
+): Promise<{ go: boolean; fetched?: CloudCopy; problem?: string; unreached?: string }> {
   const { from } = elsewhere;
-  const state = await elsewhere.look().catch(() => null);
-  if (!state) return { go: true };
+  let unreached: string | undefined;
+  const state = await elsewhere.look().catch((e) => ((unreached = whyNot(e)), null));
+  if (!state) return unreached === undefined ? { go: true } : { go: true, unreached };
   const newest = usable(state.copies, state.os, loadsAnywhere(entry, state.anywhere), (from) => acrossAndroid(entry, from, state.os));
   const hereNow = async () => (await via.native.savesInfo(of).catch(() => null))?.backups.find((b) => b.hash === state.hash);
   /** This computer's saves stay: the other copy has been seen, so it isn't asked about again, and these go up. */
