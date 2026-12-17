@@ -154,11 +154,11 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
   let base = "";
   let lastQuery = new URLSearchParams();
   /** The catalog's consoles, as its facets list them, and each one's maker. */
-  const CONSOLES = [
+  let consoles = [
     { id: "n64", name: "Nintendo 64", brand: "Nintendo" },
     { id: "snes", name: "Super Nintendo Entertainment System", brand: "Nintendo" },
   ];
-  const brands = Object.fromEntries(CONSOLES.map((c) => [c.id, c.brand]));
+  let brands = Object.fromEntries(consoles.map((c) => [c.id, c.brand]));
   const catalogQueries = [];
   /** Every catalog API request's path and query, oldest first. */
   const apiRequests = [];
@@ -346,7 +346,7 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
         );
       return page(all.sort((a, b) => b.releasedAt - a.releasedAt), paginationOpts);
     },
-    "catalog:facets": () => ({ total: entries.length, consoles: CONSOLES }),
+    "catalog:facets": () => ({ total: entries.length, consoles }),
     "catalog:matchingGames": ({ search }) => {
       const text = search.trim();
       if (text.length < 2) return [];
@@ -862,6 +862,11 @@ export async function startMockApi({ pageSize = Infinity } = {}) {
     setReleases: (slug, list) => (listedReleases[slug] = list),
     /** The unverified or blocked releases an app lists in place of the defaults. */
     setUnverified: (slug, list) => (customUnverified[slug] = list),
+    /** Replaces the catalog's console facets and their maker mappings. */
+    setConsoles(next) {
+      consoles = next;
+      brands = Object.fromEntries(consoles.map((c) => [c.id, c.brand]));
+    },
     /** Changes a catalog app as the site has it (its tags, say). */
     setEntry: (slug, changes) => Object.assign(entries.find((e) => e.slug === slug), changes),
     /** Adds apps to the catalog: `count` of them, named "App 1" on (after those added before), each with `overrides(i)`. */

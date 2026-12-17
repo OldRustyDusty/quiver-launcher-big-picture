@@ -525,9 +525,9 @@ test("Filter/Sort's list fits in the window at small sizes", async () => {
   }
 });
 
-test("the Filter/Sort summary at the top right never overlaps the game's name and chips, nor the consoles row, at several sizes", async () => {
+async function assertFilterSummaryLayout(scale) {
   const long = "The Legend of an Extraordinarily Long Port Name That Goes On And On";
-  const s = await tv({ prepare: (api) => api.setEntry("tampered-port", { name: long, projectName: long }) });
+  const s = await tv({ settings: { scale }, prepare: (api) => api.setEntry("tampered-port", { name: long, projectName: long }) });
   try {
     await toDiscover(s);
     await tileTo(s, long);
@@ -568,7 +568,10 @@ test("the Filter/Sort summary at the top right never overlaps the game's name an
   } finally {
     await s.close();
   }
-});
+}
+
+test("the Filter/Sort summary at the top right never overlaps the game's name and chips, nor the consoles row, at several sizes", () => assertFilterSummaryLayout(1));
+test("the Filter/Sort summary leaves room for the game title at 125% interface size", () => assertFilterSummaryLayout(1.25));
 
 // ── The account's saved catalog filters ──────────────────────────────────────
 

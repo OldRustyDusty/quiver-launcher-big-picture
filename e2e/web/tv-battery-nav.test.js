@@ -289,15 +289,23 @@ const FACETS = CONSOLES.map((id) => ({ id, name: `${id.toUpperCase()} Long Conso
 /** An app on each console, installed, with the facets naming them all. */
 async function crowded(width = 900, height = 600, settings = {}) {
   const lib = many(CONSOLES.length, (i) => ({ consoles: [CONSOLES[i]] }));
-  const s = await openApp({ state: { library: lib.library, installs: lib.installs, settings: { tvMode: "on", ...settings } }, prepare: lib.prepare, ready: ".tv-tab.selected", width, height });
-  await s.page.route("**/api/v1/facets*", async (route) => {
-    const answer = await route.fetch();
-    await route.fulfill({ response: answer, json: { ...(await answer.json()), consoles: FACETS } });
+  const s = await openApp({
+    state: { library: lib.library, installs: lib.installs, settings: { tvMode: "on", ...settings } },
+    prepare: (api) => {
+      lib.prepare(api);
+      api.setConsoles(FACETS);
+    },
+    ready: ".tv-tab.selected",
+    width,
+    height,
   });
-  await s.page.reload();
-  await s.page.locator(".tv-tab.selected").waitFor();
-  await s.until(async () => (await tabs(s)).length >= CONSOLES.length + 4);
-  return s;
+  try {
+    await s.until(async () => (await tabs(s)).length >= CONSOLES.length + 4);
+    return s;
+  } catch (error) {
+    await s.close();
+    throw error;
+  }
 }
 
 test("at 900×600 with a console tab for each of 21 consoles: short names, and RB / LB keep the selected tab in sight", async () => {
@@ -348,6 +356,11 @@ test("at 900×600 with a console tab for each of 21 consoles: short names, and R
 
 test("Settings → Console tab order reorders the console tabs; Home tab off hides Home", async () => {
   const s = await crowded(1280, 800);
+  // Queue both edges together so a busy runner cannot turn one tap into a held direction.
+  const tap = (key) => s.page.evaluate((key) => {
+    const emit = (down) => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", { event: "pad", payload: { key, down } });
+    return Promise.all([emit(true), emit(false)]);
+  }, key);
   try {
     const consoleTabs = async () => (await tabs(s)).slice(2, -2);
     const maker = await consoleTabs();
@@ -356,10 +369,10 @@ test("Settings → Console tab order reorders the console tabs; Home tab off hid
     assert.ok(maker.indexOf("SMS") > maker.indexOf("Switch") && maker.indexOf("PS1") > maker.indexOf("SAT") && maker.at(-1) === "360", maker.join(", "));
     await press(s, "Start");
     await toRow(s, "Console tab order");
-    await press(s, "DPadRight");
+    await tap("DPadRight");
     await s.until(async () => (await rowValue(s, "Console tab order")) === "Most games first");
     assert.deepEqual(await tvSettings(s), { consoleTabOrder: "gameCount" });
-    await press(s, "DPadRight");
+    await tap("DPadRight");
     await s.until(async () => (await rowValue(s, "Console tab order")) === "A–Z");
     await s.until(async () => {
       const now = await consoleTabs();
@@ -369,7 +382,7 @@ test("Settings → Console tab order reorders the console tabs; Home tab off hid
     const names = await s.page.evaluate(() => [...document.querySelectorAll(".tv-tabs .tv-tab")].map((t) => t.getAttribute("data-tab")));
     const sorted = [...FACETS].sort((a, b) => a.name.localeCompare(b.name)).map((f) => `console:${f.id}`);
     assert.deepEqual(names.slice(2), sorted, `A–Z by full name: ${az.join(", ")}`);
-    await press(s, "DPadRight");
+    await tap("DPadRight");
     await s.until(async () => (await rowValue(s, "Console tab order")) === "Maker, then year");
     assert.equal(await tvSettings(s), undefined, "back to the default: nothing saved");
     // Home tab: off. Home goes, and the tab shown becomes All.

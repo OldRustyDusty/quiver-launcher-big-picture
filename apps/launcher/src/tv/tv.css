@@ -289,10 +289,11 @@
   min-width: 0;
   overflow: hidden;
 }
-/* Short of room, the name gives way first (four times as fast as the chips), down to a readable stretch. */
+/* Short of room, the name gives way first, but keeps a readable share of the line.
+ * Intrinsic keywords such as max-content cannot be used inside min(). */
 .tv-header-title {
   flex: 0 4 auto;
-  min-width: min(calc(var(--u) * 220), max-content);
+  min-width: min(calc(var(--u) * 120), 40%);
   margin: 0;
   overflow: hidden;
   font-size: calc(var(--u) * 20);
