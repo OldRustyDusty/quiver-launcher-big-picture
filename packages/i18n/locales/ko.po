@@ -143,6 +143,11 @@ msgstr ""
 msgid "{0, plural, one {# Port installed:} other {# Ports installed:}}"
 msgstr ""
 
+#. placeholder {0}: item.count
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0, plural, one {# update} other {# updates}}"
+msgstr ""
+
 #. placeholder {0}: checkable.length
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "{0, plural, one {All # app found.} other {All # apps found.}}"
@@ -267,6 +272,11 @@ msgstr ""
 msgid "{0, plural, one {Your app wasn't found in {picked}. Choose the folder that has your apps in it.} other {None of those # apps were found in {picked}. Choose the folder that has your apps in it.}}"
 msgstr ""
 
+#. placeholder {0}: pkg.name
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0} also needs these mods to run:"
+msgstr ""
+
 #. placeholder {0}: space(free)
 #. placeholder {0}: space(state.free)
 #: ../../apps/launcher/src/settings-page.tsx
@@ -278,11 +288,27 @@ msgstr "{0} 남음"
 msgid "{0} has more than one file in it that could be your copy. Choose the one {name} needs."
 msgstr "{0}에 사본일 수 있는 파일이 둘 이상 있습니다. {name}에 필요한 파일을 선택하세요."
 
+#. placeholder {0}: Math.max(1, Math.round(bytes / 1024)).toLocaleString(i18n.locale)
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0} KB"
+msgstr ""
+
+#. placeholder {0}: (bytes / 1_048_576).toLocaleString(i18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0} MB"
+msgstr ""
+
 #. placeholder {0}: handled.length + 1
 #. placeholder {1}: handled.length + queue.length
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "{0} of {1}"
 msgstr "{1}개 중 {0}"
+
+#. placeholder {0}: sizeLabel(cloud.used)
+#. placeholder {1}: sizeLabel(cloud.limit)
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "{0} of {1} used"
+msgstr ""
 
 #. placeholder {0}: mine.projectName
 #: ../../apps/launcher/src/library-tile.tsx
@@ -1083,6 +1109,7 @@ msgstr "{tb}TB"
 msgid "{there, plural, one {This folder already has saves of # app. Quiver offers them when you start it here.} other {This folder already has saves of # apps. Quiver offers them when you start those apps here.}}"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 #: ../ui/src/index.tsx
 msgid "{total, plural, one {# report} other {# reports}}"
@@ -1183,6 +1210,11 @@ msgstr "{waiting, plural, other {업데이트 #개를 사용할 수 있어요.}}
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "{waiting, plural, one {# waiting} other {# waiting}}"
 msgstr "{waiting, plural, other {#개 대기 중}}"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "{waysCount, plural, one {# way to play} other {# ways to play}}"
+msgstr ""
 
 #: ../ui/src/index.tsx
 msgid "{weeks, plural, one {# wk ago} other {# wk ago}}"
@@ -1435,6 +1467,8 @@ msgstr "{active} 활동"
 #: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/own.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Add"
 msgstr "추가"
 
@@ -1490,6 +1524,10 @@ msgstr "재생 목록 추가"
 #: ../../apps/launcher/src/library.tsx
 msgid "Add a shared playlist"
 msgstr "공유 재생 목록 추가"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Add a Steam shortcut with its art"
+msgstr ""
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
@@ -1568,6 +1606,10 @@ msgstr "콘솔별 폴더 추가"
 msgid "Add folders…"
 msgstr "폴더 추가…"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Add or remove from your playlists"
+msgstr ""
+
 #. Heading in the menu over several selected apps: adds the installed ones to Steam
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Add selected to Steam"
@@ -1575,6 +1617,10 @@ msgstr "선택 항목을 Steam에 추가"
 
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Add the file the app needed first."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Add to Desktop"
 msgstr ""
 
 #. Button over the apps selected in Discover: adds them to the library without installing them
@@ -1601,6 +1647,7 @@ msgstr "재생 목록에 추가"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Add to Steam"
 msgstr "Steam에 추가"
 
@@ -1630,6 +1677,10 @@ msgstr ""
 #: ../../apps/launcher/src/custom.ts
 msgid "Added from {site}. Quiver hasn't checked this app."
 msgstr "{site}에서 추가됨. Quiver에서 확인하지 않은 앱이에요."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Added to “{name}”."
+msgstr ""
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "Adding {done} of {total}…"
@@ -1662,7 +1713,9 @@ msgid "After getting a game"
 msgstr "게임을 받은 후"
 
 #. Why a save backup was made
+#. Why a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "After playing"
 msgstr "플레이 후"
 
@@ -1770,6 +1823,10 @@ msgstr "Android 설정에서 허용"
 #: ../../apps/launcher/src/game.tsx
 msgid "Also known as {matched}"
 msgstr "다른 이름: {matched}"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Also known as {others}"
+msgstr ""
 
 #: ../../apps/launcher/src/game.tsx
 msgid "Also known as <0>{others}</0>"
@@ -2096,6 +2153,15 @@ msgstr ""
 msgid "Artwork and consoles from the game"
 msgstr "게임의 아트워크와 콘솔"
 
+#. placeholder {0}: folderName(settings.windowsRunner.path)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "As in Settings ({0})"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "As in Settings (Wine)"
+msgstr ""
+
 #. Run with: the runner chosen in Settings for every Windows app
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "As in Settings: {name}"
@@ -2132,11 +2198,18 @@ msgstr ""
 msgid "Auto"
 msgstr ""
 
+#. placeholder {0}: fileName(found)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Auto ({0})"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Auto Update won't put {updateVersion} back. It installs the next new release."
 msgstr "자동 업데이트는 {updateVersion}을(를) 다시 설치하지 않아요. 다음 새 버전을 설치해요."
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Automatic"
 msgstr "자동"
 
@@ -2145,6 +2218,10 @@ msgstr "자동"
 msgid "Automatic ({automatic})"
 msgstr "자동({automatic})"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Automatic ({autoRunner})"
+msgstr ""
+
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Automatic (no Proton or Wine found)"
 msgstr "자동(Proton이나 Wine을 찾지 못함)"
@@ -2152,6 +2229,10 @@ msgstr "자동(Proton이나 Wine을 찾지 못함)"
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Automatic uses a Proton that Steam has, which comes with what most games need, or Wine where there's no Proton. An app's own launch options can choose another."
 msgstr "자동은 대부분의 게임에 필요한 것을 갖춘 Steam의 Proton을 쓰고, Proton이 없으면 Wine을 써요. 앱마다 실행 옵션에서 다른 것을 고를 수 있어요."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Automatic, ask first, or stay pinned on this version"
+msgstr ""
 
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Automatic: {name}"
@@ -2176,6 +2257,8 @@ msgstr ""
 #. Controller hint: what Back does, closing or going back
 #. Controller hint: what Back does, closing or going back
 #. Controller hint: what Back does, closing or going back
+#. Controller hint: what Back does, closing or going back
+#. Controller hint: what Back does, closing or going back
 #. The setup's previous step
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/setup.tsx
@@ -2183,6 +2266,9 @@ msgstr ""
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Back"
 msgstr "뒤로"
 
@@ -2209,11 +2295,18 @@ msgid "Back up and sync your saves"
 msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Back up now"
 msgstr "지금 백업"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Back up, restore, or manage cloud saves"
+msgstr ""
+
+#. Said after a save backup was made
 #. Said after a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Backed up."
 msgstr "백업했습니다."
 
@@ -2228,6 +2321,10 @@ msgstr ""
 msgid "Background music"
 msgstr "배경 음악"
 
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Backup deleted."
+msgstr ""
+
 #: ../../apps/launcher/src/recovery.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Backups"
@@ -2235,6 +2332,10 @@ msgstr "백업"
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Backups can also go in a folder of your own, such as one in Dropbox, OneDrive or Syncthing, so your saves follow you to your other computers without an account. Choose it in Settings, under Cloud saves."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Backups on this computer"
 msgstr ""
 
 #. Library view option, Game colours: the colours of the banner showing at the top of the library
@@ -2273,6 +2374,10 @@ msgstr ""
 msgid "Based on"
 msgstr "원작"
 
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Based on {basedOn}"
+msgstr ""
+
 #: ../ui/src/ai-use.tsx
 msgid "Based on a moderator, checked {date}"
 msgstr "운영자 판단 기준, {date} 확인"
@@ -2302,17 +2407,23 @@ msgid "Be the first to share"
 msgstr ""
 
 #. Why a save backup was made: it holds what was there before another backup was put back
+#. Why a save backup was made: it holds what was there before another backup was put back
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Before a restore"
 msgstr "복원 전"
 
 #. Why a save backup was made
+#. Why a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Before an update"
 msgstr "업데이트 전"
 
 #. Why a save backup was made
+#. Why a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Before uninstalling"
 msgstr "제거 전"
 
@@ -2341,6 +2452,7 @@ msgid "Besides this device, Quiver can keep your apps' save backups with your Qu
 msgstr "이 기기 외에도 Quiver는 앱의 세이브 백업을 Quiver 계정에 보관할 수 있어, 재설치 후나 다른 Android 기기에서 다시 받을 수 있습니다."
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Best first, by player feedback"
 msgstr "플레이어 피드백 기준 좋은 순"
 
@@ -2420,12 +2532,17 @@ msgstr "게임을 가져오는 중…"
 
 #. Tab listing mods to install
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Browse"
 msgstr "둘러보기"
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Browse for a folder for {name}"
 msgstr "{name} 폴더 찾아보기"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Browse, install, and update mods"
+msgstr ""
 
 #. Opens a folder picker for a system's apps
 #: ../../apps/launcher/src/console-folders.tsx
@@ -2495,10 +2612,19 @@ msgstr "게임을 닫는 버튼"
 msgid "by"
 msgstr ""
 
+#. placeholder {0}: pkg.author
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "by {0}"
+msgstr ""
+
 #. Who made a mod
 #: ../../apps/launcher/src/mods.tsx
 msgid "by {author}"
 msgstr "제작: {author}"
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "By {developer}"
+msgstr ""
 
 #. Sorts tags by name
 #: ../../apps/launcher/src/tag-settings.tsx
@@ -2528,6 +2654,7 @@ msgstr "각 앱이 실행하는 게임이 처음 나온 연도순, 오래된 순
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Bypass Quiver (no cloud saves)"
 msgstr "Quiver 우회 (클라우드 세이브 없음)"
 
@@ -2546,6 +2673,7 @@ msgstr ""
 
 #. Menu item: the download cache keeps this installed app's file now
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Cache now"
 msgstr "지금 캐시"
 
@@ -2592,6 +2720,7 @@ msgstr "추가할 수 없음: Quiver Launcher 3이 어디서 받은 앱인지 �
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 #: ../../apps/launcher/src/tv/views/Osk.tsx
 #: ../../apps/launcher/src/tv/views/tileActions.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Cancel"
 msgstr "취소"
 
@@ -2723,9 +2852,11 @@ msgstr "주의"
 #. Button: choose another copy of the game
 #. Button: choose another sync folder
 #. Controller hint in TV mode's settings: changes the focused setting's value
+#. Controller hint in TV mode's settings: changes the focused setting's value
 #: ../../apps/launcher/src/own-copy-setup.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
 msgid "Change"
 msgstr "변경"
 
@@ -2771,9 +2902,9 @@ msgstr "이름 또는 아트워크 변경"
 msgid "Change or move where apps install"
 msgstr ""
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Change program"
-msgstr "프로그램 변경"
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Change save folder…"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Change the default apps folder"
@@ -2783,12 +2914,17 @@ msgstr "기본 앱 폴더 변경"
 msgid "Change the filter, or choose Every console."
 msgstr "필터를 바꾸거나 모든 콘솔을(를) 선택하세요."
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Change the game's own settings"
+msgstr ""
+
 #. Top bar's right-click menu: switches between the system's theme, light and dark
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Change theme"
 msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Change version"
 msgstr "버전 변경"
@@ -2812,6 +2948,10 @@ msgstr "이 버전의 48시간 대기가 끝난 뒤 GitHub에서 변경됨."
 msgid "Changed on GitHub after this release finished its 48-hour wait. Its own wait ends {when}"
 msgstr "이 버전의 48시간 대기가 끝난 뒤 GitHub에서 변경됨. 이 파일의 대기는 {when} 끝나요"
 
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Changes go into the game's settings file straight away, and changes you make in the game show here once it closes."
+msgstr ""
+
 #: ../../apps/launcher/src/update.tsx
 msgid "Check for updates"
 msgstr "업데이트 확인"
@@ -2827,6 +2967,10 @@ msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Check your folders for moved or missing apps."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Check your quotes — there's an unclosed quote in the launch arguments."
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -2940,6 +3084,10 @@ msgstr "폴더 선택…"
 msgid "Choose a less common password."
 msgstr "흔하지 않은 비밀번호를 선택하세요."
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Choose a mod file"
+msgstr ""
+
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "Choose a picture"
 msgstr "이미지 선택"
@@ -3042,6 +3190,7 @@ msgid "Choose Create a token on GitLab, and sign in to GitLab."
 msgstr "‘GitLab에서 토큰 만들기’를 선택하고 GitLab에 로그인하세요."
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Choose executable…"
 msgstr "실행 파일 선택…"
 
@@ -3089,9 +3238,17 @@ msgstr "음악 선택…"
 msgid "Choose my Quiver Launcher 3 folder…"
 msgstr "내 Quiver Launcher 3 폴더 선택…"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Choose Proton, Wine, or run directly on Linux"
+msgstr ""
+
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Choose save folder"
 msgstr "세이브 폴더 선택"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Choose save folder…"
+msgstr ""
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Choose the apps you want in your playlists and arrange them your way. Share them too, and add other people's that stay synced."
@@ -3135,6 +3292,7 @@ msgid "Choose when it expires."
 msgstr "만료 시점을 선택하세요."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Choose where this app saves"
 msgstr "이 앱의 저장 위치 선택"
 
@@ -3175,6 +3333,10 @@ msgstr ""
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Choose which file of {name} {version} to install."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Choose which program Play starts"
 msgstr ""
 
 #: ../../apps/launcher/src/tv/programs/RomDialog.tsx
@@ -3246,6 +3408,7 @@ msgstr "고아 파일 정리…"
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Clear search"
 msgstr "검색어 지우기"
 
@@ -3323,11 +3486,18 @@ msgstr "Quiver 닫기"
 msgid "Close to tray"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Cloud backup deleted."
+msgstr ""
+
+#. Heading on an app's Saves tab: the copies of its saves kept with the player's account
+#. Heading on an app's Saves tab: the copies of its saves kept with the player's account
 #. Heading on an app's Saves tab: the copies of its saves kept with the player's account
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Cloud saves"
 msgstr "클라우드 세이브"
 
@@ -3378,6 +3548,10 @@ msgstr "클라우드 세이브는 아직 사용할 수 없습니다. 백업은 �
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Cloud saves aren't available yet. Backups stay on this device."
 msgstr "클라우드 세이브는 아직 사용할 수 없습니다. 백업은 이 기기에 남습니다."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Cloud saves for this game"
+msgstr ""
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves used"
@@ -3447,6 +3621,7 @@ msgid "Community"
 msgstr "커뮤니티"
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Community ports and recreations"
 msgstr "커뮤니티 포트 및 재구현"
 
@@ -3472,7 +3647,7 @@ msgstr ""
 #. Beside the library's Group by icon, one word: grouped by console
 #. Button on a game's page in TV mode: picks the console tab it's in
 #: ../../apps/launcher/src/library-view.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Console"
 msgstr ""
 
@@ -3570,6 +3745,10 @@ msgstr "링크 복사"
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Copy repository link"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Copy the installed release into your download cache"
 msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
@@ -3729,6 +3908,14 @@ msgstr "커버"
 msgid "Cover address"
 msgstr "커버 주소"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Create a desktop shortcut that starts this game"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Create a playlist and add this game to it"
+msgstr ""
+
 #: ../../apps/launcher/src/repository-tokens.tsx
 msgid "Create a token"
 msgstr ""
@@ -3762,6 +3949,15 @@ msgstr "이름마다 빈 파일을 만듭니다. 이름이 여러 개면 쉼표�
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Currently installed"
+msgstr ""
+
+#. placeholder {0}: fileName(found)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Currently picks {0}"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Custom"
 msgstr ""
 
 #. Settings: a dot after a setting's name, while the library layout picked beside the part's title has its own value for it
@@ -3840,6 +4036,30 @@ msgstr ""
 msgid "Default"
 msgstr "기본"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Ask)"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Auto)"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Include)"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Main only)"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Default (Own launcher)"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Default (Straight in)"
+msgstr ""
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Default Windows WebView2 folder"
 msgstr ""
@@ -3852,6 +4072,7 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/views/Osk.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Delete"
 msgstr "삭제"
 
@@ -4399,6 +4620,10 @@ msgstr "근거"
 msgid "Executable"
 msgstr "실행 파일"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Executable, runner, own launcher, and arguments"
+msgstr ""
+
 #: ../../apps/launcher/src/window-bar.tsx
 msgid "Exit full screen"
 msgstr "전체 화면 종료"
@@ -4414,6 +4639,10 @@ msgstr ""
 #. Settings sections start: open
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Expanded"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Extra command-line options (e.g. --fullscreen or %command%)"
 msgstr ""
 
 #. Library sidebar width
@@ -4725,6 +4954,11 @@ msgstr ""
 msgid "Game"
 msgstr "게임"
 
+#. Group heading in TV mode's game Options drawer
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Game & setup"
+msgstr ""
+
 #. The setup's timeline: where the player's games are
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/settings-page.tsx
@@ -4741,7 +4975,18 @@ msgstr ""
 msgid "Game not found"
 msgstr "게임을 찾을 수 없음"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Game options"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Game settings"
+msgstr ""
+
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Game's own"
 msgstr ""
 
@@ -4849,6 +5094,14 @@ msgstr "기타에 있는 게임에 콘솔 지정"
 #: ../../apps/launcher/src/App.tsx
 msgid "Go back"
 msgstr "뒤로 가기"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Go back to Quiver's automatic launch settings"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Go straight in"
+msgstr ""
 
 #. Starts an app past its own launcher window, where Play would open that window first
 #: ../../apps/launcher/src/launch-options.tsx
@@ -5023,6 +5276,14 @@ msgstr "숨긴 앱만"
 msgid "Hidden apps shown"
 msgstr "숨긴 앱 표시 중"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hidden from Discover."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hidden from library."
+msgstr ""
+
 #. Mark on an app's card the player hid
 #. Mark on an app's card the player hid
 #: ../../apps/launcher/src/library-sidebar.tsx
@@ -5041,6 +5302,7 @@ msgid "Hide"
 msgstr "숨기기"
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Hide advanced options"
 msgstr ""
 
@@ -5069,12 +5331,14 @@ msgstr "닫은 공지 숨기기"
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Hide from Discover"
 msgstr "탐색에서 숨기기"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Hide from library"
 msgstr "라이브러리에서 숨기기"
 
@@ -5082,6 +5346,10 @@ msgstr "라이브러리에서 숨기기"
 #: ../../apps/launcher/src/library.tsx
 msgid "Hide hidden apps"
 msgstr "숨긴 앱 안 보기"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hide it from your library tabs without uninstalling"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Hide list"
@@ -5128,6 +5396,10 @@ msgstr "숨기기"
 msgid "Hide these"
 msgstr "이 태그 숨기기"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hide this game from Browse and Discover"
+msgstr ""
+
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Hide your feedback for {name}"
 msgstr "{name} 피드백 숨기기"
@@ -5156,17 +5428,17 @@ msgstr "길게"
 msgid "Hold these buttons together for a second while a game runs, for games with no way to quit"
 msgstr "게임 실행 중 이 버튼들을 1초 동안 함께 누르면 종료됩니다. 종료 메뉴가 없는 게임용입니다"
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Hold to take it out of your library."
 msgstr "길게 눌러 라이브러리에서 삭제합니다."
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Hold to uninstall and take it out of your library. Its files go to the Recycle Bin."
-msgstr "길게 눌러 제거하고 라이브러리에서 삭제합니다. 파일은 휴지통으로 이동합니다."
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hold to uninstall and take it out of your library."
+msgstr ""
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again."
-msgstr "길게 눌러 제거합니다. 파일은 휴지통으로 이동하며, 다시 설치할 수 있도록 라이브러리에 남습니다."
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hold to uninstall. Files go to the Recycle Bin; it stays in your library."
+msgstr ""
 
 #. TV mode's first tab: recently played games, updates and recently installed
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
@@ -5360,6 +5632,7 @@ msgstr "전체 이름 (Nintendo 64, Game Boy Color, PlayStation 2)"
 #: ../../apps/launcher/src/discover.tsx
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "In library"
 msgstr "라이브러리에 있음"
 
@@ -5388,6 +5661,14 @@ msgstr "라이브러리에 있음 · 설치 안 됨"
 #: ../../apps/launcher/src/tv/views/GameTile.tsx
 msgid "In your library, not installed"
 msgstr "라이브러리에 있음, 설치 안 됨"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Include"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Include early or experimental builds for this game"
+msgstr ""
 
 #: ../../apps/launcher/src/mods.tsx
 msgid "Include NSFW"
@@ -5444,6 +5725,7 @@ msgstr ""
 #: ../../apps/launcher/src/spatial.ts
 #: ../../apps/launcher/src/tooltips.ts
 #: ../../apps/launcher/src/tv/views/tileActions.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Install"
 msgstr "설치"
 
@@ -5521,6 +5803,14 @@ msgstr "철회된 버전 설치"
 msgid "Install a withdrawn release?"
 msgstr "철회된 버전을 설치할까요?"
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Install all"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Install an older or newer release"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
 msgid "Install anyway"
@@ -5552,9 +5842,18 @@ msgstr ""
 msgid "Install recommended download for this computer"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Install required mods too?"
+msgstr ""
+
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Install the Windows version (Wine)"
 msgstr "Windows 버전 설치 (Wine)"
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Install this file"
+msgstr ""
 
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Install this version"
@@ -5571,6 +5870,8 @@ msgid "Install updates automatically"
 msgstr "업데이트 자동으로 설치"
 
 #. A mod that's installed
+#. A mod that's installed
+#. A mod that's installed
 #. Filter by whether an app is installed
 #. Filter by whether an app is installed
 #. Library section, Group by status: apps installed on this computer
@@ -5581,10 +5882,13 @@ msgstr "업데이트 자동으로 설치"
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/GameTile.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Installed"
 msgstr "설치됨"
 
 #. On an app this computer has installed, in a list of a game's apps
+#. On an app this computer has installed, in a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgctxt "badge"
 msgid "Installed"
@@ -5636,8 +5940,10 @@ msgid "Installed file:"
 msgstr ""
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/sort.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Installed first"
 msgstr "설치된 항목 먼저"
 
@@ -5712,6 +6018,7 @@ msgstr "설치 중: 설치 창을 마무리하세요"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/Downloads.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Installing…"
 msgstr "설치 중…"
 
@@ -5797,10 +6104,6 @@ msgstr "삭제되었거나 숨겨졌을 수 있어요."
 #: ../../apps/launcher/src/feedback.tsx
 msgid "It runs, but has frequent or severe problems, such as crashes, broken controls or features, or very poor performance, which make it unpleasant to play."
 msgstr "실행은 되지만, 충돌, 작동하지 않는 조작이나 기능, 매우 낮은 성능 같은 잦거나 심각한 문제가 있어서 플레이하기 힘들어요."
-
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "It started {program}. The next Play asks which program starts it."
-msgstr "{program}(으)로 시작했어요. 다음에 플레이하면 어떤 프로그램으로 시작할지 물어봐요."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "It starts <0>{executable}</0>. That file is outside the app's folder, so it won't be deleted. You can delete it yourself if you don't need it."
@@ -5951,8 +6254,13 @@ msgstr "파일 유지"
 #. Toggle on an app's Manage tab: the download cache keeps this app's newest release
 #: ../../apps/launcher/src/cache-page.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Keep in download cache"
 msgstr "다운로드 캐시에 보관"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Keep it on Home's top Pinned shelf"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Keep Quiver open until it's done."
@@ -5981,6 +6289,10 @@ msgstr "소스 코드 보관"
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Keep the files Quiver downloads, to install them again without downloading, even offline, and as a backup of what was released. Each file is checked against the catalog before it's installed."
 msgstr "Quiver가 다운로드한 파일을 보관해 오프라인에서도 다시 다운로드하지 않고 설치하고, 공개된 파일의 백업으로 씁니다. 각 파일은 설치하기 전에 카탈로그와 대조합니다."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Keep the newest release cached offline"
+msgstr ""
 
 #: ../../apps/launcher/src/github-token.tsx
 #: ../../apps/launcher/src/gitlab-token.tsx
@@ -6022,6 +6334,10 @@ msgstr ""
 #: ../../apps/launcher/src/cache.ts
 msgid "Keeps every release of every app in the catalog, to archive them."
 msgstr "카탈로그에 있는 모든 앱의 모든 릴리스를 보관해 아카이브합니다."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Keeps playtime tracking, cloud saves, and launch options"
+msgstr ""
 
 #: ../../apps/launcher/src/cache.ts
 msgid "Keeps the file of each app as you install it. An app's newer version takes the place of the one before."
@@ -6110,8 +6426,10 @@ msgstr "마지막 동기화: {date}, {lastDevice}에서"
 
 #. Browse card detail: when the app's latest release came out
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/browse-cards.ts
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Last updated"
 msgstr "최근 업데이트순"
 
@@ -6135,6 +6453,18 @@ msgstr "최신 버전 {version}"
 msgid "Latest release {version} · {date}"
 msgstr "최신 버전 {version} · {date}"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch arguments"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch arguments cleared."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch arguments saved."
+msgstr ""
+
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Launch flags"
 msgstr "실행 인수"
@@ -6142,12 +6472,19 @@ msgstr "실행 인수"
 #. Settings → Saves → Custom games: what the player changed of an app
 #: ../../apps/launcher/src/custom-games.tsx
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Launch options"
 msgstr "실행 옵션"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch options reset."
+msgstr ""
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Launch through Quiver"
 msgstr "Quiver를 통해 실행"
 
@@ -6202,8 +6539,13 @@ msgstr "제외됨"
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Let Quiver choose"
 msgstr "Quiver가 선택"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Let Quiver find this game's saves automatically again"
+msgstr ""
 
 #. Beside the library's Group by icon, one word: grouped by first letter
 #: ../../apps/launcher/src/library-view.tsx
@@ -6219,11 +6561,13 @@ msgstr "글자"
 msgid "Level of {name}"
 msgstr ""
 
+#. Group heading in TV mode's game Options drawer
 #. Menu from a right-click on the library's page
 #: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 #: ../../apps/launcher/src/tv/views/TabStrip.tsx
 msgid "Library"
@@ -6378,6 +6722,7 @@ msgid "Loading discussions…"
 msgstr "토론 불러오는 중…"
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Loading mods…"
 msgstr "모드 불러오는 중…"
 
@@ -6404,6 +6749,10 @@ msgstr "게임 불러오는 중"
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Loading the newest release…"
 msgstr "최신 버전을 불러오는 중…"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Loading ways to play…"
+msgstr ""
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Loading your cloud saves…"
@@ -6475,6 +6824,10 @@ msgstr "Quiver Launcher 3을 찾는 중…"
 msgid "Looking for your apps…"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Looking in the game's folder…"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Looking in your game folders…"
 msgstr "게임 폴더에서 찾는 중…"
@@ -6508,9 +6861,15 @@ msgid "Made by"
 msgstr "만든 사람"
 
 #. Why a save backup was made: the player pressed Back up now
+#. Why a save backup was made: the player pressed Back up now
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Made by you"
 msgstr "직접 만든 백업"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Main only"
+msgstr ""
 
 #. Which releases an app gets: only the ones its developer didn't mark as pre-releases
 #: ../../apps/launcher/src/App.tsx
@@ -6536,6 +6895,10 @@ msgstr "기본으로 설정"
 #: ../../apps/launcher/src/own.tsx
 msgid "Make the folder"
 msgstr "폴더 만들기"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Make this game visible in your library again"
+msgstr ""
 
 #. Beside the library's Group by icon, one word: grouped by console maker
 #: ../../apps/launcher/src/library-view.tsx
@@ -6677,8 +7040,16 @@ msgid "Mode"
 msgstr ""
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Mods"
 msgstr "모드"
+
+#. placeholder {0}: app.title
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Mods for {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/mods.tsx
 msgid "Mods for {name}"
@@ -6738,7 +7109,9 @@ msgid "Most apps need your own copy of a game, like a ROM or a disc image, and Q
 msgstr "대부분의 앱은 ROM이나 디스크 이미지 같은 게임 사본이 필요해요. Quiver Launcher는 그중 일부 앱에 간편 설정을 제공해요. 지금 콘솔 한두 개의 폴더를 추가하고, 설정에서 언제든 더 추가할 수 있어요."
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Most downloaded"
 msgstr "다운로드 많은 순"
 
@@ -6956,6 +7329,7 @@ msgstr ""
 #. Library view option: which name the sidebar shows, the game's or the app's
 #. Settings → Saves → Custom games: what the player changed of an app
 #. Sort order for mods
+#. Sort order for mods
 #. The app's name, a form field
 #. The app's name, a form field
 #. The app's name, a form field
@@ -6967,6 +7341,7 @@ msgstr ""
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/own.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Name"
 msgstr "이름"
 
@@ -7136,10 +7511,12 @@ msgstr "{tag}의 새 이름"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "New playlist"
 msgstr "새 재생 목록"
 
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "New playlist…"
 msgstr "새 재생 목록…"
 
@@ -7219,8 +7596,13 @@ msgid "No apps in this playlist yet. Add some from each app's menu, or edit its 
 msgstr "이 재생 목록에 아직 앱이 없어요. 각 앱의 메뉴에서 추가하거나 필터를 수정해 보세요."
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "No apps play this game yet."
 msgstr "아직 이 게임을 플레이할 수 있는 앱이 없어요."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "No backups yet"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "No backups yet."
@@ -7296,6 +7678,18 @@ msgstr ""
 msgid "No mods are installed yet. Find some under Browse."
 msgstr "아직 설치된 모드가 없어요. 둘러보기에서 찾아보세요."
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "No mods found for this game yet."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "No mods installed yet. Switch to Browse to find some."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "No mods match “{search}”."
+msgstr ""
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "No mods match your search."
 msgstr "검색과 일치하는 모드가 없어요."
@@ -7312,6 +7706,10 @@ msgstr "아직 재생 목록이 없습니다. +로 추가하거나 필터를 재
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "No programs found in its folder."
 msgstr "폴더에서 프로그램을 찾지 못했어요."
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "No programs found in this folder."
+msgstr ""
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "No release"
@@ -7341,6 +7739,7 @@ msgstr "버전을 찾지 못함"
 msgid "No releases found."
 msgstr "버전을 찾지 못했어요."
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "No reports yet"
 msgstr "아직 보고 없음"
@@ -7381,6 +7780,7 @@ msgstr "아직 실행 후기를 공유한 사람이 없어요"
 #. No game's artwork and consoles
 #: ../../apps/launcher/src/own.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "None"
 msgstr "없음"
 
@@ -7477,10 +7877,12 @@ msgstr "아직 확인 안 됨"
 msgid "Not confirmed yet"
 msgstr "아직 확인 안 됨"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Not for this computer"
 msgstr "이 컴퓨터용 아님"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Not for this device"
 msgstr "이 기기용 아님"
@@ -7579,6 +7981,8 @@ msgid "Not played yet"
 msgstr "아직 플레이 안 함"
 
 #. First line of Not rated yet, on two lines on a list of a game's apps
+#. First line of Not rated yet, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Not rated"
 msgstr ""
@@ -7588,6 +7992,7 @@ msgid "Not rated yet"
 msgstr "아직 평가 없음"
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Not set"
 msgstr ""
 
@@ -7626,6 +8031,7 @@ msgid "Nothing"
 msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Nothing changed since the last backup."
 msgstr "마지막 백업 이후 바뀐 것이 없습니다."
 
@@ -7701,6 +8107,10 @@ msgstr "이 폴더에는 선택할 항목이 없어요."
 msgid "Nothing to find here"
 msgstr "여기에는 찾을 게임이 없어요"
 
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
+msgid "Nothing to show here."
+msgstr ""
+
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Nothing, run it directly"
 msgstr "없음, 바로 실행"
@@ -7710,6 +8120,7 @@ msgstr "없음, 바로 실행"
 msgid "Notice"
 msgstr "알림"
 
+#. A TV mode setting's value: turned off
 #. A TV mode setting's value: turned off
 #. Background animation: none
 #. Banners: no Continue playing banner
@@ -7722,7 +8133,10 @@ msgstr "알림"
 #: ../../apps/launcher/src/controls.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Off"
 msgstr "끄기"
 
@@ -7730,6 +8144,7 @@ msgstr "끄기"
 #. Updates: offer new releases to install
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Offer them"
 msgstr "알려 주기"
 
@@ -7748,9 +8163,12 @@ msgid "Oldest first"
 msgstr ""
 
 #. A TV mode setting's value: turned on
+#. A TV mode setting's value: turned on
 #. Settings → Sounds, Advanced: a sound's level
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "On"
 msgstr ""
 
@@ -7788,10 +8206,12 @@ msgstr "숨긴 앱만 보기"
 #. placeholder {0}: s.needs[0]
 #. placeholder {1}: s.needs[1]
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Only used when {0} is {1}."
 msgstr ""
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Only used with another setting changed."
 msgstr ""
 
@@ -7831,6 +8251,7 @@ msgstr "앱 열기"
 
 #. Starts an app with its own launcher window first, where Play would go straight into the app
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Open app's launcher"
 msgstr ""
 
@@ -7846,7 +8267,7 @@ msgstr ""
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
 #: ../../apps/launcher/src/tv/programs/RomDialog.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Open folder"
 msgstr "폴더 열기"
 
@@ -7866,12 +8287,17 @@ msgstr "{site}에서 열기"
 msgid "Open on its site"
 msgstr "사이트에서 열기"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Open port"
+msgstr ""
+
 #. Item in the launcher's menu in the Windows system tray
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Open Quiver Launcher"
 msgstr "Quiver Launcher 열기"
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Open save folder"
 msgstr "세이브 폴더 열기"
 
@@ -7907,6 +8333,10 @@ msgstr "TV 모드 열기"
 msgid "Opens in the system tray when Windows starts."
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Opens the game's folder on the desktop"
+msgstr ""
+
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Optional"
 msgstr "선택 사항"
@@ -7915,6 +8345,8 @@ msgstr "선택 사항"
 #. In Group by's tooltip, after Right-click: opens Group by's options
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Options"
 msgstr "옵션"
 
@@ -7946,6 +8378,14 @@ msgstr "기타"
 msgid "Other files"
 msgstr "기타 파일"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Other OS"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Other platform"
+msgstr ""
+
 #. A shelf on Browse's front page: apps for consoles no other shelf's maker made
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/discover.tsx
@@ -7972,8 +8412,13 @@ msgid "Other ways to add"
 msgstr "다른 추가 방법"
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Other ways to play"
 msgstr "다른 플레이 방법"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Outside the game's folder (left untouched on updates)"
+msgstr ""
 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Outside TV mode, a note offers it when you turn a controller on"
@@ -8016,6 +8461,10 @@ msgstr "비밀번호는 공백으로 시작하거나 끝날 수 없어요."
 msgid "Paste the playlist's link, like quiverlauncher.com/lists/…"
 msgstr "재생 목록 링크를 붙여 넣으세요(예: quiverlauncher.com/lists/…)"
 
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Paused (pinned)"
+msgstr ""
+
 #. Before the computer a player tried an app on
 #: ../ui/src/feedback.tsx
 msgid "PC specs:"
@@ -8037,6 +8486,14 @@ msgstr "출시일순으로 정렬하려면 콘솔을 고르세요"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Pick a system to move it, or several for Multi-system."
 msgstr "옮기려면 시스템을 고르세요. 여러 개면 Multi-system으로 갑니다."
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Pick any executable file on this computer"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Pick multiple programs to choose from each time you press Play"
+msgstr ""
 
 #. Background: a picture of the player's own
 #: ../../apps/launcher/src/library-view.tsx
@@ -8067,6 +8524,10 @@ msgstr "고정"
 msgid "Pin {name} to the top"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Pin to Home"
+msgstr ""
+
 #: ../../apps/launcher/src/library.tsx
 msgid "Pin to the top"
 msgstr ""
@@ -8077,6 +8538,9 @@ msgid "Pin version"
 msgstr ""
 
 #. A discussion kept at the top of the list
+#. A shelf on TV mode's Home: games the player pinned to Home
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/homeShelves.ts
 #: ../ui/src/discussions.tsx
 msgid "Pinned"
 msgstr "고정됨"
@@ -8092,6 +8556,10 @@ msgstr "{installedVersion}에 고정됨. {updateVersion}을(를) 사용할 수 �
 #: ../../apps/launcher/src/App.tsx
 msgid "Pinned to {version}"
 msgstr "{version}에 고정됨"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Pinned to the top of Home."
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Pinned: click to unpin"
@@ -8207,9 +8675,22 @@ msgstr ""
 msgid "Play time"
 msgstr "플레이 시간"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Play will pick the program automatically."
+msgstr ""
+
+#. placeholder {0}: fileName(path)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Play will start {0}."
+msgstr ""
+
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Play with"
 msgstr "플레이할 프로그램"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Play with menu"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Play with the saves on this computer"
@@ -8290,6 +8771,7 @@ msgstr ""
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Playlists"
 msgstr "재생 목록"
 
@@ -8363,6 +8845,11 @@ msgstr "미리 보기"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Pre-release"
 msgstr "사전 출시"
+
+#. Which of an app's releases it gets: main releases only, or pre-releases too
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Pre-releases"
+msgstr ""
 
 #. Settings → Top Bar's instructions with a controller; {confirm} and {options} are its buttons, such as A and Y
 #: ../../apps/launcher/src/top-bar-buttons.tsx
@@ -8456,6 +8943,10 @@ msgstr ""
 msgid "Putting it in place…"
 msgstr "제자리에 놓는 중…"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Queued for download cache."
+msgstr ""
+
 #. Controller action that presses the main button of the focused card or app's page, such as Get or Play
 #: ../../apps/launcher/src/spatial.ts
 msgid "Quick action"
@@ -8478,6 +8969,10 @@ msgstr ""
 #. Settings section: Quiver Launcher itself: its and the apps' updates, bringing a library back from Quiver Launcher 3 or a backup, and setup again
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Quiver App"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Quiver backs up saves automatically after you play, or press Back up now above."
 msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
@@ -8537,6 +9032,7 @@ msgid "Quiver couldn't open your library"
 msgstr "Quiver가 라이브러리를 열지 못했어요"
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Quiver couldn't read {path}, so the settings kept there aren't shown."
 msgstr ""
 
@@ -8559,6 +9055,10 @@ msgstr "Quiver는 이 앱이 어디에 저장하는지 아직 모릅니다. 앱�
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver doesn't know where this app saves yet. Play it once, or choose the folder."
 msgstr "Quiver가 아직 이 앱의 저장 위치를 모릅니다. 한 번 플레이하거나 폴더를 선택하세요."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Quiver doesn't know where this game saves yet. Play it once, or choose its save folder."
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Quiver doesn't offer {name} for {app}, and its virus scan hasn't finished."
@@ -8819,6 +9319,10 @@ msgstr "이 앱을 위한 Quiver 자체 폴더"
 msgid "quiverlauncher.com can't be reached, so this is the copy saved in your download cache on {when}."
 msgstr "quiverlauncher.com에 연결할 수 없어 {when}에 다운로드 캐시에 저장된 사본을 표시합니다."
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Re-run this game's setup installer"
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Read more"
 msgstr "더 읽기"
@@ -8839,6 +9343,10 @@ msgstr ""
 #. placeholder {0}: fileName(reading)
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Reading {0}… {percent}%"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Reading save backups…"
 msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
@@ -9001,6 +9509,9 @@ msgstr ""
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Remove"
 msgstr "삭제"
 
@@ -9065,7 +9576,7 @@ msgstr "{0}에서 삭제"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Remove from library"
 msgstr "라이브러리에서 삭제"
 
@@ -9074,6 +9585,10 @@ msgstr "라이브러리에서 삭제"
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Remove from library…"
 msgstr "라이브러리에서 삭제…"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Remove it from the Pinned shelf on Home"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Remove tag {tag}"
@@ -9105,6 +9620,10 @@ msgstr "토큰 삭제"
 msgid "Removed by your antivirus"
 msgstr "백신 프로그램이 제거함"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Removed from Home's Pinned shelf."
+msgstr ""
+
 #. The GitHub token was removed
 #. The GitLab token was removed
 #: ../../apps/launcher/src/github-token.tsx
@@ -9118,6 +9637,7 @@ msgid "Removing it from your library leaves its files where they are."
 msgstr "라이브러리에서 삭제해도 파일은 그대로 남아요."
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Removing…"
 msgstr "삭제하는 중…"
 
@@ -9187,6 +9707,8 @@ msgid "Reported"
 msgstr "신고됨"
 
 #. Second line of Too few reports, on two lines on a list of a game's apps
+#. Second line of Too few reports, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "reports"
 msgstr ""
@@ -9194,6 +9716,10 @@ msgstr ""
 #: ../../apps/launcher/src/own.tsx
 msgid "Repository"
 msgstr "저장소"
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Required mods"
+msgstr ""
 
 #. Button: confirms putting every setting back to its default
 #. Puts a system's folder back where grouping by system puts it
@@ -9231,6 +9757,14 @@ msgstr ""
 msgid "Reset filters"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Reset launch options"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Reset save folder"
+msgstr ""
+
 #. Button under the list of Discover's rows: shows every row again, in the usual order
 #: ../../apps/launcher/src/discover-rows-ui.tsx
 msgid "Reset to default"
@@ -9243,6 +9777,7 @@ msgstr ""
 #: ../../apps/launcher/src/recovery.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 #: ../../apps/launcher/src/window-bar.tsx
 msgid "Restore"
 msgstr "복원"
@@ -9266,8 +9801,13 @@ msgid "Restore and Reset"
 msgstr ""
 
 #: ../../apps/launcher/src/recovery.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Restore backup"
 msgstr "백업 복원"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Restore cloud save"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Restore from backup"
@@ -9316,8 +9856,12 @@ msgstr ""
 #. Said after a save backup was put back
 #. Said after a save backup was put back
 #. Said after a save backup was put back
+#. Said after a save backup was put back
+#. Said after a save backup was put back
+#. Said after a save backup was put back
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Restored."
 msgstr "복원했습니다."
 
@@ -9368,8 +9912,13 @@ msgstr ""
 msgid "Rows"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Run directly"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Run installer again"
 msgstr "설치 프로그램 다시 실행"
 
@@ -9401,6 +9950,7 @@ msgid "Run Windows apps on this computer"
 msgstr ""
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Run with"
 msgstr "실행 도구"
 
@@ -9415,6 +9965,8 @@ msgid "Runs poorly, major issues"
 msgstr "잘 실행되지 않음, 심각한 문제"
 
 #. Under the share of players who said an app runs well, on a list of a game's apps
+#. Under the share of players who said an app runs well, on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Runs well"
 msgstr "잘 실행됨"
@@ -9439,6 +9991,15 @@ msgstr "시스템 설정과 동일"
 msgid "Save"
 msgstr "저장"
 
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save a fresh backup right now"
+msgstr ""
+
+#. Group heading in TV mode's Saves drawer
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save actions"
+msgstr ""
+
 #: ../../apps/launcher/src/library.tsx
 msgid "Save as playlist"
 msgstr "재생 목록으로 저장"
@@ -9446,6 +10007,18 @@ msgstr "재생 목록으로 저장"
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Save changes"
 msgstr "변경 사항 저장"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save folder opened on the desktop."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save folder reset."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save folder updated."
+msgstr ""
 
 #: ../../apps/launcher/src/github-token.tsx
 #: ../../apps/launcher/src/gitlab-token.tsx
@@ -9472,9 +10045,15 @@ msgstr "저장했어요. 이제 GitLab 요청에 토큰을 사용해요."
 #. Heading in Settings → Apps: where apps' save backups are also kept: with the player's account (Cloud saves), and a sync folder of their own
 #. Tab of an installed app's page: its save backups
 #. Tab of an installed app's page: its save backups
+#. Tab of an installed app's page: its save backups
+#. Tab of an installed app's page: its save backups
+#. Tab of an installed app's page: its save backups
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Saves"
 msgstr "세이브"
 
@@ -9584,6 +10163,7 @@ msgstr "위로 스크롤"
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/HintBar.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Search"
 msgstr "검색"
 
@@ -9628,6 +10208,7 @@ msgid "Search for a game"
 msgstr "게임 검색"
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Search mods"
 msgstr "모드 검색"
 
@@ -9720,6 +10301,10 @@ msgstr "다운로드 보기"
 msgid "See it in the catalog"
 msgstr "카탈로그에서 보기"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "See the game's page and compare ports"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
 msgid "See the report"
@@ -9733,12 +10318,14 @@ msgstr "앱마다 계정에 보관된 내용을 확인하고 필요 없는 사�
 msgid "See which apps"
 msgstr "어떤 앱인지 보기"
 
+#. Controller hint in a TV mode drawer: picks the focused item
 #. Controller hint: what Confirm does on any other control
 #. Controller hint: what Confirm does on any other control
 #. Menu item: selects an app in the library, to change several at once
 #. Menu item: selects an app in the library, to change several at once
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
 msgid "Select"
 msgstr "선택"
 
@@ -9795,6 +10382,7 @@ msgstr "보내는 중…"
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Sent to your cloud saves."
 msgstr "클라우드 세이브로 보냈습니다."
 
@@ -9809,6 +10397,10 @@ msgstr "보냈어요. 관리자가 확인할 거예요."
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Separate several with commas; <0>!</0> in front leaves files out: <1>!setup</1>"
 msgstr "여러 개는 쉼표로 구분하고, 앞에 <0>!</0>를 붙이면 파일을 제외해요: <1>!setup</1>"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Set"
+msgstr ""
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Set a folder for another system"
@@ -9988,6 +10580,11 @@ msgstr "바로가기 빅 픽처 big picture 게임 모드 game mode 스팀 덱 s
 msgid "Shortcuts"
 msgstr "바로 가기"
 
+#. Group heading in TV mode's game Options drawer
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Shortcuts & files"
+msgstr ""
+
 #. Library Group by menu: consoles' groups under their short names (DS, N64, PS2)
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Shorten names"
@@ -10032,6 +10629,7 @@ msgid "Show account"
 msgstr ""
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Show advanced options"
 msgstr ""
 
@@ -10043,6 +10641,10 @@ msgstr "다시 표시"
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Show all"
 msgstr "모두 보기"
+
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Show all {hidden} advanced settings"
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Show all apps"
@@ -10123,12 +10725,14 @@ msgstr "숨긴 앱 보기"
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Show in Discover"
 msgstr "탐색에 표시"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Show in library"
 msgstr "라이브러리에서 보기"
 
@@ -10183,6 +10787,10 @@ msgstr "카드에 표시"
 msgid "Show on Discord"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Show only the main game settings"
+msgstr ""
+
 #. Setting: the top bar's buttons that open a page (Community, Downloads, Settings) show their names beside their icons
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Show page names"
@@ -10232,6 +10840,14 @@ msgstr "컨트롤러가 연결되어 있으면 화면 하단에 버튼 기능 �
 msgid "Showing"
 msgstr "표시됨"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Shown in Discover."
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Shown in library."
+msgstr ""
+
 #. Library view option: which apps the banners show (Playing, Updates or All)
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Shows"
@@ -10252,6 +10868,10 @@ msgstr "로그인"
 #: ../../apps/launcher/src/setup.tsx
 msgid "Sign in and sync"
 msgstr "로그인하고 동기화"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Sign in on desktop for cloud saves"
+msgstr ""
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
@@ -10366,6 +10986,10 @@ msgstr ""
 msgid "Skip setup"
 msgstr "설정 건너뛰기"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Skip the game's own launcher window or open it first"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Skip them"
 msgstr ""
@@ -10434,6 +11058,7 @@ msgstr "기타"
 
 #. placeholder {0}: s.other
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Something else ({0})"
 msgstr ""
 
@@ -10449,6 +11074,7 @@ msgstr ""
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 #: ../../apps/launcher/src/tv/views/SortList.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Sort"
 msgstr "정렬"
 
@@ -10538,6 +11164,10 @@ msgstr "토론 시작"
 msgid "Start a discussion from an app's page, or in General."
 msgstr "앱 페이지나 일반에서 토론을 시작하세요."
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Start program"
+msgstr ""
+
 #. Settings → Behavior: under Add Quiver Launcher to Steam
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Start Quiver from Steam and its Big Picture."
@@ -10592,6 +11222,11 @@ msgstr "{name} 시작 중…"
 msgid "Starting…"
 msgstr "시작하는 중…"
 
+#. placeholder {0}: app.program
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Starts {0}"
+msgstr ""
+
 #: ../../apps/launcher/src/custom.ts
 msgid "Starts {path} on this computer."
 msgstr "이 컴퓨터에서 {path}을(를) 실행해요."
@@ -10599,6 +11234,10 @@ msgstr "이 컴퓨터에서 {path}을(를) 실행해요."
 #: ../../apps/launcher/src/own.tsx
 msgid "Starts it where it is. Nothing is downloaded, moved or deleted."
 msgstr "현재 위치에서 실행해요. 아무것도 다운로드, 이동, 삭제하지 않아요."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Starts the game's executable directly from Steam"
+msgstr ""
 
 #: ../../apps/launcher/src/custom.ts
 msgid "Starts the program you put in its folder, {folder}."
@@ -10623,10 +11262,18 @@ msgstr "탐색에 머무르기"
 msgid "Stay in Discover to get more, or go to the game in your library"
 msgstr "탐색에 머물러 더 받거나, 라이브러리의 게임으로 이동해요"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Stay on {ver}"
+msgstr ""
+
 #. How the selected apps update: never, each staying on the version it has
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Stay on the installed version"
 msgstr "설치된 버전 유지"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Stay on this port"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Stay signed in"
@@ -10676,6 +11323,7 @@ msgstr ""
 
 #. Menu item: the download cache no longer keeps this app's newest release
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Stop keeping in download cache"
 msgstr "다운로드 캐시에 보관 중지"
 
@@ -10785,17 +11433,24 @@ msgstr "카탈로그 버전으로 전환"
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/linux-build-ui.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Switch to the Linux version"
 msgstr "Linux 버전으로 전환"
 
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Switch to the Windows version (Wine)"
 msgstr "Windows 버전으로 전환 (Wine)"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Switch which platform build is installed"
+msgstr ""
 
 #. Heading in Settings: a folder of the player's own that save backups are also kept in
 #. Heading on an app's Saves tab: the backups of its saves in the player's own synced folder
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Sync folder"
 msgstr ""
 
@@ -10899,6 +11554,10 @@ msgstr "구성을 따라 한 뒤 어떻게 실행됐는지 다른 사람에게 �
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Tell others how it worked for you after following the setup on this page."
 msgstr "이 페이지의 구성을 따라 한 뒤 어땠는지 다른 사람에게 알려 주세요."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Tell Quiver where this game keeps its saves"
+msgstr ""
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Tell Quiver where you keep your {consoleName} games, and it finds this copy and the next ones for you."
@@ -11148,7 +11807,7 @@ msgstr "다운로드 캐시가 직접 다운로드하는 파일이 여기에 표
 msgid "The first start's questions, in turn: the language, adding apps from Quiver Launcher 3, where apps install, usage data and signing in."
 msgstr "처음 시작할 때의 질문을 차례로 다시 해요: 언어, Quiver Launcher 3에서 앱 추가, 앱 설치 위치, 사용 데이터, 로그인."
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "The folder opened on the desktop."
 msgstr "데스크톱에서 폴더를 열었어요."
 
@@ -11196,6 +11855,10 @@ msgstr "{name}의 최신 백업은 이 기기에만 있으며, 공간이 생길 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "The order of the games on All and each console's tab; X there changes it too"
 msgstr "전체 탭과 각 콘솔 탭의 게임 순서예요. 거기서 X로도 바꿀 수 있어요"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "The original game"
+msgstr ""
 
 #: ../../apps/launcher/src/game.tsx
 msgid "THE ORIGINAL GAME"
@@ -11556,11 +12219,16 @@ msgstr ""
 msgid "This game"
 msgstr "이 게임"
 
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "This game has no settings listed yet."
+msgstr ""
+
 #: ../ui/src/discussions.tsx
 msgid "This is waiting for Quiver staff to review it before others can see it."
 msgstr "다른 사람에게 보이기 전에 Quiver 운영진의 검토를 기다리고 있어요."
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "This mod has no files to download."
 msgstr "이 모드에는 다운로드할 파일이 없어요."
 
@@ -11619,6 +12287,10 @@ msgstr "이 저장소에는 아직 버전이 없어요."
 msgid "This updates your feedback for {0}. What you said for other platforms stays as it is."
 msgstr "{0}에 대한 피드백을 수정해요. 다른 플랫폼에 남긴 내용은 그대로 유지돼요."
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Tick programs to choose between when pressing Play"
+msgstr ""
+
 #. Heading of a README's tip callout, as on GitHub
 #: ../ui/src/index.tsx
 msgctxt "README callout"
@@ -11656,6 +12328,8 @@ msgid "Token for {host}"
 msgstr ""
 
 #. First line of Too few reports, on two lines on a list of a game's apps
+#. First line of Too few reports, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Too few"
 msgstr ""
@@ -11699,10 +12373,13 @@ msgid "Top bar settings"
 msgstr ""
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/sort.ts
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Top rated"
 msgstr "평점 높은 순"
 
@@ -11837,7 +12514,7 @@ msgstr "팔로우 취소"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/mods.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Uninstall"
 msgstr "제거"
 
@@ -11858,7 +12535,7 @@ msgstr "{name}을(를) 제거할까요?"
 msgid "Uninstall and remove"
 msgstr "제거 및 삭제"
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Uninstall and remove from library"
 msgstr "제거하고 라이브러리에서 삭제"
 
@@ -11915,6 +12592,10 @@ msgstr "고정 해제 후 {version}(으)로 다운그레이드"
 msgid "Unpin and install {version}"
 msgstr "고정 해제 후 {version} 설치"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Unpin from Home"
+msgstr ""
+
 #. Controller hint: what Confirm does on an app selected in the library, taking it out of those selected
 #. Menu item: takes an app out of the apps selected in the library
 #. Menu item: takes an app out of the apps selected in the library
@@ -11946,6 +12627,7 @@ msgstr "최신 버전"
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 #: ../../apps/launcher/src/tv/views/tileActions.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Update"
 msgstr "업데이트"
 
@@ -11967,12 +12649,17 @@ msgstr "업데이트 후 플레이"
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/Downloads.tsx
 #: ../../apps/launcher/src/tv/views/Home.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Update all"
 msgstr "모두 업데이트"
 
 #: ../../apps/launcher/src/downloads.ts
 msgid "Update all ({updateCount})"
 msgstr "모두 업데이트({updateCount})"
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Update all mods"
+msgstr ""
 
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "Update and restart"
@@ -12099,6 +12786,8 @@ msgstr ""
 
 #. How an installed app gets new releases
 #. How an installed app gets new releases
+#. How an installed app gets new releases
+#. How an installed app gets new releases
 #. Library view option, Banners: show the apps updated lately or with an update
 #. Settings → Saves → Custom games: what the player changed of an app
 #. The setup's timeline: how apps update
@@ -12106,6 +12795,8 @@ msgstr ""
 #: ../../apps/launcher/src/custom-games.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Updates"
 msgstr "업데이트"
@@ -12135,7 +12826,9 @@ msgid "Updates banner"
 msgstr ""
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Updates first"
 msgstr "업데이트 먼저"
 
@@ -12177,8 +12870,13 @@ msgstr "{version}(으)로 업데이트하는 중… 완료되면 Quiver Launcher
 
 #: ../../apps/launcher/src/downloads-page.tsx
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Updating…"
 msgstr "업데이트하는 중…"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Upload newest backup to cloud"
+msgstr ""
 
 #. The setup's timeline: usage data
 #: ../../apps/launcher/src/setup.tsx
@@ -12311,6 +13009,7 @@ msgid "Use your system's title bar instead of Quiver's window buttons."
 msgstr ""
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Used when you press Play."
 msgstr ""
 
@@ -12356,6 +13055,11 @@ msgstr "버전 {version}"
 msgid "Versions"
 msgstr "버전"
 
+#. Group heading in TV mode's game Options drawer
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Versions & updates"
+msgstr ""
+
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "Very wide, about 1920×620. Behind the app's page and Continue playing."
 msgstr "매우 넓은 형식, 약 1920×620. 앱 페이지 뒤와 이어서 플레이에 쓰입니다."
@@ -12385,6 +13089,10 @@ msgstr "보기 옵션"
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "View repository"
 msgstr "저장소 보기"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Viewing"
+msgstr ""
 
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
@@ -12497,10 +13205,13 @@ msgstr ""
 
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Ways to play"
 msgstr "플레이 방법"
 
 #: ../../apps/launcher/src/library-tile.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Ways to play {title}"
 msgstr "{title} 플레이 방법"
@@ -12671,6 +13382,7 @@ msgid "When you install or update several apps together, this many download at a
 msgstr ""
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "When you press Play"
 msgstr ""
 
@@ -12732,10 +13444,19 @@ msgstr ""
 msgid "Which app?"
 msgstr "어떤 앱인가요?"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Which console tab it appears in"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Which download?"
 msgstr "어떤 다운로드인가요?"
+
+#. placeholder {0}: pkg.name
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Which file of {0}?"
+msgstr ""
 
 #. Settings: description under the Bindings heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
@@ -12867,6 +13588,7 @@ msgid "Withdrawn:"
 msgstr "철회됨:"
 
 #: ../../apps/launcher/src/port-prepare.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Working…"
 msgstr ""
 
@@ -12884,6 +13606,8 @@ msgid "Yesterday"
 msgstr "어제"
 
 #. Second line of Not rated yet, on two lines on a list of a game's apps
+#. Second line of Not rated yet, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "yet"
 msgstr ""
@@ -13134,6 +13858,10 @@ msgstr ""
 #: ../../apps/launcher/src/store.tsx
 msgid "Your saves from {device} were put in place. The saves that were here are backed up."
 msgstr "{device}의 세이브를 적용했습니다. 여기 있던 세이브는 백업되었습니다."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Your saves sync across computers when signed into a Quiver account"
+msgstr ""
 
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Your setup"

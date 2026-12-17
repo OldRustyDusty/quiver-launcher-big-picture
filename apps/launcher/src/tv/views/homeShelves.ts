@@ -3,7 +3,7 @@ import { t } from "@lingui/core/macro";
 import { isInstalled, type TvApp } from "../bridge";
 
 export type Shelf = {
-  id: "recent" | "updates" | "installed";
+  id: "pinned" | "recent" | "updates" | "installed";
   title: string;
   apps: TvApp[];
   /** Starts with an "Update all" card (X). */
@@ -15,8 +15,10 @@ export const SHELF_LENGTH = 15;
 /** When it was installed: when the launcher saw it finish, else when it was added to the library. */
 export const installedAt = (app: TvApp) => app.installedAt ?? app.addedAt ?? 0;
 
-export function homeShelves(apps: readonly TvApp[]): Shelf[] {
+export function homeShelves(apps: readonly TvApp[], pinnedIds: readonly string[] = []): Shelf[] {
   const installed = apps.filter(isInstalled);
+  const byId = new Map(installed.map((a) => [a.id, a]));
+  const pinned = pinnedIds.map((id) => byId.get(id)).filter((a): a is TvApp => Boolean(a));
   const recent = installed
     .filter((a) => a.lastPlayed)
     .sort((a, b) => b.lastPlayed! - a.lastPlayed!)
@@ -24,6 +26,7 @@ export function homeShelves(apps: readonly TvApp[]): Shelf[] {
   const updates = installed.filter((a) => a.state === "updateAvailable").sort((a, b) => a.title.localeCompare(b.title));
   const newest = [...installed].sort((a, b) => installedAt(b) - installedAt(a)).slice(0, SHELF_LENGTH);
   const shelves: Shelf[] = [
+    { id: "pinned", title: t({ message: "Pinned", comment: "A shelf on TV mode's Home: games the player pinned to Home" }), apps: pinned },
     { id: "recent", title: t`Recently played`, apps: recent },
     { id: "updates", title: t({ message: "Updates available", comment: "A shelf on TV mode's Home: games with an update" }), apps: updates, updateAll: true },
     { id: "installed", title: t({ message: "Recently installed", comment: "A shelf on TV mode's Home: the games installed last" }), apps: newest },

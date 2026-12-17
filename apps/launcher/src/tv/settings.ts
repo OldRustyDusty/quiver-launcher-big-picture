@@ -29,6 +29,8 @@ export type TvSettings = {
   /** A soft sound as the controller moves, chooses and goes back (sound.ts). */
   sounds: boolean;
   afterGet: AfterGet;
+  /** Installed app ids pinned to the top shelf on Home, in the player's order. */
+  pinned: string[];
 };
 
 export const DEFAULT_SETTINGS: TvSettings = {
@@ -41,12 +43,15 @@ export const DEFAULT_SETTINGS: TvSettings = {
   reduceMotion: false,
   sounds: true,
   afterGet: "stay",
+  pinned: [],
 };
 
 type Raw = Record<string, unknown>;
 const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
 const oneOf = <T extends string>(v: unknown, options: readonly T[], fallback: T): T => (options.includes(v as T) ? (v as T) : fallback);
 const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
+const stringList = (v: unknown): string[] =>
+  Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && x.length > 0))] : [];
 
 /** The saved settings over the defaults: a value of the wrong kind is the default. */
 export function tvSettings(raw: unknown): TvSettings {
@@ -63,12 +68,15 @@ export function tvSettings(raw: unknown): TvSettings {
     reduceMotion: bool(s.reduceMotion, d.reduceMotion),
     sounds: bool(s.sounds, d.sounds),
     afterGet: oneOf(s.afterGet, ["stay", "library"], d.afterGet),
+    pinned: stringList(s.pinned),
   };
 }
 
 /** What to save: the changed settings over the saved ones, without those back at their default. */
 export function savedTvSettings(saved: unknown, patch: Partial<TvSettings>): Partial<TvSettings> | undefined {
   const next = tvSettings({ ...tvSettings(saved), ...patch });
-  const changed = Object.fromEntries(Object.entries(next).filter(([k, v]) => DEFAULT_SETTINGS[k as keyof TvSettings] !== v));
+  const changed = Object.fromEntries(
+    Object.entries(next).filter(([k, v]) => (Array.isArray(v) ? v.length > 0 : DEFAULT_SETTINGS[k as keyof TvSettings] !== v)),
+  );
   return Object.keys(changed).length ? changed : undefined;
 }

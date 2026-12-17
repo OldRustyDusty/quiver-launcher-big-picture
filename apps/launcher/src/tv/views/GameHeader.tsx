@@ -32,10 +32,13 @@ export function playedLabel(at: number, now = Date.now()) {
   return t({ message: `Played ${when}`, comment: "When a game was played last; {when} is such as today, 3 days ago or last month" });
 }
 
-export function GameLogo({ app, className = "" }: { app: TvApp; className?: string }) {
+export function GameLogo({ app, className = "", onFallback }: { app: TvApp; className?: string; onFallback?: (fallback: boolean) => void }) {
   const [failed, setFailed] = useState<string | null>(null);
   const logo = app.art.logo && failed !== app.art.logo ? app.art.logo : null;
   const large = className.split(/\s+/).includes("large");
+  useEffect(() => {
+    onFallback?.(!logo);
+  }, [logo, onFallback]);
   // A copy no wider than it shows (the site's resizer): a logo can be 18106 × 4509, which lagged drawn from full size.
   return logo ? (
     <SourcedImage
@@ -55,7 +58,17 @@ export function GameLogo({ app, className = "" }: { app: TvApp; className?: stri
   );
 }
 
-export function GameChips({ app, consoleName, inHeader = false }: { app: TvApp; consoleName: string; inHeader?: boolean }) {
+export function GameChips({
+  app,
+  consoleName,
+  inHeader = false,
+  hideGameTitle = false,
+}: {
+  app: TvApp;
+  consoleName: string;
+  inHeader?: boolean;
+  hideGameTitle?: boolean;
+}) {
   const base = `tv-chip inline-flex items-center gap-1.5 rounded-full border px-[calc(var(--u)*11)] py-1 text-[calc(var(--u)*12.5)] font-semibold [&>svg]:size-3.5${inHeader ? " flex-none" : ""}`;
   const normal = `${base} border-white/15 bg-[#0b1018a6] text-[#e2e8f0] backdrop-blur-[min(calc(var(--u)*8),16px)]`;
   const accent = `${base} accent border-[#38bdf866] bg-[#0b2738cc] text-[#e0f2fe]`;
@@ -99,7 +112,7 @@ export function GameChips({ app, consoleName, inHeader = false }: { app: TvApp; 
           {playedLabel(app.lastPlayed)}
         </span>
       ) : null}
-      {app.title !== app.gameTitle && <span className={quiet}>{app.gameTitle}</span>}
+      {!hideGameTitle && app.title !== app.gameTitle && <span className={quiet}>{app.gameTitle}</span>}
     </div>
   );
 }

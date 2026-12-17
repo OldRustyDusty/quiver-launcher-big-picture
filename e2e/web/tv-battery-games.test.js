@@ -108,6 +108,26 @@ async function toButton(s, label) {
   }
   assert.equal(await focusedButton(s), label);
 }
+/** X on Details: opens the slide-over Options drawer. */
+async function openOptions(s) {
+  await press(s, "West");
+  await s.page.locator(".tv-options-drawer").waitFor();
+}
+/** Up/down inside the topmost open TvDrawer until the row with `data-row-id={rowId}` is focused. */
+async function toDrawerRow(s, rowId) {
+  const drawer = s.page.locator(".tv-drawer").last();
+  const focused = () => drawer.locator(".tv-drawer-row.focused").getAttribute("data-row-id");
+  const all = await drawer.locator(".tv-drawer-row").evaluateAll((els) => els.map((e) => e.getAttribute("data-row-id")));
+  const target = all.indexOf(rowId);
+  assert.ok(target >= 0, `Drawer has row "${rowId}": ${all.join(", ")}`);
+  for (let i = 0; i < all.length + 2 && (await focused()) !== rowId; i++) {
+    const cur = all.indexOf(await focused());
+    const was = await focused();
+    await press(s, target > cur ? "DPadDown" : "DPadUp");
+    await s.until(async () => (await focused()) !== was);
+  }
+  assert.equal(await focused(), rowId);
+}
 /** Holds `key` until `done`, then lets go; how long it took. */
 async function hold(s, key, done, timeout = 6000) {
   const start = Date.now();
@@ -123,25 +143,25 @@ async function hold(s, key, done, timeout = 6000) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Details
 
-test("Details of a game not in the library: Get and Change version; Get adds it and downloads it, then it's installed", async () => {
+test("Details of a game not in the library: Get and Options; Get adds it and downloads it, then it's installed", async () => {
   const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } });
   try {
     await toPage(s, "Discover");
     await toTile(s, "Tampered Port");
     assert.match(await hints(s), /Get/);
     await details(s);
-    assert.deepEqual(await buttons(s), ["Get", "Change version"]);
+    assert.deepEqual(await buttons(s), ["Get", "Options"]);
     assert.equal(await focusedButton(s), "Get");
     assert.match(await hints(s), /Get/);
     await press(s, "South");
     await s.until(async () => (await underWay(s)).includes(TAMPERED));
-    // Downloading: it's in the library at once (Console), nothing else to press, and it says so.
-    await s.until(async () => (await buttons(s)).join() === "Console");
+    // Downloading: Get disappears while downloading, leaving Options and the progress indicator.
+    await s.until(async () => (await buttons(s)).join() === "Options");
     await s.page.locator(".tv-details-busy").waitFor();
     assert.match(await s.page.locator(".tv-details-busy").innerText(), /Downloading/);
     assert.ok((await files(s)).library.includes(TAMPERED));
     await finish(s, TAMPERED);
-    await s.until(async () => (await buttons(s)).join() === "Play,Change version,Console,Open folder,Uninstall,Uninstall and remove from library");
+    await s.until(async () => (await buttons(s)).join() === "Play,Saves,Options");
     assert.equal(await s.page.locator(".tv-details-busy").count(), 0);
     assert.ok((await files(s)).installs.includes(TAMPERED));
     // B closes it.
@@ -153,16 +173,16 @@ test("Details of a game not in the library: Get and Change version; Get adds it 
   }
 });
 
-test("Details of a game in the library, not installed: Install, Change version, Console, Remove from library (held)", async () => {
+test("Details of a game in the library, not installed: Install and Options → Remove from library (held)", async () => {
   const s = await tv({ library: [item(PORT, "test-port")] });
   try {
     await toPage(s, "Discover");
     await toTile(s, "Test Port");
     assert.match(await hints(s), /Install/);
     await details(s);
-    assert.deepEqual(await buttons(s), ["Install", "Change version", "Console", "Remove from library"]);
-    await toButton(s, "Remove from library");
-    await s.page.locator(".tv-details-hint", { hasText: "Hold to take it out of your library." }).waitFor();
+    await s.until(async () => (await buttons(s)).includes("Install") && (await buttons(s)).includes("Options"));
+    await openOptions(s);
+    await toDrawerRow(s, "remove");
     assert.match(await hints(s), /Remove from library\s*hold/i);
     // A tap does nothing.
     await press(s, "South");
@@ -182,15 +202,15 @@ test("Details of a game in the library, not installed: Install, Change version, 
   }
 });
 
-test("Details of an installed game: Uninstall (held) keeps it in the library, where Discover's Not installed finds it", async () => {
+test("Details of an installed game: Options → Uninstall (held) keeps it in the library, where Discover's Not installed finds it", async () => {
   const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } });
   try {
     await toTab(s, "All");
     await toTile(s, "Test Port");
     await details(s);
-    assert.deepEqual(await buttons(s), ["Play", "Change version", "Console", "Open folder", "Uninstall", "Uninstall and remove from library"]);
-    await toButton(s, "Uninstall");
-    await s.page.locator(".tv-details-hint", { hasText: "Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again." }).waitFor();
+    await s.until(async () => (await buttons(s)).includes("Play") && (await buttons(s)).includes("Options"));
+    await openOptions(s);
+    await toDrawerRow(s, "uninstall");
     assert.match(await hints(s), /Uninstall\s*hold/i);
     await press(s, "South");
     await pause(1800);
@@ -212,14 +232,14 @@ test("Details of an installed game: Uninstall (held) keeps it in the library, wh
   }
 });
 
-test("Details: Uninstall and remove from library (held) takes it out of both", async () => {
+test("Details: Options → Uninstall and remove from library (held) takes it out of both", async () => {
   const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } });
   try {
     await toTab(s, "All");
     await toTile(s, "Test Port");
     await details(s);
-    await toButton(s, "Uninstall and remove from library");
-    await s.page.locator(".tv-details-hint", { hasText: "Hold to uninstall and take it out of your library. Its files go to the Recycle Bin." }).waitFor();
+    await openOptions(s);
+    await toDrawerRow(s, "remove");
     await hold(s, "South", async () => (await s.page.locator(".tv-details").count()) === 0);
     await s.until(async () => {
       const f = await files(s);
@@ -236,17 +256,18 @@ test("Details: Uninstall and remove from library (held) takes it out of both", a
   }
 });
 
-test("Details: a hold started on Uninstall does Uninstall, not the button the d-pad moved to meanwhile", async () => {
+test("Details: a hold started on Uninstall does Uninstall, not the row the d-pad moved to meanwhile", async () => {
   const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } });
   try {
     await toTab(s, "All");
     await toTile(s, "Test Port");
     await details(s);
-    await toButton(s, "Uninstall");
+    await openOptions(s);
+    await toDrawerRow(s, "uninstall");
     await s.pad("South", true);
     await pause(300);
-    // Right while A is still held: on to "Uninstall and remove from library".
-    await press(s, "DPadRight");
+    // Down while A is still held: on to "Uninstall and remove from library".
+    await press(s, "DPadDown");
     await pause(2200);
     await s.pad("South", false);
     await pause(300);
@@ -265,12 +286,12 @@ test("Details of a game with an update: Update to the newest, which installs it"
     await toTile(s, "Test Port");
     assert.match(await hints(s), /Play[\s\S]*Update/);
     await details(s);
-    assert.deepEqual(await buttons(s), ["Play", "Update to v1.0.0", "Change version", "Console", "Open folder", "Uninstall", "Uninstall and remove from library"]);
+    await s.until(async () => (await buttons(s)).includes("Update to v1.0.0"));
     await toButton(s, "Update to v1.0.0");
     await press(s, "South");
     await s.until(async () => (await underWay(s)).includes(PORT));
-    // Updating: Play stays, nothing that would start another download.
-    await s.until(async () => !(await buttons(s)).some((b) => b.startsWith("Update") || b === "Change version"));
+    // Updating: Play stays, Update disappears while downloading.
+    await s.until(async () => !(await buttons(s)).some((b) => b.startsWith("Update")));
     await finish(s, PORT);
     await s.until(async () => (await s.app.execute(() => window.__files.installs["entry_test-port"].version)) === "1.0.0");
     await s.until(async () => !(await buttons(s)).some((b) => b.startsWith("Update")));
@@ -999,13 +1020,21 @@ test("a folder with several programs and none named: the pick is remembered, and
     await press(s, "South");
     await s.until(async () => (await calls(s, "launch")).length === 2);
     assert.equal(await dialog.count(), 0);
-    // Details: Change program forgets it, and says so.
+    // Options → Launch options → Start program → Let Quiver choose forgets the remembered program.
     await details(s);
-    await toButton(s, "Change program");
+    await openOptions(s);
+    await toDrawerRow(s, "launch-options");
     await press(s, "South");
-    await s.page.locator(".tv-details-hint", { hasText: "It started game. The next Play asks which program starts it." }).waitFor();
-    assert.equal(await s.app.execute(() => window.__files.installs["entry_test-port"].launch?.executable), undefined);
-    await s.until(async () => !(await buttons(s)).includes("Change program"));
+    await s.page.locator(".tv-launch-options").waitFor();
+    await toDrawerRow(s, "start-program");
+    await press(s, "South");
+    await s.page.locator('.tv-drawer-row[data-row-id="exe-auto"]').waitFor();
+    await toDrawerRow(s, "exe-auto");
+    await press(s, "South");
+    await s.until(async () => (await s.app.execute(() => window.__files.installs["entry_test-port"].launch?.executable)) === undefined);
+    // Close Launch options & Details, then Play asks again.
+    await press(s, "East");
+    await s.page.locator(".tv-launch-options").waitFor({ state: "detached" });
     await press(s, "East");
     await s.page.locator(".tv-details").waitFor({ state: "detached" });
     await press(s, "South");
@@ -1253,7 +1282,7 @@ test("a game with an update that crashed once still has its update offered", asy
   }
 });
 
-test("Details' Change version lists the releases; A installs the one picked, B closes it", async () => {
+test("Details' Options → Change version lists the releases; A installs the one picked, B closes it", async () => {
   const two = (api) =>
     api.setReleases("test-port", [
       { id: "release_1.0.0", version: "1.0.0", releasedAt: Date.UTC(2026, 0, 2), prerelease: false, assets: [asset("Port-linux.zip", "linux")] },
@@ -1262,7 +1291,8 @@ test("Details' Change version lists the releases; A installs the one picked, B c
   const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } }, { prepare: two });
   try {
     await details(s);
-    await toButton(s, "Change version");
+    await openOptions(s);
+    await toDrawerRow(s, "version");
     await press(s, "South");
     const picker = s.page.locator('.tv-dialog-backdrop[aria-label="Change version"]');
     await picker.waitFor();
@@ -1275,6 +1305,8 @@ test("Details' Change version lists the releases; A installs the one picked, B c
     await press(s, "East");
     await picker.waitFor({ state: "detached" });
     assert.equal(await s.page.locator(".tv-details").count(), 1, "B closes only the list");
+    await openOptions(s);
+    await toDrawerRow(s, "version");
     await press(s, "South");
     await picker.waitFor();
     await picker.locator(".tv-version-list li").first().waitFor();
@@ -1286,6 +1318,105 @@ test("Details' Change version lists the releases; A installs the one picked, B c
     assert.equal(await s.app.execute(() => window.__installRequests[0].version), "0.9.0");
     await finish(s, PORT);
     await s.until(async () => (await s.app.execute(() => window.__files.installs["entry_test-port"].version)) === "0.9.0");
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});
+
+test("Options drawer: Pin to Home adds Pinned shelf on Home, Updates policy pins version, and Playlists works end-to-end", async () => {
+  const s = await tv({
+    library: [item(PORT, "test-port")],
+    installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) },
+    collections: [{ key: "favs", name: "Favorites", tags: [], consoles: [], apps: [], order: 0 }],
+  });
+  try {
+    await details(s);
+    await openOptions(s);
+    // Pin to Home
+    await toDrawerRow(s, "pin-home");
+    await press(s, "South");
+    await s.until(async () => (await s.page.locator('.tv-drawer-row[data-row-id="pin-home"]').innerText()).includes("Unpin from Home"));
+    // Updates policy: cycle to "Stay on v1.0.0" (pinned)
+    await toDrawerRow(s, "updates-policy");
+    for (let i = 0; i < 4; i++) {
+      const txt = await s.page.locator('.tv-drawer-row[data-row-id="updates-policy"]').innerText();
+      if (txt.includes("Stay on")) break;
+      await press(s, "DPadRight");
+      await pause(120);
+    }
+    assert.match(await s.page.locator('.tv-drawer-row[data-row-id="updates-policy"]').innerText(), /Stay on v1\.0\.0/);
+    // Playlists sub-drawer: add to Favorites
+    await toDrawerRow(s, "playlists");
+    await press(s, "South");
+    await s.page.locator('.tv-drawer-row[data-row-id="pl:favs"]').waitFor();
+    await press(s, "South");
+    await s.until(async () => (await s.page.locator('.tv-drawer-row[data-row-id="pl:favs"]').innerText()).includes("✓"));
+    await press(s, "East"); // close Playlists
+    await s.until(async () => (await s.page.locator(".tv-drawer").count()) === 1);
+    await press(s, "East"); // close Options
+    await s.page.locator(".tv-options-drawer").waitFor({ state: "detached" });
+    // Details shows Paused (pinned) fact
+    await s.page.locator(".tv-details-facts", { hasText: "Paused (pinned)" }).waitFor();
+    await press(s, "East"); // close Details -> back on Home
+    await s.page.locator(".tv-details").waitFor({ state: "detached" });
+    // Home now has the Pinned shelf at the top
+    await s.page.locator(".tv-shelf h3", { hasText: "Pinned" }).waitFor();
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});
+
+test("Ways to play on Details: opens the original game's page and switches Details to another port", async () => {
+  const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } });
+  try {
+    await details(s);
+    await s.page.locator(".tv-details-identity", { hasText: "Based on Test Port (original)" }).waitFor();
+    await s.until(async () => (await buttons(s)).includes("2 ways to play"));
+    await toButton(s, "2 ways to play");
+    await press(s, "South");
+    const ways = s.page.locator(".tv-ways-page");
+    await ways.waitFor();
+    assert.equal(await ways.locator(".tv-way-row").count(), 2);
+    // Focused row starts on Test Port (current); move down to Test Remake and press A
+    await press(s, "DPadDown");
+    await s.until(async () => (await ways.locator(".tv-way-row.focused").getAttribute("data-slug")) === "test-remake");
+    await press(s, "South");
+    await ways.waitFor({ state: "detached" });
+    // Details switched to Test Remake
+    await s.until(async () => (await s.page.locator(".tv-details").getAttribute("aria-label")) === "Test Remake");
+    // B pops back to Test Port's Details, then B closes Details
+    await press(s, "East");
+    await s.until(async () => (await s.page.locator(".tv-details").getAttribute("aria-label")) === "Test Port");
+    await press(s, "East");
+    await s.page.locator(".tv-details").waitFor({ state: "detached" });
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});
+
+test("Saves and Mods buttons on Details open their TV views and close back cleanly", async () => {
+  const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } });
+  try {
+    await details(s);
+    await s.until(async () => (await buttons(s)).includes("Saves") && (await buttons(s)).includes("Mods"));
+    // Open Saves drawer
+    await toButton(s, "Saves");
+    await press(s, "South");
+    await s.page.locator(".tv-saves").waitFor();
+    await press(s, "East");
+    await s.page.locator(".tv-saves").waitFor({ state: "detached" });
+    // Open Mods overlay
+    await toButton(s, "Mods");
+    await press(s, "South");
+    await s.page.locator(".tv-mods").waitFor();
+    // Switch between Browse and Installed tabs with RB/LB
+    await press(s, "RightTrigger");
+    await s.until(async () => (await s.page.locator(".tv-mods [role=tab][aria-selected=true]").innerText()).includes("Installed"));
+    await press(s, "East");
+    await s.page.locator(".tv-mods").waitFor({ state: "detached" });
     assert.deepEqual(s.errors, []);
   } finally {
     await s.close();

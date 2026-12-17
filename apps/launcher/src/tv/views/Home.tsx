@@ -123,7 +123,7 @@ function cellAt(target: EventTarget) {
 export function Home({ nav, onFocus, onGlobal, onDetails, onDownloads, consoleName }: Props) {
   const { bridge, settings, scale, pointer } = useTv();
   const actions = useTileActions(onDownloads);
-  const shelves = useMemo(() => homeShelves(bridge.apps), [bridge.apps]);
+  const shelves = useMemo(() => homeShelves(bridge.apps, settings.pinned), [bridge.apps, settings.pinned]);
   const lengths = shelves.map(rowLength);
   nav.reset(lengths);
   const [, setVersion] = useState(0);

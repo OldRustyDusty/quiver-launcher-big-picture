@@ -507,7 +507,7 @@ test("Home: A plays, Y opens Details (B closes it), X updates, A on Update all u
     const details = s.page.locator(".tv-details");
     await details.waitFor();
     assert.equal(await details.getAttribute("aria-label"), "Test Port");
-    await s.until(async () => (await hints(s)).join() === "A:Play,B:Back").catch(async () => assert.fail(`Details' hints: ${await hints(s)}`));
+    await s.until(async () => (await hints(s)).join() === "A:Play,X:Options,B:Back").catch(async () => assert.fail(`Details' hints: ${await hints(s)}`));
     await press(s, "East");
     await details.waitFor({ state: "detached" });
     // Y again, and Y closes it too.
@@ -1407,7 +1407,7 @@ test("keyboard only: every screen by its keys, and the hints name those keys", a
     for (const [open, close] of [["o", "Escape"], ["y", "Backspace"]]) {
       await key(s, open);
       await s.page.locator(".tv-details").waitFor();
-      await s.until(async () => (await hints(s)).join() === "Enter:Play,Esc:Back").catch(async () => assert.fail(`Details: ${await hints(s)}`));
+      await s.until(async () => (await hints(s)).join() === "Enter:Play,G:Options,Esc:Back").catch(async () => assert.fail(`Details: ${await hints(s)}`));
       await key(s, close);
       await s.page.locator(".tv-details").waitFor({ state: "detached" });
     }
@@ -1471,19 +1471,22 @@ test("hold hints: a download's Cancel says hold, held X fills the glyph and canc
     await untilId(s, "all");
     await press(s, "North");
     await s.page.locator(".tv-details").waitFor();
-    // Along to Uninstall (held).
-    for (let i = 0; i < 8 && !(await hints(s)).some((h) => h.includes("(hold)")); i++) {
-      const was = (await hints(s)).join();
-      await press(s, "DPadRight");
-      await s.until(async () => (await hints(s)).join() !== was).catch(async () => assert.fail(`Details' hints stuck at ${was}`));
+    // Open Options drawer (X) and step up to Uninstall (held).
+    await press(s, "West");
+    await s.page.locator(".tv-options-drawer").waitFor();
+    for (let i = 0; i < 6 && !(await hints(s)).some((h) => h.includes("(hold)")); i++) {
+      const was = await s.page.locator(".tv-drawer-row.focused").getAttribute("data-row-id");
+      await press(s, "DPadUp");
+      await s.until(async () => (await s.page.locator(".tv-drawer-row.focused").getAttribute("data-row-id")) !== was);
     }
     const held = (await hints(s)).find((h) => h.includes("(hold)"));
     assert.match(held ?? "", /^A:Uninstall.* \(hold\)$/);
-    await s.page.locator(".tv-details-hint", { hasText: "Hold to" }).waitFor();
     // A short press: nothing.
     await press(s, "South");
     await new Promise((r) => setTimeout(r, 1500));
     assert.equal(await s.page.locator(".tv-details").count(), 1, "a short press doesn't uninstall");
+    await press(s, "East");
+    await s.page.locator(".tv-options-drawer").waitFor({ state: "detached" });
     await press(s, "East");
     await s.page.locator(".tv-details").waitFor({ state: "detached" });
     // Get Tampered Port in Discover: downloading, its tile on All offers Cancel (hold X).

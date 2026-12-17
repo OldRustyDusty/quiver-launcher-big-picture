@@ -1,13 +1,15 @@
 /**
- * A game's page (Y): its hero, logo and story, what's installed, and
- * buttons: Play (or Install / Get), Update, Change version, Console, Change program
- * (once one was picked: programs/usePrograms.ts), Open folder, Uninstall (held). Left/Right pick a button, A presses it.
+ * A game's page (Y): its hero, logo, chips, port feature badges, primary
+ * actions (Play/Install/Get, Update, Game settings, Saves, Mods, Options),
+ * facts, and description. X (or the Options button) opens the slide-over
+ * right-hand Options drawer with full per-app management, shortcuts, launch
+ * options, updates policy, playlists, Pin to Home, and hold-to-uninstall.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpCircle, Download, FolderOpen, Gamepad2, History, ListX, Play, SquareTerminal, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Archive, ArrowUpCircle, Download, History, Layers, MoreHorizontal, Play, Puzzle, SlidersHorizontal } from "lucide-react";
 import type { Release } from "@quiverlauncher/api";
 import { SourcedImage, heroSources } from "@quiverlauncher/ui";
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { i18n } from "@quiverlauncher/i18n";
 import { useTv, useInputHandler } from "../context";
@@ -15,12 +17,22 @@ import { LAYER, type ButtonHint } from "../input/router";
 import type { TvApp } from "../bridge";
 import { isInstalled } from "../bridge";
 import { resolveConsole } from "../consoles/resolve";
-import { native } from "../../native";
 import { useLauncher } from "../../store";
 import { playTimeLabel } from "../../sidebar";
 import { versionLabel } from "../../versions";
+import { portFeatures } from "../../detail";
+import { usePortSettings } from "../../port-settings";
+import { savesOn } from "../../saves";
+import { modSettings } from "../../mods";
+import { useGameApps } from "../../ways-to-play";
 import { GameChips, GameLogo, playedWhen } from "./GameHeader";
 import { ConsolePicker } from "./Settings";
+import { AppOptionsDrawer } from "./AppOptionsDrawer";
+import { TvPortSettings } from "./TvPortSettings";
+import { TvLaunchOptions } from "./TvLaunchOptions";
+import { TvSaves } from "./TvSaves";
+import { TvMods } from "./TvMods";
+import { TvWaysToPlay } from "./TvWaysToPlay";
 import { HINT, isBusy } from "./tileActions";
 import {
   TV_DIALOG,
@@ -37,9 +49,8 @@ import {
 
 const back = () => t({ message: "Back", comment: "Controller hint: what Back does, closing or going back" });
 
-const UNINSTALL_HOLD_MS = 1500;
-
-type Button = { id: string; label: string; icon: ReactNode; run: () => void; hold?: boolean };
+type Button = { id: string; label: string; icon: ReactNode; run: () => void };
+type SubView = "options" | "version" | "console" | "port-settings" | "launch-options" | "saves" | "mods" | "ways" | null;
 
 /** The catalog's releases of the game: the player picks one to install (and stays on it until they update). */
 function VersionPicker({ app, onClose }: { app: TvApp; onClose: () => void }) {
@@ -124,64 +135,55 @@ function VersionPicker({ app, onClose }: { app: TvApp; onClose: () => void }) {
 
 /** `app` as it was opened; shown live from the library when it's in it (a game from Discover may not be). */
 export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose: () => void; onMenu?: () => void }) {
-  const { bridge, play, consoles, router } = useTv();
-  const { installs, setLaunch } = useLauncher();
-  const app = bridge.apps.find((a) => a.id === opened.id) ?? bridge.view(opened.entry);
-  const [sub, setSub] = useState<"version" | "console" | null>(null);
+  const { bridge, play, consoles } = useTv();
+  const { installs, config } = useLauncher();
+  const [stack, setStack] = useState<TvApp[]>([opened]);
+  useEffect(() => {
+    setStack([opened]);
+  }, [opened.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const activeApp = stack[stack.length - 1] ?? opened;
+  const app = bridge.apps.find((a) => a.id === activeApp.id) ?? bridge.view(activeApp.entry);
+  const install = installs[app.id];
+  const [sub, setSub] = useState<SubView>(null);
   const [index, showIndex] = useState(0);
   const atRef = useRef(0);
-  const pointerHeld = useRef(false);
   const setIndex = (i: number) => showIndex((atRef.current = i));
   const [notice, setNotice] = useState<string | null>(null);
-  const installed = isInstalled(app) && app.installedVersion;
+  const [logoFallback, setLogoFallback] = useState(!app.art.logo);
+  const installed = Boolean(isInstalled(app) && app.installedVersion && install);
   const consoleName = consoles.get(resolveConsole(app)).name;
+  const portSettings = usePortSettings(app.entry, install);
+  const mods = useMemo(
+    () => (installed && install && !install.local && !install.installer && config.os !== "android" ? modSettings(app.entry) : undefined),
+    [installed, install, config.os, app.entry],
+  );
+  const features = useMemo(() => portFeatures(app.entry), [app.entry]);
+  const game = app.entry.games.length === 1 ? app.entry.games[0] : undefined;
+  const gameData = useGameApps(game?.slug);
+  const waysCount = gameData?.entries.length ?? 0;
 
   const next = versionLabel(app.latestVersion);
-  const program = app.program;
   const buttons: Button[] = [
     ...(installed ? [{ id: "play", label: HINT.play(), icon: <Play />, run: () => play(app.id) }] : []),
     ...(!installed && !isBusy(app)
       ? [{ id: "get", label: app.inLibrary ? HINT.install() : HINT.get(), icon: <Download />, run: () => void bridge.install(app.entry) }]
       : []),
-    ...(app.state === "updateAvailable" ? [{ id: "update", label: t`Update to ${next}`, icon: <ArrowUpCircle />, run: () => void bridge.update(app.id) }] : []),
-    ...(app.slug && !isBusy(app) ? [{ id: "version", label: t`Change version`, icon: <History />, run: () => setSub("version") }] : []),
-    ...(app.inLibrary ? [{ id: "console", label: t({ message: "Console", comment: "Button on a game's page in TV mode: picks the console tab it's in" }), icon: <Gamepad2 />, run: () => setSub("console") }] : []),
-    ...(program && installs[app.id]
-      ? [
-          {
-            id: "program",
-            label: t`Change program`,
-            icon: <SquareTerminal />,
-            run: () => {
-              const { executable: _, ...launch } = installs[app.id].launch ?? {};
-              setLaunch(app.id, launch);
-              setNotice(t`It started ${program}. The next Play asks which program starts it.`);
-            },
-          },
-        ]
+    ...(app.state === "updateAvailable"
+      ? [{ id: "update", label: t`Update to ${next}`, icon: <ArrowUpCircle />, run: () => void bridge.update(app.id) }]
       : []),
-    ...(installed
-      ? [
-          {
-            id: "folder",
-            label: t`Open folder`,
-            icon: <FolderOpen />,
-            run: () => void native.openFolder(app.id).then(() => setNotice(t`The folder opened on the desktop.`), (e) => setNotice(String(e))),
-          },
-        ]
+    ...(game && waysCount > 1
+      ? [{ id: "ways", label: plural(waysCount, { one: "# way to play", other: "# ways to play" }), icon: <Layers />, run: () => setSub("ways") }]
       : []),
-    // Kept in the library to install again (Discover's Not installed has it), or out of the library as well. Not while
-    // it updates or waits to.
-    ...(installed && !isBusy(app)
-      ? [
-          { id: "uninstall", label: t`Uninstall`, icon: <Trash2 />, hold: true, run: () => (void bridge.uninstall(app.id), onClose()) },
-          { id: "remove", label: t`Uninstall and remove from library`, icon: <ListX />, hold: true, run: () => (void bridge.remove(app.id), onClose()) },
-        ]
+    ...(portSettings.view
+      ? [{ id: "game-settings", label: t`Game settings`, icon: <SlidersHorizontal />, run: () => setSub("port-settings") }]
       : []),
-    // In the library but not installed (uninstalled and kept): it can go from the library here too.
-    ...(!installed && app.inLibrary && !isBusy(app)
-      ? [{ id: "remove", label: t`Remove from library`, icon: <ListX />, hold: true, run: () => (void bridge.remove(app.id), onClose()) }]
+    ...(installed && savesOn(config.os)
+      ? [{ id: "saves", label: t({ message: "Saves", comment: "Tab of an installed app's page: its save backups" }), icon: <Archive />, run: () => setSub("saves") }]
       : []),
+    ...(mods
+      ? [{ id: "mods", label: t`Mods`, icon: <Puzzle />, run: () => setSub("mods") }]
+      : []),
+    { id: "options", label: t`Options`, icon: <MoreHorizontal />, run: () => setSub("options") },
   ];
   const percent = app.progress !== null ? Math.round(app.progress * 100) : null;
   const at = Math.min(index, buttons.length - 1);
@@ -189,22 +191,29 @@ export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose:
   const button = buttons[at];
   const currentButton = () => buttons[Math.min(atRef.current, buttons.length - 1)];
 
+  const goBack = () => {
+    if (stack.length > 1) {
+      setStack((s) => s.slice(0, -1));
+      setIndex(0);
+      setNotice(null);
+      return;
+    }
+    onClose();
+  };
+
   useInputHandler(
     {
       onAction(action) {
         if (action === "left") setIndex(Math.max(0, atRef.current - 1));
         else if (action === "right") setIndex(Math.min(buttons.length - 1, atRef.current + 1));
-        else if (action === "accept") {
-          const b = currentButton();
-          if (b && !b.hold) b.run();
-        } else if (action === "menu") onMenu?.();
-        else if (action === "back" || action === "details") onClose();
+        else if (action === "accept") currentButton()?.run();
+        else if (action === "secondary") setSub("options");
+        else if (action === "menu") onMenu?.();
+        else if (action === "back" || action === "details") goBack();
       },
-      holdFor: (action) => (action === "accept" && currentButton()?.hold ? UNINSTALL_HOLD_MS : undefined),
-      holdTarget: () => currentButton()?.id,
-      onHold: (action) => action === "accept" && currentButton()?.hold && currentButton()!.run(),
       hints: (): ButtonHint[] => [
-        ...(button ? [{ action: "accept" as const, label: button.label, hold: button.hold }] : []),
+        ...(button ? [{ action: "accept" as const, label: button.label }] : []),
+        ...(button?.id !== "options" ? [{ action: "secondary" as const, label: t`Options` }] : []),
         { action: "back", label: back() },
       ],
     },
@@ -213,6 +222,11 @@ export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose:
   );
 
   const hero = app.art.hero ?? app.art.capsule;
+  const developer = app.entry.developer?.name;
+  const rawGame = app.entry.games.length === 1 ? app.entry.games[0].title : app.gameTitle;
+  const basedOn = rawGame && rawGame !== app.title ? rawGame : undefined;
+  const showIdentityTitle = Boolean(app.art.logo && !logoFallback);
+  const hasIdentity = showIdentityTitle || Boolean(developer) || Boolean(basedOn);
   return (
     <section
       className="tv-overlay tv-details fixed inset-0 z-10 grid grid-rows-[52vh_minmax(0,1fr)] overflow-hidden bg-[#070a10ee] backdrop-blur-[min(calc(var(--u)*10),20px)] animate-[tv-fade_180ms_ease]"
@@ -230,35 +244,33 @@ export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose:
         />
       )}
       <div className="tv-details-body -mt-[calc(var(--u)*110)] flex min-h-0 flex-col gap-3.5 overflow-y-auto px-16 pb-[calc(var(--u)*70)] [scrollbar-width:none] [&>*]:shrink-0 animate-[tv-rise_260ms_var(--tv-ease)]">
-        <GameLogo app={app} className="large" />
-        <GameChips app={app} consoleName={consoleName} />
+        <GameLogo app={app} className="large" onFallback={setLogoFallback} />
+        {hasIdentity && (
+          <p className="tv-details-identity -mt-1 m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[calc(var(--u)*15)] leading-snug text-text-2 [text-shadow:0_1px_6px_#000e]">
+            {showIdentityTitle && <strong className="font-bold text-strong">{app.title}</strong>}
+            {showIdentityTitle && (developer || basedOn) && (
+              <span className="text-muted" aria-hidden="true">
+                ·
+              </span>
+            )}
+            {developer && <span>{t`By ${developer}`}</span>}
+            {developer && basedOn && (
+              <span className="text-muted" aria-hidden="true">
+                ·
+              </span>
+            )}
+            {basedOn && <span>{t`Based on ${basedOn}`}</span>}
+          </p>
+        )}
+        <GameChips app={app} consoleName={consoleName} hideGameTitle />
         <div className="tv-details-actions mt-1.5 flex flex-wrap items-center gap-2.5" role="toolbar">
           {buttons.map((b, i) => (
             <button
               key={b.id}
               type="button"
-              className={tvDetailsButtonClass(i === at, b.id === "play" || b.id === "get", Boolean(b.hold))}
+              className={tvDetailsButtonClass(i === at, b.id === "play" || b.id === "get", false)}
               onMouseMove={() => setIndex(i)}
-              onClick={() => !b.hold && b.run()}
-              // A held button is held with the mouse too: pressed synchronously using atRef so a fast tap can never
-              // deliver pointerup before press and accidentally trigger a destructive hold.
-              onPointerDown={(e) => {
-                if (!b.hold || e.button !== 0) return;
-                setIndex(i);
-                pointerHeld.current = true;
-                e.currentTarget.setPointerCapture(e.pointerId);
-                router.dispatch({ action: "accept", phase: "press" });
-              }}
-              onPointerUp={() => {
-                if (!b.hold || !pointerHeld.current) return;
-                pointerHeld.current = false;
-                router.dispatch({ action: "accept", phase: "release" });
-              }}
-              onPointerCancel={() => {
-                if (!b.hold || !pointerHeld.current) return;
-                pointerHeld.current = false;
-                router.dispatch({ action: "accept", phase: "release" });
-              }}
+              onClick={b.run}
             >
               {b.icon}
               {b.label}
@@ -270,18 +282,19 @@ export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose:
             </span>
           )}
         </div>
-        {button?.hold && (
-          <p className="tv-details-hint m-0 text-[calc(var(--u)*13)] text-muted">
-            {button.id === "uninstall" ? (
-              <Trans>Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again.</Trans>
-            ) : installed ? (
-              <Trans>Hold to uninstall and take it out of your library. Its files go to the Recycle Bin.</Trans>
-            ) : (
-              <Trans>Hold to take it out of your library.</Trans>
-            )}
-          </p>
+        {features.length > 0 && (
+          <div className="tv-details-features flex flex-wrap gap-2">
+            {features.map((f) => (
+              <span
+                key={f.tag}
+                className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-[calc(var(--u)*12)] font-semibold text-text-2"
+              >
+                {f.label}
+              </span>
+            ))}
+          </div>
         )}
-        {notice && <p className="tv-details-hint m-0 text-[calc(var(--u)*13)] text-muted">{notice}</p>}
+        {notice && <p className="tv-details-hint m-0 text-[calc(var(--u)*13)] text-accent">{notice}</p>}
         <dl className="tv-details-facts mt-1 mb-0 flex flex-wrap gap-7 [&_dd]:m-0 [&_dd]:text-base [&_dd]:font-bold [&_dt]:text-xs [&_dt]:font-bold [&_dt]:tracking-[0.05em] [&_dt]:text-muted [&_dt]:uppercase [&>div]:flex [&>div]:flex-col [&>div]:gap-[calc(var(--u)*2)]">
           {app.installedVersion && (
             <div>
@@ -293,6 +306,12 @@ export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose:
             <div>
               <dt>{t({ message: "Latest", comment: "The newest version, then a version" })}</dt>
               <dd>{versionLabel(app.latestVersion)}</dd>
+            </div>
+          )}
+          {install?.updates === "pinned" && (
+            <div>
+              <dt>{t({ message: "Updates", comment: "How an installed app gets new releases" })}</dt>
+              <dd className="text-accent">{t`Paused (pinned)`}</dd>
             </div>
           )}
           {app.lastPlayed && (
@@ -315,8 +334,46 @@ export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose:
         <p className="tv-description m-0 max-w-[calc(var(--u)*760)] text-[calc(var(--u)*15)] leading-[1.55] text-text-2">{app.entry.description}</p>
         {app.error && <p className={TV_ERROR}>{app.error}</p>}
       </div>
+      {sub === "options" && (
+        <AppOptionsDrawer
+          app={app}
+          consoleName={consoleName}
+          hasPortSettings={Boolean(portSettings.view)}
+          hasWaysToPlay={Boolean(game)}
+          waysCount={waysCount}
+          onClose={() => setSub(null)}
+          onCloseDetails={goBack}
+          onNotice={setNotice}
+          onOpenWays={() => setSub("ways")}
+          onOpenVersion={() => setSub("version")}
+          onOpenConsole={() => setSub("console")}
+          onOpenPortSettings={() => setSub("port-settings")}
+          onOpenLaunchOptions={() => setSub("launch-options")}
+          onOpenSaves={() => setSub("saves")}
+          onOpenMods={() => setSub("mods")}
+        />
+      )}
+      {sub === "ways" && game && (
+        <TvWaysToPlay
+          game={game}
+          currentId={app.id}
+          onSelect={(entry) => {
+            setStack((s) => [...s, bridge.view(entry)]);
+            setSub(null);
+            setIndex(0);
+            setNotice(null);
+          }}
+          onClose={() => setSub(null)}
+        />
+      )}
       {sub === "version" && <VersionPicker app={app} onClose={() => setSub(null)} />}
       {sub === "console" && <ConsolePicker app={app} onClose={() => setSub(null)} />}
+      {sub === "port-settings" && <TvPortSettings app={app} state={portSettings} onClose={() => setSub(null)} />}
+      {sub === "launch-options" && <TvLaunchOptions app={app} onClose={() => setSub(null)} onNotice={setNotice} />}
+      {sub === "saves" && <TvSaves app={app} onClose={() => setSub(null)} />}
+      {sub === "mods" && mods && install && (
+        <TvMods app={app} folder={install.folder} dir={install.dir} mods={mods} onClose={() => setSub(null)} />
+      )}
     </section>
   );
 }

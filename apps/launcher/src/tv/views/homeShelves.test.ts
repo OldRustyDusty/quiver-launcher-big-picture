@@ -26,6 +26,15 @@ describe("homeShelves", () => {
     expect(shelves.find((s) => s.id === "installed")!.apps.map((a) => a.id)).toEqual(["b", "c", "a"]);
   });
 
+  it("shows pinned installed games first on Home in pin order", () => {
+    const shelves = homeShelves(
+      [app("a", "installed"), app("b", "installed"), app("c", "notInstalled")],
+      ["b", "c", "a"],
+    );
+    expect(shelves[0].id).toBe("pinned");
+    expect(shelves[0].apps.map((a) => a.id)).toEqual(["b", "a"]);
+  });
+
   it("shows no empty shelves", () => {
     expect(homeShelves([app("a", "installed")]).map((s) => s.id)).toEqual(["installed"]);
     expect(homeShelves([])).toEqual([]);

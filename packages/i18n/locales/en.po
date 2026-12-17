@@ -142,6 +142,11 @@ msgstr "{0, plural, one {# other file} other {# other files}}"
 msgid "{0, plural, one {# Port installed:} other {# Ports installed:}}"
 msgstr "{0, plural, one {# Port installed:} other {# Ports installed:}}"
 
+#. placeholder {0}: item.count
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0, plural, one {# update} other {# updates}}"
+msgstr "{0, plural, one {# update} other {# updates}}"
+
 #. placeholder {0}: checkable.length
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "{0, plural, one {All # app found.} other {All # apps found.}}"
@@ -266,6 +271,11 @@ msgstr "{0, plural, one {Updated # app to {to}.} other {Updated # apps to {to}.}
 msgid "{0, plural, one {Your app wasn't found in {picked}. Choose the folder that has your apps in it.} other {None of those # apps were found in {picked}. Choose the folder that has your apps in it.}}"
 msgstr "{0, plural, one {Your app wasn't found in {picked}. Choose the folder that has your apps in it.} other {None of those # apps were found in {picked}. Choose the folder that has your apps in it.}}"
 
+#. placeholder {0}: pkg.name
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0} also needs these mods to run:"
+msgstr "{0} also needs these mods to run:"
+
 #. placeholder {0}: space(free)
 #. placeholder {0}: space(state.free)
 #: ../../apps/launcher/src/settings-page.tsx
@@ -277,11 +287,27 @@ msgstr "{0} free"
 msgid "{0} has more than one file in it that could be your copy. Choose the one {name} needs."
 msgstr "{0} has more than one file in it that could be your copy. Choose the one {name} needs."
 
+#. placeholder {0}: Math.max(1, Math.round(bytes / 1024)).toLocaleString(i18n.locale)
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. placeholder {0}: (bytes / 1_048_576).toLocaleString(i18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "{0} MB"
+msgstr "{0} MB"
+
 #. placeholder {0}: handled.length + 1
 #. placeholder {1}: handled.length + queue.length
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
+
+#. placeholder {0}: sizeLabel(cloud.used)
+#. placeholder {1}: sizeLabel(cloud.limit)
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "{0} of {1} used"
+msgstr "{0} of {1} used"
 
 #. placeholder {0}: mine.projectName
 #: ../../apps/launcher/src/library-tile.tsx
@@ -1082,6 +1108,7 @@ msgstr "{tb} TB"
 msgid "{there, plural, one {This folder already has saves of # app. Quiver offers them when you start it here.} other {This folder already has saves of # apps. Quiver offers them when you start those apps here.}}"
 msgstr "{there, plural, one {This folder already has saves of # app. Quiver offers them when you start it here.} other {This folder already has saves of # apps. Quiver offers them when you start those apps here.}}"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 #: ../ui/src/index.tsx
 msgid "{total, plural, one {# report} other {# reports}}"
@@ -1182,6 +1209,11 @@ msgstr "{waiting, plural, one {# update available.} other {# updates available.}
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "{waiting, plural, one {# waiting} other {# waiting}}"
 msgstr "{waiting, plural, one {# waiting} other {# waiting}}"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "{waysCount, plural, one {# way to play} other {# ways to play}}"
+msgstr "{waysCount, plural, one {# way to play} other {# ways to play}}"
 
 #: ../ui/src/index.tsx
 msgid "{weeks, plural, one {# wk ago} other {# wk ago}}"
@@ -1434,6 +1466,8 @@ msgstr "active {active}"
 #: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/own.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Add"
 msgstr "Add"
 
@@ -1489,6 +1523,10 @@ msgstr "Add a playlist"
 #: ../../apps/launcher/src/library.tsx
 msgid "Add a shared playlist"
 msgstr "Add a shared playlist"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Add a Steam shortcut with its art"
+msgstr "Add a Steam shortcut with its art"
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
@@ -1567,6 +1605,10 @@ msgstr "Add folders for a console"
 msgid "Add folders…"
 msgstr "Add folders…"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Add or remove from your playlists"
+msgstr "Add or remove from your playlists"
+
 #. Heading in the menu over several selected apps: adds the installed ones to Steam
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Add selected to Steam"
@@ -1575,6 +1617,10 @@ msgstr "Add selected to Steam"
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Add the file the app needed first."
 msgstr "Add the file the app needed first."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Add to Desktop"
+msgstr "Add to Desktop"
 
 #. Button over the apps selected in Discover: adds them to the library without installing them
 #: ../../apps/launcher/src/browse-ticking.tsx
@@ -1600,6 +1646,7 @@ msgstr "Add to playlist"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Add to Steam"
 msgstr "Add to Steam"
 
@@ -1629,6 +1676,10 @@ msgstr "Added {0}"
 #: ../../apps/launcher/src/custom.ts
 msgid "Added from {site}. Quiver hasn't checked this app."
 msgstr "Added from {site}. Quiver hasn't checked this app."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Added to “{name}”."
+msgstr "Added to “{name}”."
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "Adding {done} of {total}…"
@@ -1661,7 +1712,9 @@ msgid "After getting a game"
 msgstr "After getting a game"
 
 #. Why a save backup was made
+#. Why a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "After playing"
 msgstr "After playing"
 
@@ -1769,6 +1822,10 @@ msgstr "Allow in Android settings"
 #: ../../apps/launcher/src/game.tsx
 msgid "Also known as {matched}"
 msgstr "Also known as {matched}"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Also known as {others}"
+msgstr "Also known as {others}"
 
 #: ../../apps/launcher/src/game.tsx
 msgid "Also known as <0>{others}</0>"
@@ -2095,6 +2152,15 @@ msgstr "Archive apps"
 msgid "Artwork and consoles from the game"
 msgstr "Artwork and consoles from the game"
 
+#. placeholder {0}: folderName(settings.windowsRunner.path)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "As in Settings ({0})"
+msgstr "As in Settings ({0})"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "As in Settings (Wine)"
+msgstr "As in Settings (Wine)"
+
 #. Run with: the runner chosen in Settings for every Windows app
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "As in Settings: {name}"
@@ -2131,11 +2197,18 @@ msgstr "Ask where to install each new app."
 msgid "Auto"
 msgstr "Auto"
 
+#. placeholder {0}: fileName(found)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Auto ({0})"
+msgstr "Auto ({0})"
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Auto Update won't put {updateVersion} back. It installs the next new release."
 msgstr "Auto Update won't put {updateVersion} back. It installs the next new release."
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Automatic"
 msgstr "Automatic"
 
@@ -2144,6 +2217,10 @@ msgstr "Automatic"
 msgid "Automatic ({automatic})"
 msgstr "Automatic ({automatic})"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Automatic ({autoRunner})"
+msgstr "Automatic ({autoRunner})"
+
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Automatic (no Proton or Wine found)"
 msgstr "Automatic (no Proton or Wine found)"
@@ -2151,6 +2228,10 @@ msgstr "Automatic (no Proton or Wine found)"
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Automatic uses a Proton that Steam has, which comes with what most games need, or Wine where there's no Proton. An app's own launch options can choose another."
 msgstr "Automatic uses a Proton that Steam has, which comes with what most games need, or Wine where there's no Proton. An app's own launch options can choose another."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Automatic, ask first, or stay pinned on this version"
+msgstr "Automatic, ask first, or stay pinned on this version"
 
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Automatic: {name}"
@@ -2175,6 +2256,8 @@ msgstr "Available to install"
 #. Controller hint: what Back does, closing or going back
 #. Controller hint: what Back does, closing or going back
 #. Controller hint: what Back does, closing or going back
+#. Controller hint: what Back does, closing or going back
+#. Controller hint: what Back does, closing or going back
 #. The setup's previous step
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/setup.tsx
@@ -2182,6 +2265,9 @@ msgstr "Available to install"
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Back"
 msgstr "Back"
 
@@ -2208,11 +2294,18 @@ msgid "Back up and sync your saves"
 msgstr "Back up and sync your saves"
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Back up now"
 msgstr "Back up now"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Back up, restore, or manage cloud saves"
+msgstr "Back up, restore, or manage cloud saves"
+
+#. Said after a save backup was made
 #. Said after a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Backed up."
 msgstr "Backed up."
 
@@ -2227,6 +2320,10 @@ msgstr "Background"
 msgid "Background music"
 msgstr "Background music"
 
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Backup deleted."
+msgstr "Backup deleted."
+
 #: ../../apps/launcher/src/recovery.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Backups"
@@ -2235,6 +2332,10 @@ msgstr "Backups"
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Backups can also go in a folder of your own, such as one in Dropbox, OneDrive or Syncthing, so your saves follow you to your other computers without an account. Choose it in Settings, under Cloud saves."
 msgstr "Backups can also go in a folder of your own, such as one in Dropbox, OneDrive or Syncthing, so your saves follow you to your other computers without an account. Choose it in Settings, under Cloud saves."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Backups on this computer"
+msgstr "Backups on this computer"
 
 #. Library view option, Game colours: the colours of the banner showing at the top of the library
 #. The background's colour: the colours of the banner showing at the top of the library
@@ -2272,6 +2373,10 @@ msgstr "Banners above the library, sliding from one app to the next, to start it
 msgid "Based on"
 msgstr "Based on"
 
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Based on {basedOn}"
+msgstr "Based on {basedOn}"
+
 #: ../ui/src/ai-use.tsx
 msgid "Based on a moderator, checked {date}"
 msgstr "Based on a moderator, checked {date}"
@@ -2301,17 +2406,23 @@ msgid "Be the first to share"
 msgstr "Be the first to share"
 
 #. Why a save backup was made: it holds what was there before another backup was put back
+#. Why a save backup was made: it holds what was there before another backup was put back
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Before a restore"
 msgstr "Before a restore"
 
 #. Why a save backup was made
+#. Why a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Before an update"
 msgstr "Before an update"
 
 #. Why a save backup was made
+#. Why a save backup was made
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Before uninstalling"
 msgstr "Before uninstalling"
 
@@ -2340,6 +2451,7 @@ msgid "Besides this device, Quiver can keep your apps' save backups with your Qu
 msgstr "Besides this device, Quiver can keep your apps' save backups with your Quiver account, so you get them back after a reinstall or on another Android device."
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Best first, by player feedback"
 msgstr "Best first, by player feedback"
 
@@ -2419,12 +2531,17 @@ msgstr "Bringing your games over…"
 
 #. Tab listing mods to install
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Browse"
 msgstr "Browse"
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Browse for a folder for {name}"
 msgstr "Browse for a folder for {name}"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Browse, install, and update mods"
+msgstr "Browse, install, and update mods"
 
 #. Opens a folder picker for a system's apps
 #: ../../apps/launcher/src/console-folders.tsx
@@ -2494,10 +2611,19 @@ msgstr "Buttons that close a game"
 msgid "by"
 msgstr "by"
 
+#. placeholder {0}: pkg.author
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "by {0}"
+msgstr "by {0}"
+
 #. Who made a mod
 #: ../../apps/launcher/src/mods.tsx
 msgid "by {author}"
 msgstr "by {author}"
+
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "By {developer}"
+msgstr "By {developer}"
 
 #. Sorts tags by name
 #: ../../apps/launcher/src/tag-settings.tsx
@@ -2527,6 +2653,7 @@ msgstr "By the year the game each app plays first came out, oldest first. Games 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Bypass Quiver (no cloud saves)"
 msgstr "Bypass Quiver (no cloud saves)"
 
@@ -2545,6 +2672,7 @@ msgstr "Cache limit updated to {parsed} MB. Takes effect the next time Quiver st
 
 #. Menu item: the download cache keeps this installed app's file now
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Cache now"
 msgstr "Cache now"
 
@@ -2591,6 +2719,7 @@ msgstr "Can't be added: Quiver Launcher 3 doesn't know where it comes from"
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 #: ../../apps/launcher/src/tv/views/Osk.tsx
 #: ../../apps/launcher/src/tv/views/tileActions.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -2722,9 +2851,11 @@ msgstr "Caution"
 #. Button: choose another copy of the game
 #. Button: choose another sync folder
 #. Controller hint in TV mode's settings: changes the focused setting's value
+#. Controller hint in TV mode's settings: changes the focused setting's value
 #: ../../apps/launcher/src/own-copy-setup.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
 msgid "Change"
 msgstr "Change"
 
@@ -2770,9 +2901,9 @@ msgstr "Change name or artwork"
 msgid "Change or move where apps install"
 msgstr "Change or move where apps install"
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Change program"
-msgstr "Change program"
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Change save folder…"
+msgstr "Change save folder…"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Change the default apps folder"
@@ -2782,12 +2913,17 @@ msgstr "Change the default apps folder"
 msgid "Change the filter, or choose Every console."
 msgstr "Change the filter, or choose Every console."
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Change the game's own settings"
+msgstr "Change the game's own settings"
+
 #. Top bar's right-click menu: switches between the system's theme, light and dark
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Change theme"
 msgstr "Change theme"
 
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Change version"
 msgstr "Change version"
@@ -2811,6 +2947,10 @@ msgstr "Changed on GitHub after this release finished its 48-hour wait."
 msgid "Changed on GitHub after this release finished its 48-hour wait. Its own wait ends {when}"
 msgstr "Changed on GitHub after this release finished its 48-hour wait. Its own wait ends {when}"
 
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Changes go into the game's settings file straight away, and changes you make in the game show here once it closes."
+msgstr "Changes go into the game's settings file straight away, and changes you make in the game show here once it closes."
+
 #: ../../apps/launcher/src/update.tsx
 msgid "Check for updates"
 msgstr "Check for updates"
@@ -2827,6 +2967,10 @@ msgstr "Check Releases tab"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Check your folders for moved or missing apps."
 msgstr "Check your folders for moved or missing apps."
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Check your quotes — there's an unclosed quote in the launch arguments."
+msgstr "Check your quotes — there's an unclosed quote in the launch arguments."
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Check yours"
@@ -2939,6 +3083,10 @@ msgstr "Choose a folder…"
 msgid "Choose a less common password."
 msgstr "Choose a less common password."
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Choose a mod file"
+msgstr "Choose a mod file"
+
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "Choose a picture"
 msgstr "Choose a picture"
@@ -3041,6 +3189,7 @@ msgid "Choose Create a token on GitLab, and sign in to GitLab."
 msgstr "Choose Create a token on GitLab, and sign in to GitLab."
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Choose executable…"
 msgstr "Choose executable…"
 
@@ -3088,9 +3237,17 @@ msgstr "Choose music…"
 msgid "Choose my Quiver Launcher 3 folder…"
 msgstr "Choose my Quiver Launcher 3 folder…"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Choose Proton, Wine, or run directly on Linux"
+msgstr "Choose Proton, Wine, or run directly on Linux"
+
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Choose save folder"
 msgstr "Choose save folder"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Choose save folder…"
+msgstr "Choose save folder…"
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Choose the apps you want in your playlists and arrange them your way. Share them too, and add other people's that stay synced."
@@ -3134,6 +3291,7 @@ msgid "Choose when it expires."
 msgstr "Choose when it expires."
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Choose where this app saves"
 msgstr "Choose where this app saves"
 
@@ -3175,6 +3333,10 @@ msgstr "Choose which buttons the top bar shows and in what order, add dividers, 
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Choose which file of {name} {version} to install."
 msgstr "Choose which file of {name} {version} to install."
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Choose which program Play starts"
+msgstr "Choose which program Play starts"
 
 #: ../../apps/launcher/src/tv/programs/RomDialog.tsx
 msgid "Choose your copy, and Quiver puts it there under that name, then starts the game."
@@ -3245,6 +3407,7 @@ msgstr "Clear orphans…"
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Clear search"
 msgstr "Clear search"
 
@@ -3322,11 +3485,18 @@ msgstr "Close Quiver"
 msgid "Close to tray"
 msgstr "Close to tray"
 
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Cloud backup deleted."
+msgstr "Cloud backup deleted."
+
+#. Heading on an app's Saves tab: the copies of its saves kept with the player's account
+#. Heading on an app's Saves tab: the copies of its saves kept with the player's account
 #. Heading on an app's Saves tab: the copies of its saves kept with the player's account
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Cloud saves"
 msgstr "Cloud saves"
 
@@ -3377,6 +3547,10 @@ msgstr "Cloud saves aren't available yet. Backups stay on this computer."
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Cloud saves aren't available yet. Backups stay on this device."
 msgstr "Cloud saves aren't available yet. Backups stay on this device."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Cloud saves for this game"
+msgstr "Cloud saves for this game"
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Cloud saves used"
@@ -3446,6 +3620,7 @@ msgid "Community"
 msgstr "Community"
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Community ports and recreations"
 msgstr "Community ports and recreations"
 
@@ -3471,7 +3646,7 @@ msgstr "Connection"
 #. Beside the library's Group by icon, one word: grouped by console
 #. Button on a game's page in TV mode: picks the console tab it's in
 #: ../../apps/launcher/src/library-view.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Console"
 msgstr "Console"
 
@@ -3570,6 +3745,10 @@ msgstr "Copy link"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Copy repository link"
 msgstr "Copy repository link"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Copy the installed release into your download cache"
+msgstr "Copy the installed release into your download cache"
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Copy the newest backup there now"
@@ -3728,6 +3907,14 @@ msgstr "Cover"
 msgid "Cover address"
 msgstr "Cover address"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Create a desktop shortcut that starts this game"
+msgstr "Create a desktop shortcut that starts this game"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Create a playlist and add this game to it"
+msgstr "Create a playlist and add this game to it"
+
 #: ../../apps/launcher/src/repository-tokens.tsx
 msgid "Create a token"
 msgstr "Create a token"
@@ -3762,6 +3949,15 @@ msgstr "Creates an empty file with each name. Separate several names with commas
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Currently installed"
 msgstr "Currently installed"
+
+#. placeholder {0}: fileName(found)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Currently picks {0}"
+msgstr "Currently picks {0}"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Custom"
+msgstr "Custom"
 
 #. Settings: a dot after a setting's name, while the library layout picked beside the part's title has its own value for it
 #: ../../apps/launcher/src/settings-page.tsx
@@ -3839,6 +4035,30 @@ msgstr "Darken on hover"
 msgid "Default"
 msgstr "Default"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Ask)"
+msgstr "Default (Ask)"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Auto)"
+msgstr "Default (Auto)"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Include)"
+msgstr "Default (Include)"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Default (Main only)"
+msgstr "Default (Main only)"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Default (Own launcher)"
+msgstr "Default (Own launcher)"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Default (Straight in)"
+msgstr "Default (Straight in)"
+
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Default Windows WebView2 folder"
 msgstr "Default Windows WebView2 folder"
@@ -3851,6 +4071,7 @@ msgstr "Default Windows WebView2 folder"
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/views/Osk.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Delete"
 msgstr "Delete"
 
@@ -4398,6 +4619,10 @@ msgstr "Evidence"
 msgid "Executable"
 msgstr "Executable"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Executable, runner, own launcher, and arguments"
+msgstr "Executable, runner, own launcher, and arguments"
+
 #: ../../apps/launcher/src/window-bar.tsx
 msgid "Exit full screen"
 msgstr "Exit full screen"
@@ -4414,6 +4639,10 @@ msgstr "Expand all groups"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Expanded"
 msgstr "Expanded"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Extra command-line options (e.g. --fullscreen or %command%)"
+msgstr "Extra command-line options (e.g. --fullscreen or %command%)"
 
 #. Library sidebar width
 #: ../../apps/launcher/src/sidebar.ts
@@ -4724,6 +4953,11 @@ msgstr "Fullscreen"
 msgid "Game"
 msgstr "Game"
 
+#. Group heading in TV mode's game Options drawer
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Game & setup"
+msgstr "Game & setup"
+
 #. The setup's timeline: where the player's games are
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/settings-page.tsx
@@ -4740,7 +4974,18 @@ msgstr "Game name"
 msgid "Game not found"
 msgstr "Game not found"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Game options"
+msgstr "Game options"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Game settings"
+msgstr "Game settings"
+
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Game's own"
 msgstr "Game's own"
 
@@ -4848,6 +5093,14 @@ msgstr "Give games under Other their console"
 #: ../../apps/launcher/src/App.tsx
 msgid "Go back"
 msgstr "Go back"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Go back to Quiver's automatic launch settings"
+msgstr "Go back to Quiver's automatic launch settings"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Go straight in"
+msgstr "Go straight in"
 
 #. Starts an app past its own launcher window, where Play would open that window first
 #: ../../apps/launcher/src/launch-options.tsx
@@ -5022,6 +5275,14 @@ msgstr "Hidden apps only"
 msgid "Hidden apps shown"
 msgstr "Hidden apps shown"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hidden from Discover."
+msgstr "Hidden from Discover."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hidden from library."
+msgstr "Hidden from library."
+
 #. Mark on an app's card the player hid
 #. Mark on an app's card the player hid
 #: ../../apps/launcher/src/library-sidebar.tsx
@@ -5040,6 +5301,7 @@ msgid "Hide"
 msgstr "Hide"
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Hide advanced options"
 msgstr "Hide advanced options"
 
@@ -5068,12 +5330,14 @@ msgstr "Hide dismissed"
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Hide from Discover"
 msgstr "Hide from Discover"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Hide from library"
 msgstr "Hide from library"
 
@@ -5081,6 +5345,10 @@ msgstr "Hide from library"
 #: ../../apps/launcher/src/library.tsx
 msgid "Hide hidden apps"
 msgstr "Hide hidden apps"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hide it from your library tabs without uninstalling"
+msgstr "Hide it from your library tabs without uninstalling"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Hide list"
@@ -5127,6 +5395,10 @@ msgstr "Hide them"
 msgid "Hide these"
 msgstr "Hide these"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hide this game from Browse and Discover"
+msgstr "Hide this game from Browse and Discover"
+
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Hide your feedback for {name}"
 msgstr "Hide your feedback for {name}"
@@ -5155,17 +5427,17 @@ msgstr "hold"
 msgid "Hold these buttons together for a second while a game runs, for games with no way to quit"
 msgstr "Hold these buttons together for a second while a game runs, for games with no way to quit"
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Hold to take it out of your library."
 msgstr "Hold to take it out of your library."
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Hold to uninstall and take it out of your library. Its files go to the Recycle Bin."
-msgstr "Hold to uninstall and take it out of your library. Its files go to the Recycle Bin."
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hold to uninstall and take it out of your library."
+msgstr "Hold to uninstall and take it out of your library."
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again."
-msgstr "Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again."
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Hold to uninstall. Files go to the Recycle Bin; it stays in your library."
+msgstr "Hold to uninstall. Files go to the Recycle Bin; it stays in your library."
 
 #. TV mode's first tab: recently played games, updates and recently installed
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
@@ -5359,6 +5631,7 @@ msgstr "In full (Nintendo 64, Game Boy Color, PlayStation 2)"
 #: ../../apps/launcher/src/discover.tsx
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "In library"
 msgstr "In library"
 
@@ -5387,6 +5660,14 @@ msgstr "In your library · not installed"
 #: ../../apps/launcher/src/tv/views/GameTile.tsx
 msgid "In your library, not installed"
 msgstr "In your library, not installed"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Include"
+msgstr "Include"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Include early or experimental builds for this game"
+msgstr "Include early or experimental builds for this game"
 
 #: ../../apps/launcher/src/mods.tsx
 msgid "Include NSFW"
@@ -5443,6 +5724,7 @@ msgstr "Inside"
 #: ../../apps/launcher/src/spatial.ts
 #: ../../apps/launcher/src/tooltips.ts
 #: ../../apps/launcher/src/tv/views/tileActions.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Install"
 msgstr "Install"
 
@@ -5520,6 +5802,14 @@ msgstr "Install a withdrawn release"
 msgid "Install a withdrawn release?"
 msgstr "Install a withdrawn release?"
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Install all"
+msgstr "Install all"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Install an older or newer release"
+msgstr "Install an older or newer release"
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
 msgid "Install anyway"
@@ -5551,9 +5841,18 @@ msgstr "Install recommended download ({recFile})"
 msgid "Install recommended download for this computer"
 msgstr "Install recommended download for this computer"
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Install required mods too?"
+msgstr "Install required mods too?"
+
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Install the Windows version (Wine)"
 msgstr "Install the Windows version (Wine)"
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Install this file"
+msgstr "Install this file"
 
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Install this version"
@@ -5570,6 +5869,8 @@ msgid "Install updates automatically"
 msgstr "Install updates automatically"
 
 #. A mod that's installed
+#. A mod that's installed
+#. A mod that's installed
 #. Filter by whether an app is installed
 #. Filter by whether an app is installed
 #. Library section, Group by status: apps installed on this computer
@@ -5580,10 +5881,13 @@ msgstr "Install updates automatically"
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/GameTile.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Installed"
 msgstr "Installed"
 
 #. On an app this computer has installed, in a list of a game's apps
+#. On an app this computer has installed, in a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgctxt "badge"
 msgid "Installed"
@@ -5635,8 +5939,10 @@ msgid "Installed file:"
 msgstr "Installed file:"
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/sort.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Installed first"
 msgstr "Installed first"
 
@@ -5711,6 +6017,7 @@ msgstr "Installing: finish its setup window"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/Downloads.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Installing…"
 msgstr "Installing…"
 
@@ -5796,10 +6103,6 @@ msgstr "It may have been deleted or hidden."
 #: ../../apps/launcher/src/feedback.tsx
 msgid "It runs, but has frequent or severe problems, such as crashes, broken controls or features, or very poor performance, which make it unpleasant to play."
 msgstr "It runs, but has frequent or severe problems, such as crashes, broken controls or features, or very poor performance, which make it unpleasant to play."
-
-#: ../../apps/launcher/src/tv/views/Details.tsx
-msgid "It started {program}. The next Play asks which program starts it."
-msgstr "It started {program}. The next Play asks which program starts it."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "It starts <0>{executable}</0>. That file is outside the app's folder, so it won't be deleted. You can delete it yourself if you don't need it."
@@ -5950,8 +6253,13 @@ msgstr "Keep files"
 #. Toggle on an app's Manage tab: the download cache keeps this app's newest release
 #: ../../apps/launcher/src/cache-page.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Keep in download cache"
 msgstr "Keep in download cache"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Keep it on Home's top Pinned shelf"
+msgstr "Keep it on Home's top Pinned shelf"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Keep Quiver open until it's done."
@@ -5980,6 +6288,10 @@ msgstr "Keep source code"
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "Keep the files Quiver downloads, to install them again without downloading, even offline, and as a backup of what was released. Each file is checked against the catalog before it's installed."
 msgstr "Keep the files Quiver downloads, to install them again without downloading, even offline, and as a backup of what was released. Each file is checked against the catalog before it's installed."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Keep the newest release cached offline"
+msgstr "Keep the newest release cached offline"
 
 #: ../../apps/launcher/src/github-token.tsx
 #: ../../apps/launcher/src/gitlab-token.tsx
@@ -6021,6 +6333,10 @@ msgstr "Keep your save backups in a folder of your own too, such as one inside D
 #: ../../apps/launcher/src/cache.ts
 msgid "Keeps every release of every app in the catalog, to archive them."
 msgstr "Keeps every release of every app in the catalog, to archive them."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Keeps playtime tracking, cloud saves, and launch options"
+msgstr "Keeps playtime tracking, cloud saves, and launch options"
 
 #: ../../apps/launcher/src/cache.ts
 msgid "Keeps the file of each app as you install it. An app's newer version takes the place of the one before."
@@ -6109,8 +6425,10 @@ msgstr "Last synced {date} from {lastDevice}"
 
 #. Browse card detail: when the app's latest release came out
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/browse-cards.ts
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Last updated"
 msgstr "Last updated"
 
@@ -6134,6 +6452,18 @@ msgstr "Latest release {version}"
 msgid "Latest release {version} · {date}"
 msgstr "Latest release {version} · {date}"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch arguments"
+msgstr "Launch arguments"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch arguments cleared."
+msgstr "Launch arguments cleared."
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch arguments saved."
+msgstr "Launch arguments saved."
+
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Launch flags"
 msgstr "Launch flags"
@@ -6141,12 +6471,19 @@ msgstr "Launch flags"
 #. Settings → Saves → Custom games: what the player changed of an app
 #: ../../apps/launcher/src/custom-games.tsx
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Launch options"
 msgstr "Launch options"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Launch options reset."
+msgstr "Launch options reset."
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Launch through Quiver"
 msgstr "Launch through Quiver"
 
@@ -6201,8 +6538,13 @@ msgstr "Left out"
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Let Quiver choose"
 msgstr "Let Quiver choose"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Let Quiver find this game's saves automatically again"
+msgstr "Let Quiver find this game's saves automatically again"
 
 #. Beside the library's Group by icon, one word: grouped by first letter
 #: ../../apps/launcher/src/library-view.tsx
@@ -6218,11 +6560,13 @@ msgstr "Letters"
 msgid "Level of {name}"
 msgstr "Level of {name}"
 
+#. Group heading in TV mode's game Options drawer
 #. Menu from a right-click on the library's page
 #: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 #: ../../apps/launcher/src/tv/views/TabStrip.tsx
 msgid "Library"
@@ -6377,6 +6721,7 @@ msgid "Loading discussions…"
 msgstr "Loading discussions…"
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Loading mods…"
 msgstr "Loading mods…"
 
@@ -6403,6 +6748,10 @@ msgstr "Loading the game"
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Loading the newest release…"
 msgstr "Loading the newest release…"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Loading ways to play…"
+msgstr "Loading ways to play…"
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Loading your cloud saves…"
@@ -6474,6 +6823,10 @@ msgstr "Looking for Quiver Launcher 3…"
 msgid "Looking for your apps…"
 msgstr "Looking for your apps…"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Looking in the game's folder…"
+msgstr "Looking in the game's folder…"
+
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Looking in your game folders…"
 msgstr "Looking in your game folders…"
@@ -6507,9 +6860,15 @@ msgid "Made by"
 msgstr "Made by"
 
 #. Why a save backup was made: the player pressed Back up now
+#. Why a save backup was made: the player pressed Back up now
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Made by you"
 msgstr "Made by you"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Main only"
+msgstr "Main only"
 
 #. Which releases an app gets: only the ones its developer didn't mark as pre-releases
 #: ../../apps/launcher/src/App.tsx
@@ -6535,6 +6894,10 @@ msgstr "Make default"
 #: ../../apps/launcher/src/own.tsx
 msgid "Make the folder"
 msgstr "Make the folder"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Make this game visible in your library again"
+msgstr "Make this game visible in your library again"
 
 #. Beside the library's Group by icon, one word: grouped by console maker
 #: ../../apps/launcher/src/library-view.tsx
@@ -6676,8 +7039,16 @@ msgid "Mode"
 msgstr "Mode"
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Mods"
 msgstr "Mods"
+
+#. placeholder {0}: app.title
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Mods for {0}"
+msgstr "Mods for {0}"
 
 #: ../../apps/launcher/src/mods.tsx
 msgid "Mods for {name}"
@@ -6737,7 +7108,9 @@ msgid "Most apps need your own copy of a game, like a ROM or a disc image, and Q
 msgstr "Most apps need your own copy of a game, like a ROM or a disc image, and Quiver Launcher has Easy setup for some of them. Add folders for a console or two now, and add more in Settings anytime."
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Most downloaded"
 msgstr "Most downloaded"
 
@@ -6955,6 +7328,7 @@ msgstr "My version"
 #. Library view option: which name the sidebar shows, the game's or the app's
 #. Settings → Saves → Custom games: what the player changed of an app
 #. Sort order for mods
+#. Sort order for mods
 #. The app's name, a form field
 #. The app's name, a form field
 #. The app's name, a form field
@@ -6966,6 +7340,7 @@ msgstr "My version"
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/own.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Name"
 msgstr "Name"
 
@@ -7135,10 +7510,12 @@ msgstr "New name for {tag}"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "New playlist"
 msgstr "New playlist"
 
 #: ../../apps/launcher/src/library.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "New playlist…"
 msgstr "New playlist…"
 
@@ -7218,8 +7595,13 @@ msgid "No apps in this playlist yet. Add some from each app's menu, or edit its 
 msgstr "No apps in this playlist yet. Add some from each app's menu, or edit its filters."
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "No apps play this game yet."
 msgstr "No apps play this game yet."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "No backups yet"
+msgstr "No backups yet"
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "No backups yet."
@@ -7295,6 +7677,18 @@ msgstr "No loaded releases match these filters."
 msgid "No mods are installed yet. Find some under Browse."
 msgstr "No mods are installed yet. Find some under Browse."
 
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "No mods found for this game yet."
+msgstr "No mods found for this game yet."
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "No mods installed yet. Switch to Browse to find some."
+msgstr "No mods installed yet. Switch to Browse to find some."
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "No mods match “{search}”."
+msgstr "No mods match “{search}”."
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "No mods match your search."
 msgstr "No mods match your search."
@@ -7311,6 +7705,10 @@ msgstr "No playlists yet. Add one with +, or save your filters as one."
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "No programs found in its folder."
 msgstr "No programs found in its folder."
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "No programs found in this folder."
+msgstr "No programs found in this folder."
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "No release"
@@ -7340,6 +7738,7 @@ msgstr "No releases found"
 msgid "No releases found."
 msgstr "No releases found."
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "No reports yet"
 msgstr "No reports yet"
@@ -7380,6 +7779,7 @@ msgstr "Nobody has shared how it runs yet"
 #. No game's artwork and consoles
 #: ../../apps/launcher/src/own.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "None"
 msgstr "None"
 
@@ -7476,10 +7876,12 @@ msgstr "Not checked yet"
 msgid "Not confirmed yet"
 msgstr "Not confirmed yet"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Not for this computer"
 msgstr "Not for this computer"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Not for this device"
 msgstr "Not for this device"
@@ -7578,6 +7980,8 @@ msgid "Not played yet"
 msgstr "Not played yet"
 
 #. First line of Not rated yet, on two lines on a list of a game's apps
+#. First line of Not rated yet, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Not rated"
 msgstr "Not rated"
@@ -7587,6 +7991,7 @@ msgid "Not rated yet"
 msgstr "Not rated yet"
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Not set"
 msgstr "Not set"
 
@@ -7625,6 +8030,7 @@ msgid "Nothing"
 msgstr "Nothing"
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Nothing changed since the last backup."
 msgstr "Nothing changed since the last backup."
 
@@ -7700,6 +8106,10 @@ msgstr "Nothing to choose in this folder."
 msgid "Nothing to find here"
 msgstr "Nothing to find here"
 
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
+msgid "Nothing to show here."
+msgstr "Nothing to show here."
+
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Nothing, run it directly"
 msgstr "Nothing, run it directly"
@@ -7709,6 +8119,7 @@ msgstr "Nothing, run it directly"
 msgid "Notice"
 msgstr "Notice"
 
+#. A TV mode setting's value: turned off
 #. A TV mode setting's value: turned off
 #. Background animation: none
 #. Banners: no Continue playing banner
@@ -7721,7 +8132,10 @@ msgstr "Notice"
 #: ../../apps/launcher/src/controls.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Off"
 msgstr "Off"
 
@@ -7729,6 +8143,7 @@ msgstr "Off"
 #. Updates: offer new releases to install
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Offer them"
 msgstr "Offer them"
 
@@ -7747,9 +8162,12 @@ msgid "Oldest first"
 msgstr "Oldest first"
 
 #. A TV mode setting's value: turned on
+#. A TV mode setting's value: turned on
 #. Settings → Sounds, Advanced: a sound's level
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "On"
 msgstr "On"
 
@@ -7787,10 +8205,12 @@ msgstr "Only hidden apps"
 #. placeholder {0}: s.needs[0]
 #. placeholder {1}: s.needs[1]
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Only used when {0} is {1}."
 msgstr "Only used when {0} is {1}."
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Only used with another setting changed."
 msgstr "Only used with another setting changed."
 
@@ -7830,6 +8250,7 @@ msgstr "Open app"
 
 #. Starts an app with its own launcher window first, where Play would go straight into the app
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Open app's launcher"
 msgstr "Open app's launcher"
 
@@ -7845,7 +8266,7 @@ msgstr "Open community"
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
 #: ../../apps/launcher/src/tv/programs/RomDialog.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Open folder"
 msgstr "Open folder"
 
@@ -7865,12 +8286,17 @@ msgstr "Open on {site}"
 msgid "Open on its site"
 msgstr "Open on its site"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Open port"
+msgstr "Open port"
+
 #. Item in the launcher's menu in the Windows system tray
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Open Quiver Launcher"
 msgstr "Open Quiver Launcher"
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Open save folder"
 msgstr "Open save folder"
 
@@ -7906,6 +8332,10 @@ msgstr "Open TV mode"
 msgid "Opens in the system tray when Windows starts."
 msgstr "Opens in the system tray when Windows starts."
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Opens the game's folder on the desktop"
+msgstr "Opens the game's folder on the desktop"
+
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Optional"
 msgstr "Optional"
@@ -7914,6 +8344,8 @@ msgstr "Optional"
 #. In Group by's tooltip, after Right-click: opens Group by's options
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Options"
 msgstr "Options"
 
@@ -7945,6 +8377,14 @@ msgstr "Other"
 msgid "Other files"
 msgstr "Other files"
 
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Other OS"
+msgstr "Other OS"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Other platform"
+msgstr "Other platform"
+
 #. A shelf on Browse's front page: apps for consoles no other shelf's maker made
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/discover.tsx
@@ -7971,8 +8411,13 @@ msgid "Other ways to add"
 msgstr "Other ways to add"
 
 #: ../../apps/launcher/src/game.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Other ways to play"
 msgstr "Other ways to play"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Outside the game's folder (left untouched on updates)"
+msgstr "Outside the game's folder (left untouched on updates)"
 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Outside TV mode, a note offers it when you turn a controller on"
@@ -8015,6 +8460,10 @@ msgstr "Password cannot begin or end with whitespace."
 msgid "Paste the playlist's link, like quiverlauncher.com/lists/…"
 msgstr "Paste the playlist's link, like quiverlauncher.com/lists/…"
 
+#: ../../apps/launcher/src/tv/views/Details.tsx
+msgid "Paused (pinned)"
+msgstr "Paused (pinned)"
+
 #. Before the computer a player tried an app on
 #: ../ui/src/feedback.tsx
 msgid "PC specs:"
@@ -8036,6 +8485,14 @@ msgstr "Pick a console to sort by release date"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Pick a system to move it, or several for Multi-system."
 msgstr "Pick a system to move it, or several for Multi-system."
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Pick any executable file on this computer"
+msgstr "Pick any executable file on this computer"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Pick multiple programs to choose from each time you press Play"
+msgstr "Pick multiple programs to choose from each time you press Play"
 
 #. Background: a picture of the player's own
 #: ../../apps/launcher/src/library-view.tsx
@@ -8066,6 +8523,10 @@ msgstr "Pin"
 msgid "Pin {name} to the top"
 msgstr "Pin {name} to the top"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Pin to Home"
+msgstr "Pin to Home"
+
 #: ../../apps/launcher/src/library.tsx
 msgid "Pin to the top"
 msgstr "Pin to the top"
@@ -8076,6 +8537,9 @@ msgid "Pin version"
 msgstr "Pin version"
 
 #. A discussion kept at the top of the list
+#. A shelf on TV mode's Home: games the player pinned to Home
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/homeShelves.ts
 #: ../ui/src/discussions.tsx
 msgid "Pinned"
 msgstr "Pinned"
@@ -8091,6 +8555,10 @@ msgstr "Pinned to {installedVersion}. {updateVersion} is available."
 #: ../../apps/launcher/src/App.tsx
 msgid "Pinned to {version}"
 msgstr "Pinned to {version}"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Pinned to the top of Home."
+msgstr "Pinned to the top of Home."
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Pinned: click to unpin"
@@ -8206,9 +8674,22 @@ msgstr "Play music in the background?"
 msgid "Play time"
 msgstr "Play time"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Play will pick the program automatically."
+msgstr "Play will pick the program automatically."
+
+#. placeholder {0}: fileName(path)
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Play will start {0}."
+msgstr "Play will start {0}."
+
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "Play with"
 msgstr "Play with"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Play with menu"
+msgstr "Play with menu"
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Play with the saves on this computer"
@@ -8289,6 +8770,7 @@ msgstr "Playlist options"
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Playlists"
 msgstr "Playlists"
 
@@ -8362,6 +8844,11 @@ msgstr "pre-release"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Pre-release"
 msgstr "Pre-release"
+
+#. Which of an app's releases it gets: main releases only, or pre-releases too
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Pre-releases"
+msgstr "Pre-releases"
 
 #. Settings → Top Bar's instructions with a controller; {confirm} and {options} are its buttons, such as A and Y
 #: ../../apps/launcher/src/top-bar-buttons.tsx
@@ -8455,6 +8942,10 @@ msgstr "Put your library back as it was in one of its backups, or run the first 
 msgid "Putting it in place…"
 msgstr "Putting it in place…"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Queued for download cache."
+msgstr "Queued for download cache."
+
 #. Controller action that presses the main button of the focused card or app's page, such as Get or Play
 #: ../../apps/launcher/src/spatial.ts
 msgid "Quick action"
@@ -8478,6 +8969,10 @@ msgstr "Quiver already sets this app up this way. Thanks for checking."
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Quiver App"
 msgstr "Quiver App"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Quiver backs up saves automatically after you play, or press Back up now above."
+msgstr "Quiver backs up saves automatically after you play, or press Back up now above."
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver backs up your saves after you play, before an update and before uninstalling. It keeps the newest 10 on this computer."
@@ -8536,6 +9031,7 @@ msgid "Quiver couldn't open your library"
 msgstr "Quiver couldn't open your library"
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Quiver couldn't read {path}, so the settings kept there aren't shown."
 msgstr "Quiver couldn't read {path}, so the settings kept there aren't shown."
 
@@ -8558,6 +9054,10 @@ msgstr "Quiver doesn't know where this app saves yet. Choose its save folder, if
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Quiver doesn't know where this app saves yet. Play it once, or choose the folder."
 msgstr "Quiver doesn't know where this app saves yet. Play it once, or choose the folder."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Quiver doesn't know where this game saves yet. Play it once, or choose its save folder."
+msgstr "Quiver doesn't know where this game saves yet. Play it once, or choose its save folder."
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Quiver doesn't offer {name} for {app}, and its virus scan hasn't finished."
@@ -8818,6 +9318,10 @@ msgstr "Quiver's own folder for this app"
 msgid "quiverlauncher.com can't be reached, so this is the copy saved in your download cache on {when}."
 msgstr "quiverlauncher.com can't be reached, so this is the copy saved in your download cache on {when}."
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Re-run this game's setup installer"
+msgstr "Re-run this game's setup installer"
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Read more"
 msgstr "Read more"
@@ -8839,6 +9343,10 @@ msgstr "Reading {0}…"
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Reading {0}… {percent}%"
 msgstr "Reading {0}… {percent}%"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Reading save backups…"
+msgstr "Reading save backups…"
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Ready"
@@ -9000,6 +9508,9 @@ msgstr "Remember sections"
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/share-setup-ui.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Remove"
 msgstr "Remove"
 
@@ -9064,7 +9575,7 @@ msgstr "Remove from {0}"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Remove from library"
 msgstr "Remove from library"
 
@@ -9073,6 +9584,10 @@ msgstr "Remove from library"
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Remove from library…"
 msgstr "Remove from library…"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Remove it from the Pinned shelf on Home"
+msgstr "Remove it from the Pinned shelf on Home"
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "Remove tag {tag}"
@@ -9104,6 +9619,10 @@ msgstr "Remove token"
 msgid "Removed by your antivirus"
 msgstr "Removed by your antivirus"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Removed from Home's Pinned shelf."
+msgstr "Removed from Home's Pinned shelf."
+
 #. The GitHub token was removed
 #. The GitLab token was removed
 #: ../../apps/launcher/src/github-token.tsx
@@ -9117,6 +9636,7 @@ msgid "Removing it from your library leaves its files where they are."
 msgstr "Removing it from your library leaves its files where they are."
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Removing…"
 msgstr "Removing…"
 
@@ -9186,6 +9706,8 @@ msgid "Reported"
 msgstr "Reported"
 
 #. Second line of Too few reports, on two lines on a list of a game's apps
+#. Second line of Too few reports, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "reports"
 msgstr "reports"
@@ -9193,6 +9715,10 @@ msgstr "reports"
 #: ../../apps/launcher/src/own.tsx
 msgid "Repository"
 msgstr "Repository"
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Required mods"
+msgstr "Required mods"
 
 #. Button: confirms putting every setting back to its default
 #. Puts a system's folder back where grouping by system puts it
@@ -9230,6 +9756,14 @@ msgstr "Reset everything to default…"
 msgid "Reset filters"
 msgstr "Reset filters"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Reset launch options"
+msgstr "Reset launch options"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Reset save folder"
+msgstr "Reset save folder"
+
 #. Button under the list of Discover's rows: shows every row again, in the usual order
 #: ../../apps/launcher/src/discover-rows-ui.tsx
 msgid "Reset to default"
@@ -9242,6 +9776,7 @@ msgstr "Reset to default"
 #: ../../apps/launcher/src/recovery.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 #: ../../apps/launcher/src/window-bar.tsx
 msgid "Restore"
 msgstr "Restore"
@@ -9265,8 +9800,13 @@ msgid "Restore and Reset"
 msgstr "Restore and Reset"
 
 #: ../../apps/launcher/src/recovery.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Restore backup"
 msgstr "Restore backup"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Restore cloud save"
+msgstr "Restore cloud save"
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Restore from backup"
@@ -9315,8 +9855,12 @@ msgstr "Restore your library or start over"
 #. Said after a save backup was put back
 #. Said after a save backup was put back
 #. Said after a save backup was put back
+#. Said after a save backup was put back
+#. Said after a save backup was put back
+#. Said after a save backup was put back
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Restored."
 msgstr "Restored."
 
@@ -9367,8 +9911,13 @@ msgstr "Row slides"
 msgid "Rows"
 msgstr "Rows"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Run directly"
+msgstr "Run directly"
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Run installer again"
 msgstr "Run installer again"
 
@@ -9400,6 +9949,7 @@ msgid "Run Windows apps on this computer"
 msgstr "Run Windows apps on this computer"
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "Run with"
 msgstr "Run with"
 
@@ -9414,6 +9964,8 @@ msgid "Runs poorly, major issues"
 msgstr "Runs poorly, major issues"
 
 #. Under the share of players who said an app runs well, on a list of a game's apps
+#. Under the share of players who said an app runs well, on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Runs well"
 msgstr "Runs well"
@@ -9438,6 +9990,15 @@ msgstr "Same as the system"
 msgid "Save"
 msgstr "Save"
 
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save a fresh backup right now"
+msgstr "Save a fresh backup right now"
+
+#. Group heading in TV mode's Saves drawer
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save actions"
+msgstr "Save actions"
+
 #: ../../apps/launcher/src/library.tsx
 msgid "Save as playlist"
 msgstr "Save as playlist"
@@ -9445,6 +10006,18 @@ msgstr "Save as playlist"
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Save changes"
 msgstr "Save changes"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save folder opened on the desktop."
+msgstr "Save folder opened on the desktop."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save folder reset."
+msgstr "Save folder reset."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Save folder updated."
+msgstr "Save folder updated."
 
 #: ../../apps/launcher/src/github-token.tsx
 #: ../../apps/launcher/src/gitlab-token.tsx
@@ -9471,9 +10044,15 @@ msgstr "Saved. Requests to GitLab use your token now."
 #. Heading in Settings → Apps: where apps' save backups are also kept: with the player's account (Cloud saves), and a sync folder of their own
 #. Tab of an installed app's page: its save backups
 #. Tab of an installed app's page: its save backups
+#. Tab of an installed app's page: its save backups
+#. Tab of an installed app's page: its save backups
+#. Tab of an installed app's page: its save backups
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Saves"
 msgstr "Saves"
 
@@ -9583,6 +10162,7 @@ msgstr "Scroll up"
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/HintBar.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Search"
 msgstr "Search"
 
@@ -9627,6 +10207,7 @@ msgid "Search for a game"
 msgstr "Search for a game"
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Search mods"
 msgstr "Search mods"
 
@@ -9719,6 +10300,10 @@ msgstr "See downloads"
 msgid "See it in the catalog"
 msgstr "See it in the catalog"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "See the game's page and compare ports"
+msgstr "See the game's page and compare ports"
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
 msgid "See the report"
@@ -9732,12 +10317,14 @@ msgstr "See what each app keeps in your account, and remove copies you don't nee
 msgid "See which apps"
 msgstr "See which apps"
 
+#. Controller hint in a TV mode drawer: picks the focused item
 #. Controller hint: what Confirm does on any other control
 #. Controller hint: what Confirm does on any other control
 #. Menu item: selects an app in the library, to change several at once
 #. Menu item: selects an app in the library, to change several at once
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/tv/views/TvDrawer.tsx
 msgid "Select"
 msgstr "Select"
 
@@ -9794,6 +10381,7 @@ msgstr "Sending…"
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Sent to your cloud saves."
 msgstr "Sent to your cloud saves."
 
@@ -9808,6 +10396,10 @@ msgstr "Sent. A maintainer will take a look."
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Separate several with commas; <0>!</0> in front leaves files out: <1>!setup</1>"
 msgstr "Separate several with commas; <0>!</0> in front leaves files out: <1>!setup</1>"
+
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Set"
+msgstr "Set"
 
 #: ../../apps/launcher/src/console-folders.tsx
 msgid "Set a folder for another system"
@@ -9987,6 +10579,11 @@ msgstr "shortcut big picture game mode steam deck non-steam"
 msgid "Shortcuts"
 msgstr "Shortcuts"
 
+#. Group heading in TV mode's game Options drawer
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Shortcuts & files"
+msgstr "Shortcuts & files"
+
 #. Library Group by menu: consoles' groups under their short names (DS, N64, PS2)
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Shorten names"
@@ -10031,6 +10628,7 @@ msgid "Show account"
 msgstr "Show account"
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Show advanced options"
 msgstr "Show advanced options"
 
@@ -10042,6 +10640,10 @@ msgstr "Show again"
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Show all"
 msgstr "Show all"
+
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Show all {hidden} advanced settings"
+msgstr "Show all {hidden} advanced settings"
 
 #: ../../apps/launcher/src/library.tsx
 msgid "Show all apps"
@@ -10122,12 +10724,14 @@ msgstr "Show hidden apps"
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Show in Discover"
 msgstr "Show in Discover"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Show in library"
 msgstr "Show in library"
 
@@ -10182,6 +10786,10 @@ msgstr "Show on cards"
 msgid "Show on Discord"
 msgstr "Show on Discord"
 
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "Show only the main game settings"
+msgstr "Show only the main game settings"
+
 #. Setting: the top bar's buttons that open a page (Community, Downloads, Settings) show their names beside their icons
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Show page names"
@@ -10231,6 +10839,14 @@ msgstr "Show what the buttons do along the bottom while a controller is connecte
 msgid "Showing"
 msgstr "Showing"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Shown in Discover."
+msgstr "Shown in Discover."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Shown in library."
+msgstr "Shown in library."
+
 #. Library view option: which apps the banners show (Playing, Updates or All)
 #: ../../apps/launcher/src/library-view.tsx
 msgid "Shows"
@@ -10251,6 +10867,10 @@ msgstr "Sign in"
 #: ../../apps/launcher/src/setup.tsx
 msgid "Sign in and sync"
 msgstr "Sign in and sync"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Sign in on desktop for cloud saves"
+msgstr "Sign in on desktop for cloud saves"
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 #: ../../apps/launcher/src/saves-tab.tsx
@@ -10365,6 +10985,10 @@ msgstr "Skip or open an app's own launcher"
 msgid "Skip setup"
 msgstr "Skip setup"
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Skip the game's own launcher window or open it first"
+msgstr "Skip the game's own launcher window or open it first"
+
 #: ../../apps/launcher/src/App.tsx
 msgid "Skip them"
 msgstr "Skip them"
@@ -10433,6 +11057,7 @@ msgstr "Something else"
 
 #. placeholder {0}: s.other
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Something else ({0})"
 msgstr "Something else ({0})"
 
@@ -10448,6 +11073,7 @@ msgstr "Something else ({0})"
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 #: ../../apps/launcher/src/tv/views/SortList.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Sort"
 msgstr "Sort"
 
@@ -10537,6 +11163,10 @@ msgstr "Start a discussion"
 msgid "Start a discussion from an app's page, or in General."
 msgstr "Start a discussion from an app's page, or in General."
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Start program"
+msgstr "Start program"
+
 #. Settings → Behavior: under Add Quiver Launcher to Steam
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Start Quiver from Steam and its Big Picture."
@@ -10591,6 +11221,11 @@ msgstr "Starting {name}…"
 msgid "Starting…"
 msgstr "Starting…"
 
+#. placeholder {0}: app.program
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Starts {0}"
+msgstr "Starts {0}"
+
 #: ../../apps/launcher/src/custom.ts
 msgid "Starts {path} on this computer."
 msgstr "Starts {path} on this computer."
@@ -10598,6 +11233,10 @@ msgstr "Starts {path} on this computer."
 #: ../../apps/launcher/src/own.tsx
 msgid "Starts it where it is. Nothing is downloaded, moved or deleted."
 msgstr "Starts it where it is. Nothing is downloaded, moved or deleted."
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Starts the game's executable directly from Steam"
+msgstr "Starts the game's executable directly from Steam"
 
 #: ../../apps/launcher/src/custom.ts
 msgid "Starts the program you put in its folder, {folder}."
@@ -10622,10 +11261,18 @@ msgstr "Stay in Discover"
 msgid "Stay in Discover to get more, or go to the game in your library"
 msgstr "Stay in Discover to get more, or go to the game in your library"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Stay on {ver}"
+msgstr "Stay on {ver}"
+
 #. How the selected apps update: never, each staying on the version it has
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Stay on the installed version"
 msgstr "Stay on the installed version"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Stay on this port"
+msgstr "Stay on this port"
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Stay signed in"
@@ -10675,6 +11322,7 @@ msgstr "Stop keeping backups in this folder? The backups in it stay there, and t
 
 #. Menu item: the download cache no longer keeps this app's newest release
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Stop keeping in download cache"
 msgstr "Stop keeping in download cache"
 
@@ -10784,17 +11432,24 @@ msgstr "Switch to the catalog's"
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/linux-build-ui.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Switch to the Linux version"
 msgstr "Switch to the Linux version"
 
 #: ../../apps/launcher/src/card-menu.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Switch to the Windows version (Wine)"
 msgstr "Switch to the Windows version (Wine)"
+
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Switch which platform build is installed"
+msgstr "Switch which platform build is installed"
 
 #. Heading in Settings: a folder of the player's own that save backups are also kept in
 #. Heading on an app's Saves tab: the backups of its saves in the player's own synced folder
 #: ../../apps/launcher/src/saves-tab.tsx
 #: ../../apps/launcher/src/sync-folder-page.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Sync folder"
 msgstr "Sync folder"
 
@@ -10898,6 +11553,10 @@ msgstr "Tell others how it ran after following the setup."
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Tell others how it worked for you after following the setup on this page."
 msgstr "Tell others how it worked for you after following the setup on this page."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Tell Quiver where this game keeps its saves"
+msgstr "Tell Quiver where this game keeps its saves"
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Tell Quiver where you keep your {consoleName} games, and it finds this copy and the next ones for you."
@@ -11147,7 +11806,7 @@ msgstr "The files the download cache downloads by itself show here."
 msgid "The first start's questions, in turn: the language, adding apps from Quiver Launcher 3, where apps install, usage data and signing in."
 msgstr "The first start's questions, in turn: the language, adding apps from Quiver Launcher 3, where apps install, usage data and signing in."
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "The folder opened on the desktop."
 msgstr "The folder opened on the desktop."
 
@@ -11195,6 +11854,10 @@ msgstr "The newest backup of {name} is on this device only, and so is each one a
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "The order of the games on All and each console's tab; X there changes it too"
 msgstr "The order of the games on All and each console's tab; X there changes it too"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "The original game"
+msgstr "The original game"
 
 #: ../../apps/launcher/src/game.tsx
 msgid "THE ORIGINAL GAME"
@@ -11555,11 +12218,16 @@ msgstr "This folder is too big to back up, so it likely holds more than saves, s
 msgid "This game"
 msgstr "This game"
 
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
+msgid "This game has no settings listed yet."
+msgstr "This game has no settings listed yet."
+
 #: ../ui/src/discussions.tsx
 msgid "This is waiting for Quiver staff to review it before others can see it."
 msgstr "This is waiting for Quiver staff to review it before others can see it."
 
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "This mod has no files to download."
 msgstr "This mod has no files to download."
 
@@ -11618,6 +12286,10 @@ msgstr "This repository has no releases yet."
 msgid "This updates your feedback for {0}. What you said for other platforms stays as it is."
 msgstr "This updates your feedback for {0}. What you said for other platforms stays as it is."
 
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
+msgid "Tick programs to choose between when pressing Play"
+msgstr "Tick programs to choose between when pressing Play"
+
 #. Heading of a README's tip callout, as on GitHub
 #: ../ui/src/index.tsx
 msgctxt "README callout"
@@ -11655,6 +12327,8 @@ msgid "Token for {host}"
 msgstr "Token for {host}"
 
 #. First line of Too few reports, on two lines on a list of a game's apps
+#. First line of Too few reports, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Too few"
 msgstr "Too few"
@@ -11698,10 +12372,13 @@ msgid "Top bar settings"
 msgstr "Top bar settings"
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/sort.ts
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Top rated"
 msgstr "Top rated"
 
@@ -11836,7 +12513,7 @@ msgstr "Unfollow"
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/mods.tsx
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Uninstall"
 msgstr "Uninstall"
 
@@ -11857,7 +12534,7 @@ msgstr "Uninstall {name}?"
 msgid "Uninstall and remove"
 msgstr "Uninstall and remove"
 
-#: ../../apps/launcher/src/tv/views/Details.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Uninstall and remove from library"
 msgstr "Uninstall and remove from library"
 
@@ -11914,6 +12591,10 @@ msgstr "Unpin and downgrade to {version}"
 msgid "Unpin and install {version}"
 msgstr "Unpin and install {version}"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Unpin from Home"
+msgstr "Unpin from Home"
+
 #. Controller hint: what Confirm does on an app selected in the library, taking it out of those selected
 #. Menu item: takes an app out of the apps selected in the library
 #. Menu item: takes an app out of the apps selected in the library
@@ -11945,6 +12626,7 @@ msgstr "Up to date"
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 #: ../../apps/launcher/src/tv/views/tileActions.ts
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Update"
 msgstr "Update"
 
@@ -11966,12 +12648,17 @@ msgstr "Update & play"
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tv/views/Downloads.tsx
 #: ../../apps/launcher/src/tv/views/Home.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Update all"
 msgstr "Update all"
 
 #: ../../apps/launcher/src/downloads.ts
 msgid "Update all ({updateCount})"
 msgstr "Update all ({updateCount})"
+
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Update all mods"
+msgstr "Update all mods"
 
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "Update and restart"
@@ -12098,6 +12785,8 @@ msgstr "Updated yesterday"
 
 #. How an installed app gets new releases
 #. How an installed app gets new releases
+#. How an installed app gets new releases
+#. How an installed app gets new releases
 #. Library view option, Banners: show the apps updated lately or with an update
 #. Settings → Saves → Custom games: what the player changed of an app
 #. The setup's timeline: how apps update
@@ -12105,6 +12794,8 @@ msgstr "Updated yesterday"
 #: ../../apps/launcher/src/custom-games.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Details.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Updates"
 msgstr "Updates"
@@ -12134,7 +12825,9 @@ msgid "Updates banner"
 msgstr "Updates banner"
 
 #. Sort order for mods
+#. Sort order for mods
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Updates first"
 msgstr "Updates first"
 
@@ -12176,8 +12869,13 @@ msgstr "Updating to {version}… Quiver Launcher restarts when it's done."
 
 #: ../../apps/launcher/src/downloads-page.tsx
 #: ../../apps/launcher/src/mods.tsx
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
 msgid "Updating…"
 msgstr "Updating…"
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Upload newest backup to cloud"
+msgstr "Upload newest backup to cloud"
 
 #. The setup's timeline: usage data
 #: ../../apps/launcher/src/setup.tsx
@@ -12310,6 +13008,7 @@ msgid "Use your system's title bar instead of Quiver's window buttons."
 msgstr "Use your system's title bar instead of Quiver's window buttons."
 
 #: ../../apps/launcher/src/port-settings.tsx
+#: ../../apps/launcher/src/tv/views/TvPortSettings.tsx
 msgid "Used when you press Play."
 msgstr "Used when you press Play."
 
@@ -12355,6 +13054,11 @@ msgstr "Version {version}"
 msgid "Versions"
 msgstr "Versions"
 
+#. Group heading in TV mode's game Options drawer
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Versions & updates"
+msgstr "Versions & updates"
+
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "Very wide, about 1920×620. Behind the app's page and Continue playing."
 msgstr "Very wide, about 1920×620. Behind the app's page and Continue playing."
@@ -12384,6 +13088,10 @@ msgstr "View options"
 #: ../../apps/launcher/src/card-menu.tsx
 msgid "View repository"
 msgstr "View repository"
+
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
+msgid "Viewing"
+msgstr "Viewing"
 
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
@@ -12496,10 +13204,13 @@ msgstr "Waves"
 
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/spatial.ts
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 msgid "Ways to play"
 msgstr "Ways to play"
 
 #: ../../apps/launcher/src/library-tile.tsx
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "Ways to play {title}"
 msgstr "Ways to play {title}"
@@ -12670,6 +13381,7 @@ msgid "When you install or update several apps together, this many download at a
 msgstr "When you install or update several apps together, this many download at a time and the rest wait their turn."
 
 #: ../../apps/launcher/src/launch-options.tsx
+#: ../../apps/launcher/src/tv/views/TvLaunchOptions.tsx
 msgid "When you press Play"
 msgstr "When you press Play"
 
@@ -12731,10 +13443,19 @@ msgstr "Whether Settings' parts start open or collapsed, and whether wide window
 msgid "Which app?"
 msgstr "Which app?"
 
+#: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+msgid "Which console tab it appears in"
+msgstr "Which console tab it appears in"
+
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Which download?"
 msgstr "Which download?"
+
+#. placeholder {0}: pkg.name
+#: ../../apps/launcher/src/tv/views/TvMods.tsx
+msgid "Which file of {0}?"
+msgstr "Which file of {0}?"
 
 #. Settings: description under the Bindings heading, while it's open
 #: ../../apps/launcher/src/settings-page.tsx
@@ -12866,6 +13587,7 @@ msgid "Withdrawn:"
 msgstr "Withdrawn:"
 
 #: ../../apps/launcher/src/port-prepare.tsx
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
 msgid "Working…"
 msgstr "Working…"
 
@@ -12883,6 +13605,8 @@ msgid "Yesterday"
 msgstr "Yesterday"
 
 #. Second line of Not rated yet, on two lines on a list of a game's apps
+#. Second line of Not rated yet, on two lines on a list of a game's apps
+#: ../../apps/launcher/src/tv/views/TvWaysToPlay.tsx
 #: ../../apps/launcher/src/ways-to-play.tsx
 msgid "yet"
 msgstr "yet"
@@ -13133,6 +13857,10 @@ msgstr "Your saves from {device} were put in place from your sync folder. The sa
 #: ../../apps/launcher/src/store.tsx
 msgid "Your saves from {device} were put in place. The saves that were here are backed up."
 msgstr "Your saves from {device} were put in place. The saves that were here are backed up."
+
+#: ../../apps/launcher/src/tv/views/TvSaves.tsx
+msgid "Your saves sync across computers when signed into a Quiver account"
+msgstr "Your saves sync across computers when signed into a Quiver account"
 
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Your setup"

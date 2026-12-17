@@ -755,7 +755,6 @@ test("the grid: the d-pad moves in reading order, the header names the focused g
     await s.until(async () => (await header()).title === (await focusedTile(s)));
     assert.match((await header()).chips, /Nintendo 64/);
     // Down and down: the next pages come as the end nears, each from where the last ended.
-    const firstPage = log.length;
     for (let i = 0; i < 40 && (await focusedIndex(s)) < 120; i++) {
       await moveTile(s, "DPadDown");
       // The focused tile stays in sight.
@@ -770,10 +769,9 @@ test("the grid: the d-pad moves in reading order, the header names the focused g
       if (!(await seen())) assert.fail(`step ${i}: the focused tile isn't in sight: ${JSON.stringify(await gridState(s))} tab=${await selectedTab(s).catch(() => "?")} errors=${JSON.stringify(s.errors)} overlay=${await s.page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].map((d) => d.className + ":" + d.getAttribute("aria-label")).join("|"))} url=${s.page.url()} body=${(await s.page.locator("body").innerText().catch((e) => String(e))).slice(0, 600)}`);
     }
     assert.ok((await focusedIndex(s)) >= 120, `reached ${await focusedIndex(s)}`);
-    const cursors = log.slice(firstPage).map((q) => new URLSearchParams(q).get("cursor"));
-    // Discover requests 24 items per page (matching the static R2 CDN shelf snapshot), so after the initial load fills
-    // 24 visible entries (past the 2 installed games), subsequent pages step by 24: 48, 72, ...
-    assert.deepEqual(cursors.slice(0, 2), ["48", "72"]);
+    const cursors = log.map((q) => new URLSearchParams(q).get("cursor")).filter(Boolean);
+    // Discover requests 24 items per page (matching the static R2 CDN shelf snapshot), so cursors step by 24: 24, 48, 72, ...
+    assert.deepEqual(cursors.slice(0, 3), ["24", "48", "72"]);
     // Every fake once, none twice.
     const names = await s.page.evaluate(() => [...document.querySelectorAll(".tv-discover .tv-tile")].map((t) => t.getAttribute("aria-label")));
     assert.equal(new Set(names).size, names.length, "no game twice");
