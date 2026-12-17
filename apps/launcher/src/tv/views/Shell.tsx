@@ -251,7 +251,9 @@ export function Shell() {
           }}
         />
       )}
-      {overlay?.kind === "details" && <Details app={overlay.app} onClose={() => setOverlay(null)} />}
+      {overlay?.kind === "details" && (
+        <Details app={overlay.app} onClose={() => setOverlay(null)} onMenu={() => setOverlay({ kind: "menu" })} />
+      )}
       {overlay?.kind === "menu" && <Settings onClose={() => setOverlay(null)} />}
     </>
   );

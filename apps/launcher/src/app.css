@@ -709,7 +709,7 @@ span.tile-mark[data-copy="failed"] { background: #ff6b6b; }
 .tv-root {
   --bg: #090f17; --panel: #131922; --card: #141a23; --raised: #161d27; --field: #1a222d; --field-hover: #212b38;
   --line: rgb(255 255 255 / 0.08); --line-strong: rgb(255 255 255 / 0.14); --fg: #e8eaee; --strong: #f8fafc; --text-2: #cbd5e1; --muted: #8b97a8;
-  --accent: #38bdf8; --accent-soft: #38bdf833; --on-accent: #04121b; --green: #8ac3a2; --danger: #e38c87; --red-strong: #f3c2bc; --red-text: #e3c9c5;
+  --accent: #38bdf8; --accent-soft: #38bdf833; --on-accent: #04121b; --green: #8ac3a2; --danger: #e38c87;
   --tv-glow: #38bdf870; --tv-ease: cubic-bezier(0.2, 0.8, 0.2, 1); color-scheme: dark;
   --spacing: calc(var(--u) * 4); --radius-sm: calc(var(--u) * 4); --radius-md: calc(var(--u) * 6); --radius-lg: calc(var(--u) * 8); --radius-xl: calc(var(--u) * 12); --radius-2xl: calc(var(--u) * 14);
   --text-xs: calc(var(--u) * 12); --text-sm: calc(var(--u) * 14); --text-base: calc(var(--u) * 16); --text-lg: calc(var(--u) * 18); --text-xl: calc(var(--u) * 20); --text-2xl: calc(var(--u) * 24); --text-3xl: calc(var(--u) * 30); --text-4xl: calc(var(--u) * 36); --text-5xl: calc(var(--u) * 44);

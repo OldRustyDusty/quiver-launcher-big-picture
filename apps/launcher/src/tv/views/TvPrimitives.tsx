@@ -49,7 +49,7 @@ export const tvDetailsButtonClass = (focused: boolean, primary: boolean, danger:
   const base =
     "tv-details-button inline-flex items-center gap-2 rounded-full border px-[calc(var(--u)*18)] py-2.5 font-[inherit] text-[calc(var(--u)*15)] font-bold transition-[background-color,transform] duration-140 [.tv-root.tv-pointer_&]:cursor-pointer [&>svg]:size-[calc(var(--u)*18)]";
   if (focused && danger) {
-    return `${base} focused danger scale-105 border-transparent bg-red-strong text-[#0b1018] shadow-[0_0_calc(var(--u)*18)_#e38c8788]`;
+    return `${base} focused danger scale-105 border-transparent bg-[#f3c2bc] text-[#0b1018] shadow-[0_0_calc(var(--u)*18)_#e38c8788]`;
   }
   if (focused) {
     return `${base} focused${primary ? " tv-primary" : ""} scale-105 border-transparent bg-white text-[#0b1018] shadow-[0_0_calc(var(--u)*18)_var(--tv-glow)]`;
@@ -64,10 +64,10 @@ export const TV_EMPTY =
   "tv-empty grid h-full place-content-center text-center text-muted [&_h2]:m-0 [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-strong [&_p]:m-0 [&_p]:text-[calc(var(--u)*15)]";
 
 export const TV_ERROR =
-  "tv-error m-0 text-sm text-red-strong";
+  "tv-error m-0 text-sm text-[#f3c2bc]";
 
 export const TV_DROPDOWN =
-  "tv-dropdown absolute z-20 min-w-[calc(var(--u)*300)] rounded-xl border border-white/12 bg-[#121a26f2] p-2 shadow-[0_calc(var(--u)*18)_calc(var(--u)*40)_#0009] [&_.tv-settings-list]:m-0 [&_.tv-settings-list]:max-h-[calc(var(--u)*380)] [&_.tv-settings-value_svg:only-of-type]:hidden";
+  "tv-dropdown absolute z-20 min-w-[calc(var(--u)*300)] rounded-xl border border-white/12 bg-[#121a26f2] p-2 shadow-[0_calc(var(--u)*18)_calc(var(--u)*40)_#0009] backdrop-blur-md [&_.tv-settings-list]:m-0 [&_.tv-settings-list]:max-h-[calc(var(--u)*380)] [&_.tv-settings-value_svg:only-of-type]:hidden";
 
 export const TV_PROGRESS_BAR =
   "block h-full rounded-full bg-[linear-gradient(90deg,#0ea5e9,#7dd3fc)] transition-[width] duration-250 ease-linear";

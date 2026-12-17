@@ -63,7 +63,7 @@ export function Notices() {
           <AlertTriangle className="size-[calc(var(--u)*22)] flex-none text-danger" aria-hidden="true" />
           <div className="flex flex-col gap-[calc(var(--u)*3)]">
             <strong className="text-sm">{n.title}</strong>
-            {n.text && <span className="text-[calc(var(--u)*13)] leading-[1.4] text-red-text">{n.text}</span>}
+            {n.text && <span className="text-[calc(var(--u)*13)] leading-[1.4] text-[#e3c9c5]">{n.text}</span>}
           </div>
         </div>
       ))}

@@ -145,7 +145,7 @@ function ConsoleFilter({ filter, setFilter, sort, setSort, makers, picked, forms
   return (
     <>
       <div className="fixed inset-0 z-19" onClick={onClose} aria-hidden="true" />
-      <div className={`${TV_DROPDOWN} top-[calc(var(--u)*158)]`} role="dialog" aria-label={filterName()} style={{ left }}>
+      <div className={`${TV_DROPDOWN} top-[calc(var(--u)*102)]`} role="dialog" aria-label={filterName()} style={{ left }}>
         <RowList rows={rows} {...list} />
       </div>
     </>

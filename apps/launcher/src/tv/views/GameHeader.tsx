@@ -40,7 +40,7 @@ export function GameLogo({ app, className = "" }: { app: TvApp; className?: stri
   return logo ? (
     <SourcedImage
       key={logo}
-      className={`tv-logo block object-contain object-left-bottom [filter:drop-shadow(0_calc(var(--u)*3)_calc(var(--u)*10)_#000d)] ${large ? "max-h-[calc(var(--u)*120)] max-w-[calc(var(--u)*460)]" : "max-h-[calc(var(--u)*60)] max-w-[calc(var(--u)*380)]"} ${className}`}
+      className={`tv-logo block shrink-0 object-contain object-left-bottom [filter:drop-shadow(0_calc(var(--u)*3)_calc(var(--u)*10)_#000d)] ${large ? "max-h-[calc(var(--u)*120)] max-w-[calc(var(--u)*460)]" : "max-h-[calc(var(--u)*60)] max-w-[calc(var(--u)*380)]"} ${className}`}
       sources={cardSources(logo, "40vw")}
       alt={app.title}
       priority
@@ -48,7 +48,7 @@ export function GameLogo({ app, className = "" }: { app: TvApp; className?: stri
     />
   ) : (
     <h1
-      className={`tv-title m-0 overflow-hidden leading-[1.1] font-extrabold tracking-[-0.01em] text-ellipsis [text-shadow:0_calc(var(--u)*2)_calc(var(--u)*12)_#000a] ${large ? "text-[calc(var(--u)*44)] whitespace-normal" : "text-[calc(var(--u)*30)] whitespace-nowrap"} ${className}`}
+      className={`tv-title m-0 shrink-0 overflow-hidden leading-[1.1] font-extrabold tracking-[-0.01em] text-ellipsis [text-shadow:0_calc(var(--u)*2)_calc(var(--u)*12)_#000a] ${large ? "text-[calc(var(--u)*44)] whitespace-normal" : "text-[calc(var(--u)*30)] whitespace-nowrap"} ${className}`}
     >
       {app.title}
     </h1>
@@ -57,10 +57,10 @@ export function GameLogo({ app, className = "" }: { app: TvApp; className?: stri
 
 export function GameChips({ app, consoleName, inHeader = false }: { app: TvApp; consoleName: string; inHeader?: boolean }) {
   const base = `tv-chip inline-flex items-center gap-1.5 rounded-full border px-[calc(var(--u)*11)] py-1 text-[calc(var(--u)*12.5)] font-semibold [&>svg]:size-3.5${inHeader ? " flex-none" : ""}`;
-  const normal = `${base} border-white/11 bg-white/7 text-[#e2e8f0] backdrop-blur-[min(calc(var(--u)*8),16px)]`;
-  const accent = `${base} accent border-[#38bdf866] bg-accent-soft text-[#e0f2fe]`;
-  const danger = `${base} danger border-[#e38c8766] bg-[#e38c8726] text-[#fde2df]`;
-  const quiet = `${base} quiet border-transparent bg-transparent text-muted`;
+  const normal = `${base} border-white/15 bg-[#0b1018a6] text-[#e2e8f0] backdrop-blur-[min(calc(var(--u)*8),16px)]`;
+  const accent = `${base} accent border-[#38bdf866] bg-[#0b2738cc] text-[#e0f2fe]`;
+  const danger = `${base} danger border-[#e38c8766] bg-[#2a1214cc] text-[#fde2df]`;
+  const quiet = `${base} quiet border-transparent bg-transparent text-text-2 [text-shadow:0_1px_4px_#000d]`;
   return (
     <div
       className={`tv-chips flex gap-2 ${inHeader ? "min-w-0 flex-[0_1_auto] flex-nowrap [&>.tv-chip.quiet:last-child]:block [&>.tv-chip.quiet:last-child]:min-w-0 [&>.tv-chip.quiet:last-child]:flex-[0_1_auto] [&>.tv-chip.quiet:last-child]:truncate" : "flex-wrap"}`}

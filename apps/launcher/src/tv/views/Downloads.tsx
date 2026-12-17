@@ -156,7 +156,7 @@ export function Downloads({ onFocus, onGlobal, back, onDetails }: Props) {
               <strong>{r.app.title}</strong>
               <span
                 className={`tv-dl-status inline-flex items-center gap-1.5 text-[calc(var(--u)*13)] [&>svg]:size-3.5 ${
-                  r.status === "done" ? "text-green" : r.status === "failed" ? "text-red-strong" : "text-muted"
+                  r.status === "done" ? "text-green" : r.status === "failed" ? "text-[#f3c2bc]" : "text-muted"
                 }`}
               >
                 <Icon aria-hidden="true" />

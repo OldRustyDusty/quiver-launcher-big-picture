@@ -25,7 +25,7 @@ export function SortList({ value, onPick, onClose }: { value: TvSort; onPick: (s
   return (
     <>
       <div className="fixed inset-0 z-19" onClick={onClose} aria-hidden="true" />
-      <div className={`${TV_DROPDOWN} tv-sort-list top-[calc(var(--u)*108)] left-10`} role="dialog" aria-label={sortHint()}>
+      <div className={`${TV_DROPDOWN} tv-sort-list top-[calc(var(--u)*56)] left-10`} role="dialog" aria-label={sortHint()}>
         <RowList rows={rows} {...list} />
       </div>
     </>

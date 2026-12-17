@@ -123,7 +123,7 @@ function VersionPicker({ app, onClose }: { app: TvApp; onClose: () => void }) {
 }
 
 /** `app` as it was opened; shown live from the library when it's in it (a game from Discover may not be). */
-export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => void }) {
+export function Details({ app: opened, onClose, onMenu }: { app: TvApp; onClose: () => void; onMenu?: () => void }) {
   const { bridge, play, consoles, router } = useTv();
   const { installs, setLaunch } = useLauncher();
   const app = bridge.apps.find((a) => a.id === opened.id) ?? bridge.view(opened.entry);
@@ -197,7 +197,8 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
         else if (action === "accept") {
           const b = currentButton();
           if (b && !b.hold) b.run();
-        } else if (action === "back" || action === "details") onClose();
+        } else if (action === "menu") onMenu?.();
+        else if (action === "back" || action === "details") onClose();
       },
       holdFor: (action) => (action === "accept" && currentButton()?.hold ? UNINSTALL_HOLD_MS : undefined),
       holdTarget: () => currentButton()?.id,
@@ -221,14 +222,14 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
       {hero && (
         <SourcedImage
           key={hero}
-          className="tv-details-hero h-[52vh] min-h-0 w-full object-cover [mask-image:linear-gradient(180deg,#000_55%,transparent)] [-webkit-mask-image:linear-gradient(180deg,#000_55%,transparent)]"
+          className="tv-details-hero h-[52vh] min-h-0 w-full object-cover [mask-image:linear-gradient(180deg,#000_35%,rgba(0,0,0,0.45)_72%,transparent_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_35%,rgba(0,0,0,0.45)_72%,transparent_100%)]"
           sources={heroSources(hero)}
           alt=""
           priority
           onFail={() => {}}
         />
       )}
-      <div className="tv-details-body -mt-[calc(var(--u)*110)] flex min-h-0 flex-col gap-3.5 overflow-y-auto px-16 [scrollbar-width:none] animate-[tv-rise_260ms_var(--tv-ease)]">
+      <div className="tv-details-body -mt-[calc(var(--u)*110)] flex min-h-0 flex-col gap-3.5 overflow-y-auto px-16 pb-[calc(var(--u)*70)] [scrollbar-width:none] [&>*]:shrink-0 animate-[tv-rise_260ms_var(--tv-ease)]">
         <GameLogo app={app} className="large" />
         <GameChips app={app} consoleName={consoleName} />
         <div className="tv-details-actions mt-1.5 flex flex-wrap items-center gap-2.5" role="toolbar">

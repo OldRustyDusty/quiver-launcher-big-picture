@@ -1580,6 +1580,28 @@ test("what's open over the tabs keeps the tab buttons: Settings, Details, Sort a
   }
 });
 
+test("Menu (F10 or Start) opens Settings while on a game's Details page", async () => {
+  const s = await openTv();
+  try {
+    await press(s, "RightTrigger");
+    await untilId(s, "all");
+    await press(s, "North");
+    await s.page.locator(".tv-details").waitFor();
+    await s.page.keyboard.press("F10");
+    await s.page.locator(".tv-settings").waitFor();
+    await press(s, "East");
+    await s.page.locator(".tv-settings").waitFor({ state: "detached" });
+    await press(s, "North");
+    await s.page.locator(".tv-details").waitFor();
+    await press(s, "Start");
+    await s.page.locator(".tv-settings").waitFor();
+    await press(s, "East");
+    await s.page.locator(".tv-settings").waitFor({ state: "detached" });
+  } finally {
+    await s.close();
+  }
+});
+
 test("started with --tv-mode (a Steam shortcut's): TV mode opens and is saved on; QUIVER_TV_DEBUG shows the controller's events", async () => {
   const s = await openApp({ state: installed });
   try {
