@@ -18,6 +18,7 @@ import { GameChips, GameLogo } from "./GameHeader";
 import { Glyph } from "./Glyph";
 import { appAt, homeShelves, rowLength } from "./homeShelves";
 import { tileHints, useTileActions } from "./tileActions";
+import { TV_EMPTY, tvDetailsButtonClass } from "./TvPrimitives";
 
 type Props = {
   nav: ShelfNavigator;
@@ -35,14 +36,23 @@ const GAP = 18;
 
 function UpdateAllCard({ count, focused }: { count: number; focused: boolean }) {
   return (
-    <div className={`tv-tile tv-update-all${focused ? " focused" : ""}`} aria-label={t`Update all`}>
-      <div className="tv-tile-inner">
-        <RefreshCw aria-hidden="true" />
-        <strong>
+    <div
+      className={`tv-tile tv-update-all absolute inset-0 transition-transform duration-160 ease-[var(--tv-ease)] [.tv-root.tv-pointer_&]:cursor-pointer${focused ? " focused z-2 scale-108" : " scale-100"}`}
+      aria-label={t`Update all`}
+    >
+      <div
+        className={`tv-tile-inner relative flex size-full flex-col items-center justify-center gap-1.5 overflow-hidden rounded-lg bg-[linear-gradient(160deg,#1f3b5c_0%,#101a2b_100%)] text-center transition-[box-shadow,filter] duration-160 ease-in-out ${
+          focused
+            ? "filter-none shadow-[0_0_0_calc(var(--u)*2.5)_#fff,0_0_0_calc(var(--u)*6)_#38bdf84d,0_0_calc(var(--u)*30)_var(--tv-glow),0_calc(var(--u)*16)_calc(var(--u)*34)_#000c]"
+            : "[filter:brightness(0.82)_saturate(0.95)] shadow-[inset_0_0_0_1px_#ffffff12,0_calc(var(--u)*8)_calc(var(--u)*18)_#0008]"
+        }`}
+      >
+        <RefreshCw className="mb-1.5 size-[calc(var(--u)*34)] text-accent [filter:drop-shadow(0_0_calc(var(--u)*10)_var(--tv-glow))]" aria-hidden="true" />
+        <strong className="text-[calc(var(--u)*15)]">
           <Trans>Update all</Trans>
         </strong>
-        <span>{plural(count, { one: "# game", other: "# games" })}</span>
-        <span className="tv-update-all-glyph">
+        <span className="text-xs text-muted">{plural(count, { one: "# game", other: "# games" })}</span>
+        <span className="tv-update-all-glyph mt-2.5">
           <Glyph action="secondary" />
         </span>
       </div>
@@ -73,7 +83,7 @@ function EmptyHome({ onGlobal }: { onGlobal: (action: InputAction) => boolean })
   const count = old.length;
   if (count && state !== "busy" && !Array.isArray(state))
     return (
-      <div className="tv-empty tv-import">
+      <div className={`${TV_EMPTY} tv-import justify-items-center gap-1.5 [&_p]:mb-3.5 [&_p]:max-w-[calc(var(--u)*520)]`}>
         <h2>
           <Trans>Bring over your Quiver Launcher 3 library?</Trans>
         </h2>
@@ -83,7 +93,7 @@ function EmptyHome({ onGlobal }: { onGlobal: (action: InputAction) => boolean })
             other: "It's on this computer with # games. Installed games stay where they are, so nothing downloads again.",
           })}
         </p>
-        <button type="button" className="tv-details-button focused" onClick={bring}>
+        <button type="button" className={tvDetailsButtonClass(true, false, false)} onClick={bring}>
           <Glyph action="accept" size={22} />
           <Trans>Bring them over</Trans>
         </button>
@@ -91,7 +101,7 @@ function EmptyHome({ onGlobal }: { onGlobal: (action: InputAction) => boolean })
     );
   const names = Array.isArray(state) ? state.join(", ") : "";
   return (
-    <div className="tv-empty">
+    <div className={TV_EMPTY}>
       <h2>{state === "busy" ? t`Bringing your games over…` : t`Your library is empty`}</h2>
       <p>
         {state === "busy"
@@ -117,6 +127,12 @@ export function Home({ nav, onFocus, onGlobal, onDetails, onDownloads, consoleNa
   const lengths = shelves.map(rowLength);
   nav.reset(lengths);
   const [, setVersion] = useState(0);
+  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const shelf = shelves[nav.row];
   const app = shelf ? appAt(shelf, nav.col) : null;
 
@@ -157,10 +173,19 @@ export function Home({ nav, onFocus, onGlobal, onDetails, onDownloads, consoleNa
   const hero = app?.art.hero ?? app?.art.capsule;
   const step = (TILE_W + GAP) * scale;
   return (
-    <div className="tv-home">
-      <section className="tv-home-hero" aria-live="polite">
-        {hero && <SourcedImage key={hero} className="tv-home-hero-art" sources={heroSources(hero)} alt="" priority onFail={() => {}} />}
-        <div className="tv-home-info" key={app?.id ?? "all"}>
+    <div className="tv-home grid h-full grid-rows-[minmax(calc(var(--u)*200),1fr)_auto]">
+      <section className="tv-home-hero relative flex min-h-0 items-end overflow-hidden" aria-live="polite">
+        {hero && (
+          <SourcedImage
+            key={hero}
+            className="tv-home-hero-art absolute top-0 right-0 h-full w-[74%] object-cover object-[center_30%] [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent_0%,#000_38%),linear-gradient(180deg,#000_50%,transparent_100%)] [-webkit-mask-composite:source-in] [-webkit-mask-image:linear-gradient(90deg,transparent_0%,#000_38%),linear-gradient(180deg,#000_50%,transparent_100%)] animate-[tv-fade_350ms_ease]"
+            sources={heroSources(hero)}
+            alt=""
+            priority
+            onFail={() => {}}
+          />
+        )}
+        <div className="tv-home-info relative flex max-w-[60%] flex-col gap-3 px-12 pb-[calc(var(--u)*18)] animate-[tv-rise_260ms_var(--tv-ease)]" key={app?.id ?? "all"}>
           {app ? (
             <>
               <GameLogo app={app} className="large" />
@@ -168,10 +193,10 @@ export function Home({ nav, onFocus, onGlobal, onDetails, onDownloads, consoleNa
             </>
           ) : (
             <>
-              <h1 className="tv-title large">
+              <h1 className="tv-title large m-0 text-[calc(var(--u)*44)] leading-[1.1] font-extrabold tracking-[-0.01em] whitespace-normal [text-shadow:0_calc(var(--u)*2)_calc(var(--u)*12)_#000a]">
                 <Trans>Updates waiting</Trans>
               </h1>
-              <p className="tv-lead">
+              <p className="tv-lead m-0 max-w-[calc(var(--u)*460)] text-[calc(var(--u)*15)] text-text-2">
                 <Trans>Update every game with one press, then play the newest versions.</Trans>
               </p>
             </>
@@ -179,7 +204,7 @@ export function Home({ nav, onFocus, onGlobal, onDetails, onDownloads, consoleNa
         </div>
       </section>
       <div
-        className="tv-shelves"
+        className="tv-shelves h-[calc(var(--u)*262)] overflow-hidden"
         ref={list}
         // The mouse: pointing at a tile focuses it, a click does what A does (X on Update all), a right click opens details.
         onMouseMove={(e) => {
@@ -206,26 +231,30 @@ export function Home({ nav, onFocus, onGlobal, onDetails, onDownloads, consoleNa
           const length = rowLength(s);
           const col = row === nav.row ? nav.col : (nav.memory[row] ?? 0);
           // Keep the focused tile a tile away from the right edge while there's more to show.
-          const visible = Math.max(1, Math.floor((window.innerWidth - 96 * scale) / step));
+          const visible = Math.max(1, Math.floor((windowWidth - 96 * scale) / step));
           const offset = Math.max(0, Math.min(col - visible + 2, length - visible)) * step;
           return (
-            <section key={s.id} className={`tv-shelf${row === nav.row ? " active" : ""}`} data-row={row}>
-              <h3>
+            <section
+              key={s.id}
+              className={`tv-shelf pt-2.5 pb-[calc(var(--u)*26)] transition-opacity duration-200 ease-in-out${row === nav.row ? " active opacity-100" : " opacity-50"}`}
+              data-row={row}
+            >
+              <h3 className="m-0 mb-3 flex items-center gap-2 pl-12 text-base font-bold text-[#e2e8f0]">
                 {s.title}
-                <span className="tv-shelf-count">{s.apps.length}</span>
+                <span className="tv-shelf-count text-[calc(var(--u)*13)] font-semibold text-[#5c6879]">{s.apps.length}</span>
               </h3>
-              <div className="tv-shelf-row" style={{ height: TILE_H * scale }}>
-                <div className="tv-shelf-track" style={{ transform: `translateX(${-offset}px)` }}>
+              <div className="tv-shelf-row relative overflow-x-clip overflow-y-visible" style={{ height: TILE_H * scale }}>
+                <div className="tv-shelf-track absolute inset-y-0 right-0 left-12 transition-transform duration-280 ease-[var(--tv-ease)]" style={{ transform: `translateX(${-offset}px)` }}>
                   {Array.from({ length }, (_, c) => {
                     const a = appAt(s, c);
                     const focused = row === nav.row && c === nav.col;
                     const x = c * step;
                     return a ? (
-                      <div key={a.id} data-row={row} data-col={c} className="tv-tile-slot" style={{ left: x, width: TILE_W * scale, height: TILE_H * scale }}>
+                      <div key={a.id} data-row={row} data-col={c} className="tv-tile-slot absolute top-0 [&>.tv-tile]:inset-0" style={{ left: x, width: TILE_W * scale, height: TILE_H * scale }}>
                         <GameTile app={a} focused={focused} x={0} y={0} w={TILE_W * scale} h={TILE_H * scale} />
                       </div>
                     ) : (
-                      <div key="all" data-row={row} data-col={c} className="tv-tile-slot" style={{ left: x, width: TILE_W * scale, height: TILE_H * scale }}>
+                      <div key="all" data-row={row} data-col={c} className="tv-tile-slot absolute top-0 [&>.tv-tile]:inset-0" style={{ left: x, width: TILE_W * scale, height: TILE_H * scale }}>
                         <UpdateAllCard count={s.apps.length} focused={focused} />
                       </div>
                     );

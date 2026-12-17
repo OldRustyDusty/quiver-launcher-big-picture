@@ -3,7 +3,7 @@
  * focused key, X deletes, Y is a space, LB / RB move the caret, Menu is done, B
  * cancels. A physical keyboard types into it too. Used for search.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useInputHandler } from "../context";
@@ -62,19 +62,38 @@ export function Osk({ title, value: initial, onChange, onDone, onCancel }: Props
   const [value, setValue] = useState(initial);
   const [caret, setCaret] = useState(initial.length);
   const [at, setAt] = useState({ r: 1, c: 0 });
+  // Keep synchronous refs so rapid physical keystrokes in the same frame never overwrite each other.
+  const valueRef = useRef(value);
+  const caretRef = useRef(caret);
 
   const set = (next: string, nextCaret: number) => {
+    const clamped = Math.max(0, Math.min(next.length, nextCaret));
+    valueRef.current = next;
+    caretRef.current = clamped;
     setValue(next);
-    setCaret(Math.max(0, Math.min(next.length, nextCaret)));
+    setCaret(clamped);
     onChange(next);
   };
-  const type = (text: string) => set(value.slice(0, caret) + text + value.slice(caret), caret + text.length);
-  const remove = () => caret > 0 && set(value.slice(0, caret - 1) + value.slice(caret), caret - 1);
+  const moveCaret = (delta: number) => {
+    const clamped = Math.max(0, Math.min(valueRef.current.length, caretRef.current + delta));
+    caretRef.current = clamped;
+    setCaret(clamped);
+  };
+  const type = (text: string) => {
+    const v = valueRef.current;
+    const c = caretRef.current;
+    set(v.slice(0, c) + text + v.slice(c), c + text.length);
+  };
+  const remove = () => {
+    const v = valueRef.current;
+    const c = caretRef.current;
+    if (c > 0) set(v.slice(0, c - 1) + v.slice(c), c - 1);
+  };
   const press = (key: Key) => {
     if (key.type) type(key.type);
     else if (key.action === "space") type(" ");
     else if (key.action === "delete") remove();
-    else if (key.action === "done") onDone(value);
+    else if (key.action === "done") onDone(valueRef.current);
   };
 
   useInputHandler(
@@ -84,14 +103,14 @@ export function Osk({ title, value: initial, onChange, onDone, onCancel }: Props
         else if (action === "accept") press(LAYOUT[at.r][at.c]);
         else if (action === "secondary") remove();
         else if (action === "details") type(" ");
-        else if (action === "tabPrev") setCaret((c) => Math.max(0, c - 1));
-        else if (action === "tabNext") setCaret((c) => Math.min(value.length, c + 1));
-        else if (action === "menu") onDone(value);
+        else if (action === "tabPrev") moveCaret(-1);
+        else if (action === "tabNext") moveCaret(1);
+        else if (action === "menu") onDone(valueRef.current);
         else if (action === "back") onCancel();
       },
       onText(text) {
         if (text === "\b") remove();
-        else if (text === "\n") onDone(value);
+        else if (text === "\n") onDone(valueRef.current);
         else type(text);
       },
       hints: () => [
@@ -107,41 +126,60 @@ export function Osk({ title, value: initial, onChange, onDone, onCancel }: Props
   );
 
   return (
-    <div className="tv-osk-backdrop" role="dialog" aria-modal="true" aria-label={title}>
-      <section className="tv-osk">
-        <header>
-          <span className="tv-osk-title">{title}</span>
-          <div className="tv-osk-field" aria-live="polite">
+    <div
+      className="tv-osk-backdrop fixed inset-0 z-16 flex items-end justify-center bg-[linear-gradient(180deg,transparent_30%,#05070bdd_70%)] pb-[calc(var(--u)*70)] animate-[tv-fade_140ms_ease]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <section className="tv-osk w-[min(calc(var(--u)*760),96vw)] rounded-2xl border border-white/12 bg-[#121826f5] p-4 shadow-[0_calc(var(--u)*24)_calc(var(--u)*60)_#000c] animate-[tv-pop_200ms_var(--tv-ease)]">
+        <header className="mb-3 flex items-center gap-3">
+          <span className="tv-osk-title text-[calc(var(--u)*13)] font-bold tracking-[0.06em] text-muted uppercase">{title}</span>
+          <div
+            className="tv-osk-field flex min-h-10 flex-1 items-center overflow-hidden rounded-lg bg-[#0a0e15] px-3.5 text-lg font-semibold whitespace-pre shadow-[inset_0_0_0_1px_#38bdf855]"
+            aria-live="polite"
+          >
             <span>{value.slice(0, caret)}</span>
-            <i className="tv-osk-caret" />
+            <i className="tv-osk-caret mx-[1px] h-[calc(var(--u)*22)] w-[2px] bg-accent animate-[tv-blink_1s_steps(2)_infinite]" />
             <span>{value.slice(caret)}</span>
             {!value && (
-              <span className="tv-osk-placeholder">
+              <span className="tv-osk-placeholder text-[#5c6879]">
                 <Trans>Type a game's name</Trans>
               </span>
             )}
           </div>
-          <span className="tv-osk-caret-hint">
+          <span className="tv-osk-caret-hint inline-flex items-center gap-1 text-xs text-muted">
             <Glyph action="tabPrev" size={20} />
             <Glyph action="tabNext" size={20} />{" "}
             {t({ message: "caret", comment: "On-screen keyboard: after the shoulder buttons' pictures, which move the caret (the text cursor)" })}
           </span>
         </header>
-        <div className="tv-osk-keys">
+        <div className="tv-osk-keys flex flex-col gap-1.5">
           {LAYOUT.map((row, r) => (
-            <div key={r} className="tv-osk-row">
-              {row.map((key, c) => (
-                <button
-                  key={key.label}
-                  type="button"
-                  className={`tv-osk-key${at.r === r && at.c === c ? " focused" : ""}${key.action ? " action" : ""}`}
-                  style={{ flexGrow: key.wide ?? 1 }}
-                  onMouseMove={() => setAt({ r, c })}
-                  onClick={() => press(key)}
-                >
-                  {key.label}
-                </button>
-              ))}
+            <div key={r} className="tv-osk-row flex gap-1.5">
+              {row.map((key, c) => {
+                const focused = at.r === r && at.c === c;
+                return (
+                  <button
+                    key={key.label}
+                    type="button"
+                    className={`tv-osk-key h-[calc(var(--u)*42)] min-w-0 flex-1 rounded-lg border font-[inherit] font-bold [.tv-root.tv-pointer_&]:cursor-pointer ${
+                      key.action ? "action text-sm" : "text-[calc(var(--u)*17)]"
+                    } ${
+                      focused
+                        ? "focused border-transparent bg-white text-[#0b1018] shadow-[0_0_calc(var(--u)*16)_var(--tv-glow)]"
+                        : key.action
+                          ? "border-white/8 bg-white/6 text-text-2"
+                          : "border-white/8 bg-white/6 text-[#e2e8f0]"
+                    }`}
+                    style={{ flexGrow: key.wide ?? 1 }}
+                    onMouseMove={() => setAt({ r, c })}
+                    onClick={() => press(key)}
+                  >
+                    {key.label}
+                  </button>
+                );
+              })}
             </div>
           ))}
         </div>

@@ -14,6 +14,8 @@
 @source "../../../packages/ui/src";
 @import "@quiverlauncher/ui/theme.css";
 
+@property --tv-p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
 /* Inline icons inside text runs and legacy buttons stay inline (matching legacy non-preflight behavior). */
 @layer base {
   p svg,

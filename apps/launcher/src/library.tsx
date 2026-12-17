@@ -566,7 +566,7 @@ export function LibraryPage({
     names: [entry.projectName, ...entry.games.map((g) => g.title)],
   });
   // The year each game first came out, looked up while a release date sort is on (game-years.ts).
-  const years = useGameYears(client, all.flatMap((item) => catalog[item.id]?.games.map((g) => g.slug) ?? []), byRelease(sort));
+  const years = useGameYears(client, all.flatMap((item) => { const slug = catalog[item.id]?.games[0]?.slug; return slug ? [slug] : []; }), byRelease(sort));
   const sortFacts = (e: Entry) => ({
     lastPlayed: installs[e.id]?.lastPlayed,
     installedAt: installs[e.id]?.installedAt,

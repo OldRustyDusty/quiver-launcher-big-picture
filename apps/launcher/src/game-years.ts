@@ -20,25 +20,42 @@ function load(): Record<string, number | null> {
 }
 
 let years = load();
+/** Slugs whose lookup failed this session: kept in memory as `null` so release-date sorting never hangs forever, without persisting transient errors to localStorage. */
+const failed = new Set<string>();
 const asking = new Set<string>();
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => (listeners.add(listener), () => void listeners.delete(listener));
-const snapshot = () => years;
+let current: Record<string, number | null> = years;
+const snapshot = () => current;
 
-function learned(found: Record<string, number | null>) {
-  years = { ...years, ...found };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(years));
-  } catch {
-    // Kept for this run only.
+let pendingPersist: Record<string, number | null> = {};
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flush() {
+  flushTimer = null;
+  if (Object.keys(pendingPersist).length) {
+    years = { ...years, ...pendingPersist };
+    pendingPersist = {};
+    try {
+      localStorage.setItem(KEY, JSON.stringify(years));
+    } catch {
+      // Kept for this run only.
+    }
   }
+  const next: Record<string, number | null> = { ...years };
+  for (const slug of failed) if (!(slug in next)) next[slug] = null;
+  current = next;
   for (const listener of listeners) listener();
+}
+
+function scheduleFlush() {
+  if (flushTimer === null) flushTimer = setTimeout(flush, 60);
 }
 
 /** The years known so far; with `wanted`, the games in `slugs` not known yet are asked for. */
 export function useGameYears(client: Client, slugs: readonly string[], wanted: boolean): Record<string, number | null> {
   const known = useSyncExternalStore(subscribe, snapshot);
-  const missing = wanted ? [...new Set(slugs)].filter((slug) => slug && !(slug in years) && !asking.has(slug)) : [];
+  const missing = wanted ? [...new Set(slugs)].filter((slug) => slug && !(slug in known) && !asking.has(slug)) : [];
   const key = missing.join(" ");
   useEffect(() => {
     if (!missing.length) return;
@@ -47,13 +64,23 @@ export function useGameYears(client: Client, slugs: readonly string[], wanted: b
     const work = async () => {
       while (next < missing.length) {
         const slug = missing[next++];
-        // A game that couldn't be asked about (offline) stays unknown, to be asked again another time.
         const detail = await client.game(slug).catch(() => undefined);
         asking.delete(slug);
-        if (detail !== undefined) learned({ [slug]: detail?.game.year ?? null });
+        if (detail !== undefined) {
+          failed.delete(slug);
+          pendingPersist[slug] = detail?.game.year ?? null;
+        } else {
+          failed.add(slug);
+        }
+        scheduleFlush();
       }
     };
-    void Promise.all(Array.from({ length: Math.min(AT_ONCE, missing.length) }, work));
+    void Promise.all(Array.from({ length: Math.min(AT_ONCE, missing.length) }, work)).then(() => {
+      if (flushTimer !== null) {
+        clearTimeout(flushTimer);
+        flush();
+      }
+    });
   }, [client, key]); // eslint-disable-line react-hooks/exhaustive-deps
   return known;
 }

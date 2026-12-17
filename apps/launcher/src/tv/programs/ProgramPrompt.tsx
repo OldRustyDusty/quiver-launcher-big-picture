@@ -9,6 +9,15 @@ import { t } from "@lingui/core/macro";
 import { useLauncher } from "../../store";
 import { useInputHandler } from "../context";
 import { LAYER } from "../input/router";
+import {
+  TV_ASSET_LIST,
+  TV_DIALOG,
+  TV_DIALOG_BACKDROP,
+  TV_DIALOG_BODY,
+  TV_DIALOG_LEAD,
+  TV_DIALOG_TITLE,
+  tvAssetItemClass,
+} from "../views/TvPrimitives";
 
 export function ProgramPrompt() {
   const { choosingProgram: choice, chooseProgram, installs, catalog, play, setLaunch } = useLauncher();
@@ -43,18 +52,23 @@ export function ProgramPrompt() {
   if (!choice || !programs.length) return null;
   const name = catalog[choice.id]?.projectName;
   return (
-    <div className="tv-dialog-backdrop" role="dialog" aria-modal="true" aria-label={t`Choose a program`}>
-      <section className="tv-dialog">
-        <div className="tv-dialog-body">
-          <h2>{name ? t`Which program starts ${name}?` : t`Which program starts it?`}</h2>
-          <p className="tv-dialog-lead">
+    <div className={TV_DIALOG_BACKDROP} role="dialog" aria-modal="true" aria-label={t`Choose a program`}>
+      <section className={TV_DIALOG}>
+        <div className={TV_DIALOG_BODY}>
+          <h2 className={TV_DIALOG_TITLE}>{name ? t`Which program starts ${name}?` : t`Which program starts it?`}</h2>
+          <p className={TV_DIALOG_LEAD}>
             {choice.remember
               ? t`Its folder has more than one program, and the catalog doesn't say which starts it here. Play remembers the one you pick.`
               : t`The programs you picked under Play with in its menu.`}
           </p>
-          <ul className="tv-asset-list">
+          <ul className={TV_ASSET_LIST}>
             {programs.map((path, i) => (
-              <li key={path} className={i === index ? "focused" : ""} onMouseMove={() => setIndex(i)} onClick={() => start(path)}>
+              <li
+                key={path}
+                className={`${tvAssetItemClass(i === index)} [&>span]:flex-1 [&>span]:truncate [&>svg]:text-muted`}
+                onMouseMove={() => setIndex(i)}
+                onClick={() => start(path)}
+              >
                 <Play aria-hidden="true" />
                 <span>{path}</span>
               </li>

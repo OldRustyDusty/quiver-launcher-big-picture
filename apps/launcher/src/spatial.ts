@@ -159,7 +159,7 @@ export function suspendSpatialNavigation(on: boolean) {
   if (suspended === on) return;
   suspended = on;
   // Nor its focus box meanwhile: following TV mode's every scroll and change, it measured the desktop under it (out of
-  // sight, tv.css) each frame. Placed again as it comes back.
+  // sight, app.css) each frame. Placed again as it comes back.
   if (on && halo) {
     cancelAnimationFrame(haloFrame);
     haloFrame = 0;

@@ -2,10 +2,11 @@
  * TV mode itself, loaded when it first opens (TvHost.tsx): its screens, the input it takes from the desktop, and its
  * dialogs over them.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { t } from "@lingui/core/macro";
+import { native } from "../native";
 import { useLauncher } from "../store";
 import { DEFAULT_KEYS, DEFAULT_PAD, suspendSpatialNavigation, withDefaults } from "../spatial";
 import { usePadLabels, usePads } from "../pad-hints";
@@ -17,7 +18,7 @@ import { keyAction, padAction, type InputAction } from "./input/actions";
 import { RepeatFilter } from "./input/repeat";
 import { InputGate } from "./input/gate";
 import { InputRouter } from "./input/router";
-import { playFor } from "./sound";
+import { closeSound, playFor, suspendSound } from "./sound";
 import { ConsoleCatalog } from "./consoles/consoles";
 import { useBridge } from "./useBridge";
 import { Shell } from "./views/Shell";
@@ -92,6 +93,15 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
     if (monitor) void tvNative.useMonitor(monitor).catch(() => {});
   }, [monitor]);
 
+  // Close the Web Audio context when leaving TV mode, and suspend it while a game is running.
+  useEffect(() => () => closeSound(), []);
+  useEffect(() => {
+    if (inGame) suspendSound();
+  }, [inGame]);
+
+  const debugRef = useRef(debug);
+  debugRef.current = debug;
+
   // TV mode takes the keyboard and controllers from the desktop's spatial navigation while it shows.
   useEffect(() => {
     // Not while a question is open (opened over the desktop before TV mode was): that has the controls till it closes.
@@ -133,7 +143,7 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
 
     // The launcher's controller events (gamepad.rs), named as gilrs named the controls.
     const pad = listen<{ key: string; down: boolean }>("pad", ({ payload }) => {
-      if (debug) {
+      if (debugRef.current) {
         const time = new Date().toLocaleTimeString(undefined, { hour12: false });
         const line = `${time} ${payload.key} ${payload.down ? "down" : "up"} · ${gate.isOpen ? "open" : "dropped (window not in front)"}`;
         setEvents((e) => [line, ...e].slice(0, 8));
@@ -158,33 +168,36 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
         setInGame(false);
       }
       gate.windowActive = active;
-      if (debug) setEvents((e) => [`${new Date().toLocaleTimeString(undefined, { hour12: false })} window ${active ? "in front" : "behind"}`, ...e].slice(0, 8));
+      if (debugRef.current) setEvents((e) => [`${new Date().toLocaleTimeString(undefined, { hour12: false })} window ${active ? "in front" : "behind"}`, ...e].slice(0, 8));
     };
     const pageFocus = () => setActive(true);
     const pageBlur = () => setActive(false);
     if (linux) {
-      setActive(document.hasFocus());
+      setActive(document.hasFocus() || document.visibilityState === "visible");
       window.addEventListener("focus", pageFocus);
       window.addEventListener("blur", pageBlur);
     } else void win.isFocused().then(setActive, () => setActive(true));
     const focus = linux ? Promise.resolve(() => {}) : win.onFocusChanged(({ payload }) => setActive(payload));
-    // Games the launcher started (src-tauri/src/tv/session.rs): closed while one runs, and back in front when the last ends.
+    // Games the launcher started (src-tauri/src/session.rs): closed while one runs, and back in front when the last ends.
     let playing = 0;
-    const started = listen("app-started", () => {
-      playing++;
-      gate.gameInForeground = true;
-      setInGame(true);
-    });
-    const exited = listen("app-closed", () => {
+    const onGameEnded = () => {
       playing = Math.max(0, playing - 1);
       if (playing) return;
       gate.gameInForeground = false;
       setInGame(false);
       void tvNative.focus().catch(() => {});
+    };
+    const started = tvNative.onAppStarted(() => {
+      playing++;
+      gate.gameInForeground = true;
+      setInGame(true);
     });
+    const exited = native.onAppClosed(onGameEnded);
+    const stopped = tvNative.onAppStopped(onGameEnded);
     return () => {
       void started.then((stop) => stop());
       void exited.then((stop) => stop());
+      void stopped.then((stop) => stop());
       suspendSpatialNavigation(false);
       window.removeEventListener("keydown", keyDown, true);
       window.removeEventListener("keyup", keyUp, true);
@@ -194,36 +207,43 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
       void focus.then((stop) => stop(), () => {});
       void pad.then((stop) => stop());
     };
-  }, [gate, router, debug, linux]);
+  }, [gate, router, linux]);
 
   /** Starts the game, no more questions. */
-  const launch = (id: string) => void bridge.play(id);
+  const launch = useCallback((id: string) => void bridge.play(id), [bridge]);
   const flow = usePlayFlow({ bridge, settings, launch, decline: launcher.declineUpdate });
-
-  const value: Tv = {
-    bindings,
-    labels,
-    settings,
-    setSettings,
-    router,
-    family,
-    bridge,
-    consoles,
-    scale,
-    pads,
-    pointer,
-    tap: (action) => {
+  const tap = useCallback(
+    (action: InputAction) => {
       router.dispatch({ action, phase: "press" });
       router.dispatch({ action, phase: "release" });
     },
-    play: flow.play,
-    exit,
-  };
+    [router],
+  );
+
+  const value: Tv = useMemo(
+    () => ({
+      bindings,
+      labels,
+      settings,
+      setSettings,
+      router,
+      family,
+      bridge,
+      consoles,
+      scale,
+      pads,
+      pointer,
+      tap,
+      play: flow.play,
+      exit,
+    }),
+    [bindings, labels, settings, setSettings, router, family, bridge, consoles, scale, pads, pointer, tap, flow.play, exit],
+  );
 
   return (
     <TvContext.Provider value={value}>
       <div
-        className={`tv-root${settings.reduceMotion ? " tv-reduce-motion" : ""}${picking ? " tv-asking" : ""}${pointer ? " tv-pointer" : ""}${inGame ? " tv-in-game" : ""}`}
+        className={`tv-root fixed inset-0 z-1000 grid cursor-default select-none grid-cols-[minmax(0,1fr)] grid-rows-[calc(var(--u)*64)_minmax(0,1fr)_calc(var(--u)*54)] overflow-hidden bg-[#090c12] bg-[image:radial-gradient(calc(var(--u)*1100)_calc(var(--u)*640)_at_12%_-12%,#22324b_0%,transparent_62%),radial-gradient(calc(var(--u)*900)_calc(var(--u)*520)_at_100%_110%,#15233a_0%,transparent_60%),linear-gradient(180deg,#111824_0%,#090c12_100%)] font-['Inter_Variable',Inter,'Segoe_UI',system-ui,sans-serif] text-[#f1f5f9]${settings.reduceMotion ? " tv-reduce-motion" : ""}${picking ? " tv-asking" : ""}${pointer ? " tv-pointer" : ""}${inGame ? " tv-in-game" : ""}`}
         style={{ "--u": `${scale}px` } as CSSProperties}
         role="application"
         aria-label={t`Quiver Launcher, TV mode`}
@@ -235,7 +255,7 @@ export default function TvMode({ debug, picking, exit }: { debug: boolean; picki
         <ProgramPrompt />
         <Notices />
         {debug && (
-          <aside className="tv-debug">
+          <aside className="tv-debug pointer-events-none fixed bottom-16 left-3 z-50 flex max-w-1/2 flex-col gap-[calc(var(--u)*2)] rounded-lg border border-[#fbbf2466] bg-[#000000d0] px-3 py-2.5 font-mono text-xs leading-[1.4] text-[#fde68a]">
             <strong>
               Input: {gate.isOpen ? "open" : "closed"} · glyphs {family} · pads {pads.length ? pads.join(", ") : "none"}
             </strong>

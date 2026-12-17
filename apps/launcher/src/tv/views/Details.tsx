@@ -3,7 +3,7 @@
  * buttons: Play (or Install / Get), Update, Change version, Console, Change program
  * (once one was picked: programs/usePrograms.ts), Open folder, Uninstall (held). Left/Right pick a button, A presses it.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpCircle, Download, FolderOpen, Gamepad2, History, ListX, Play, SquareTerminal, Trash2 } from "lucide-react";
 import type { Release } from "@quiverlauncher/api";
 import { SourcedImage, heroSources } from "@quiverlauncher/ui";
@@ -22,6 +22,18 @@ import { versionLabel } from "../../versions";
 import { GameChips, GameLogo, playedWhen } from "./GameHeader";
 import { ConsolePicker } from "./Settings";
 import { HINT, isBusy } from "./tileActions";
+import {
+  TV_DIALOG,
+  TV_DIALOG_BACKDROP,
+  TV_DIALOG_BODY,
+  TV_DIALOG_LEAD,
+  TV_DIALOG_LEAD_SMALL,
+  TV_DIALOG_TITLE,
+  TV_ERROR,
+  TV_SETTINGS_LIST,
+  tvDetailsButtonClass,
+  tvSettingsRowClass,
+} from "./TvPrimitives";
 
 const back = () => t({ message: "Back", comment: "Controller hint: what Back does, closing or going back" });
 
@@ -35,11 +47,15 @@ function VersionPicker({ app, onClose }: { app: TvApp; onClose: () => void }) {
   const [releases, setReleases] = useState<Release[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
+    let live = true;
+    // Request 100 so packages/api serves the static R2 CDN snapshot (v1/apps/{slug}/releases.json).
     void bridge
-      .releases(app.slug, 20)
-      .then((page) => setReleases(page.items))
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
+      .releases(app.slug, 100)
+      .then((page) => live && setReleases(page.items))
+      .catch((e) => live && setError(e instanceof Error ? e.message : String(e)));
+    return () => void (live = false);
   }, [bridge, app.slug]);
   const pick = (release: Release) => {
     void bridge.install(app.entry, release);
@@ -61,35 +77,35 @@ function VersionPicker({ app, onClose }: { app: TvApp; onClose: () => void }) {
     LAYER.dialog,
   );
   useEffect(() => {
-    document.querySelector(".tv-version-list .focused")?.scrollIntoView({ block: "nearest" });
+    listRef.current?.querySelector(".focused")?.scrollIntoView({ block: "nearest" });
   }, [index]);
   const installed = app.installedVersion && versionLabel(app.installedVersion);
   return (
-    <div className="tv-dialog-backdrop" role="dialog" aria-label={t`Change version`}>
-      <section className="tv-dialog tv-picker">
-        <div className="tv-dialog-body">
-          <h2>
+    <div className={TV_DIALOG_BACKDROP} role="dialog" aria-label={t`Change version`}>
+      <section className={`${TV_DIALOG} tv-picker`}>
+        <div className={TV_DIALOG_BODY}>
+          <h2 className={TV_DIALOG_TITLE}>
             <History aria-hidden="true" /> <Trans>Change version</Trans>
           </h2>
-          <p className="tv-dialog-lead">{installed ? t`Installed: ${installed}` : t`Installed: nothing yet`}</p>
+          <p className={TV_DIALOG_LEAD}>{installed ? t`Installed: ${installed}` : t`Installed: nothing yet`}</p>
           {error ? (
-            <p className="tv-error">{error}</p>
+            <p className={TV_ERROR}>{error}</p>
           ) : !releases ? (
-            <p className="tv-dialog-lead small">
+            <p className={TV_DIALOG_LEAD_SMALL}>
               <Trans>Loading releases…</Trans>
             </p>
           ) : (
-            <ul className="tv-settings-list tv-version-list">
+            <ul ref={listRef} className={`${TV_SETTINGS_LIST} tv-version-list max-h-[calc(var(--u)*380)]`}>
               {releases.map((r, i) => (
-                <li key={r.id} className={i === index ? "focused" : ""} onMouseMove={() => setIndex(i)} onClick={() => pick(r)}>
-                  <span className="tv-settings-label">
+                <li key={r.id} className={tvSettingsRowClass(i === index)} onMouseMove={() => setIndex(i)} onClick={() => pick(r)}>
+                  <span className="tv-settings-label flex flex-col gap-[calc(var(--u)*3)] [&>small]:text-[calc(var(--u)*12.5)] [&>small]:font-medium [&>small]:text-muted">
                     {versionLabel(r.version)}
                     <small>
                       {new Date(r.releasedAt).toLocaleDateString(i18n.locale)}
                       {r.prerelease ? ` · ${t({ message: "pre-release", comment: "After a release's date: its developer marked it as not yet stable" })}` : ""}
                     </small>
                   </span>
-                  <span className="tv-settings-value">
+                  <span className="tv-settings-value inline-flex flex-none items-center gap-1.5 text-[#e0f2fe]">
                     {r.version === app.installedVersion
                       ? t({ message: "Installed", context: "release", comment: "This release is the one on this computer" })
                       : r.version === app.latestVersion
@@ -112,7 +128,10 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
   const { installs, setLaunch } = useLauncher();
   const app = bridge.apps.find((a) => a.id === opened.id) ?? bridge.view(opened.entry);
   const [sub, setSub] = useState<"version" | "console" | null>(null);
-  const [index, setIndex] = useState(0);
+  const [index, showIndex] = useState(0);
+  const atRef = useRef(0);
+  const pointerHeld = useRef(false);
+  const setIndex = (i: number) => showIndex((atRef.current = i));
   const [notice, setNotice] = useState<string | null>(null);
   const installed = isInstalled(app) && app.installedVersion;
   const consoleName = consoles.get(resolveConsole(app)).name;
@@ -166,19 +185,23 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
   ];
   const percent = app.progress !== null ? Math.round(app.progress * 100) : null;
   const at = Math.min(index, buttons.length - 1);
+  atRef.current = at;
   const button = buttons[at];
+  const currentButton = () => buttons[Math.min(atRef.current, buttons.length - 1)];
 
   useInputHandler(
     {
       onAction(action) {
-        if (action === "left") setIndex(Math.max(0, at - 1));
-        else if (action === "right") setIndex(Math.min(buttons.length - 1, at + 1));
-        else if (action === "accept" && button && !button.hold) button.run();
-        else if (action === "back" || action === "details") onClose();
+        if (action === "left") setIndex(Math.max(0, atRef.current - 1));
+        else if (action === "right") setIndex(Math.min(buttons.length - 1, atRef.current + 1));
+        else if (action === "accept") {
+          const b = currentButton();
+          if (b && !b.hold) b.run();
+        } else if (action === "back" || action === "details") onClose();
       },
-      holdFor: (action) => (action === "accept" && button?.hold ? UNINSTALL_HOLD_MS : undefined),
-      holdTarget: () => button?.id,
-      onHold: (action) => action === "accept" && button?.hold && button.run(),
+      holdFor: (action) => (action === "accept" && currentButton()?.hold ? UNINSTALL_HOLD_MS : undefined),
+      holdTarget: () => currentButton()?.id,
+      onHold: (action) => action === "accept" && currentButton()?.hold && currentButton()!.run(),
       hints: (): ButtonHint[] => [
         ...(button ? [{ action: "accept" as const, label: button.label, hold: button.hold }] : []),
         { action: "back", label: back() },
@@ -190,41 +213,64 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
 
   const hero = app.art.hero ?? app.art.capsule;
   return (
-    <section className="tv-overlay tv-details" role="dialog" aria-label={app.title}>
-      {hero && <SourcedImage key={hero} className="tv-details-hero" sources={heroSources(hero)} alt="" priority onFail={() => {}} />}
-      <div className="tv-details-body">
+    <section
+      className="tv-overlay tv-details fixed inset-0 z-10 grid grid-rows-[52vh_minmax(0,1fr)] overflow-hidden bg-[#070a10ee] backdrop-blur-[min(calc(var(--u)*10),20px)] animate-[tv-fade_180ms_ease]"
+      role="dialog"
+      aria-label={app.title}
+    >
+      {hero && (
+        <SourcedImage
+          key={hero}
+          className="tv-details-hero h-[52vh] min-h-0 w-full object-cover [mask-image:linear-gradient(180deg,#000_55%,transparent)] [-webkit-mask-image:linear-gradient(180deg,#000_55%,transparent)]"
+          sources={heroSources(hero)}
+          alt=""
+          priority
+          onFail={() => {}}
+        />
+      )}
+      <div className="tv-details-body -mt-[calc(var(--u)*110)] flex min-h-0 flex-col gap-3.5 overflow-y-auto px-16 [scrollbar-width:none] animate-[tv-rise_260ms_var(--tv-ease)]">
         <GameLogo app={app} className="large" />
         <GameChips app={app} consoleName={consoleName} />
-        <div className="tv-details-actions" role="toolbar">
+        <div className="tv-details-actions mt-1.5 flex flex-wrap items-center gap-2.5" role="toolbar">
           {buttons.map((b, i) => (
             <button
               key={b.id}
               type="button"
-              className={`tv-details-button${i === at ? " focused" : ""}${b.id === "play" || b.id === "get" ? " tv-primary" : ""}${b.hold ? " danger" : ""}`}
+              className={tvDetailsButtonClass(i === at, b.id === "play" || b.id === "get", Boolean(b.hold))}
               onMouseMove={() => setIndex(i)}
               onClick={() => !b.hold && b.run()}
-              // A held button is held with the mouse too: pressed as long as it's down, as A is.
+              // A held button is held with the mouse too: pressed synchronously using atRef so a fast tap can never
+              // deliver pointerup before press and accidentally trigger a destructive hold.
               onPointerDown={(e) => {
                 if (!b.hold || e.button !== 0) return;
                 setIndex(i);
+                pointerHeld.current = true;
                 e.currentTarget.setPointerCapture(e.pointerId);
-                setTimeout(() => router.dispatch({ action: "accept", phase: "press" }), 0);
+                router.dispatch({ action: "accept", phase: "press" });
               }}
-              onPointerUp={() => b.hold && router.dispatch({ action: "accept", phase: "release" })}
-              onPointerCancel={() => b.hold && router.dispatch({ action: "accept", phase: "release" })}
+              onPointerUp={() => {
+                if (!b.hold || !pointerHeld.current) return;
+                pointerHeld.current = false;
+                router.dispatch({ action: "accept", phase: "release" });
+              }}
+              onPointerCancel={() => {
+                if (!b.hold || !pointerHeld.current) return;
+                pointerHeld.current = false;
+                router.dispatch({ action: "accept", phase: "release" });
+              }}
             >
               {b.icon}
               {b.label}
             </button>
           ))}
           {isBusy(app) && (
-            <span className="tv-details-busy">
+            <span className="tv-details-busy text-sm font-bold text-accent">
               {app.state === "queued" ? t`Waiting to download…` : percent !== null ? t`Downloading ${percent}%` : t`Downloading…`}
             </span>
           )}
         </div>
         {button?.hold && (
-          <p className="tv-details-hint">
+          <p className="tv-details-hint m-0 text-[calc(var(--u)*13)] text-muted">
             {button.id === "uninstall" ? (
               <Trans>Hold to uninstall. Its files go to the Recycle Bin, and it stays in your library to install again.</Trans>
             ) : installed ? (
@@ -234,8 +280,8 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
             )}
           </p>
         )}
-        {notice && <p className="tv-details-hint">{notice}</p>}
-        <dl className="tv-details-facts">
+        {notice && <p className="tv-details-hint m-0 text-[calc(var(--u)*13)] text-muted">{notice}</p>}
+        <dl className="tv-details-facts mt-1 mb-0 flex flex-wrap gap-7 [&_dd]:m-0 [&_dd]:text-base [&_dd]:font-bold [&_dt]:text-xs [&_dt]:font-bold [&_dt]:tracking-[0.05em] [&_dt]:text-muted [&_dt]:uppercase [&>div]:flex [&>div]:flex-col [&>div]:gap-[calc(var(--u)*2)]">
           {app.installedVersion && (
             <div>
               <dt>{t({ message: "Installed", context: "release", comment: "The version installed, then a version" })}</dt>
@@ -265,8 +311,8 @@ export function Details({ app: opened, onClose }: { app: TvApp; onClose: () => v
             </div>
           )}
         </dl>
-        <p className="tv-description">{app.entry.description}</p>
-        {app.error && <p className="tv-error">{app.error}</p>}
+        <p className="tv-description m-0 max-w-[calc(var(--u)*760)] text-[calc(var(--u)*15)] leading-[1.55] text-text-2">{app.entry.description}</p>
+        {app.error && <p className={TV_ERROR}>{app.error}</p>}
       </div>
       {sub === "version" && <VersionPicker app={app} onClose={() => setSub(null)} />}
       {sub === "console" && <ConsolePicker app={app} onClose={() => setSub(null)} />}

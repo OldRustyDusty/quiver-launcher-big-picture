@@ -22,6 +22,15 @@ import { usePadLabels } from "../../pad-hints";
 import { label as padLabel } from "../../spatial";
 import { INTERFACE_SIZES, nearestInterfaceSize } from "../../zoom";
 import { resolveConsole } from "../consoles/resolve";
+import {
+  TV_DIALOG,
+  TV_DIALOG_BACKDROP,
+  TV_DIALOG_BODY,
+  TV_DIALOG_LEAD,
+  TV_DIALOG_TITLE,
+  TV_SETTINGS_LIST,
+  tvSettingsRowClass,
+} from "./TvPrimitives";
 
 type Option<T> = { value: T; label: string };
 export type Row =
@@ -82,29 +91,35 @@ export function useRows(rows: Row[], onBack: () => void, layer: (typeof LAYER)[k
   return { index, setIndex, step };
 }
 
-export function RowList({ rows, index, setIndex, step }: { rows: Row[]; index: number; setIndex: (i: number) => void; step: (by: 1 | -1, which?: Row) => void }) {
+export function RowList({ rows, index, setIndex, step, className = "" }: { rows: Row[]; index: number; setIndex: (i: number) => void; step: (by: 1 | -1, which?: Row) => void; className?: string }) {
+  const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
-    document.querySelector(".tv-settings-list .focused")?.scrollIntoView({ block: "nearest" });
+    listRef.current?.querySelector(".focused")?.scrollIntoView({ block: "nearest" });
   }, [index]);
   return (
-    <ul className="tv-settings-list">
+    <ul ref={listRef} className={`${TV_SETTINGS_LIST}${className ? ` ${className}` : ""}`}>
       {rows.map((row, i) => {
         const focused = i === index;
         const value = row.kind === "choice" ? (row.options.find((o) => o.value === row.value)?.label ?? "") : row.value;
         return (
-          <li key={row.label} className={focused ? "focused" : ""} onMouseMove={() => setIndex(i)} onClick={() => (row.kind === "action" ? row.run() : (setIndex(i), step(1, row)))}>
-            <span className="tv-settings-label">
+          <li
+            key={row.label}
+            className={tvSettingsRowClass(focused)}
+            onMouseMove={() => setIndex(i)}
+            onClick={() => (row.kind === "action" ? row.run() : (setIndex(i), step(1, row)))}
+          >
+            <span className="tv-settings-label flex flex-col gap-[calc(var(--u)*3)] [&>small]:text-[calc(var(--u)*12.5)] [&>small]:font-medium [&>small]:text-muted">
               {row.label}
               {focused && row.detail && <small>{row.detail}</small>}
             </span>
             {row.kind === "choice" ? (
-              <span className="tv-settings-value">
+              <span className="tv-settings-value inline-flex flex-none items-center gap-1.5 text-[#e0f2fe] [&>svg]:size-[calc(var(--u)*18)] [&>svg]:text-accent">
                 {focused && <ChevronLeft aria-hidden="true" onClick={(e) => (e.stopPropagation(), step(-1))} />}
                 {value}
                 {focused && <ChevronRight aria-hidden="true" onClick={(e) => (e.stopPropagation(), step(1))} />}
               </span>
             ) : (
-              <span className="tv-settings-value">
+              <span className="tv-settings-value inline-flex flex-none items-center gap-1.5 text-[#e0f2fe] [&>svg]:size-[calc(var(--u)*18)] [&>svg]:text-accent">
                 {value}
                 <ChevronRight aria-hidden="true" />
               </span>
@@ -142,14 +157,14 @@ export function ConsolePicker({ app, onClose }: { app: TvApp; onClose: () => voi
   const name = app.title;
   const heading = t`Console for ${name}`;
   return (
-    <div className="tv-dialog-backdrop" role="dialog" aria-label={heading}>
-      <section className="tv-dialog tv-picker">
-        <div className="tv-dialog-body">
-          <h2>{heading}</h2>
-          <p className="tv-dialog-lead">
+    <div className={TV_DIALOG_BACKDROP} role="dialog" aria-label={heading}>
+      <section className={`${TV_DIALOG} tv-picker`}>
+        <div className={TV_DIALOG_BODY}>
+          <h2 className={TV_DIALOG_TITLE}>{heading}</h2>
+          <p className={TV_DIALOG_LEAD}>
             <Trans>Which tab it's in. Automatic follows the catalog.</Trans>
           </p>
-          <RowList rows={rows} {...list} />
+          <RowList rows={rows} {...list} className="max-h-[calc(var(--u)*380)]" />
         </div>
       </section>
     </div>
@@ -168,9 +183,13 @@ function Unassigned({ onClose }: { onClose: () => void }) {
   const title = t`Unassigned games`;
   return (
     <>
-      <section className="tv-overlay tv-settings" role="dialog" aria-label={title}>
-        <h2>{title}</h2>
-        <p className="tv-settings-note">
+      <section
+        className="tv-overlay tv-settings fixed inset-0 z-10 flex flex-col bg-[linear-gradient(90deg,#070a10f8_0%,#070a10ee_55%,#070a10cc_100%)] px-[calc(var(--u)*120)] pt-10 pb-[calc(var(--u)*70)] backdrop-blur-[min(calc(var(--u)*10),20px)] animate-[tv-fade_180ms_ease]"
+        role="dialog"
+        aria-label={title}
+      >
+        <h2 className="m-0 mb-1.5 text-[calc(var(--u)*28)] font-extrabold">{title}</h2>
+        <p className="tv-settings-note m-0 mb-2.5 max-w-[calc(var(--u)*640)] text-sm text-muted">
           <Trans>Games the catalog doesn't place on a console are under Other. Pick their console here.</Trans>
         </p>
         <RowList rows={shown} {...list} />
@@ -323,8 +342,12 @@ export function Settings({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <section className="tv-overlay tv-settings" role="dialog" aria-label={title}>
-        <h2>{title}</h2>
+      <section
+        className="tv-overlay tv-settings fixed inset-0 z-10 flex flex-col bg-[linear-gradient(90deg,#070a10f8_0%,#070a10ee_55%,#070a10cc_100%)] px-[calc(var(--u)*120)] pt-10 pb-[calc(var(--u)*70)] backdrop-blur-[min(calc(var(--u)*10),20px)] animate-[tv-fade_180ms_ease]"
+        role="dialog"
+        aria-label={title}
+      >
+        <h2 className="m-0 mb-1.5 text-[calc(var(--u)*28)] font-extrabold">{title}</h2>
         <RowList rows={rows} {...list} />
       </section>
       {screen === "unassigned" && <Unassigned onClose={() => setScreen("main")} />}

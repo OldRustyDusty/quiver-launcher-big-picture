@@ -791,6 +791,7 @@ msgid "{name} (this device)"
 msgstr "{name} (이 기기)"
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "{name} {version} doesn't offer {missingFormat} (what you currently have installed). You can switch to the offered download, or pick another file below."
 msgstr ""
 
@@ -1270,7 +1271,9 @@ msgid "A file Quiver keeps is missing."
 msgstr "Quiver가 보관하는 파일이 없어졌어요."
 
 #. Linux build format name in a sentence, as 'doesn't offer a Flatpak'
+#. Linux build format name in a sentence, as 'doesn't offer a Flatpak'
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "a Flatpak"
 msgstr ""
 
@@ -1794,12 +1797,16 @@ msgid "An app moved, but some of its old copy couldn't be deleted. You can delet
 msgstr "앱을 옮겼지만 이전 사본 일부를 삭제하지 못했어요. {path}를 직접 삭제할 수 있어요."
 
 #. Linux build format name in a sentence, as 'doesn't offer an AppImage'
+#. Linux build format name in a sentence, as 'doesn't offer an AppImage'
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "an AppImage"
 msgstr ""
 
 #. Linux build format name in a sentence, as 'doesn't offer an archive'
+#. Linux build format name in a sentence, as 'doesn't offer an archive'
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "an archive"
 msgstr ""
 
@@ -3166,6 +3173,7 @@ msgid "Choose which buttons the top bar shows and in what order, add dividers, s
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Choose which file of {name} {version} to install."
 msgstr ""
 
@@ -3750,7 +3758,9 @@ msgid "Creates an empty file with each name. Separate several names with commas.
 msgstr "이름마다 빈 파일을 만듭니다. 이름이 여러 개면 쉼표로 구분하세요. 일부 앱은 이 파일을 찾아 실행 방식을 바꿉니다."
 
 #. Badge on the release file the player currently has installed, in Which download?
+#. Badge on the release file the player currently has installed, in Which download?
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Currently installed"
 msgstr ""
 
@@ -4522,11 +4532,13 @@ msgstr "위험 감지됨"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Flagged by VirusTotal"
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Flagged by VirusTotal ({engines})"
 msgstr ""
 
@@ -6583,7 +6595,9 @@ msgid "Matches"
 msgstr "일치함"
 
 #. Badge on an unoffered file that matches the format the player currently has installed
+#. Badge on an unoffered file that matches the format the player currently has installed
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Matches installed"
 msgstr ""
 
@@ -7381,6 +7395,7 @@ msgid "None chosen. The List layout doesn't show it."
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "None of {name} {version}'s files are marked for your computer. If you know which one runs on it, pick it."
 msgstr "{name} {version}의 파일 중 이 컴퓨터용으로 표시된 파일이 없어요. 이 컴퓨터에서 실행되는 파일을 알고 있다면 선택하세요."
 
@@ -7389,6 +7404,7 @@ msgid "None of {name} {version}'s files are marked for your device. If you know 
 msgstr "{name} {version}의 파일 중 이 기기용으로 표시된 파일이 없어요. 이 기기에서 실행되는 파일을 알고 있다면 선택하세요."
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "None of {name} {version}'s offered files are marked for your computer. Pick a file below to install."
 msgstr ""
 
@@ -7437,8 +7453,10 @@ msgstr "올바른 패턴이 아니에요: {invalid}"
 
 #. A release file a maintainer didn't tick for the app, in Which download?'s Show all files
 #. A release file a maintainer didn't tick for the app, in Which download?'s Show all files
+#. A release file a maintainer didn't tick for the app, in Which download?'s Show all files
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Not approved"
 msgstr "승인되지 않음"
 
@@ -8103,6 +8121,7 @@ msgstr "플랫폼"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Platform unspecified"
 msgstr "플랫폼 미지정"
 
@@ -10030,6 +10049,7 @@ msgid "Show all apps"
 msgstr "모든 앱 보기"
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Show all files"
 msgstr "모든 파일 보기"
 
@@ -12368,8 +12388,10 @@ msgstr "저장소 보기"
 
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
+#. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Virus scan not finished"
 msgstr "바이러스 검사가 끝나지 않음"
 
@@ -12379,11 +12401,13 @@ msgstr "VirusTotal이 아직 이 버전을 통과시키지 않아서, 설치하�
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "VirusTotal warning"
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "VirusTotal warning ({engines})"
 msgstr ""
 

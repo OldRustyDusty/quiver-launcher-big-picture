@@ -791,6 +791,7 @@ msgid "{name} (this device)"
 msgstr "{name} (dieses Gerät)"
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "{name} {version} doesn't offer {missingFormat} (what you currently have installed). You can switch to the offered download, or pick another file below."
 msgstr ""
 
@@ -1270,7 +1271,9 @@ msgid "A file Quiver keeps is missing."
 msgstr "Eine Datei, die Quiver speichert, fehlt."
 
 #. Linux build format name in a sentence, as 'doesn't offer a Flatpak'
+#. Linux build format name in a sentence, as 'doesn't offer a Flatpak'
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "a Flatpak"
 msgstr ""
 
@@ -1794,12 +1797,16 @@ msgid "An app moved, but some of its old copy couldn't be deleted. You can delet
 msgstr "Eine App wurde verschoben, aber ein Teil ihrer alten Kopie konnte nicht gelöscht werden. Du kannst {path} selbst löschen."
 
 #. Linux build format name in a sentence, as 'doesn't offer an AppImage'
+#. Linux build format name in a sentence, as 'doesn't offer an AppImage'
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "an AppImage"
 msgstr ""
 
 #. Linux build format name in a sentence, as 'doesn't offer an archive'
+#. Linux build format name in a sentence, as 'doesn't offer an archive'
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "an archive"
 msgstr ""
 
@@ -3166,6 +3173,7 @@ msgid "Choose which buttons the top bar shows and in what order, add dividers, s
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Choose which file of {name} {version} to install."
 msgstr ""
 
@@ -3750,7 +3758,9 @@ msgid "Creates an empty file with each name. Separate several names with commas.
 msgstr "Erstellt für jeden Namen eine leere Datei. Trenne mehrere Namen mit Kommas. Manche Apps suchen nach diesen Dateien, um anders zu laufen."
 
 #. Badge on the release file the player currently has installed, in Which download?
+#. Badge on the release file the player currently has installed, in Which download?
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Currently installed"
 msgstr ""
 
@@ -4522,11 +4532,13 @@ msgstr "gemeldet"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Flagged by VirusTotal"
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Flagged by VirusTotal ({engines})"
 msgstr ""
 
@@ -6583,7 +6595,9 @@ msgid "Matches"
 msgstr "Passt"
 
 #. Badge on an unoffered file that matches the format the player currently has installed
+#. Badge on an unoffered file that matches the format the player currently has installed
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Matches installed"
 msgstr ""
 
@@ -7381,6 +7395,7 @@ msgid "None chosen. The List layout doesn't show it."
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "None of {name} {version}'s files are marked for your computer. If you know which one runs on it, pick it."
 msgstr "Keine der Dateien von {name} {version} ist für deinen Computer gekennzeichnet. Wenn du weißt, welche darauf läuft, wähle sie."
 
@@ -7389,6 +7404,7 @@ msgid "None of {name} {version}'s files are marked for your device. If you know 
 msgstr "Keine der Dateien von {name} {version} ist für dein Gerät gekennzeichnet. Wenn du weißt, welche darauf läuft, wähle sie."
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "None of {name} {version}'s offered files are marked for your computer. Pick a file below to install."
 msgstr ""
 
@@ -7437,8 +7453,10 @@ msgstr "Kein gültiges Muster: {invalid}"
 
 #. A release file a maintainer didn't tick for the app, in Which download?'s Show all files
 #. A release file a maintainer didn't tick for the app, in Which download?'s Show all files
+#. A release file a maintainer didn't tick for the app, in Which download?'s Show all files
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Not approved"
 msgstr "Nicht freigegeben"
 
@@ -8103,6 +8121,7 @@ msgstr "Plattform"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Platform unspecified"
 msgstr "Plattform nicht angegeben"
 
@@ -10030,6 +10049,7 @@ msgid "Show all apps"
 msgstr "Alle Apps anzeigen"
 
 #: ../../apps/launcher/src/App.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Show all files"
 msgstr "Alle Dateien anzeigen"
 
@@ -12368,8 +12388,10 @@ msgstr "Repository ansehen"
 
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
 #. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
+#. A release file Quiver doesn't offer while its virus scan runs, in Which download?'s Show all files
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "Virus scan not finished"
 msgstr "Virenscan nicht fertig"
 
@@ -12379,11 +12401,13 @@ msgstr "VirusTotal hat diese Version noch nicht freigegeben. Bevor sie installie
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "VirusTotal warning"
 msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
 msgid "VirusTotal warning ({engines})"
 msgstr ""
 

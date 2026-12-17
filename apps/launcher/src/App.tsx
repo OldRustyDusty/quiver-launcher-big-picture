@@ -778,15 +778,15 @@ export function App() {
       {signingIn && <SignIn onClose={() => setSigningIn(false)} />}
       {announcementsOpen && <AnnouncementsDialog onClose={() => setAnnouncementsOpen(false)} />}
       {adding && <AddApp onClose={() => setAdding(false)} onOpen={openApp} />}
-      <ChooseFile />
+      {!tvModeOn(settings, config) && <ChooseFile />}
       <UninstallPrompt />
       <RenameFolderPrompt />
       <GameFailedPrompt />
       <RenamePrompt />
       <AddFilesPrompt />
       <ChangeVersion />
-      <ProgramPrompt />
-      <SavesFullPrompt onFreeUp={() => open({ kind: "settings", section: "cloud" })} />
+      {!tvModeOn(settings, config) && <ProgramPrompt />}
+      {!tvModeOn(settings, config) && <SavesFullPrompt onFreeUp={() => open({ kind: "settings", section: "cloud" })} />}
     </div>
     </DiscussionNavProvider>
   );
@@ -799,7 +799,7 @@ export function App() {
 function BackToTop() {
   const [shown, setShown] = useState(false);
   const { settings, config } = useLauncher();
-  // Not under TV mode: its every scroll measured the desktop's page, out of sight under it (tv.css).
+  // Not under TV mode: its every scroll measured the desktop's page, out of sight under it (app.css).
   const tv = tvModeOn(settings, config);
   useEffect(() => {
     if (tv) return;
@@ -3265,7 +3265,7 @@ export function Notice() {
  * The account had no room for a backup: said once, with the two ways to make some. The backup is on this computer
  * either way, and is sent by itself once there's room.
  */
-function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
+export function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
   const { savesFull: id, closeSavesFull: close, catalog, installs, cloudCatchUp, setNotice, config } = useLauncher();
   const android = config.os === "android";
   const account = useAccount();

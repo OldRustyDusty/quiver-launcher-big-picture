@@ -708,6 +708,43 @@ test("a release with several files for this computer: TV mode's own Which downlo
   }
 });
 
+test("Which download? in TV mode shows VirusTotal status, expands Show all files, and never mounts desktop ChooseFile", async () => {
+  const mixed = (api) =>
+    api.setReleases(
+      "test-port",
+      releaseOf(
+        { ...asset("Port-linux-a.zip", "linux"), scan: { verdict: "warning", engines: "2/70" } },
+        asset("Port-linux-b.zip", "linux"),
+        asset("Port-windows.zip", "windows"),
+      ),
+    );
+  const s = await tv({ library: [item(PORT, "test-port")] }, { prepare: mixed });
+  try {
+    await toPage(s, "Discover");
+    await toTile(s, "Test Port");
+    await press(s, "South");
+    const picker = s.page.locator('.tv-dialog-backdrop[aria-label="Choose a download"]');
+    await picker.waitFor();
+    // Desktop ChooseFile must not mount while TV mode is open.
+    assert.equal(await s.page.locator(".tv-desktop [role='dialog']").count(), 0);
+    // Shows the 2 Linux assets (with VirusTotal warning metadata) plus "Show all files".
+    assert.deepEqual(await picker.locator(".tv-asset-list li span").allInnerTexts(), ["Port-linux-a.zip", "Port-linux-b.zip", "Show all files"]);
+    assert.match(await picker.locator(".tv-asset-list li").first().innerText(), /VirusTotal warning \(2\/70\)/);
+    // Navigate down to "Show all files" and press A to reveal the Windows asset.
+    await press(s, "DPadDown");
+    await press(s, "DPadDown");
+    await s.until(async () => /Show all files/.test(await picker.locator("li.focused").innerText()));
+    await press(s, "South");
+    await s.until(async () => (await picker.locator(".tv-asset-list li span").allInnerTexts()).includes("Port-windows.zip"));
+    assert.deepEqual(await picker.locator(".tv-asset-list li span").allInnerTexts(), ["Port-linux-a.zip", "Port-linux-b.zip", "Port-windows.zip"]);
+    await press(s, "East");
+    await picker.waitFor({ state: "detached" });
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});
+
 test("Play on a game that needs the player's own copy: Play without it starts it, from the controller", async () => {
   const needsCopy = (api) =>
     api.setEntry("test-port", {

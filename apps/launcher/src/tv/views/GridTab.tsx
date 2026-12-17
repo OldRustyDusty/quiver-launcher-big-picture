@@ -15,6 +15,7 @@ import type { ButtonHint } from "../input/router";
 import { GridNavigator } from "../nav/grid";
 import { GameTile } from "./GameTile";
 import { tileHints, useTileActions, type Back } from "./tileActions";
+import { TV_EMPTY } from "./TvPrimitives";
 
 export type { Back };
 
@@ -206,7 +207,7 @@ export function GridTab({ tabId, apps, memory, onFocus, onGlobal, back, onDetail
 
   return (
     <div
-      className="tv-grid-scroll"
+      className="tv-grid-scroll h-full overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(180deg,transparent_0,#000_calc(var(--u)*14),#000_calc(100%-var(--u)*28),transparent)] [-webkit-mask-image:linear-gradient(180deg,transparent_0,#000_calc(var(--u)*14),#000_calc(100%-var(--u)*28),transparent)]"
       ref={scroller}
       onScroll={(e) => setScrollTop(Math.floor(e.currentTarget.scrollTop / m.rowH) * m.rowH)}
       // The mouse: pointing at a tile focuses it, a click does what A does, a right click opens its details.
@@ -231,11 +232,11 @@ export function GridTab({ tabId, apps, memory, onFocus, onGlobal, back, onDetail
       }}
     >
       {apps.length ? (
-        <div className="tv-grid" style={{ height: contentHeight }}>
+        <div className="tv-grid relative" style={{ height: contentHeight }}>
           {width > 0 && tiles}
         </div>
       ) : (
-        <div className="tv-empty">
+        <div className={TV_EMPTY}>
           <h2>{empty?.title ?? t`No games here yet`}</h2>
           <p>{empty?.text ?? t`Find something to play in Discover.`}</p>
         </div>

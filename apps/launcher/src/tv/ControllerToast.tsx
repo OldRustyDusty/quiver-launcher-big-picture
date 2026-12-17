@@ -58,31 +58,39 @@ export function ControllerToast({ enabled, onOpen }: { enabled: boolean; onOpen:
   const name = shown;
   const button = label("pad", "Start", labels ?? { kind: "xbox", south: "A", east: "B", west: "X", north: "Y" });
   return (
-    <div className="tv-toast" role="status">
-      <Gamepad2 aria-hidden="true" />
+    <div
+      className="tv-toast fixed right-6 bottom-6 z-2000 flex items-center gap-3 rounded-[14px] border border-accent/40 bg-raised/95 py-3 pr-3 pl-4 text-fg shadow-[0_18px_48px_var(--shadow)] backdrop-blur-md animate-[tv-toast-in_260ms_cubic-bezier(0.2,0.8,0.2,1)]"
+      role="status"
+    >
+      <Gamepad2 aria-hidden="true" className="size-7 shrink-0 text-accent" />
       <button
         type="button"
-        className="tv-toast-main"
+        className="tv-toast-main flex cursor-pointer flex-col gap-0.5 border-0 bg-transparent p-0 text-left font-[inherit] text-inherit"
         onClick={() => {
           setShown(null);
           onOpen();
         }}
       >
-        <strong>
+        <strong className="text-sm font-semibold text-strong">
           <Trans comment="{name} is a controller's name">{name} connected</Trans>
         </strong>
-        <span>
+        <span className="text-[13px] text-muted">
           {startFree ? (
             <Trans comment="{button} is the controller's Menu button, as it's labelled (Menu, Options, +)">
-              Press <b className="tv-toast-a">{button}</b> for TV mode
+              Press <b className="tv-toast-a box-border inline-grid h-[18px] min-w-[18px] place-items-center rounded-[9px] bg-strong px-1.5 text-[11px] font-bold text-bg">{button}</b> for TV mode
             </Trans>
           ) : (
             <Trans>Open TV mode</Trans>
           )}
         </span>
       </button>
-      <button type="button" className="tv-toast-close" aria-label={t`Dismiss`} onClick={() => setShown(null)}>
-        <X aria-hidden="true" />
+      <button
+        type="button"
+        className="tv-toast-close grid cursor-pointer place-items-center rounded-md border-0 bg-transparent p-1 text-muted hover:bg-field hover:text-strong"
+        aria-label={t`Dismiss`}
+        onClick={() => setShown(null)}
+      >
+        <X aria-hidden="true" className="size-4" />
       </button>
     </div>
   );

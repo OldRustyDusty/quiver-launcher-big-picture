@@ -141,7 +141,7 @@ export function Shell() {
 
   const grid = tab.kind === "all" || tab.kind === "console";
   // The year each game first came out, looked up while a release date sort is on (game-years.ts).
-  const years = useGameYears(client, installed.flatMap((a) => a.entry.games.map((g) => g.slug)), byRelease(settings.sort));
+  const years = useGameYears(client, installed.flatMap((a) => (a.entry.games[0]?.slug ? [a.entry.games[0].slug] : [])), byRelease(settings.sort));
   const apps = useMemo(() => {
     const found = installed.filter((a) => matchesSearch(a, search));
     if (tab.kind === "all") return sortApps(found, settings.sort, years);
@@ -162,8 +162,11 @@ export function Shell() {
         onSelect={go}
         pop={flash?.n}
       />
-      <main className="tv-content">
-        <div className={`tv-page${direction < 0 ? " from-left" : ""}`} key={tab.id}>
+      <main className="tv-content relative z-1 min-h-0 overflow-hidden">
+        <div
+          className={`tv-page h-full ${direction < 0 ? "from-left animate-[tv-page-in-left_280ms_var(--tv-ease)]" : "animate-[tv-page-in_280ms_var(--tv-ease)]"}`}
+          key={tab.id}
+        >
           {tab.kind === "home" ? (
             <Home
               nav={homeNav.current}
@@ -174,7 +177,7 @@ export function Shell() {
               consoleName={consoleName}
             />
           ) : grid ? (
-            <div className="tv-library">
+            <div className="tv-library grid h-full grid-rows-[calc(var(--u)*52)_minmax(0,1fr)]">
               <GameHeader app={shown} consoleName={shown ? consoleName(shown) : ""} />
               <GridTab
                 tabId={tab.id}
@@ -223,7 +226,12 @@ export function Shell() {
       </main>
       {/* Discover says what was searched for with what its filters picked (its own top right). */}
       {search && grid && (
-        <button type="button" className="tv-search-chip" onClick={() => setSearch("")} aria-label={t`Clear the search`}>
+        <button
+          type="button"
+          className="tv-search-chip absolute top-[calc(var(--u)*76)] right-12 z-3 inline-flex items-center gap-2 rounded-full border border-[#38bdf866] bg-[#0b1018cc] px-3.5 py-1.5 font-[inherit] text-sm font-bold text-[#e0f2fe] backdrop-blur-[min(calc(var(--u)*8),16px)] [.tv-root.tv-pointer_&]:cursor-pointer [&>svg]:size-4 [&>svg]:text-accent [&>span]:text-muted"
+          onClick={() => setSearch("")}
+          aria-label={t`Clear the search`}
+        >
           <Search aria-hidden="true" />“{search}”<span>✕</span>
         </button>
       )}

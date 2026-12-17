@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const SHEETS = ["styles.css", "app.css", "base.css", "tv/tv.css", "../../../packages/ui/src/catalog.css"];
+const SHEETS = ["styles.css", "app.css", "base.css", "../../../packages/ui/src/catalog.css"];
 
 /** Every selector of every rule in a stylesheet (a list's, each on its own), with the line its rule starts on. */
 export function selectorsOf(css: string) {
@@ -152,7 +152,8 @@ describe("the stylesheets", () => {
 
   it("never adds new .css files or grows legacy app.css beyond its Tailwind migration ceiling", () => {
     // New and updated UI must use Tailwind CSS v4 utilities and @quiverlauncher/ui/theme.css tokens.
-    const cssFiles = readdirSync(import.meta.dirname)
+    const cssFiles = readdirSync(import.meta.dirname, { recursive: true, encoding: "utf8" })
+      .map((f) => f.replaceAll("\\", "/"))
       .filter((f) => f.endsWith(".css"))
       .sort();
     expect(cssFiles).toEqual(["app.css", "base.css", "styles.css"]);

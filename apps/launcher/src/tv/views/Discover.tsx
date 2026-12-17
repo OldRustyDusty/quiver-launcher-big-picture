@@ -29,6 +29,7 @@ import { GridTab, type Back } from "./GridTab";
 import { usesX } from "./tileActions";
 import { RowList, useRows, type Row } from "./Settings";
 import { discoverApps, matchesSearch, sortApps, type LibraryFilter } from "./lists";
+import { TV_DROPDOWN } from "./TvPrimitives";
 
 /** Kept by the shell: Discover comes back as it was left. */
 export type DiscoverState = {
@@ -142,9 +143,12 @@ function ConsoleFilter({ filter, setFilter, sort, setSort, makers, picked, forms
   ];
   const list = useRows(rows, onClose, LAYER.overlay, true, t({ message: "Pick", comment: "Controller hint in Discover's Filter list: ticks or unticks the focused maker or kind" }));
   return (
-    <div className="tv-dropdown" role="dialog" aria-label={filterName()} style={{ left }}>
-      <RowList rows={rows} {...list} />
-    </div>
+    <>
+      <div className="fixed inset-0 z-19" onClick={onClose} aria-hidden="true" />
+      <div className={`${TV_DROPDOWN} top-[calc(var(--u)*158)]`} role="dialog" aria-label={filterName()} style={{ left }}>
+        <RowList rows={rows} {...list} />
+      </div>
+    </>
   );
 }
 
@@ -199,15 +203,22 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   const pickConsole = byYear && onConsoles === null;
   const asked: Sort = byYear ? "name" : sort;
   const key = `${JSON.stringify(query)}|${search || asked}`;
-  if (!state.pages.has(key)) state.pages.set(key, { entries: [], cursor: null, done: false, loading: false, error: null });
+  if (!state.pages.has(key)) {
+    if (state.pages.size >= 24) {
+      const oldest = state.pages.keys().next().value;
+      if (oldest !== undefined) state.pages.delete(oldest);
+    }
+    state.pages.set(key, { entries: [], cursor: null, done: false, loading: false, error: null });
+  }
   const page = state.pages.get(key)!;
 
   const loadMore = useCallback(() => {
     const p = state.pages.get(key)!;
     if (p.loading || p.done || none || pickConsole) return;
     p.loading = true;
+    // Limit 24 matches packages/api's static R2 CDN shelf snapshot (v1/shelves/os-{os}-24.json) on initial loads.
     bridge
-      .discover({ ...query, ...(search ? { search } : { sort: asked }), cursor: p.cursor, limit: 48 })
+      .discover({ ...query, ...(search ? { search } : { sort: asked }), cursor: p.cursor, limit: 24 })
       .then((next) => {
         p.entries = [...p.entries, ...next.items];
         p.cursor = next.nextCursor;
@@ -243,7 +254,7 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
 
   // Their years, once they're all there (game-years.ts), and then the order; until then, a moment's wait.
   const allThere = !byYear || pickConsole || filter === "inLibrary" || page.done;
-  const years = useGameYears(client, listed.flatMap((a) => a.entry.games.map((g) => g.slug)), byYear && !pickConsole && allThere);
+  const years = useGameYears(client, listed.flatMap((a) => (a.entry.games[0]?.slug ? [a.entry.games[0].slug] : [])), byYear && !pickConsole && allThere);
   const sorting = byYear && !pickConsole && (!allThere || listed.some((a) => a.entry.games[0] && !(a.entry.games[0].slug in years)));
   const apps = useMemo(() => (!byYear ? listed : pickConsole || sorting ? [] : sortApps(listed, sort, years)), [byYear, pickConsole, sorting, listed, sort, years]);
 
@@ -309,6 +320,7 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
 
   // Filter's list under its button, and the console shown in view.
   const filterButton = useRef<HTMLButtonElement>(null);
+  const consoleRowRef = useRef<HTMLDivElement>(null);
   const [dropLeft, setDropLeft] = useState(0);
   useLayoutEffect(() => {
     if (choosing) setDropLeft(filterButton.current?.offsetLeft ?? 0);
@@ -316,7 +328,7 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
   useEffect(() => {
     // The console the d-pad is on, else the one shown: never Filter, which is "chosen" too while a pick of its is on.
     // At the first (All consoles), the row's start, so Filter before it shows too.
-    const row = document.querySelector<HTMLElement>(".tv-chip-row.consoles");
+    const row = consoleRowRef.current;
     const chip = row?.querySelector(".tv-filter.focused") ?? row?.querySelector(".tv-filter.chosen:not(.tv-filter-button)");
     if (row && chip && chip === row.querySelector(".tv-filter:not(.tv-filter-button)")) row.scrollLeft = 0;
     else revealInRow(row, chip);
@@ -339,40 +351,73 @@ export function Discover({ state, memory, focused, onFocus, onGlobal, back, onDe
               ? { title: t`Nothing in the catalog matches “${search}”`, text: t`Search again, or B to clear the search.` }
               : { title: loading ? t`Loading the catalog…` : t`Nothing to find here`, text: loading ? "" : t`Try another console, or All.` };
 
+  const filterChipBase =
+    "tv-filter flex-none border font-[inherit] text-[calc(var(--u)*13)] font-semibold transition-[background-color,box-shadow] duration-140 [.tv-root.tv-pointer_&]:cursor-pointer";
+  const filterBtnChosen = narrowed || filter !== "all" || sort !== usual;
+
   return (
-    <div className="tv-discover">
+    <div className="tv-discover relative grid h-full grid-rows-[calc(var(--u)*52)_calc(var(--u)*50)_minmax(0,1fr)]">
       <GameHeader
         app={zone === "grid" ? focused : null}
         consoleName={focused && zone === "grid" ? consoleName(focused) : ""}
         aside={
-          <div className="tv-filter-summary" aria-label={filterName()}>
+          <div className="tv-filter-summary pointer-events-none ml-auto flex max-w-[44%] min-w-0 flex-none flex-nowrap justify-end gap-1.5 overflow-hidden" aria-label={filterName()}>
             {search && (
-              <span className="searched">
+              <span className="searched inline-flex min-w-0 flex-[0_1_auto] items-center gap-1.5 truncate rounded-full border border-[#38bdf866] bg-[#0b1018cc] px-[calc(var(--u)*11)] py-1 text-[calc(var(--u)*12.5)] font-semibold whitespace-nowrap text-[#e0f2fe] [&>svg]:size-[calc(var(--u)*13)] [&>svg]:flex-none [&>svg]:text-accent">
                 <Search aria-hidden="true" />“{search}”
               </span>
             )}
             {picks.map((pick) => (
-              <span key={pick}>{pick}</span>
+              <span
+                key={pick}
+                className="min-w-0 flex-[0_1_auto] truncate rounded-full border border-[#38bdf84d] bg-[#38bdf81a] px-[calc(var(--u)*11)] py-1 text-[calc(var(--u)*12.5)] font-semibold whitespace-nowrap text-[#bae6fd]"
+              >
+                {pick}
+              </span>
             ))}
           </div>
         }
       />
-      <div className={`tv-chip-row consoles${zone === "consoles" ? " active" : ""}`} role="toolbar" aria-label={t`Consoles`}>
-        <button ref={filterButton} type="button" className={`tv-filter tv-filter-button${narrowed || filter !== "all" || sort !== usual ? " chosen" : ""}`} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+      <div
+        ref={consoleRowRef}
+        className={`tv-chip-row consoles flex items-center gap-2 overflow-hidden px-12 whitespace-nowrap transition-opacity duration-160 ease-in-out${zone === "consoles" ? " active opacity-100" : " opacity-75"}`}
+        role="toolbar"
+        aria-label={t`Consoles`}
+      >
+        <button
+          ref={filterButton}
+          type="button"
+          className={`${filterChipBase} tv-filter-button mr-2.5 inline-flex items-center gap-1.5 rounded-[calc(var(--u)*10)] px-3.5 py-1.5 ${
+            filterBtnChosen ? "chosen border-transparent bg-accent-soft text-[#e0f2fe]" : "border-white/11 bg-white/5 text-text-2"
+          }`}
+          aria-haspopup="dialog"
+          onClick={() => setChoosing(true)}
+        >
           <Glyph action="secondary" size={20} />
           {filterName()}
-          <ChevronDown aria-hidden="true" className="tv-filter-caret" />
+          <ChevronDown aria-hidden="true" className="tv-filter-caret -mr-1 size-3.5" />
         </button>
-        {consoleChips.map((c, i) => (
-          <button
-            key={c.id === consoleId && pop ? `${c.id ?? "*"}:${pop}` : (c.id ?? "*")}
-            type="button"
-            className={`tv-filter${c.id === consoleId ? " chosen" : ""}${c.id === consoleId && pop ? " pop" : ""}${zone === "consoles" && i === at ? " focused" : ""}`}
-            onClick={() => showConsole(c.id)}
-          >
-            {c.label}
-          </button>
-        ))}
+        {consoleChips.map((c, i) => {
+          const isChosen = c.id === consoleId;
+          const isFocused = zone === "consoles" && i === at;
+          const isPop = isChosen && Boolean(pop);
+          return (
+            <button
+              key={isPop ? `${c.id ?? "*"}:${pop}` : (c.id ?? "*")}
+              type="button"
+              className={`${filterChipBase} rounded-full px-3.5 py-1.5${isChosen ? " chosen" : ""}${isPop ? " pop animate-[tv-chip-pop_320ms_cubic-bezier(0.2,0.9,0.3,1.3)]" : ""}${
+                isFocused
+                  ? " focused border-transparent bg-white text-[#0b1018] shadow-[0_0_calc(var(--u)*16)_var(--tv-glow)]"
+                  : isChosen
+                    ? " border-transparent bg-accent text-[#06121f] shadow-[0_0_calc(var(--u)*14)_var(--tv-glow)]"
+                    : " border-white/11 bg-white/5 text-text-2"
+              }`}
+              onClick={() => showConsole(c.id)}
+            >
+              {c.label}
+            </button>
+          );
+        })}
       </div>
       {choosing && (
         <ConsoleFilter

@@ -18,6 +18,18 @@ import { useInputHandler } from "../context";
 import type { InputAction } from "../input/actions";
 import { LAYER } from "../input/router";
 import { Glyph } from "../views/Glyph";
+import {
+  TV_DIALOG,
+  TV_DIALOG_BACKDROP,
+  TV_DIALOG_BODY,
+  TV_DIALOG_BUTTON,
+  TV_DIALOG_BUTTON_PRIMARY,
+  TV_DIALOG_BUTTONS,
+  TV_DIALOG_LEAD,
+  TV_DIALOG_LEAD_SMALL,
+  TV_DIALOG_TITLE,
+  TV_ERROR,
+} from "../views/TvPrimitives";
 import { romNeed } from "./romNeed";
 
 type Button = { action: InputAction; label: string; run: () => void };
@@ -64,49 +76,73 @@ function Frame({ rom, glyphs }: { rom: NonNullable<ReturnType<typeof useRom>>; g
   const file = need.file;
   const folder = need.into;
   const heading = t`${name} needs your own copy of the game`;
+  const backdropClass = glyphs
+    ? TV_DIALOG_BACKDROP
+    : "tv-dialog-backdrop fixed inset-0 z-2000 grid place-items-center bg-overlay p-6 backdrop-blur-xs";
+  const dialogClass = glyphs
+    ? `${TV_DIALOG} tv-share`
+    : "tv-dialog tv-share w-[min(640px,92vw)] overflow-hidden rounded-xl border border-line-strong bg-raised text-fg shadow-[0_24px_64px_var(--shadow)]";
+  const bodyClass = glyphs
+    ? TV_DIALOG_BODY
+    : "tv-dialog-body flex flex-col gap-3 p-6";
+  const titleClass = glyphs
+    ? TV_DIALOG_TITLE
+    : "m-0 flex items-center gap-2.5 text-lg font-bold text-strong [&>svg]:size-5 [&>svg]:flex-none [&>svg]:text-accent";
+  const leadClass = glyphs ? TV_DIALOG_LEAD : "tv-dialog-lead m-0 text-sm leading-relaxed text-text-2";
+  const pathClass = glyphs ? "tv-share-path font-semibold text-strong [overflow-wrap:anywhere]" : "tv-share-path font-semibold text-strong [overflow-wrap:anywhere]";
+  const errorClass = glyphs ? TV_ERROR : "tv-error m-0 text-sm text-danger";
+  const buttonsClass = glyphs ? TV_DIALOG_BUTTONS : "tv-dialog-buttons mt-2 flex flex-wrap gap-2";
+  const btnClass = (primary: boolean) =>
+    glyphs
+      ? primary
+        ? TV_DIALOG_BUTTON_PRIMARY
+        : TV_DIALOG_BUTTON
+      : primary
+        ? "tv-primary inline-flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+        : "inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-field px-4 py-2 text-[13px] font-semibold text-fg hover:bg-field-hover hover:text-strong";
   return (
-    <div className="tv-dialog-backdrop" role="dialog" aria-modal="true" aria-label={heading}>
-      <section className="tv-dialog tv-share">
-        <div className="tv-dialog-body">
-          <h2>
+    <div className={backdropClass} role="dialog" aria-modal="true" aria-label={heading}>
+      <section className={dialogClass}>
+        <div className={bodyClass}>
+          <h2 className={titleClass}>
             <Disc3 aria-hidden="true" /> {heading}
           </h2>
           {file ? (
             <>
-              <p className="tv-dialog-lead">
+              <p className={leadClass}>
                 {folder ? (
                   <Trans comment="{folder} is a folder inside the game's, such as roms or data; a ROM is a copy of a console game's cartridge or disc">
-                    It closed right away because it looks for <b className="tv-share-path">{file}</b> in its {folder} folder, and it isn't there. That's the
+                    It closed right away because it looks for <b className={pathClass}>{file}</b> in its {folder} folder, and it isn't there. That's the
                     original game (a ROM), which no download includes: you need a copy you own.
                   </Trans>
                 ) : (
                   <Trans comment="A ROM is a copy of a console game's cartridge or disc">
-                    It closed right away because it looks for <b className="tv-share-path">{file}</b> in its folder, and it isn't there. That's the original
+                    It closed right away because it looks for <b className={pathClass}>{file}</b> in its folder, and it isn't there. That's the original
                     game (a ROM), which no download includes: you need a copy you own.
                   </Trans>
                 )}
               </p>
-              <p className="tv-dialog-lead">
+              <p className={leadClass}>
                 <Trans>Choose your copy, and Quiver puts it there under that name, then starts the game.</Trans>
               </p>
               {glyphs && (
-                <p className="tv-dialog-lead small">
+                <p className={TV_DIALOG_LEAD_SMALL}>
                   <Trans>The file picker opens on the desktop: use the mouse or keyboard there.</Trans>
                 </p>
               )}
             </>
           ) : (
-            <p className="tv-dialog-lead">
+            <p className={leadClass}>
               <Trans comment="A ROM is a copy of a console game's cartridge or disc">
                 It closed right away because it can't find the original game (a ROM), which no download includes: you need a copy you own.
               </Trans>{" "}
               {need.readme ? t`Its instructions say where to put it.` : t`Its page says where to put it.`}
             </p>
           )}
-          {error && <p className="tv-error">{error}</p>}
-          <div className="tv-dialog-buttons">
+          {error && <p className={errorClass}>{error}</p>}
+          <div className={buttonsClass}>
             {buttons.map((b) => (
-              <button key={b.action} type="button" className={b.action === "accept" ? "tv-primary" : ""} onClick={b.run}>
+              <button key={b.action} type="button" className={btnClass(b.action === "accept")} onClick={b.run}>
                 {glyphs && <Glyph action={b.action} size={22} />}
                 {b.label}
               </button>
@@ -145,7 +181,7 @@ export function RomDialogDesktop() {
   }, [rom]);
   if (!rom) return null;
   return (
-    <div className="tv-share-desktop">
+    <div className="tv-share-desktop fixed inset-0 z-2000">
       <Frame rom={rom} glyphs={false} />
     </div>
   );

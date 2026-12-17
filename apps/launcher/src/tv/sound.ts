@@ -34,6 +34,19 @@ const TONES: Record<Sound, { wave: OscillatorType; from: number; to: number; len
 /** Made at the first sound; false where there's no audio to make one with, so it isn't tried at every press. */
 let context: AudioContext | null | false = null;
 
+/** Suspends the audio stream while a game runs so it doesn't hold the device or drain battery. */
+export function suspendSound() {
+  if (context && context.state === "running") void context.suspend().catch(() => {});
+}
+
+/** Releases the audio context when leaving TV mode. */
+export function closeSound() {
+  if (!context) return;
+  const closing = context;
+  context = null;
+  void closing.close().catch(() => {});
+}
+
 /** The sound for a press; a held direction's repeats are quieter. */
 export function playFor(action: InputAction, repeat: boolean) {
   const sound = SOUND_OF[action];

@@ -19,6 +19,18 @@ import { LAYER, type ButtonHint } from "../input/router";
 import { versionLabel } from "../../versions";
 import { Glyph } from "../views/Glyph";
 import { GameLogo } from "../views/GameHeader";
+import {
+  TV_DIALOG,
+  TV_DIALOG_BACKDROP,
+  TV_DIALOG_BODY_AFTER_BANNER,
+  TV_DIALOG_BUTTON,
+  TV_DIALOG_BUTTONS,
+  TV_DIALOG_BUTTON_PRIMARY,
+  TV_DIALOG_LEAD,
+  TV_DIALOG_LEAD_SMALL,
+  TV_DIALOG_TITLE,
+  TV_PROGRESS_BAR,
+} from "../views/TvPrimitives";
 import { decide, noteLines } from "./policy";
 
 type Flow =
@@ -59,10 +71,10 @@ export function usePlayFlow({ bridge, settings, launch, decline }: { bridge: Bri
     if (decision === "launch") return launch(id);
     if (decision === "update") return void updateThenLaunch(app);
     setFlow({ kind: "ask", app, notes: [] });
-    // The new release's notes, when the catalog has them (apps the player added have none here).
+    // The new release's notes, when the catalog has them (limit 100 hits the R2 CDN snapshot).
     if (app.slug)
       void bridge
-        .releases(app.slug)
+        .releases(app.slug, 100)
         .then((page) => {
           const release = page.items.find((r) => bare(r.version) === bare(app.latestVersion)) ?? page.items[0];
           const now = current.current;
@@ -107,9 +119,14 @@ export function usePlayFlow({ bridge, settings, launch, decline }: { bridge: Bri
 /** A dialog's buttons, also in the hint bar; clickable. */
 function DialogButtons({ hints, onPress }: { hints: ButtonHint[]; onPress: (action: InputAction) => void }) {
   return (
-    <div className="tv-dialog-buttons">
+    <div className={TV_DIALOG_BUTTONS}>
       {hints.map((h) => (
-        <button key={h.action} type="button" className={h.action === "accept" ? "tv-primary" : ""} onClick={() => onPress(h.action)}>
+        <button
+          key={h.action}
+          type="button"
+          className={h.action === "accept" ? TV_DIALOG_BUTTON_PRIMARY : TV_DIALOG_BUTTON}
+          onClick={() => onPress(h.action)}
+        >
           <Glyph action={h.action} size={22} />
           {h.label}
         </button>
@@ -121,13 +138,22 @@ function DialogButtons({ hints, onPress }: { hints: ButtonHint[]; onPress: (acti
 function Dialog({ app, children }: { app: TvApp; children: ReactNode }) {
   const banner = app.art.hero ?? app.art.capsule;
   return (
-    <div className="tv-dialog-backdrop" role="dialog" aria-modal="true" aria-label={app.title}>
-      <section className="tv-dialog">
-        <div className="tv-dialog-banner">
-          {banner && <SourcedImage key={banner} sources={heroSources(banner)} alt="" priority onFail={() => {}} />}
-          <GameLogo app={app} />
+    <div className={TV_DIALOG_BACKDROP} role="dialog" aria-modal="true" aria-label={app.title}>
+      <section className={TV_DIALOG}>
+        <div className="tv-dialog-banner relative flex h-[calc(var(--u)*150)] items-end overflow-hidden px-[calc(var(--u)*26)] py-[calc(var(--u)*18)]">
+          {banner && (
+            <SourcedImage
+              key={banner}
+              className="absolute inset-0 size-full object-cover [mask-image:linear-gradient(180deg,#000_40%,transparent)] [-webkit-mask-image:linear-gradient(180deg,#000_40%,transparent)]"
+              sources={heroSources(banner)}
+              alt=""
+              priority
+              onFail={() => {}}
+            />
+          )}
+          <GameLogo app={app} className="relative max-h-16" />
         </div>
-        <div className="tv-dialog-body">{children}</div>
+        <div className={TV_DIALOG_BODY_AFTER_BANNER}>{children}</div>
       </section>
     </div>
   );
@@ -151,14 +177,14 @@ function UpdatePrompt({ app, notes, onChoice }: { app: TvApp; notes: string[]; o
   useInputHandler({ onAction: press, hints: () => hints }, LAYER.dialog);
   return (
     <Dialog app={app}>
-      <h2>
+      <h2 className={TV_DIALOG_TITLE}>
         <ArrowUpCircle aria-hidden="true" /> <Trans>Update available</Trans>
       </h2>
-      <p className="tv-dialog-delta">
+      <p className="tv-dialog-delta m-0 text-[calc(var(--u)*17)] font-bold text-[#e0f2fe] tabular-nums [&>span]:mx-1.5 [&>span]:text-accent">
         {versionLabel(app.installedVersion)} <span>→</span> {versionLabel(app.latestVersion)}
       </p>
       {notes.length > 0 && (
-        <ul className="tv-dialog-notes">
+        <ul className="tv-dialog-notes m-0 max-h-[calc(var(--u)*140)] list-disc overflow-hidden rounded-lg bg-white/5 py-2.5 pr-3.5 pl-[calc(var(--u)*30)] text-[calc(var(--u)*13.5)] leading-normal text-text-2">
           {notes.map((line, i) => (
             <li key={i}>{line}</li>
           ))}
@@ -180,14 +206,17 @@ function Updating({ id, onBack }: { id: string; onBack: () => void }) {
   const percent = app.progress !== null ? Math.round(app.progress * 100) : null;
   return (
     <Dialog app={app}>
-      <h2>{waiting ? t`Waiting to update…` : t`Updating to ${version}…`}</h2>
-      <p className="tv-dialog-lead">
+      <h2 className={TV_DIALOG_TITLE}>{waiting ? t`Waiting to update…` : t`Updating to ${version}…`}</h2>
+      <p className={TV_DIALOG_LEAD}>
         <Trans>It starts as soon as the update is installed.</Trans>
       </p>
-      <div className={`tv-dialog-progress${app.progress === null ? " indeterminate" : ""}`}>
-        <i style={{ width: `${(app.progress ?? 0.3) * 100}%` }} />
+      <div className={`tv-dialog-progress h-2 overflow-hidden rounded-full bg-white/8${app.progress === null ? " indeterminate" : ""}`}>
+        <i
+          className={`${TV_PROGRESS_BAR} shadow-[0_0_calc(var(--u)*10)_var(--tv-glow)]${app.progress === null ? " animate-[tv-slide_1.2s_ease-in-out_infinite]" : ""}`}
+          style={{ width: `${(app.progress ?? 0.3) * 100}%` }}
+        />
       </div>
-      <p className="tv-dialog-lead small">
+      <p className={TV_DIALOG_LEAD_SMALL}>
         {app.phase === "installing"
           ? t`Installing`
           : waiting
@@ -211,10 +240,10 @@ function UpdateFailed({ app, error, onChoice }: { app: TvApp; error: string; onC
   useInputHandler({ onAction: press, hints: () => hints }, LAYER.dialog);
   return (
     <Dialog app={app}>
-      <h2 className="danger">
+      <h2 className={`${TV_DIALOG_TITLE} danger [&>svg]:text-danger!`}>
         <AlertTriangle aria-hidden="true" /> <Trans>Update failed</Trans>
       </h2>
-      <p className="tv-dialog-lead">{error}</p>
+      <p className={TV_DIALOG_LEAD}>{error}</p>
       <DialogButtons hints={hints} onPress={press} />
     </Dialog>
   );

@@ -703,3 +703,40 @@ span.tile-mark[data-copy="failed"] { background: #ff6b6b; }
 @keyframes look-sway { from { margin-left: -6px; } to { margin-left: 6px; } }
 @keyframes look-wave { to { transform: translateX(-50%); } }
 @keyframes look-drift { to { transform: translate(12%, 8%) scale(1.15); } }
+
+/* TV mode primitives: inert desktop pause, --u Tailwind scale + dark token scope, hold ring, cursor hide, reduced motion, keyframes */
+.tv-desktop[inert] > * { content-visibility: hidden; }
+.tv-root {
+  --bg: #090f17; --panel: #131922; --card: #141a23; --raised: #161d27; --field: #1a222d; --field-hover: #212b38;
+  --line: rgb(255 255 255 / 0.08); --line-strong: rgb(255 255 255 / 0.14); --fg: #e8eaee; --strong: #f8fafc; --text-2: #cbd5e1; --muted: #8b97a8;
+  --accent: #38bdf8; --accent-soft: #38bdf833; --on-accent: #04121b; --green: #8ac3a2; --danger: #e38c87; --red-strong: #f3c2bc; --red-text: #e3c9c5;
+  --tv-glow: #38bdf870; --tv-ease: cubic-bezier(0.2, 0.8, 0.2, 1); color-scheme: dark;
+  --spacing: calc(var(--u) * 4); --radius-sm: calc(var(--u) * 4); --radius-md: calc(var(--u) * 6); --radius-lg: calc(var(--u) * 8); --radius-xl: calc(var(--u) * 12); --radius-2xl: calc(var(--u) * 14);
+  --text-xs: calc(var(--u) * 12); --text-sm: calc(var(--u) * 14); --text-base: calc(var(--u) * 16); --text-lg: calc(var(--u) * 18); --text-xl: calc(var(--u) * 20); --text-2xl: calc(var(--u) * 24); --text-3xl: calc(var(--u) * 30); --text-4xl: calc(var(--u) * 36); --text-5xl: calc(var(--u) * 44);
+}
+.tv-picker-layer[data-ring] :focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tv-asking .tv-hints { visibility: hidden; }
+.tv-root:not(.tv-pointer), .tv-root:not(.tv-pointer) button { cursor: none !important; }
+.tv-tile.focused .tv-tile-inner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, #ffffff3a 48%, #ffffff10 54%, transparent 70%); transform: translateX(-120%); animation: tv-sheen 750ms var(--tv-ease) 60ms forwards; pointer-events: none; }
+.tv-glyph.holding::after { content: ""; position: absolute; inset: calc(var(--u) * -3); border-radius: 50%; background: conic-gradient(var(--accent) var(--tv-p), #ffffff26 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--u) * 3), #000 calc(100% - var(--u) * 3)); mask: radial-gradient(farthest-side, transparent calc(100% - var(--u) * 3), #000 calc(100% - var(--u) * 3)); animation: tv-ring var(--hold) linear forwards; }
+.tv-in-game *, .tv-in-game *::before, .tv-in-game *::after { animation-play-state: paused !important; }
+.tv-reduce-motion *, .tv-reduce-motion *::before, .tv-reduce-motion *::after { transition: none !important; animation: none !important; }
+.tv-reduce-motion .tv-tile.focused { transform: none !important; }
+.tv-reduce-motion .tv-glyph.holding::after { animation: tv-ring var(--hold) linear forwards !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tv-root *, .tv-root *::before, .tv-root *::after, .tv-toast { transition: none !important; animation: none !important; }
+  .tv-root .tv-tile.focused { transform: none !important; }
+  .tv-root .tv-glyph.holding::after { animation: tv-ring var(--hold) linear forwards !important; }
+}
+@keyframes tv-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@keyframes tv-ring { to { --tv-p: 100%; } }
+@keyframes tv-sheen { to { transform: translateX(120%); } }
+@keyframes tv-pop { from { opacity: 0; transform: scale(0.96) translateY(calc(var(--u) * 8)); } }
+@keyframes tv-blink { to { visibility: hidden; } }
+@keyframes tv-fade { from { opacity: 0; } }
+@keyframes tv-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 10)); } }
+@keyframes tv-page-in { from { opacity: 0; transform: translateX(calc(var(--u) * 28)); } }
+@keyframes tv-page-in-left { from { opacity: 0; transform: translateX(calc(var(--u) * -28)); } }
+@keyframes tv-chip-pop { 0% { transform: scale(1.35); box-shadow: 0 0 calc(var(--u) * 34) var(--accent); } 100% { transform: scale(1); } }
+@keyframes tv-flash { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 28% { transform: translate(-50%, -50%) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tv-toast-in { from { opacity: 0; transform: translateY(16px); } }

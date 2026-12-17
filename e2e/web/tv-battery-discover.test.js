@@ -771,7 +771,9 @@ test("the grid: the d-pad moves in reading order, the header names the focused g
     }
     assert.ok((await focusedIndex(s)) >= 120, `reached ${await focusedIndex(s)}`);
     const cursors = log.slice(firstPage).map((q) => new URLSearchParams(q).get("cursor"));
-    assert.deepEqual(cursors.slice(0, 2), ["48", "96"]);
+    // Discover requests 24 items per page (matching the static R2 CDN shelf snapshot), so after the initial load fills
+    // 24 visible entries (past the 2 installed games), subsequent pages step by 24: 48, 72, ...
+    assert.deepEqual(cursors.slice(0, 2), ["48", "72"]);
     // Every fake once, none twice.
     const names = await s.page.evaluate(() => [...document.querySelectorAll(".tv-discover .tv-tile")].map((t) => t.getAttribute("aria-label")));
     assert.equal(new Set(names).size, names.length, "no game twice");
@@ -1212,6 +1214,7 @@ test("the mouse: pointing at a tile while the consoles row has the input gives t
     await s.page.mouse.move(box.x + 5, box.y + 5);
     // WebKit's moves made by Playwright carry no movementX/Y, which TV mode looks for to know the mouse is in use.
     await s.page.evaluate(() => window.dispatchEvent(Object.defineProperties(new MouseEvent("mousemove"), { movementX: { value: 3 }, movementY: { value: 3 } })));
+    await s.page.locator(".tv-root.tv-pointer").waitFor();
     await s.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
     await s.page.locator(".tv-chip-row.consoles.active").waitFor({ state: "detached", timeout: 3000 }).catch(async () =>
       assert.fail(`events=${await s.page.evaluate(() => { let n = 0; const sc = document.querySelector(".tv-discover .tv-grid-scroll"); sc.addEventListener("mousemove", () => n++); document.querySelector('.tv-tile[aria-label="Test Remake"] .tv-tile-art')?.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, movementX: 2 })); return n; })} activeAfter=${await s.page.locator(".tv-chip-row.consoles.active").count()} pointer=${await s.page.locator(".tv-root.tv-pointer").count()} under=${await s.page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [box.x + box.width / 2, box.y + box.height / 2])}`));

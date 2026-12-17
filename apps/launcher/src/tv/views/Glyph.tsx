@@ -53,10 +53,20 @@ export function Glyph({ action, size, keyControl }: { action: InputAction; size?
   const name = control ? label(kind, control, kind === "pad" ? (labels ?? XBOX) : null) : "";
   return (
     <span
-      className={`tv-glyph${holding ? " holding" : ""}${url ? "" : " tv-glyph-text"}`}
+      className={`tv-glyph relative inline-grid h-[calc(var(--u)*var(--size,26))] place-items-center${holding ? " holding" : ""}${url ? " w-[calc(var(--u)*var(--size,26))]" : " tv-glyph-text w-auto min-w-[calc(var(--u)*var(--size,26))]"}`}
       style={{ "--hold": holding ? `${hold.duration}ms` : undefined, "--size": size } as CSSProperties}
     >
-      {url ? <img src={url} alt={name} draggable={false} /> : <span role="img" aria-label={name}>{name || "?"}</span>}
+      {url ? (
+        <img className="size-full [filter:drop-shadow(0_1px_2px_#0008)]" src={url} alt={name} draggable={false} />
+      ) : (
+        <span
+          className="box-border grid h-full min-w-full place-items-center rounded-[calc(var(--u)*var(--size,26)/2)] bg-[#f1f5f9] px-1.5 text-[calc(var(--u)*var(--size,26)*0.5)] leading-none font-bold whitespace-nowrap text-[#0f172a] shadow-[0_1px_2px_#0008]"
+          role="img"
+          aria-label={name}
+        >
+          {name || "?"}
+        </span>
+      )}
     </span>
   );
 }

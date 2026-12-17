@@ -7,7 +7,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, useSyncExtern
 import { useLauncher } from "../store";
 import { FilePicker } from "../file-picker";
 import { OwnCopyPrompt } from "../own-copy-setup";
-import { Notice, PlaceAppPrompt, SavesConflictPrompt, SavesPlacesPrompt, SetupPrompt, UnverifiedPrompt } from "../App";
+import { Notice, PlaceAppPrompt, SavesConflictPrompt, SavesFullPrompt, SavesPlacesPrompt, SetupPrompt, UnverifiedPrompt } from "../App";
 import { PortPreparePrompt } from "../port-prepare";
 import { tvNative } from "./tvNative";
 import { useTvMode, useTvSettings } from "./mode";
@@ -15,7 +15,6 @@ import { useWindowHeight } from "./useWindowHeight";
 import { ControllerToast } from "./ControllerToast";
 import { useFailures } from "./programs/usePrograms";
 import { romNeed } from "./programs/romNeed";
-import "./tv.css";
 
 // Loaded when first wanted: a desktop that never opens TV mode, or never has a game ask for its ROM, never loads them.
 const TvMode = lazy(() => import("./TvMode"));
@@ -24,7 +23,7 @@ const RomDialogDesktop = lazy(() => import("./programs/RomDialog").then((m) => (
 export function TvHost({ children }: { children: ReactNode }) {
   const tv = useTvMode();
   const { settings } = useTvSettings();
-  const { settings: launcherSettings, settingUpCopy, savesConflict, savesPlaces, preparing, asking: askingInstall, askingSetup, placing, notice } = useLauncher();
+  const { settings: launcherSettings, settingUpCopy, savesConflict, savesFull, savesPlaces, preparing, asking: askingInstall, askingSetup, placing, notice } = useLauncher();
   const [debug, setDebug] = useState(false);
   /** The launcher's file browser is open (Steam's Game Mode): over TV mode, which lets it have the controls. */
   const [picking, setPicking] = useState(false);
@@ -38,10 +37,12 @@ export function TvHost({ children }: { children: ReactNode }) {
    * keep, installing a release Quiver hasn't verified, opening a setup program, where to install it), or a notice to
    * read and close, is open over TV mode, which lets it have the controls too. Left under the desktop, TV mode would
    * show the install downloading for ever, or do nothing.
+   * When PortPreparePrompt is minimized ("Keep using Quiver"), `preparing.hidden` is true and it shouldn't block TV input.
    */
-  const asking = Boolean(settingUpCopy || preparing || savesConflict || savesPlaces || askingInstall || askingSetup || placing || notice?.stays);
+  const preparingModal = Boolean(preparing && (!preparing.hidden || preparing.failed));
+  const asking = Boolean(settingUpCopy || preparingModal || savesConflict || savesFull || savesPlaces || askingInstall || askingSetup || placing || notice?.stays);
 
-  // spatial.ts's data-navigating, copied from html onto the dialogs' layer as data-ring: its focus ring (tv.css) then
+  // spatial.ts's data-navigating, copied from html onto the dialogs' layer as data-ring: its focus ring (app.css) then
   // restyles only what's in the layer as the mouse or the keys take over, not the whole page.
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -63,7 +64,7 @@ export function TvHost({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="tv-desktop" inert={tv.open}>
+      <div className="tv-desktop contents" inert={tv.open}>
         {children}
       </div>
       <Suspense>
@@ -77,11 +78,20 @@ export function TvHost({ children }: { children: ReactNode }) {
         verified, a setup program, where to install it), the launcher's notices, and over those and every dialog that
         asks for a file or a folder in Steam's Game Mode, the file browser.
       */}
-      <div ref={layer} className="tv-picker-layer" style={tv.open ? { zoom: Math.max(1, (height / 1080) * 1.15) * (launcherSettings.scale ?? 1) } : undefined}>
+      <div
+        ref={layer}
+        className="tv-picker-layer relative z-1001"
+        style={
+          tv.open
+            ? ({ zoom: Math.max(1, (height / 1080) * 1.15) * (launcherSettings.scale ?? 1), "--pad-hints": "64px" } as React.CSSProperties)
+            : undefined
+        }
+      >
         <OwnCopyPrompt />
         <PortPreparePrompt />
         <SavesConflictPrompt />
         <SavesPlacesPrompt />
+        {tv.open && <SavesFullPrompt onFreeUp={() => tv.set(false)} />}
         <UnverifiedPrompt />
         <SetupPrompt />
         <PlaceAppPrompt />

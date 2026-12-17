@@ -9,6 +9,7 @@ import { LIBRARY_SORTS } from "../../sort";
 import { LAYER } from "../input/router";
 import { TV_SORTS, type TvSort } from "../settings";
 import { RowList, useRows, type Row } from "./Settings";
+import { TV_DROPDOWN } from "./TvPrimitives";
 
 /** A sort's name, in the language shown. */
 export const sortName = (sort: TvSort) => i18n._(LIBRARY_SORTS.find(([s]) => s === sort)![1]);
@@ -22,8 +23,11 @@ export function SortList({ value, onPick, onClose }: { value: TvSort; onPick: (s
   // From the order there is now.
   useEffect(() => list.setIndex(Math.max(0, TV_SORTS.indexOf(value))), []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="tv-dropdown tv-sort-list" role="dialog" aria-label={sortHint()}>
-      <RowList rows={rows} {...list} />
-    </div>
+    <>
+      <div className="fixed inset-0 z-19" onClick={onClose} aria-hidden="true" />
+      <div className={`${TV_DROPDOWN} tv-sort-list top-[calc(var(--u)*108)] left-10`} role="dialog" aria-label={sortHint()}>
+        <RowList rows={rows} {...list} />
+      </div>
+    </>
   );
 }

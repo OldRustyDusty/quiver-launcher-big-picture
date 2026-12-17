@@ -130,7 +130,7 @@ export function ControlSettings() {
         </select>
       </Field>
       {config.os === "linux" && (
-        <label className="toggle">
+        <label className="toggle flex items-center gap-2">
           <input type="checkbox" checked={Boolean(settings.selectPointer)} onChange={(e) => setSettings({ ...settings, selectPointer: e.target.checked || undefined })} />
           <OptionText
             name={<Trans comment="Setting in Settings → Controllers → Controller, Linux only">Mouse pointer with Select</Trans>}
