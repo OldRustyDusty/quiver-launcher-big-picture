@@ -3901,7 +3901,7 @@ function LauncherState({ saved, children }: { saved: Saved; children: ReactNode 
       if (!executable && !programs.length && ownFolder(install) && config.os !== "android" && config.os !== "ios") {
         const hints = programHints(config.os, install.executables, catalog[id]?.launcher?.preferredExecutables);
         // The port's own setup file names its program too: then it's no question (tv/programs.rs).
-        const found = await tvNative.programs(install.folder, install.dir, hints, setupFile).catch(() => null);
+        const found = await tvNative.programs(install.folder, install.dir, hints, setupFile, Boolean(install.wine)).catch(() => null);
         if (found?.matched) executable = found.matched;
         else if (!shortcut && found && found.choices.length > 1 && (config.os !== "windows" || found.unsure)) return chooseProgram({ id, programs: found.choices, remember: true });
       }

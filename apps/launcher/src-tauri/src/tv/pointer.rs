@@ -40,6 +40,29 @@ pub struct VirtualMouse {
     carry: (f32, f32, f32),
 }
 
+#[repr(C)]
+struct InputId {
+    bustype: u16,
+    vendor: u16,
+    product: u16,
+    version: u16,
+}
+
+#[repr(C)]
+struct UinputSetup {
+    id: InputId,
+    name: [u8; 80],
+    ff_effects_max: u32,
+}
+
+#[repr(C)]
+struct InputEvent {
+    time: libc::timeval,
+    kind: u16,
+    code: u16,
+    value: i32,
+}
+
 impl VirtualMouse {
     pub fn new() -> std::io::Result<VirtualMouse> {
         let device = std::fs::OpenOptions::new().write(true).open("/dev/uinput")?;
@@ -59,13 +82,12 @@ impl VirtualMouse {
         for rel in [REL_X, REL_Y, REL_WHEEL] {
             ioctl(UI_SET_RELBIT, rel.into())?;
         }
-        // struct uinput_setup { struct input_id { u16 bustype, vendor, product, version }; char name[80]; u32 ff_effects_max }
-        let mut setup = [0u8; 92];
-        setup[0..2].copy_from_slice(&0x06u16.to_ne_bytes()); // BUS_VIRTUAL
-        let name = b"Quiver Launcher pointer";
-        setup[8..8 + name.len()].copy_from_slice(name);
-        // SAFETY: `setup` is laid out as struct uinput_setup and outlives the call.
-        if unsafe { libc::ioctl(fd, UI_DEV_SETUP as _, setup.as_ptr()) } < 0 {
+        let mut name = [0u8; 80];
+        let label = b"Quiver Launcher pointer";
+        name[..label.len()].copy_from_slice(label);
+        let setup = UinputSetup { id: InputId { bustype: 0x06, vendor: 0, product: 0, version: 0 }, name, ff_effects_max: 0 };
+        // SAFETY: `setup` is #[repr(C)] matching struct uinput_setup and outlives the call.
+        if unsafe { libc::ioctl(fd, UI_DEV_SETUP as _, &setup as *const UinputSetup) } < 0 {
             return Err(std::io::Error::last_os_error());
         }
         ioctl(UI_DEV_CREATE, 0)?;
@@ -73,13 +95,13 @@ impl VirtualMouse {
     }
 
     fn send(&mut self, events: &[(u16, u16, i32)]) {
-        let mut bytes = Vec::with_capacity((events.len() + 1) * 24);
+        let size = std::mem::size_of::<InputEvent>();
+        let mut bytes = Vec::with_capacity((events.len() + 1) * size);
         for &(kind, code, value) in events.iter().chain(&[(EV_SYN, 0, 0)]) {
-            // struct input_event { struct timeval time (zero: the kernel stamps it); u16 type; u16 code; s32 value }
-            bytes.extend_from_slice(&[0u8; 16]);
-            bytes.extend_from_slice(&kind.to_ne_bytes());
-            bytes.extend_from_slice(&code.to_ne_bytes());
-            bytes.extend_from_slice(&value.to_ne_bytes());
+            let ev = InputEvent { time: libc::timeval { tv_sec: 0, tv_usec: 0 }, kind, code, value };
+            // SAFETY: InputEvent is #[repr(C)] plain old data with no uninitialized padding bytes read out of bounds.
+            let raw = unsafe { std::slice::from_raw_parts((&ev as *const InputEvent).cast::<u8>(), size) };
+            bytes.extend_from_slice(raw);
         }
         let _ = self.device.write_all(&bytes);
     }

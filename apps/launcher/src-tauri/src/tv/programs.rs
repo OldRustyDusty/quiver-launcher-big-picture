@@ -26,32 +26,42 @@ pub struct Programs {
     unsure: bool,
 }
 
-#[tauri::command]
-pub fn tv_programs(data: State<Data>, folder: String, dir: Option<String>, hints: Vec<String>, setup_file: Option<String>) -> Result<Programs, String> {
+#[tauri::command(async)]
+pub fn tv_programs(
+    data: State<'_, Data>,
+    folder: String,
+    dir: Option<String>,
+    hints: Vec<String>,
+    setup_file: Option<String>,
+    wine: Option<bool>,
+) -> Result<Programs, String> {
     let dir = crate::app_dir(&data, &folder, dir)?;
-    let hints = crate::with_setup_programs(&hints, &dir, setup_file.as_deref(), crate::OS);
-    Ok(programs(&dir, crate::install::programs(&dir, crate::OS), &hints, crate::OS))
+    if !dir.is_dir() || crate::msi::installed(&dir) || crate::setup::elsewhere(&dir) || crate::flatpak::installed(&dir).is_some() {
+        return Ok(Programs { matched: None, choices: Vec::new(), unsure: false });
+    }
+    let os = if wine.unwrap_or(false) { "windows" } else { crate::OS };
+    let hints = crate::with_setup_programs(&hints, &dir, setup_file.as_deref(), os);
+    Ok(programs(&dir, crate::install::programs(&dir, os), &hints, os))
 }
 
 fn programs(dir: &Path, found: Vec<PathBuf>, hints: &[String], os: &str) -> Programs {
     let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let helper = |p: &Path| crate::install::HELPERS.iter().any(|h| name(p).to_lowercase().starts_with(h));
     let found: Vec<PathBuf> = found.into_iter().filter(|p| !crash_handler(p) && !helper(p)).collect();
-    // A hint with a folder in it ("bin/Game.exe", as a setup file names its program) is matched against the path in the
-    // app's folder, any other against the name, as install.rs `preferred_in` does.
-    let path = |p: &Path| p.strip_prefix(dir).unwrap_or(p).to_string_lossy().replace('\\', "/").to_lowercase();
-    let matched = hints.iter().find_map(|hint| {
-        let hint = hint.replace('\\', "/").to_lowercase();
-        let glob = glob::Pattern::new(&hint).ok()?;
-        let hit = found.iter().find(|p| if hint.contains('/') { glob.matches(&path(p)) } else { glob.matches(&name(p).to_lowercase()) })?;
-        Some(hit.strip_prefix(dir).unwrap_or(hit).to_string_lossy().into_owned())
-    });
+    // Reuse install::preferred_in so wildcard version-stripped names (without_wildcard) match identically to launch.
+    let matched = crate::install::preferred_in(dir, &found, hints).map(|hit| hit.strip_prefix(dir).unwrap_or(hit).to_string_lossy().into_owned());
     let relative: Vec<&Path> = found.iter().filter_map(|p| p.strip_prefix(dir).ok()).collect();
-    let unsure = os == "windows" && {
-        let depths: Vec<usize> = relative.iter().filter(|p| !is_script(p)).map(|p| p.components().count()).collect();
+    // Exclude obvious helper tools (settings, config, ffmpeg, etc.) when deciding if multiple top-level binaries are ambiguous.
+    let real: Vec<&Path> = relative.iter().copied().filter(|p| !is_script(p) && !crate::install::is_helper_name(p)).collect();
+    let unsure = {
+        let depths: Vec<usize> = real.iter().map(|p| p.components().count()).collect();
         depths.iter().min().is_some_and(|top| depths.iter().filter(|d| *d == top).count() > 1)
     };
-    let choices = relative.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+    let choices = if os == "windows" || unsure || real.len() > 1 {
+        relative.iter().map(|p| p.to_string_lossy().into_owned()).collect()
+    } else {
+        real.iter().map(|p| p.to_string_lossy().into_owned()).collect()
+    };
     Programs { matched, choices, unsure }
 }
 

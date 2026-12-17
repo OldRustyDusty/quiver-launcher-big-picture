@@ -229,6 +229,7 @@ mod sdl {
                             // SAFETY: opened by connect and not closed since.
                             unsafe { SDL_CloseGamepad(pad) };
                         }
+                        in_game.forget(id.0);
                         for key in held.forget(id.0) {
                             send(key, false);
                         }
@@ -248,7 +249,9 @@ mod sdl {
                     }
                     SDL_EVENT_GAMEPAD_AXIS_MOTION => {
                         let event = unsafe { event.gaxis };
-                        in_game.axis(event.which.0, SDL_GamepadAxis(event.axis.into()), event.value);
+                        if behind {
+                            in_game.axis(event.which.0, SDL_GamepadAxis(event.axis.into()), event.value);
+                        }
                         for (key, down) in axis(SDL_GamepadAxis(event.axis.into()), event.value) {
                             if held.set(event.which.0, key, down) {
                                 send(key, down);
@@ -258,7 +261,11 @@ mod sdl {
                     _ => {}
                 }
             }
-            in_game.tick(app, &held);
+            if behind {
+                in_game.tick(app, &held);
+            } else {
+                in_game.release();
+            }
             // Often enough to feel instant; with none connected, often enough to see one arrive.
             std::thread::sleep(Duration::from_millis(if open.is_empty() { 250 } else { 10 }));
         }
@@ -298,11 +305,24 @@ mod sdl {
             self.pointer.axis(pad, axis, value);
         }
 
-        fn tick(&mut self, app: &AppHandle, held: &Held) {
+        #[cfg_attr(not(target_os = "linux"), allow(unused_variables))]
+        fn forget(&mut self, pad: u32) {
             #[cfg(target_os = "linux")]
-            self.pointer.tick(held, |line| crate::append_log(&app.state::<crate::Data>().0.join("quiver.log"), line));
+            self.pointer.sticks.remove(&pad);
+        }
+
+        fn release(&mut self) {
+            self.combo = None;
+            #[cfg(target_os = "linux")]
+            self.pointer.release();
+        }
+
+        fn tick(&mut self, app: &AppHandle, held: &Held) {
             let buttons = crate::session::close_buttons();
-            if !held.combo(&buttons) {
+            let closing = held.combo(&buttons);
+            #[cfg(target_os = "linux")]
+            self.pointer.tick(held, closing, |line| crate::append_log(&app.state::<crate::Data>().0.join("quiver.log"), line));
+            if !closing {
                 self.combo = None;
             } else if let Some((since, done)) = self.combo.as_mut() {
                 if !*done && since.elapsed() >= CLOSE_HOLD {
@@ -324,6 +344,10 @@ mod sdl {
         }
     }
 
+    /// Making the virtual mouse failed once (e.g., no `/dev/uinput` access): don't spam the log on focus changes.
+    #[cfg(target_os = "linux")]
+    static POINTER_FAILED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
     /// The mouse pointer from a controller (Linux, tv/pointer.rs).
     #[cfg(target_os = "linux")]
     #[derive(Default)]
@@ -331,8 +355,6 @@ mod sdl {
         /// Each controller's right stick and left stick's y, -1 to 1.
         sticks: HashMap<u32, (f32, f32, f32)>,
         mouse: Option<crate::tv::pointer::VirtualMouse>,
-        /// Making the mouse failed once (no access to /dev/uinput): not tried again.
-        failed: bool,
         /// The left and right buttons, held.
         clicks: (bool, bool),
         last: Option<Instant>,
@@ -351,16 +373,36 @@ mod sdl {
             }
         }
 
-        fn tick(&mut self, held: &Held, log: impl Fn(&str)) {
+        fn release(&mut self) {
+            use crate::tv::pointer::{BTN_LEFT, BTN_RIGHT};
+            if let Some(mouse) = self.mouse.as_mut() {
+                if self.clicks.0 {
+                    mouse.button(BTN_LEFT, false);
+                }
+                if self.clicks.1 {
+                    mouse.button(BTN_RIGHT, false);
+                }
+            }
+            self.clicks = (false, false);
+            self.mouse = None;
+            self.last = None;
+        }
+
+        fn tick(&mut self, held: &Held, closing: bool, log: impl Fn(&str)) {
             use crate::tv::pointer::{BTN_LEFT, BTN_RIGHT};
             let seconds = self.last.replace(Instant::now()).map_or(0.0, |t| t.elapsed().as_secs_f32().min(0.05));
             let on = crate::session::POINTER.load(Ordering::Relaxed) && crate::session::playing();
-            let pad = held.holding("Select").filter(|_| on);
-            if pad.is_some() && self.mouse.is_none() && !self.failed {
+            if !on {
+                self.release();
+                return;
+            }
+            // Don't wake the virtual mouse while the player is holding the close-game combo (e.g. Start + Select).
+            let pad = held.holding("Select").filter(|_| !closing);
+            if pad.is_some() && self.mouse.is_none() && !POINTER_FAILED.load(Ordering::Relaxed) {
                 match crate::tv::pointer::VirtualMouse::new() {
                     Ok(mouse) => self.mouse = Some(mouse),
                     Err(e) => {
-                        self.failed = true;
+                        POINTER_FAILED.store(true, Ordering::Relaxed);
                         log(&format!("The pointer from the controller is unavailable: {e}"));
                     }
                 }

@@ -74,9 +74,9 @@ pub fn track(game: Started, dir: Option<PathBuf>, ended: impl FnOnce(Ended) + Se
     *PLAYING.lock().unwrap_or_else(|e| e.into_inner()) = Some((session, root, dir.clone(), since));
     // Its window in front of Quiver's, which Windows doesn't always allow it (tv/front.rs).
     #[cfg(windows)]
-    {
+    if root.is_some() || dir.is_some() {
         let dir = dir.clone();
-        let _ = std::thread::Builder::new().name("game-to-front".into()).spawn(move || crate::tv::front::bring_forward(root, dir, since));
+        let _ = std::thread::Builder::new().name("game-to-front".into()).spawn(move || crate::tv::front::bring_forward(session, root, dir, since));
     }
     std::thread::Builder::new()
         .name("game-session".into())
@@ -122,6 +122,12 @@ pub fn select_pointer(on: bool) {
 /// Whether a game the launcher started is running.
 pub fn playing() -> bool {
     PLAYING.lock().unwrap_or_else(|e| e.into_inner()).is_some()
+}
+
+/// Whether `session` is still the active running game session.
+#[cfg(windows)]
+pub(crate) fn is_current(session: u64) -> bool {
+    PLAYING.lock().unwrap_or_else(|e| e.into_inner()).as_ref().is_some_and(|(s, _, _, _)| *s == session)
 }
 
 /// Whether the controllers are worth reading while a game is in front: for the buttons that close it, or on Linux
@@ -220,7 +226,8 @@ fn close_windows(pids: &[Pid]) {
 pub(crate) fn game_processes(system: &mut System, root: Option<Pid>, dir: Option<&Path>, since: u64) -> Vec<Pid> {
     refresh_for_game(system);
     let me = Pid::from_u32(std::process::id());
-    let mut found: Vec<Pid> = root.into_iter().collect();
+    // Only seed with `root` if it's still the same process (started at or after `since`) to avoid PID-reuse hazards.
+    let mut found: Vec<Pid> = root.filter(|pid| system.process(*pid).is_some_and(|p| p.start_time() >= since)).into_iter().collect();
     loop {
         let more: Vec<Pid> = system
             .processes()

@@ -107,9 +107,10 @@ pub struct Failure {
 impl Failure {
     /// The same failure, with what it needs when it closed at once saying it needs the player's own copy of the game;
     /// `dir` is the folder it ran in.
-    pub fn with_rom(mut self, log: &GameLog, dir: &Path) -> Failure {
+    pub fn with_rom(mut self, log: &GameLog, dir: &Path, app_root: Option<&Path>) -> Failure {
         let Some(path) = log.path.as_deref().filter(|_| self.kind == "early") else { return self };
-        if let Some(need) = crate::tv::romneed::from_output(&tail(path, TAIL), dir) {
+        let cleaned = tail(path, TAIL).lines().map(plain).collect::<Vec<_>>().join("\n");
+        if let Some(need) = crate::tv::romneed::from_output_with_root(&cleaned, dir, app_root) {
             self.line = Some(crate::tv::romneed::message(&need, Some(path)));
             self.rom = Some(need);
         }
@@ -281,6 +282,7 @@ fn plain(line: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use crate::session::Ended;
 
     #[test]

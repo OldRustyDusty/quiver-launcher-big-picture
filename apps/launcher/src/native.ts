@@ -837,8 +837,6 @@ export const tvNative = {
   launchArgs: () => invoke<{ tvMode: boolean; debug: boolean }>("tv_launch_args"),
   /** Brings the window in front with the keyboard; resolves to whether it's focused now. */
   focus: () => invoke<boolean>("tv_focus"),
-  /** A smaller copy (PNG) of a web picture far bigger than it's shown (tv/art/fitted.ts). */
-  fitArt: (url: string) => invoke<ArrayBuffer>("tv_fit_art", { url }),
   /** Fullscreen on this monitor (or stay where it is); resolves to the monitor used. */
   useMonitor: (name: string | null) => invoke<string | null>("tv_use_monitor", { name }),
   monitors: () => invoke<string[]>("tv_monitors"),
@@ -846,7 +844,10 @@ export const tvNative = {
   placeRom: (dir: string, into: string, file: string) => invoke<boolean>("tv_place_rom", { dir, into, file }),
   /** Opens a game's README. */
   openReadme: (path: string) => invoke<void>("tv_open_readme", { path }),
-  /** The programs in a game's folder (relative paths), and the file name of the first one matching `hints` (tv/programs/programs.ts). `unsure`: Windows, where the launcher's own pick would be a guess. */
-  programs: (folder: string, dir: string | undefined, hints: string[], setupFile?: string) =>
-    invoke<{ matched: string | null; choices: string[]; unsure: boolean }>("tv_programs", { folder, dir, hints, setupFile }),
+  /** The programs in a game's folder (relative paths), and the relative path of the first one matching `hints` (tv/programs/programs.ts). `unsure`: multiple top-level non-helper programs exist. */
+  programs: (folder: string, dir: string | undefined, hints: string[], setupFile?: string, wine?: boolean) =>
+    invoke<{ matched: string | null; choices: string[]; unsure: boolean }>("tv_programs", { folder, dir, hints, setupFile, wine }),
+  /** Fires when a launched game starts (`app-started`) or stops without recorded playtime (`app-stopped`). */
+  onAppStarted: (handler: (id: string) => void) => listen<string>("app-started", (e) => handler(e.payload)),
+  onAppStopped: (handler: (id: string) => void) => listen<string>("app-stopped", (e) => handler(e.payload)),
 };

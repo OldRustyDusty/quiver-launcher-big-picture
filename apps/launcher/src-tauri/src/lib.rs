@@ -809,6 +809,7 @@ fn start(
             // in a folder others share (/usr/bin, say), whose every program would count as the game.
             let own = app_folder.as_ref().is_some_and(|f| session::inside(&target.exe, f)).then(|| target.dir.clone());
             let (dir, folder) = (target.dir.clone(), folder.to_string());
+            let root_for_rom = app_folder.clone();
             // What the port's own setup file says its exit codes mean (port_setup.rs).
             let manifest = app_folder.as_deref().and_then(|d| port_setup::read(d, launch.setup_file.as_deref()).map(|m| (m, d.to_path_buf())));
             let exe = target.exe.clone();
@@ -821,7 +822,7 @@ fn start(
                 let failure = match explained {
                     Some(said) => said,
                     // One that says it needs the player's own copy of the game: what it needs, for the ROM dialog (tv/romneed.rs).
-                    None => game_log::failure(&ended, id.clone(), &folder, &log).map(|f| f.with_rom(&log, &dir)),
+                    None => game_log::failure(&ended, id.clone(), &folder, &log).map(|f| f.with_rom(&log, &dir, root_for_rom.as_deref())),
                 };
                 if let Some(failure) = failure.filter(|_| !already) {
                     let _ = app.emit("app-failed", failure);
@@ -833,6 +834,8 @@ fn start(
                 }
                 if let Some(seconds) = ended.seconds {
                     let _ = app.emit("app-closed", Played { id, seconds });
+                } else {
+                    let _ = app.emit("app-stopped", id);
                 }
             });
         })
@@ -4455,7 +4458,6 @@ pub fn run() {
             tv::tv_focus,
             tv::tv_use_monitor,
             tv::tv_monitors,
-            tv::art::tv_fit_art,
             tv::programs::tv_programs,
             tv::romneed::tv_place_rom,
             tv::romneed::tv_open_readme,

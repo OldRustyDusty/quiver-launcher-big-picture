@@ -687,7 +687,7 @@ fn unpack_inner(out: &Path) -> Result<(), String> {
     let name = only.file_name().to_string_lossy().into_owned();
     let lower = name.to_lowercase();
     let archive = tarball(&lower).is_some() || [".zip", ".7z", ".rar"].iter().any(|end| lower.ends_with(end));
-    if !archive || !only.path().is_file() {
+    if !archive || !only.file_type().ok().is_some_and(|t| t.is_file()) {
         return Ok(());
     }
     // Beside the folder, named after all of it: "Foo.v1.2" and "Foo.v1.3" mustn't share one.
@@ -697,11 +697,14 @@ fn unpack_inner(out: &Path) -> Result<(), String> {
         // What it got out before failing goes, and the archive back where it was.
         for entry in fs::read_dir(out).map_err(text)?.flatten() {
             let path = entry.path();
+            writable(&path);
             let _ = if path.is_dir() { fs::remove_dir_all(&path) } else { fs::remove_file(&path) };
         }
         return fs::rename(&staged, out.join(&name)).map_err(text);
     }
     let _ = fs::remove_file(&staged);
+    #[cfg(unix)]
+    open_up(out);
     Ok(())
 }
 
@@ -1159,7 +1162,7 @@ pub fn find_executable(dir: &Path, preferred: &[String], os: &str) -> Option<Pat
 
 /// The first file matching the catalog's preferred programs, in their order. A pattern with a folder in it
 /// ("bin/Game.exe") is matched against the file's path in the app's folder, any other against its name.
-fn preferred_in<'a>(dir: &Path, files: &'a [PathBuf], preferred: &[String]) -> Option<&'a PathBuf> {
+pub(crate) fn preferred_in<'a>(dir: &Path, files: &'a [PathBuf], preferred: &[String]) -> Option<&'a PathBuf> {
     let relative = |p: &PathBuf| p.strip_prefix(dir).unwrap_or(p).to_string_lossy().replace('\\', "/").to_lowercase();
     let name = |p: &PathBuf| p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     preferred.iter().find_map(|pattern| {
@@ -1356,6 +1359,15 @@ pub(crate) fn words(name: &str) -> Vec<String> {
     }
     words.retain(|w| !w.is_empty());
     words
+}
+
+/// Whether a program's file name looks like a helper tool rather than the app itself (`HELPER_WORDS` / `TOOLS`).
+pub(crate) fn is_helper_name(path: &Path) -> bool {
+    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    let whole = stem.to_lowercase();
+    let tool = whole.trim_end_matches("x64").trim_end_matches("x86").trim_end_matches("64").trim_end_matches("32");
+    let parts = words(&stem);
+    parts.iter().any(|w| HELPER_WORDS.contains(&w.as_str()) || w.ends_with("tool")) || TOOLS.contains(&whole.as_str()) || TOOLS.contains(&tool)
 }
 
 /// The program likeliest to start a Windows build, of those in its folder: the shallowest, and there one that isn't
@@ -2786,31 +2798,27 @@ mod tests {
     #[test]
     fn unpacks_an_archive_that_holds_only_an_archive() {
         let dir = tempfile::tempdir().unwrap();
-        let tarball = {
-            let mut tar = tar::Builder::new(Vec::new());
-            let mut header = tar::Header::new_gnu();
-            header.set_size(2);
-            header.set_mode(0o755);
-            header.set_cksum();
-            tar.append_data(&mut header, "Game/game.x86_64", &b"\x7fE"[..]).unwrap();
-            let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
-            io::Write::write_all(&mut gz, &tar.into_inner().unwrap()).unwrap();
-            gz.finish().unwrap()
-        };
-        let zip = {
+        let inner = {
             let mut w = zip::ZipWriter::new(io::Cursor::new(Vec::new()));
-            w.start_file("Game-linux.tar.gz", zip::write::SimpleFileOptions::default()).unwrap();
-            io::Write::write_all(&mut w, &tarball).unwrap();
+            w.start_file("Game/Game.exe", zip::write::SimpleFileOptions::default()).unwrap();
+            io::Write::write_all(&mut w, b"MZ").unwrap();
+            w.finish().unwrap().into_inner()
+        };
+        let outer = {
+            let mut w = zip::ZipWriter::new(io::Cursor::new(Vec::new()));
+            w.start_file("Game-windows.zip", zip::write::SimpleFileOptions::default()).unwrap();
+            io::Write::write_all(&mut w, &inner).unwrap();
             w.finish().unwrap().into_inner()
         };
         let file = dir.path().join("artifact.zip");
-        fs::write(&file, zip).unwrap();
+        fs::write(&file, outer).unwrap();
         let out = dir.path().join("Game");
         extract(&file, "artifact.zip", &out).unwrap();
+        assert!(out.join("Game-windows.zip").is_file());
         unpack_inner(&out).unwrap();
         flatten(&out).unwrap();
-        assert!(out.join("game.x86_64").is_file());
-        assert!(!out.join("Game-linux.tar.gz").exists() && !dir.path().join("Game.inner").exists());
+        assert!(out.join("Game.exe").is_file());
+        assert!(!out.join("Game-windows.zip").exists() && !dir.path().join("Game.inner").exists());
     }
 
     #[test]

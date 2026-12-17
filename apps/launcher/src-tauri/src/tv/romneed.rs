@@ -27,15 +27,24 @@ const EXTENSIONS: [&str; 22] =
 const MISSING: [&str; 13] =
     ["no ", "not found", "missing", "couldn't", "could not", "cannot", "can't", "failed", "unable", "tried", "invalid", "not exist", "doesn't exist"];
 
+/// Safe, non-executable document extensions allowed for README discovery and `tv_open_readme`.
+const README_EXTENSIONS: [&str; 7] = ["", "txt", "md", "markdown", "rst", "pdf", "rtf"];
+
 /// What the game's output says it needs; None when it doesn't talk about a missing ROM.
+#[cfg(test)]
 pub fn from_output(output: &str, dir: &Path) -> Option<RomNeed> {
+    from_output_with_root(output, dir, None)
+}
+
+pub fn from_output_with_root(output: &str, dir: &Path, app_root: Option<&Path>) -> Option<RomNeed> {
     let lines: Vec<&str> = output.lines().filter(|l| about_missing_rom(l)).collect();
     if lines.is_empty() {
         return None;
     }
     let file = lines.iter().find_map(|l| rom_file(l));
     let into = lines.iter().find_map(|l| folder(l)).unwrap_or_default();
-    Some(RomNeed { file, into, dir: dir.to_string_lossy().into_owned(), readme: readme(dir).map(|p| p.to_string_lossy().into_owned()) })
+    let doc = readme(dir).or_else(|| app_root.filter(|r| *r != dir).and_then(readme));
+    Some(RomNeed { file, into, dir: dir.to_string_lossy().into_owned(), readme: doc.map(|p| p.to_string_lossy().into_owned()) })
 }
 
 /// The message for the app's error, as the desktop card shows it.
@@ -61,12 +70,13 @@ fn about_missing_rom(line: &str) -> bool {
     rom && MISSING.iter().any(|w| lower.contains(w))
 }
 
-/// `word` with no letter or digit either side.
+/// `word` with no identifier character (letter, digit, `_`, `-`) either side.
 fn has_word(text: &str, word: &str) -> bool {
+    let ident = |c: char| c.is_alphanumeric() || c == '_' || c == '-';
     text.match_indices(word).any(|(at, _)| {
         let before = text[..at].chars().next_back();
         let after = text[at + word.len()..].chars().next();
-        !before.is_some_and(|c| c.is_alphanumeric()) && !after.is_some_and(|c| c.is_alphanumeric())
+        !before.is_some_and(ident) && !after.is_some_and(ident)
     })
 }
 
@@ -87,17 +97,27 @@ fn folder(line: &str) -> Option<String> {
     })
 }
 
-/// One folder or file name: no separators, not "." or "..".
+/// One folder or file name: no separators, not "." or "..", not a Windows reserved device name.
 fn simple_name(name: &str) -> bool {
-    !name.is_empty() && name != "." && name != ".." && name.chars().all(|c| c.is_alphanumeric() || "._- ".contains(c))
+    crate::install::plain_name(name).is_ok() && name.chars().all(|c| c.is_alphanumeric() || "._- ".contains(c))
+}
+
+fn is_safe_readme(path: &Path) -> bool {
+    let Some(name) = path.file_name().map(|n| n.to_string_lossy().to_lowercase()) else { return false };
+    if !name.starts_with("readme") {
+        return false;
+    }
+    let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    README_EXTENSIONS.contains(&ext.as_str())
 }
 
 fn readme(dir: &Path) -> Option<PathBuf> {
     let mut found: Vec<PathBuf> = std::fs::read_dir(dir)
         .ok()?
         .flatten()
+        .filter(|e| e.file_type().ok().is_some_and(|t| t.is_file()))
         .map(|e| e.path())
-        .filter(|p| p.is_file() && p.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().starts_with("readme")))
+        .filter(|p| is_safe_readme(p))
         .collect();
     found.sort();
     found.into_iter().next()
@@ -117,22 +137,54 @@ pub async fn tv_place_rom(app: tauri::AppHandle, window: tauri::WebviewWindow, d
     // Any file: a copy is often named otherwise (a .n64 for a .z64), and it goes under the name the game wants.
     let title = format!("Choose your copy of the game ({file})");
     let Some(picked) = crate::picker::choose(&app, &window, crate::picker::Want::File, &title, None, None).await else { return Ok(false) };
-    let folder = if into.is_empty() { dir } else { dir.join(&into) };
-    std::fs::create_dir_all(&folder).map_err(|e| format!("Couldn't make the folder {}: {e}", folder.display()))?;
-    let target = folder.join(&file);
-    std::fs::copy(&picked, &target).map_err(|e| format!("Couldn't copy it to {}: {e}", target.display()))?;
-    Ok(true)
+    // Run the potentially multi-GB copy off the Tokio async runtime, atomically via a temp file.
+    tauri::async_runtime::spawn_blocking(move || -> Result<bool, String> {
+        let folder = if into.is_empty() { dir } else { dir.join(&into) };
+        if std::fs::symlink_metadata(&folder).is_ok_and(|m| m.file_type().is_symlink()) {
+            return Err("Couldn't copy into that folder.".into());
+        }
+        std::fs::create_dir_all(&folder).map_err(|e| format!("Couldn't make the game's folder: {e}"))?;
+        let target = folder.join(&file);
+        if std::fs::symlink_metadata(&target).is_ok_and(|m| m.file_type().is_symlink()) {
+            return Err("Couldn't overwrite a linked file.".into());
+        }
+        // Picking the file already in place would truncate it to 0 bytes on Unix if copied over itself.
+        if let (Ok(src), Ok(dst)) = (std::fs::canonicalize(&picked), std::fs::canonicalize(&target)) {
+            if src == dst {
+                return Ok(true);
+            }
+        }
+        let temp = folder.join(format!(".{file}.{}.tmp", std::process::id()));
+        let copy = std::fs::copy(&picked, &temp);
+        if let Err(e) = copy {
+            let _ = std::fs::remove_file(&temp);
+            return Err(format!("Couldn't copy the file: {e}"));
+        }
+        if let Err(e) = std::fs::rename(&temp, &target) {
+            let _ = std::fs::remove_file(&temp);
+            return Err(format!("Couldn't place the file: {e}"));
+        }
+        Ok(true)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Opens the game's README with the program the computer opens it with.
 #[tauri::command]
 pub fn tv_open_readme(path: String) -> Result<(), String> {
     let path = PathBuf::from(path);
-    let is_readme = path.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().starts_with("readme"));
-    if !is_readme || !path.is_file() {
+    if !is_safe_readme(&path) || !path.is_file() {
         return Err("The instructions aren't there any more.".into());
     }
-    open::that_detached(&path).map_err(|e| e.to_string())
+    #[cfg(desktop)]
+    {
+        crate::host::open(&path, None).map_err(|e| e.to_string())
+    }
+    #[cfg(mobile)]
+    {
+        Err("Opening instructions isn't supported here.".into())
+    }
 }
 
 #[cfg(test)]
@@ -161,6 +213,7 @@ mod tests {
         assert_eq!(from_output("Loading from cache\nerror: no Vulkan device found\nchrome not found", Path::new(".")), None);
         assert_eq!(from_output("ROM loaded: game.z64\nerror: audio device missing", Path::new(".")), None);
         assert_eq!(from_output("error: failed to load shaders.bin", Path::new(".")), None);
+        assert_eq!(from_output("error: rom_settings.ini not found\nrom-path missing", Path::new(".")), None);
         assert!(from_output("error: Game.iso not found", Path::new(".")).is_some());
     }
 
@@ -173,7 +226,22 @@ mod tests {
     #[test]
     fn file_names_are_kept_to_one_name() {
         assert!(simple_name("ge007.ntsc-final.z64"));
-        assert!(!simple_name("..") && !simple_name("a/b") && !simple_name("a\\b") && !simple_name(""));
+        assert!(!simple_name("..") && !simple_name("a/b") && !simple_name("a\\b") && !simple_name("") && !simple_name("CON") && !simple_name("NUL.z64"));
         assert_eq!(folder("put it in ../ or C:\\Games\\ or roms/"), Some("roms".into()));
+    }
+
+    #[test]
+    fn readme_rejects_executable_extensions() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("README.bat"), b"@echo bad").unwrap();
+        std::fs::write(dir.path().join("README.exe"), b"MZ").unwrap();
+        std::fs::write(dir.path().join("README.md"), b"# Hello").unwrap();
+        let found = readme(dir.path()).unwrap();
+        assert_eq!(found.file_name().unwrap(), "README.md");
+        assert!(!is_safe_readme(&dir.path().join("README.bat")));
+        assert!(!is_safe_readme(&dir.path().join("README.cmd")));
+        assert!(!is_safe_readme(&dir.path().join("README.lnk")));
+        assert!(is_safe_readme(&dir.path().join("README")));
+        assert!(is_safe_readme(&dir.path().join("README.txt")));
     }
 }
