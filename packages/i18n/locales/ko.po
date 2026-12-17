@@ -1606,6 +1606,10 @@ msgstr "콘솔별 폴더 추가"
 msgid "Add folders…"
 msgstr "폴더 추가…"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Add games from a game's Details → Options → Playlists."
+msgstr ""
+
 #: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Add or remove from your playlists"
 msgstr ""
@@ -2626,6 +2630,10 @@ msgstr "제작: {author}"
 msgid "By {developer}"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "By {owner}"
+msgstr ""
+
 #. Sorts tags by name
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "By name"
@@ -2963,6 +2971,10 @@ msgstr "지금 확인"
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Check Releases tab"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Check your connection and try again."
 msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
@@ -3803,6 +3815,10 @@ msgstr "토론을 불러오지 못했어요. 나중에 다시 시도하세요."
 #: ../../apps/launcher/src/detail.tsx
 msgid "Couldn't load the release notes."
 msgstr "릴리스 노트를 불러오지 못했습니다."
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Couldn't load this playlist"
+msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Couldn't post that. Try again."
@@ -5000,9 +5016,11 @@ msgid "Gameplay video"
 msgstr ""
 
 #. Controller hint on Discover's filters: back down to the games
+#. Controller hint on Discover's filters: back down to the games
 #. Discover's Filter: whether it shows games in the library, games not in it, or both
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 msgid "Games"
 msgstr "게임"
 
@@ -6730,6 +6748,10 @@ msgstr "모드 불러오는 중…"
 msgid "Loading player notes"
 msgstr "플레이어 메모 불러오는 중"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Loading playlist…"
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Loading releases"
 msgstr "버전 불러오는 중"
@@ -8091,6 +8113,7 @@ msgstr "아무것도 옮기거나 복사하거나 지우지 않으며, Quiver La
 msgid "Nothing kept yet."
 msgstr "아직 보관한 파일이 없습니다."
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Nothing matches “{search}”"
 msgstr "“{search}”에 맞는 항목이 없어요"
@@ -8765,13 +8788,16 @@ msgstr ""
 #. Heading over the player's playlists in the library's side panel
 #. Library view option: where the library's playlists go (Top, Side or None)
 #. Library view option: where the library's playlists go (Top, Side or None)
+#. TV mode's tab for browsing the player's playlists
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/consoles/tabs.ts
 #: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 msgid "Playlists"
 msgstr "재생 목록"
 
@@ -10168,6 +10194,7 @@ msgid "Search"
 msgstr "검색"
 
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Search again, or B to clear the search."
 msgstr "다시 검색하거나 B를 눌러 검색을 지우세요."
@@ -12236,6 +12263,10 @@ msgstr "이 모드에는 다운로드할 파일이 없어요."
 msgid "This page hit a problem"
 msgstr "이 페이지에 문제가 생겼어요"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "This playlist is empty"
+msgstr ""
+
 #: ../../apps/launcher/src/library.tsx
 msgid "This playlist isn't shared any more."
 msgstr "이 재생 목록은 더 이상 공유되지 않아요."
@@ -12281,6 +12312,10 @@ msgstr "이 버전은 철회되어 파일 링크를 제공하지 않아요. 설�
 #: ../../apps/launcher/src/store.tsx
 msgid "This repository has no releases yet."
 msgstr "이 저장소에는 아직 버전이 없어요."
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "This shared playlist is no longer available"
+msgstr ""
 
 #. placeholder {0}: OS_NAMES[platform]
 #: ../../apps/launcher/src/feedback.tsx

@@ -27,13 +27,14 @@ import { Osk } from "./Osk";
 import { Search } from "lucide-react";
 import { matchesSearch, sortApps } from "./lists";
 import { Home } from "./Home";
+import { Playlists } from "./Playlists";
 import { ShelfNavigator } from "../nav/shelf";
 
 type Overlay = { kind: "details"; app: TvApp } | { kind: "menu" } | { kind: "sort" } | null;
 
 export function Shell() {
   const { bridge, settings, setSettings, consoles } = useTv();
-  const { client } = useLauncher();
+  const { client, collections } = useLauncher();
 
   const consoleOf = useMemo(
     () => new Map(bridge.apps.map((app) => [app.id, resolveConsole(app)])),
@@ -43,8 +44,8 @@ export function Shell() {
   const installed = useMemo(() => bridge.apps.filter(inLibraryView), [bridge.apps]);
   const busy = bridge.apps.filter((a) => a.state === "downloading" || a.state === "updating" || a.state === "queued").length;
   const tabs = useMemo(
-    () => buildTabs(installed.map((a) => consoleOf.get(a.id)!), consoles, settings, busy),
-    [installed, consoleOf, consoles, settings, busy],
+    () => buildTabs(installed.map((a) => consoleOf.get(a.id)!), consoles, settings, busy, collections.length > 0),
+    [installed, consoleOf, consoles, settings, busy, collections.length],
   );
 
   const [selectedId, setSelectedId] = useState(() => tabs[0].id);
@@ -66,6 +67,7 @@ export function Shell() {
   const [search, setSearch] = useState("");
   const [typing, setTyping] = useState(false);
   const searchBefore = useRef("");
+  const [playlistKey, setPlaylistKey] = useState<string | null>(null);
 
   /** Shows a tab, sliding the page in from the side it's on. */
   const go = (id: string) => {
@@ -120,7 +122,7 @@ export function Shell() {
     else if (action === "pageNext") cycle(1);
     else if (action === "menu") setOverlay({ kind: "menu" });
     // X in the library's tabs: their order, but on a game that uses X itself.
-    else if (action === "secondary" && grid && !usesX(focused)) setOverlay({ kind: "sort" });
+    else if (action === "secondary" && (grid || tab.kind === "playlists") && !usesX(focused)) setOverlay({ kind: "sort" });
     else if (action === "search") {
       // Home and Downloads have nothing to search in: All does.
       if (tab.kind === "home" || tab.kind === "downloads") go("all");
@@ -141,7 +143,7 @@ export function Shell() {
 
   const grid = tab.kind === "all" || tab.kind === "console";
   // The year each game first came out, looked up while a release date sort is on (game-years.ts).
-  const years = useGameYears(client, installed.flatMap((a) => (a.entry.games[0]?.slug ? [a.entry.games[0].slug] : [])), byRelease(settings.sort));
+  const years = useGameYears(client, bridge.apps.flatMap((a) => (a.entry.games[0]?.slug ? [a.entry.games[0].slug] : [])), byRelease(settings.sort));
   const apps = useMemo(() => {
     const found = installed.filter((a) => matchesSearch(a, search));
     if (tab.kind === "all") return sortApps(found, settings.sort, years);
@@ -175,6 +177,21 @@ export function Shell() {
               onDetails={openDetails}
               onDownloads={toDownloads}
               consoleName={consoleName}
+            />
+          ) : tab.kind === "playlists" ? (
+            <Playlists
+              selectedKey={playlistKey}
+              onSelectKey={setPlaylistKey}
+              memory={memory.current}
+              focused={focused}
+              onFocus={setFocused}
+              onGlobal={global}
+              back={toFirst}
+              onDetails={openDetails}
+              onDownloads={toDownloads}
+              consoleName={consoleName}
+              search={search}
+              years={years}
             />
           ) : grid ? (
             <div className="tv-library grid h-full grid-rows-[calc(var(--u)*52)_minmax(0,1fr)]">
@@ -225,7 +242,7 @@ export function Shell() {
         )}
       </main>
       {/* Discover says what was searched for with what its filters picked (its own top right). */}
-      {search && grid && (
+      {search && (grid || tab.kind === "playlists") && (
         <button
           type="button"
           className="tv-search-chip absolute top-[calc(var(--u)*76)] right-12 z-3 inline-flex items-center gap-2 rounded-full border border-[#38bdf866] bg-[#0b1018cc] px-3.5 py-1.5 font-[inherit] text-sm font-bold text-[#e0f2fe] backdrop-blur-[min(calc(var(--u)*8),16px)] [.tv-root.tv-pointer_&]:cursor-pointer [&>svg]:size-4 [&>svg]:text-accent [&>span]:text-muted"

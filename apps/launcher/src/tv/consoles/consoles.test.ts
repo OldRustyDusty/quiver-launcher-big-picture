@@ -110,6 +110,13 @@ describe("buildTabs", () => {
     }
   });
 
+  it("places Playlists right after All only when the player has playlists", () => {
+    const without = buildTabs(["n64"], catalog, settings, 0, false);
+    expect(without.map((t) => t.id)).toEqual(["home", "all", "console:n64", "discover", "downloads"]);
+    const withPl = buildTabs(["n64"], catalog, settings, 0, true);
+    expect(withPl.map((t) => t.id)).toEqual(["home", "all", "playlists", "console:n64", "discover", "downloads"]);
+  });
+
   it("keeps the selected tab by id, and moves to All when it disappears", () => {
     const before = buildTabs(["n64", "ps1"], catalog, settings, 0);
     const after = buildTabs(["n64"], catalog, settings, 0);

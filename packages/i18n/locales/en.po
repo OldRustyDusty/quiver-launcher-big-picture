@@ -1605,6 +1605,10 @@ msgstr "Add folders for a console"
 msgid "Add folders…"
 msgstr "Add folders…"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Add games from a game's Details → Options → Playlists."
+msgstr "Add games from a game's Details → Options → Playlists."
+
 #: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Add or remove from your playlists"
 msgstr "Add or remove from your playlists"
@@ -2625,6 +2629,10 @@ msgstr "by {author}"
 msgid "By {developer}"
 msgstr "By {developer}"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "By {owner}"
+msgstr "By {owner}"
+
 #. Sorts tags by name
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "By name"
@@ -2963,6 +2971,10 @@ msgstr "Check now"
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Check Releases tab"
 msgstr "Check Releases tab"
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Check your connection and try again."
+msgstr "Check your connection and try again."
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Check your folders for moved or missing apps."
@@ -3802,6 +3814,10 @@ msgstr "Couldn't load discussions. Try again later."
 #: ../../apps/launcher/src/detail.tsx
 msgid "Couldn't load the release notes."
 msgstr "Couldn't load the release notes."
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Couldn't load this playlist"
+msgstr "Couldn't load this playlist"
 
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Couldn't post that. Try again."
@@ -4999,9 +5015,11 @@ msgid "Gameplay video"
 msgstr "Gameplay video"
 
 #. Controller hint on Discover's filters: back down to the games
+#. Controller hint on Discover's filters: back down to the games
 #. Discover's Filter: whether it shows games in the library, games not in it, or both
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 msgid "Games"
 msgstr "Games"
 
@@ -6729,6 +6747,10 @@ msgstr "Loading mods…"
 msgid "Loading player notes"
 msgstr "Loading player notes"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Loading playlist…"
+msgstr "Loading playlist…"
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Loading releases"
 msgstr "Loading releases"
@@ -8090,6 +8112,7 @@ msgstr "Nothing is moved, copied or deleted, and your Quiver Launcher 3 folder s
 msgid "Nothing kept yet."
 msgstr "Nothing kept yet."
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Nothing matches “{search}”"
 msgstr "Nothing matches “{search}”"
@@ -8764,13 +8787,16 @@ msgstr "Playlist options"
 #. Heading over the player's playlists in the library's side panel
 #. Library view option: where the library's playlists go (Top, Side or None)
 #. Library view option: where the library's playlists go (Top, Side or None)
+#. TV mode's tab for browsing the player's playlists
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/consoles/tabs.ts
 #: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 msgid "Playlists"
 msgstr "Playlists"
 
@@ -10167,6 +10193,7 @@ msgid "Search"
 msgstr "Search"
 
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Search again, or B to clear the search."
 msgstr "Search again, or B to clear the search."
@@ -12235,6 +12262,10 @@ msgstr "This mod has no files to download."
 msgid "This page hit a problem"
 msgstr "This page hit a problem"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "This playlist is empty"
+msgstr "This playlist is empty"
+
 #: ../../apps/launcher/src/library.tsx
 msgid "This playlist isn't shared any more."
 msgstr "This playlist isn't shared any more."
@@ -12280,6 +12311,10 @@ msgstr "This release was withdrawn, so it doesn't link its files. Installing it 
 #: ../../apps/launcher/src/store.tsx
 msgid "This repository has no releases yet."
 msgstr "This repository has no releases yet."
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "This shared playlist is no longer available"
+msgstr "This shared playlist is no longer available"
 
 #. placeholder {0}: OS_NAMES[platform]
 #: ../../apps/launcher/src/feedback.tsx

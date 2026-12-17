@@ -1423,6 +1423,49 @@ test("Saves and Mods buttons on Details open their TV views and close back clean
   }
 });
 
+test("Playlists tab: appears after All when playlists exist, switches playlists with the d-pad, and opens Details", async () => {
+  const s = await tv({
+    library: [item(PORT, "test-port"), item(TAMPERED, "tampered-port")],
+    installs: {
+      [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }),
+      [TAMPERED]: inst("tampered-port", { lastPlayed: Date.now() - 2 * HOUR }),
+    },
+    collections: [
+      { key: "favs", name: "Favorites", tags: [], consoles: [], apps: [PORT], order: 0 },
+      { key: "snes-smart", name: "SNES Smart", tags: [], consoles: ["snes"], apps: [], order: 1 },
+      { key: "empty-list", name: "Empty List", tags: [], consoles: [], apps: [], order: 2 },
+    ],
+  });
+  try {
+    // Playlists tab sits right after All
+    await toTab(s, "Playlists");
+    await s.page.locator('.tv-playlist-chip.chosen[data-playlist="favs"]').waitFor();
+    assert.equal(await focusedTile(s), "Test Port");
+    // Up from the grid enters the playlist chips; Right switches to SNES Smart
+    await press(s, "DPadUp");
+    await s.page.locator('.tv-playlist-chip.focused[data-playlist="favs"]').waitFor();
+    await press(s, "DPadRight");
+    await s.page.locator('.tv-playlist-chip.focused[data-playlist="snes-smart"]').waitFor();
+    // Down enters the grid showing Tampered Port (matched via consoles: ["snes"])
+    await press(s, "DPadDown");
+    await s.until(async () => (await focusedTile(s)) === "Tampered Port");
+    // Y opens Details directly from a playlist
+    await details(s);
+    assert.equal(await s.page.locator(".tv-details").getAttribute("aria-label"), "Tampered Port");
+    await press(s, "East");
+    await s.page.locator(".tv-details").waitFor({ state: "detached" });
+    // Right to Empty List shows empty state, and Left switches back to SNES Smart cleanly
+    await press(s, "DPadUp");
+    await s.page.locator('.tv-playlist-chip.focused[data-playlist="snes-smart"]').waitFor();
+    await press(s, "DPadRight");
+    await s.page.locator('.tv-playlist-chip.focused[data-playlist="empty-list"]').waitFor();
+    await s.page.locator(".tv-empty", { hasText: "This playlist is empty" }).waitFor();
+    assert.deepEqual(s.errors, []);
+  } finally {
+    await s.close();
+  }
+});
+
 test("A on a downloading tile goes to Downloads; getting it again doesn't queue it twice", async () => {
   const s = await tv({ library: [item(PORT, "test-port")], installs: { [PORT]: inst("test-port", { lastPlayed: Date.now() - HOUR }) } });
   try {

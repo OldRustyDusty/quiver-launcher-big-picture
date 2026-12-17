@@ -1606,6 +1606,10 @@ msgstr "為主機新增資料夾"
 msgid "Add folders…"
 msgstr "新增資料夾 →"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Add games from a game's Details → Options → Playlists."
+msgstr ""
+
 #: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
 msgid "Add or remove from your playlists"
 msgstr ""
@@ -2626,6 +2630,10 @@ msgstr "作者：{author}"
 msgid "By {developer}"
 msgstr ""
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "By {owner}"
+msgstr ""
+
 #. Sorts tags by name
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "By name"
@@ -2963,6 +2971,10 @@ msgstr "立即檢查"
 
 #: ../../apps/launcher/src/app-page-kpi.tsx
 msgid "Check Releases tab"
+msgstr ""
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Check your connection and try again."
 msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
@@ -3803,6 +3815,10 @@ msgstr "無法載入討論。請稍後再試。"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Couldn't load the release notes."
 msgstr "無法載入版本說明。"
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Couldn't load this playlist"
+msgstr ""
 
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Couldn't post that. Try again."
@@ -5000,9 +5016,11 @@ msgid "Gameplay video"
 msgstr ""
 
 #. Controller hint on Discover's filters: back down to the games
+#. Controller hint on Discover's filters: back down to the games
 #. Discover's Filter: whether it shows games in the library, games not in it, or both
 #: ../../apps/launcher/src/game.tsx
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 msgid "Games"
 msgstr "遊戲"
 
@@ -6730,6 +6748,10 @@ msgstr "正在載入模組 →"
 msgid "Loading player notes"
 msgstr "正在載入玩家備註"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "Loading playlist…"
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Loading releases"
 msgstr "正在載入版本"
@@ -8091,6 +8113,7 @@ msgstr "不會移動、複製或刪除任何內容，你的 Quiver Launcher 3 �
 msgid "Nothing kept yet."
 msgstr "尚未保留任何檔案。"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Nothing matches “{search}”"
 msgstr "沒有符合「{search}」的內容"
@@ -8765,13 +8788,16 @@ msgstr ""
 #. Heading over the player's playlists in the library's side panel
 #. Library view option: where the library's playlists go (Top, Side or None)
 #. Library view option: where the library's playlists go (Top, Side or None)
+#. TV mode's tab for browsing the player's playlists
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/setup.tsx
+#: ../../apps/launcher/src/tv/consoles/tabs.ts
 #: ../../apps/launcher/src/tv/views/AppOptionsDrawer.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 msgid "Playlists"
 msgstr "播放清單"
 
@@ -10168,6 +10194,7 @@ msgid "Search"
 msgstr "搜尋"
 
 #: ../../apps/launcher/src/tv/views/Discover.tsx
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
 #: ../../apps/launcher/src/tv/views/Shell.tsx
 msgid "Search again, or B to clear the search."
 msgstr "請重新搜尋，或按 B 清除搜尋內容。"
@@ -12236,6 +12263,10 @@ msgstr "此模組沒有可下載的檔案。"
 msgid "This page hit a problem"
 msgstr "此頁面遇到問題"
 
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "This playlist is empty"
+msgstr ""
+
 #: ../../apps/launcher/src/library.tsx
 msgid "This playlist isn't shared any more."
 msgstr "此播放清單已停止共享。"
@@ -12281,6 +12312,10 @@ msgstr "此版本已撤回，因此不會關聯其檔案。安裝前，你需要
 #: ../../apps/launcher/src/store.tsx
 msgid "This repository has no releases yet."
 msgstr "此程式碼儲存庫尚無版本。"
+
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "This shared playlist is no longer available"
+msgstr ""
 
 #. placeholder {0}: OS_NAMES[platform]
 #: ../../apps/launcher/src/feedback.tsx

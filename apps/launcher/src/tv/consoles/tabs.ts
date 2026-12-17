@@ -7,7 +7,7 @@ import { t } from "@lingui/core/macro";
 import type { TvSettings } from "../settings";
 import type { ConsoleCatalog, ConsoleInfo } from "./consoles";
 
-export type TabKind = "home" | "all" | "console" | "discover" | "downloads";
+export type TabKind = "home" | "all" | "playlists" | "console" | "discover" | "downloads";
 
 export type Tab = {
   /** Stable across rebuilds: "home", "all", "console:n64", "discover", "downloads". */
@@ -24,9 +24,11 @@ export type Tab = {
 // The tabs' names are read when shown, in the language shown then, not when the module loads (before one is picked).
 const home = () => t({ message: "Home", comment: "TV mode's first tab: recently played games, updates and recently installed" });
 const all = () => t({ message: "All", comment: "Library tab: every app in the library" });
+const playlists = () => t({ message: "Playlists", comment: "TV mode's tab for browsing the player's playlists" });
 const discover = () => t({ message: "Discover", comment: "TV mode's tab for finding games in the catalog to get" });
 export const HOME: Tab = { id: "home", kind: "home", get label() { return home(); }, get short() { return home(); } };
 export const ALL: Tab = { id: "all", kind: "all", get label() { return all(); }, get short() { return all(); } };
+export const PLAYLISTS: Tab = { id: "playlists", kind: "playlists", get label() { return playlists(); }, get short() { return playlists(); } };
 export const DISCOVER: Tab = { id: "discover", kind: "discover", get label() { return discover(); }, get short() { return discover(); } };
 export const downloadsTab = (active: number): Tab => ({ id: "downloads", kind: "downloads", label: t`Downloads`, short: t`Downloads`, count: active });
 export const consoleTabId = (consoleId: string) => `console:${consoleId}`;
@@ -37,6 +39,7 @@ export function buildTabs(
   catalog: ConsoleCatalog,
   settings: Pick<TvSettings, "showHomeTab" | "consoleTabOrder">,
   downloadsActive: number,
+  hasPlaylists = false,
 ): Tab[] {
   const counts = new Map<string, number>();
   for (const id of installed) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -53,6 +56,7 @@ export function buildTabs(
   return [
     ...(settings.showHomeTab ? [HOME] : []),
     ALL,
+    ...(hasPlaylists ? [PLAYLISTS] : []),
     ...groups.map(({ console, count }) => ({ id: consoleTabId(console.id), kind: "console" as const, label: console.name, short: console.short, console, count })),
     DISCOVER,
     downloadsTab(downloadsActive),
