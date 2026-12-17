@@ -49,7 +49,8 @@ const listed = (target: EventTarget | null): target is HTMLSelectElement =>
 export function openPicker(select: HTMLSelectElement, pointer = false) {
   closePicker(false);
   const panel = document.createElement("div");
-  panel.className = "menu floating select-picker";
+  panel.className =
+    "menu floating select-picker fixed top-auto left-0 z-20 flex min-w-[180px] max-w-[min(420px,calc(100vw-16px))] flex-col rounded-lg border border-line-strong bg-panel p-1.5 shadow-[0_12px_30px_var(--shadow)]";
   panel.setAttribute("role", "listbox");
   panel.setAttribute("aria-label", select.getAttribute("aria-label") ?? select.labels?.[0]?.textContent?.trim() ?? "");
   panel.tabIndex = -1;
@@ -61,6 +62,8 @@ export function openPicker(select: HTMLSelectElement, pointer = false) {
     if (option.hidden) continue;
     const item = document.createElement("button");
     item.type = "button";
+    item.className =
+      "flex-none truncate rounded-lg px-2.5 py-2 text-left text-[13px] whitespace-nowrap focus-visible:bg-field-hover aria-selected:bg-accent-soft aria-selected:font-semibold aria-selected:text-strong disabled:text-muted [[data-navigating]_&]:hover:bg-transparent hover:bg-field-hover";
     item.setAttribute("role", "option");
     item.setAttribute("aria-selected", String(option.selected));
     item.disabled = option.disabled;
@@ -69,7 +72,7 @@ export function openPicker(select: HTMLSelectElement, pointer = false) {
     if (option.title) item.dataset.tip = option.title;
     const icon = icons && [...icons.children].find((c) => (c as HTMLElement).dataset.for === option.value)?.firstElementChild;
     if (icon) {
-      item.classList.add("with-icon");
+      item.classList.add("with-icon", "flex", "items-center", "gap-2.5", "[&>svg]:flex-none", "[&>svg]:text-muted", "aria-selected:[&>svg]:text-link");
       item.prepend(icon.cloneNode(true));
     }
     item.addEventListener("click", () => pick(select, option.value));

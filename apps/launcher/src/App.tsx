@@ -1,5 +1,5 @@
 import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { enterLibrary, leaveLibrary, librarySpot, type LibrarySpot } from "./library-entrance";
+import { enterLibrary } from "./library-entrance";
 import { overlayScrollbar } from "./overlay-scrollbar";
 import { SCROLL_SETTINGS } from "./card-menu";
 import type { Layout } from "./view";
@@ -10,28 +10,29 @@ import { setUiSounds, sound } from "./ui-sound";
 import { setMusic } from "./music";
 import { forLayout } from "./layout-settings";
 import { abbreviatedConsole } from "./group";
-import { isDivider, isPageButton, TopBarMenu, topBarHidden, topBarLabel, topBarOrder, topBarShows, type TopBarButton } from "./top-bar-buttons";
-import { GalleryHorizontal, ArrowUpDown, Filter, ArrowLeft, ArrowUp, Save, ChevronDown, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Palette, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Share2, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun, SquareMenu } from "lucide-react";
+import { isDivider, isPageButton, TopBarMenu, topBarHidden, topBarLabel, topBarOrder, topBarShows, topbarIconClass, topbarPageBtnClass, type TopBarButton } from "./top-bar-buttons";
+import { GalleryHorizontal, ArrowUpDown, Filter, ArrowLeft, ArrowUp, Save, ChevronDown, ChevronLeft, ChevronRight, Cloud, CircleArrowDown, CircleCheck, CirclePlay, CircleUser, Compass, Disc3, Download, Eye, EyeOff, FolderInput, FolderOpen, FolderPen, FolderSearch, FolderSync, History, Info, MessagesSquare, LayoutGrid, Palette, Library, LogOut, PanelLeft, Mail, MoreHorizontal, Flag, Share2, Package, PackagePlus, Pencil, Pin, Play, Plus, Search, Settings2, SettingsIcon, RefreshCw, RotateCcw, ShieldAlert, ShieldCheck, ShieldX, SlidersHorizontal, Smile, Trash2, TriangleAlert, Tv, Wrench, X, MonitorCog, Moon, Sun, SquareMenu } from "lucide-react";
 import { ApiError, type AppQuery, type Asset, type Entry, type GameMatch, type Os, type Page } from "@quiverlauncher/api";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import { i18n } from "@quiverlauncher/i18n";
 import type { MessageDescriptor } from "@lingui/core";
-import { Artwork, OS_NAMES, PlatformIcons, ReleaseBadge, SourcedImage, cardSources, warmImage } from "@quiverlauncher/ui";
+import { Artwork, EasySetupChip, OS_NAMES, PlatformIcons, ReleaseBadge, SourcedImage, cardSources, hasEasySetup, platformList, warmImage } from "@quiverlauncher/ui";
 import { PORTABLE_FILE, availableOn, canGet, catalogOs, declinedUpdate, earlyGetOffer, earlyOffer, filesAddable, folderNameOf, hasUpdate, locatable, movable, noProgram, pulledVerified, renamable, rootOf, samePath, setupBatch, skipped, stillWaiting, tvModeOn, updateFor, updatesByItself, updatesOf, useJob, useLauncher, KeptLauncher, versionKnown, type AppMove, type Install, type Choice, type SetupAsking } from "./store";
 import { TabPrompt } from "./pad-hints";
 import { TabScroller } from "./tab-scroller";
 import { Dialog, FilterPill, LibraryPage, MultiPill, Popover, consoleOptions, filterLabel, pickedLabel, projectTypeOptions, withOverrides, type MultiOption } from "./library";
 import { BrowseCardOptions, browseCardSource, useBrowseCards, useLibraryView, useSidebarFits } from "./library-view";
 import { DownloadsButton, DownloadsPage, DownloadsStrip, SidebarDownloads } from "./downloads-page";
-import { VersionsDialog, PanelFormHead, ProjectDetails, Readme, ReleasesTab, RepositoryLink, Shortcuts, SuggestPlatform, Consoles, Tags, Versions, checkingOf, foldersOn, hoursFrom, scanText, useAppDetail, useListed, useReleaseHistory, useReleases } from "./detail";
+import { ChangelogDialog, DeveloperLink, VersionsDialog, PanelFormHead, ProjectDetails, Readme, ReleasesTab, RepositoryLink, Shortcuts, SuggestPlatform, Consoles, Tags, Versions, checkingOf, foldersOn, hoursFrom, portFeatures, scanText, useAppDetail, useListed, useReleaseHistory, useReleases } from "./detail";
 import { UpdateBanner, useUpdateCheck } from "./update";
 import { useAnnouncementsCheck } from "./announcements";
 import { AnnouncementBanner, AnnouncementsButton, AnnouncementsDialog, useTidyDismissals } from "./announcements-ui";
 import { LaunchOptionsButton, opensOwnLauncher, outsideFolder, ownLauncherAction, useOwnLauncher } from "./launch-options";
 import { AddFilesButton, AddFilesDialogBody } from "./app-files";
 import { versionLabel, wayOffLabel } from "./versions";
-import { FeedbackBox, FeedbackTab, HowItRuns, useOwnFeedback, type Intent } from "./feedback";
+import { FeedbackBox, FeedbackTab, HowItRuns, useOwnFeedback, type Intent, type Result } from "./feedback";
+import { AppKpiStrip } from "./app-page-kpi";
 import { CommunityButton, CommunityPage, DiscussionNavProvider, DiscussionsTab, ThreadDetails, useDiscussionCount, useDiscussionsAhead, useThread } from "./discussions";
 import { useWiderThan } from "./wide";
 import { CorrectionStatusPanel, useReportProblem } from "./correction";
@@ -40,6 +41,7 @@ import { WaysToPlay, prefetchWaysToPlay } from "./ways-to-play";
 import { DiscoverRowOptions } from "./discover-rows-ui";
 import { Discover, MoreLikeThis, launcherHero, prefetchBrowse, prefetchMoreLikeThis, type SeeAll } from "./discover";
 import { prefetchApp, prefetchGame, prefetchReviews } from "./app-memory";
+import { FOCUS_REST, POINTER_REST, aheadOn } from "./ahead";
 import { KeptScreen } from "./kept-screen";
 import { keepGames, keepGrid, keptEntry, keptGames, keptGrid } from "./browse-memory";
 import { ErrorBoundary } from "./boundary";
@@ -56,7 +58,6 @@ import { ArtFields, artValues, artValuesOk, fromArtValues } from "./custom-art";
 import { AddApp, ChangeGame, LinkToCatalog } from "./own";
 import { ModsButton } from "./mods";
 import { MediaTab } from "./media";
-import { PlayStats } from "./library-sidebar";
 import { useTopBarFit } from "./top-bar-fit";
 import { ResizeEdges, WindowControls, moveWindow, movesByPage, resizeEdges, useWindowButtons } from "./window-bar";
 import { SettingsPage, useDiscordPresence, useTray } from "./settings-page";
@@ -103,6 +104,35 @@ const shorten = (text: string) => (text.length > 40 ? `${text.slice(0, 39).trimE
 /** "v1.2" and "1.2" are the same release. */
 /** The website, where accounts are created and passwords reset. */
 const SITE = "https://quiverlauncher.com";
+
+const OVERLAY_CLASS =
+  "overlay fixed inset-0 z-10 flex items-center justify-center bg-overlay p-6 pb-[calc(24px+max(var(--pad-hints,0px),var(--steam-keyboard,0px)))]";
+const DETAIL_CHOOSE_CLASS =
+  "detail choose relative max-h-full w-[min(480px,100%)] overflow-auto overscroll-contain rounded-xl border border-line bg-raised";
+const DETAIL_BODY_CLASS = "detail-body flex flex-col gap-3 px-6 pt-5 pb-6";
+const BTN_SECONDARY =
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong";
+const BTN_PRIMARY =
+  "primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover";
+const ROW_CLASS = "row flex flex-wrap items-center gap-2";
+const LINK_BTN_CLASS =
+  "link-button cursor-pointer border-0 bg-transparent p-0 [font:inherit] text-accent underline hover:text-strong focus-visible:text-strong";
+const DIALOG_INPUT_CLASS = "rounded-lg border border-line bg-panel px-3 py-[9px] outline-0 focus:border-accent";
+const PANEL_ACTION =
+  "panel-action flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-text-3";
+const PANEL_ACTION_OPENS =
+  `${PANEL_ACTION} opens after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']`;
+const PANEL_ACTION_DANGER =
+  "panel-action danger flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-danger hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-current";
+const PANEL_GROUP_CLASS =
+  "panel-group flex flex-col gap-2 rounded-xl border border-line bg-panel p-5 [&:not(:has(>:not(h3)))]:hidden [&>h3]:mt-0 [&>h3]:mb-1 [&>h3]:text-[11px] [&>h3]:font-semibold [&>h3]:tracking-[0.08em] [&>h3]:text-muted [&>h3]:uppercase";
+const PANEL_FIELD_CLASS = "panel-field grid gap-[5px]";
+const FIELD_LABEL_CLASS = "field-label text-[13px] font-medium text-text-3";
+const PANEL_INPUT_CLASS = "min-h-[38px] w-full min-w-0 rounded-lg border border-line-strong bg-[var(--input-bg)] px-[11px] py-[7px] text-sm focus:border-accent";
+const RELEASE_PINNED_LINE_CLASS =
+  "release-pinned-line mt-2.5 mb-0 flex flex-wrap items-center gap-1.5 text-[13px] text-text-2 [&_svg]:flex-none [&_svg]:text-accent";
+const EMPTY_CLASS = "empty flex flex-col items-center gap-3 px-5 py-20 text-center text-muted [&_h2]:text-strong";
+const TOPBAR_NAME_CLASS = 'topbar-name text-[13px] font-medium whitespace-nowrap [[data-compact="2"]_&]:hidden [[data-compact="3"]_&]:hidden';
 
 export function App() {
   useTelemetrySetup();
@@ -151,6 +181,11 @@ export function App() {
     [push],
   );
   const openApp = useCallback((entry: Entry, at?: PageAt) => open({ kind: "app", entry, at }), [open]);
+  const replaceTopApp = useCallback((entry: Entry) => {
+    ahead.current = [];
+    setStack((s) => (s.length ? [...s.slice(0, -1), { kind: "app", entry }] : [{ kind: "app", entry }]));
+    pageArea().scrollTo({ top: 0 });
+  }, []);
   const openGame = useCallback((game: GameLink) => open({ kind: "game", game }), [open]);
   const openDownloads = useCallback(() => open({ kind: "downloads" }), [open]);
   const openSettings = useCallback(() => open({ kind: "settings" }), [open]);
@@ -341,12 +376,14 @@ export function App() {
       document.removeEventListener("focusin", rest);
     };
   }, [client]);
-  // The cards of the screen that shows come in (motion.ts): the top page's, or Library's or Browse's under it.
+  // The cards of the screen that shows come in (motion.ts): Discover or a stacked page, NOT when returning to Library
+  // (where instant restoration lets you immediately see the card you left off on).
   const main = useRef<HTMLElement>(null);
   // The page's scrollbar over the page, not beside it (overlay-scrollbar.ts).
   useEffect(() => (main.current ? overlayScrollbar(main.current) : undefined), []);
   const tabLayer = useRef<HTMLDivElement>(null);
-  useEnterOnChange(() => (top ? main.current?.querySelector(":scope > .page-layer:not([hidden])") : tabLayer.current), top ? viewKey(top) : `tab:${tab}`);
+  const screenKey = top ? viewKey(top) : `tab:${tab}`;
+  useEnterOnChange(() => (top ? main.current?.querySelector(":scope > .page-layer:not([hidden])") : tab === "browse" ? tabLayer.current : null), screenKey);
   // Its focus there as it's first drawn, the controller's hints with it, when what had the focus went with the screen
   // before (spatial.ts).
   useLayoutEffect(focusShownPage, [top ? viewKey(top) : `tab:${tab}`]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -461,40 +498,27 @@ export function App() {
     if (b === "announcements") return setAnnouncementsOpen(true);
     if (b === "downloads") return openDownloads();
   };
-  // The library coming into view (at the start, back from a page or from Discover): its parts come in one after another
-  // (library-entrance.ts), started before it's drawn, so nothing shows first.
+  // Play the library entrance only once on initial cold boot — returning from Discover or an App Page restores
+  // the library immediately at your exact scroll position without re-animating cards or cloning the library DOM.
   const libraryShown = tab === "library" && !top;
-  // Leaving it (for an app's page, Discover…): the library as it was fades out over what comes (leaveLibrary), from
-  // where it was scrolled to.
-  const libraryAt = useRef<LibrarySpot>({ left: 0, top: 0, wide: 0, at: 0 });
-  // Whether it still shows, as of this render: React runs the effect twice as it starts (in development), whose undoing
-  // isn't the library leaving.
-  const stillShown = useRef(libraryShown);
-  stillShown.current = libraryShown;
+  const libraryEntered = useRef(false);
   useLayoutEffect(() => {
     const layer = tabLayer.current;
-    const scroller = main.current;
-    if (!libraryShown || !layer || !scroller) return;
-    const keep = () => (libraryAt.current = librarySpot(layer, scroller));
-    keep();
-    scroller.addEventListener("scroll", keep, { passive: true });
-    const sized = new ResizeObserver(keep);
-    sized.observe(layer);
-    const stop = enterLibrary(layer);
-    return () => {
-      stop();
-      scroller.removeEventListener("scroll", keep);
-      sized.disconnect();
-      if (!stillShown.current) leaveLibrary(layer, scroller, libraryAt.current);
-    };
+    if (!libraryShown || !layer || libraryEntered.current) return;
+    libraryEntered.current = true;
+    return enterLibrary(layer);
   }, [libraryShown]);
+  const brandHome = settings.topBarHome ?? "icon";
+  const brandIconOnly = brandHome === "icon";
   return (
     <DiscussionNavProvider value={discussionNav}>
-    <div className="shell">
+    <div className="shell fixed inset-0 flex flex-col overflow-x-auto overflow-y-hidden bg-bg [--gutter:clamp(24px,3.5vw,56px)] max-[600px]:[--gutter:14px]">
       {resizeEdges(config.os, buttons, maximized) && <ResizeEdges />}
       <header
         ref={topBar}
-        className={buttons === "none" ? "topbar" : "topbar with-window-controls"}
+        className={`${buttons === "none" ? "topbar" : "topbar with-window-controls"} relative z-5 flex flex-none items-center gap-7 py-3 pl-3.5 ${
+          buttons === "none" ? "pr-1.5" : "pr-0"
+        } max-[600px]:gap-3.5 max-[600px]:py-2.5 min-[521px]:min-w-max max-[520px]:flex-wrap max-[520px]:gap-x-2.5 max-[520px]:gap-y-2 max-[520px]:pr-2.5 data-[compact=2]:gap-3.5 data-[compact=3]:gap-3.5`}
         data-color={settings.topBarColor ?? "match"}
         onMouseDown={buttons === "window" ? (e) => moveWindow(e, movesByPage(config.x11, maximized)) : undefined}
         onContextMenu={(e) => {
@@ -507,24 +531,48 @@ export function App() {
       >
         {/* As on the website; it goes to the library. For a mouse: the Library tab beside it does the same for the d-pad and Tab. */}
         {/* Unless the player hid it, or kept just its icon (Settings → Top Bar's Home button). */}
-        {(settings.topBarHome ?? "icon") !== "none" && <button className={(settings.topBarHome ?? "icon") === "icon" ? "brand icon-only" : "brand"} tabIndex={-1} aria-label={t`Quiver Launcher: go to your library`} onClick={() => switchTab("library")}>
-          <img src="/quiver-icon-96.png" alt="" width="40" height="40" />
-          <span>
-            Quiver<span className="brand-label">LAUNCHER</span>
-          </span>
-        </button>}
-        {/* data-tabs: a controller's shoulder buttons go between them (spatial.ts). */}
-        <nav data-tabs>
-          <button className={tab === "library" && !pageOpen ? "active" : ""} aria-current={tab === "library" && !top ? "page" : undefined} onClick={() => switchTab("library")}>
-            <Library size={16} aria-hidden="true" /> <Trans>Library</Trans> <span className="count">{library.length}</span>
+        {brandHome !== "none" && (
+          <button
+            className={`brand${brandIconOnly ? " icon-only -mr-3.5" : ""} flex shrink-0 items-center gap-2.5 p-0 [[data-pad-look]_&]:order-0 [[data-pad-look]_&]:ml-0`}
+            tabIndex={-1}
+            aria-label={t`Quiver Launcher: go to your library`}
+            onClick={() => switchTab("library")}
+          >
+            <img src="/quiver-icon-96.png" alt="" width="40" height="40" className="size-10 max-[760px]:size-[34px]" />
+            <span
+              className={
+                brandIconOnly
+                  ? "hidden"
+                  : 'flex items-center gap-3.5 text-[28px] font-bold tracking-[-1.3px] max-[760px]:text-[22px] max-[600px]:hidden max-[520px]:flex max-[520px]:text-[22px] max-[380px]:hidden [[data-compact="2"]_&]:hidden [[data-compact="3"]_&]:hidden'
+              }
+            >
+              Quiver<span className="brand-label border-l border-line-strong pl-3.5 text-[length:var(--size-11)] font-semibold tracking-[0.06em] text-muted max-[760px]:hidden [[data-compact]_&]:hidden">LAUNCHER</span>
+            </span>
           </button>
-          <button className={tab === "browse" && !pageOpen ? "active" : ""} aria-current={tab === "browse" && !top ? "page" : undefined} onClick={() => switchTab("browse")}>
+        )}
+        {/* data-tabs: a controller's shoulder buttons go between them (spatial.ts). */}
+        <nav
+          data-tabs
+          className={`mr-auto flex gap-1 ${brandHome === "full" ? "ml-[clamp(0px,2.5vw,32px)]" : "ml-0"} max-[520px]:order-1 max-[520px]:m-0 max-[520px]:basis-full [[data-compact="2"]_&]:ml-0 [[data-compact="3"]_&]:ml-0 [[data-pad-look]_&]:order-2 [[data-pad-look]_&]:m-0 [[data-pad-look]_&]:translate-x-[var(--pages-shift,0px)]`}
+        >
+          <button
+            className={`${tab === "library" && !pageOpen ? "active " : ""}relative inline-flex items-baseline gap-[7px] rounded-lg px-3.5 py-[7px] font-medium text-text-3 transition-[background-color,color] duration-180 hover:bg-field hover:text-strong [&.active]:bg-field [&.active]:text-strong [&>svg]:self-center [&>svg]:transition-colors [&>svg]:duration-180 [&.active>svg]:text-accent after:absolute after:inset-x-3 after:bottom-px after:h-0.5 after:scale-x-0 after:rounded after:bg-[color-mix(in_srgb,var(--text-3)_40%,transparent)] after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] hover:after:scale-x-100 hover:after:opacity-100 [&.active]:after:scale-x-100 [&.active]:after:bg-accent [&.active]:after:opacity-100 max-[520px]:flex-1 max-[520px]:justify-center [[data-compact="2"]_&]:px-2.5 [[data-compact="3"]_&]:px-2 [[data-color="match"]_&]:bg-transparent [[data-pad-look]_&]:isolate [[data-pad-look]_&]:bg-transparent [[data-pad-look]_&]:transition-none [[data-pad-look]_&]:after:hidden [[data-pad-look]_&>svg]:transition-none [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])]:text-text-3 [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])>svg]:text-inherit [[data-pad-look][data-heading]_&]:data-[heading]:text-strong [[data-pad-look][data-heading]_&]:data-[heading]:[&>svg]:text-accent`}
+            aria-current={tab === "library" && !top ? "page" : undefined}
+            onClick={() => switchTab("library")}
+          >
+            <Library size={16} aria-hidden="true" /> <Trans>Library</Trans> <span className='count ml-1 text-xs text-muted [[data-compact="3"]_&]:hidden'>{library.length}</span>
+          </button>
+          <button
+            className={`${tab === "browse" && !pageOpen ? "active " : ""}relative inline-flex items-baseline gap-[7px] rounded-lg px-3.5 py-[7px] font-medium text-text-3 transition-[background-color,color] duration-180 hover:bg-field hover:text-strong [&.active]:bg-field [&.active]:text-strong [&>svg]:self-center [&>svg]:transition-colors [&>svg]:duration-180 [&.active>svg]:text-accent after:absolute after:inset-x-3 after:bottom-px after:h-0.5 after:scale-x-0 after:rounded after:bg-[color-mix(in_srgb,var(--text-3)_40%,transparent)] after:opacity-0 after:transition-[transform,opacity] after:duration-180 after:content-[''] hover:after:scale-x-100 hover:after:opacity-100 [&.active]:after:scale-x-100 [&.active]:after:bg-accent [&.active]:after:opacity-100 max-[520px]:flex-1 max-[520px]:justify-center [[data-compact="2"]_&]:px-2.5 [[data-compact="3"]_&]:px-2 [[data-color="match"]_&]:bg-transparent [[data-pad-look]_&]:isolate [[data-pad-look]_&]:bg-transparent [[data-pad-look]_&]:transition-none [[data-pad-look]_&]:after:hidden [[data-pad-look]_&>svg]:transition-none [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])]:text-text-3 [[data-pad-look][data-heading]_&]:[&.active:not([data-heading])>svg]:text-inherit [[data-pad-look][data-heading]_&]:data-[heading]:text-strong [[data-pad-look][data-heading]_&]:data-[heading]:[&>svg]:text-accent`}
+            aria-current={tab === "browse" && !top ? "page" : undefined}
+            onClick={() => switchTab("browse")}
+          >
             <Compass size={16} aria-hidden="true" /> <Trans comment="The tab with the catalog of apps">Discover</Trans>
-            {catalogTotal !== undefined && <span className="count">{catalogTotal}</span>}
+            {catalogTotal !== undefined && <span className='count ml-1 text-xs text-muted [[data-compact="3"]_&]:hidden'>{catalogTotal}</span>}
           </button>
         </nav>
         {/* The line under the open page while a controller's in use (top-bar-look.ts): here from the start, as putting it on the page restyled every card. */}
-        <span className="topbar-slider" aria-hidden="true" />
+        <span className="topbar-slider pointer-events-none absolute top-0 left-0 z-[2] h-0.5 rounded bg-accent opacity-0 will-change-transform [[data-pad-look]_&]:m-0" aria-hidden="true" />
         {/* In the player's order, those they hid left out (Settings → General → Top Bar). */}
         {topBarOrder(settings.topBarOrder).map((b) => {
           if (!topBarShows(topBarHidden(settings.topBarHidden, config.os), b)) return null;
@@ -538,9 +586,17 @@ export function App() {
               ["row", t({ message: "Simple", comment: "Top bar's layout switch: the library's Simple layout, one row" }), <GalleryHorizontal size={18} />],
             ];
             return (
-              <div key="layout-tabs" className="layout-tabs" role="group" aria-label={t({ message: "Library layout", comment: "Top bar's layout switch: List, Grid and Simple" })}>
+              <div key="layout-tabs" className="layout-tabs flex items-center gap-0.5 rounded-full bg-field p-[3px]" role="group" aria-label={t({ message: "Library layout", comment: "Top bar's layout switch: List, Grid and Simple" })}>
                 {tabs.map(([layout, says, icon]) => (
-                  <button key={layout} type="button" aria-pressed={pickedLayout === layout} aria-label={says} title={says} onClick={() => setLibraryView({ layout })}>
+                  <button
+                    key={layout}
+                    type="button"
+                    className="grid h-7 w-[30px] cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-text-2 transition-[background-color,color,box-shadow] duration-180 hover:text-strong aria-pressed:bg-[var(--segment-on)] aria-pressed:text-accent aria-pressed:shadow-[0_1px_3px_var(--card-shadow),inset_0_0_0_1px_var(--line-strong)]"
+                    aria-pressed={pickedLayout === layout}
+                    aria-label={says}
+                    title={says}
+                    onClick={() => setLibraryView({ layout })}
+                  >
                     {icon}
                   </button>
                 ))}
@@ -548,11 +604,10 @@ export function App() {
             );
           }
           // A line the player put between buttons.
-          if (isDivider(b)) return <span key={b} className="topbar-divider" aria-hidden="true" />;
+          if (isDivider(b)) return <span key={b} className='topbar-divider h-[22px] w-px flex-none self-center bg-line-strong [[data-compact="3"]_&]:hidden' aria-hidden="true" />;
           // Its name beside its icon, where the player asked for names.
           const name = (isPageButton(b) ? (settings.topBarPageNames ?? true) : settings.topBarNames) ? topBarLabel(b) : undefined;
-          const named = name ? " named" : "";
-          const nameText = name && <span className="topbar-name">{name}</span>;
+          const nameText = name && <span className={TOPBAR_NAME_CLASS}>{name}</span>;
           switch (b) {
             case "account":
               return <AccountButton key={b} onSignIn={() => setSigningIn(true)} named={Boolean(name)} />;
@@ -565,10 +620,19 @@ export function App() {
               const layout = LAYOUT_OF[b];
               const on = pickedLayout === layout;
               const says = b === "layout" ? t({ message: "List", comment: "Top bar's layout switch: the library as a list" }) : b === "grid" ? t({ message: "Grid", comment: "Top bar's layout switch: the library as a grid" }) : t({ message: "Simple", comment: "Top bar's layout switch: the library's Simple layout, one row" });
+              const pressedSvg = b === "layout" ? "aria-pressed:text-accent aria-pressed:[&_svg_rect]:fill-current aria-pressed:[&_svg_rect]:[fill-opacity:0.35]" : "aria-pressed:text-accent aria-pressed:[&_svg_rect]:fill-current";
               return (
                 tab === "library" &&
                 (b !== "layout" || sidebarFits) && (
-                  <button key={b} type="button" className={`icon ${b === "layout" ? "layout-button" : b === "grid" ? "grid-button" : "row-button"}${named}`} aria-label={says} aria-pressed={on} title={says} onClick={() => toggleLayout(layout)}>
+                  <button
+                    key={b}
+                    type="button"
+                    className={`${topbarIconClass(b === "layout" ? "layout-button" : b === "grid" ? "grid-button" : "row-button", Boolean(name))} ${pressedSvg}`}
+                    aria-label={says}
+                    aria-pressed={on}
+                    title={says}
+                    onClick={() => toggleLayout(layout)}
+                  >
                     {b === "layout" ? <PanelLeft size={19} /> : b === "grid" ? <LayoutGrid size={19} /> : <GalleryHorizontal size={19} />}
                     {nameText}
                   </button>
@@ -578,14 +642,14 @@ export function App() {
             case "theme":
               // Day, night or the system's, in turn: its icon the one in use (Settings → Interface's Theme is the same).
               return (
-                <button key={b} type="button" className={`icon theme-button${named}`} aria-label={themeName} title={themeName} onClick={nextTheme}>
+                <button key={b} type="button" className={topbarIconClass("theme-button", Boolean(name))} aria-label={themeName} title={themeName} onClick={nextTheme}>
                   {settings.theme === "light" ? <Sun size={19} /> : settings.theme === "dark" ? <Moon size={19} /> : <MonitorCog size={19} />}
                   {nameText}
                 </button>
               );
             case "tv":
               return (
-                <button key={b} className={`icon tv-button${named}`} aria-label={t`TV mode`} title={t`TV mode: for a controller, the couch and a Steam Deck`} onClick={() => setTv(true)}>
+                <button key={b} className={topbarIconClass("tv-button", Boolean(name))} aria-label={t`TV mode`} title={t`TV mode: for a controller, the couch and a Steam Deck`} onClick={() => setTv(true)}>
                   <Tv size={19} />
                   {nameText}
                 </button>
@@ -598,7 +662,7 @@ export function App() {
               return <DownloadsButton key={b} open={top?.kind === "downloads"} onOpen={openDownloads} name={name} />;
             case "settings":
               return (
-                <button key={b} className={`icon page-button settings-button${top?.kind === "settings" ? " active" : ""}${named}`} aria-label={t`Settings`} title={t`Settings`} aria-current={top?.kind === "settings" ? "page" : undefined} onClick={openSettings}>
+                <button key={b} className={topbarPageBtnClass("settings-button", top?.kind === "settings", Boolean(name))} aria-label={t`Settings`} title={t`Settings`} aria-current={top?.kind === "settings" ? "page" : undefined} onClick={openSettings}>
                   <SettingsIcon size={19} />
                   {nameText}
                 </button>
@@ -610,7 +674,7 @@ export function App() {
       {topBarMenu && (
         <TopBarMenu x={topBarMenu.x} y={topBarMenu.y} active={top?.kind === "community" || top?.kind === "downloads" ? top.kind : undefined} onAct={topBarAct} onSettings={() => open({ kind: "settings", section: "look", anchor: "top-bar" })} onClose={closeTopBarMenu} />
       )}
-      <main ref={main} className={top ? "app-main" : ""}>
+      <main ref={main} className={`${top ? "app-main " : ""}min-h-0 flex-1`}>
         {/*
           Every page in the stack stays mounted, hidden under the top one, so
           Back finds it as it was left, with the launcher as it was until then
@@ -623,11 +687,11 @@ export function App() {
           fallback={(error, reset) => {
             const why = error.message;
             return (
-              <div className="banner" role="alert">
-                <p>
+              <div className="banner mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-[color-mix(in_srgb,var(--accent)_33%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] px-4 py-3.5 text-sm" role="alert">
+                <p className="flex-[1_1_220px]">
                   <Trans>That page hit a problem as it closed: {why}</Trans>
                 </p>
-                <button onClick={reset}>
+                <button className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--button)] px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-[var(--button-hover)]" onClick={reset}>
                   <Trans>OK</Trans>
                 </button>
               </div>
@@ -639,7 +703,19 @@ export function App() {
               <KeptLauncher shown={i === stack.length - 1}>
                 <ErrorBoundary fallback={(error) => <PageProblem error={error} back={backFrom(i)} onBack={goBack} />}>
                   {view.kind === "app" ? (
-                    <AppPage entry={view.entry} at={view.at} back={backFrom(i)} toLibrary={!stack[i - 1] && tab === "library"} toDiscover={!stack[i - 1] && tab === "browse" && !query} onClose={goBack} onOpenGame={openGame} onOpenApp={openApp} onSignIn={() => setSigningIn(true)} />
+                    <AppPage
+                      entry={view.entry}
+                      at={view.at}
+                      back={backFrom(i)}
+                      toLibrary={!stack[i - 1] && tab === "library"}
+                      toDiscover={!stack[i - 1] && tab === "browse" && !query}
+                      onClose={goBack}
+                      onHidden={!stack[i - 1] && tab === "browse" ? goBack : undefined}
+                      onReplaceApp={!stack[i - 1] && tab === "library" ? replaceTopApp : undefined}
+                      onOpenGame={openGame}
+                      onOpenApp={openApp}
+                      onSignIn={() => setSigningIn(true)}
+                    />
                   ) : view.kind === "downloads" ? (
                     <DownloadsPage back={backFrom(i)} onBack={goBack} onOpen={openApp} action={downloadAction} />
                   ) : view.kind === "settings" ? (
@@ -665,7 +741,7 @@ export function App() {
             the usage-data notice, the launcher's update, updates for apps, bringing over Quiver Launcher 3, then the
             newest announcement. Dealing with one shows the next.
           */}
-          <div className="banner-stack">
+          <div className="banner-stack [&>*+*]:hidden">
             <TelemetryNotice />
             <UpdateBanner />
             {/* The updates waiting: the library's to offer, not Browse's; in TV mode, the Downloads button's count says so. */}
@@ -743,19 +819,15 @@ function BackToTop() {
   if (!shown) return null;
   return (
     // A click doesn't take the focus, so it goes up from wherever it was.
-    <button className="back-to-top" aria-label={t`Back to top`} title={t`Back to top`} onMouseDown={(e) => e.preventDefault()} onClick={() => toTop(document.activeElement)}>
+    <button
+      className="back-to-top fixed right-[var(--gutter)] bottom-[calc(24px+var(--pad-hints,env(safe-area-inset-bottom,0px)))] z-4 grid size-11 place-items-center rounded-full border border-line-strong bg-panel p-0 text-strong shadow-[0_6px_18px_rgb(0_0_0/0.3)] hover:border-accent hover:text-accent"
+      aria-label={t`Back to top`}
+      title={t`Back to top`}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => toTop(document.activeElement)}
+    >
       <ArrowUp size={20} />
     </button>
-  );
-}
-
-/** An app's description on its page: two lines, and a click opens the rest of it downward (and folds it again). */
-function Tagline({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <p className="app-tagline" data-open={open || undefined} onClick={() => setOpen(!open)}>
-      {text}
-    </p>
   );
 }
 
@@ -764,19 +836,19 @@ function PageProblem({ error, back, onBack }: { error: Error; back?: string; onB
   return (
     <section className="app-page" role="alert">
       {onBack && (
-        <div className="backdrop-inner">
-          <button className="back-link" onClick={onBack}>
+        <div className="backdrop-inner relative px-[var(--gutter)] pt-[18px] pb-[22px]">
+          <button className="back-link inline-flex items-center gap-[7px] self-start bg-transparent py-1 text-[13px] font-medium text-text-2 hover:text-strong focus-visible:text-strong" onClick={onBack}>
             <ArrowLeft size={15} /> {back}
           </button>
         </div>
       )}
-      <div className="empty">
+      <div className={EMPTY_CLASS}>
         <h2>
           <Trans>This page hit a problem</Trans>
         </h2>
         <p>{error.message}</p>
         {onBack && (
-          <button className="primary" onClick={onBack}>
+          <button className={BTN_PRIMARY} onClick={onBack}>
             <Trans>Go back</Trans>
           </button>
         )}
@@ -807,6 +879,11 @@ function BrowsePage({
   const showOwned = Boolean(settings.browseShowsLibrary);
   const setShowOwned = (on: boolean) => setSettings({ ...settings, browseShowsLibrary: on || undefined });
   const looks = useBrowseCards();
+  // The search takes the focus as Browse comes, but not from a dialog over it: the first start's setup, open before
+  // Browse has drawn, keeps it on its Next. Not on a phone, where the focus brings up the keyboard over the page each time.
+  const takeFocus = useCallback((el: HTMLInputElement | null) => {
+    if (el && config.os !== "android" && config.os !== "ios" && !document.querySelector('[role="dialog"]')) el.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Apps the player hid from Browse (browse-hidden.ts): out of it as soon as they're hidden, unlike the library's.
   const hidden = useMemo(() => new Set(settings.browseHidden?.map((h) => h.id)), [settings.browseHidden]);
   const [hiddenView, setHiddenView] = useState<HiddenView>("hide");
@@ -1055,26 +1132,33 @@ function BrowsePage({
     // Its cards selected several at once, to add, install, put on a playlist or hide together (browse-ticking.tsx).
     <BrowseTickArea shown={entries.map((e) => e.id)}>
       {/* The search in the row's middle, as large as the library's; sort, Filters and Submit an app at its end. */}
-      <div className="browse-head">
+      <div className="browse-head @container/browse-bar">
       <div className="browse-bar">
-        <div className="browse-tools page-tools">
+        <div className="browse-tools page-tools flex items-center gap-2">
           {/* How Browse's cards look, as the library's View menu sets its own; Settings has the same. */}
           <button
-            className="tool icon-only refresh"
+            className="tool icon-only refresh inline-flex size-9 items-center justify-center rounded-lg border border-transparent p-0 text-[13px] font-semibold whitespace-nowrap text-text-2 transition-[border-color,background-color] duration-150 hover:bg-field hover:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong in-[.tv-mode]:size-[46px] in-[.tv-mode]:rounded-xl in-[.tv-mode]:border-line-strong in-[.tv-mode]:bg-field in-[.tv-mode]:text-strong in-[.tv-mode]:hover:bg-field-hover"
             aria-label={t`Refresh`}
             title={t`Refresh`}
             aria-busy={only ? waiting : refreshing}
             onClick={refresh}
           >
-            <RefreshCw size={16} className={(only ? waiting : refreshing) ? "spinning" : undefined} aria-hidden="true" />
+            <RefreshCw size={16} className={(only ? waiting : refreshing) ? "spinning animate-spin motion-reduce:animate-none" : undefined} aria-hidden="true" />
           </button>
-          <Popover label={t`View options`} icon={<Palette size={17} />} role="group" className="tool icon-only" panel="view-panel" align="end">
+          <Popover
+            label={t`View options`}
+            icon={<Palette size={17} />}
+            role="group"
+            className="tool icon-only inline-flex size-9 items-center justify-center rounded-lg border border-transparent p-0 text-[13px] font-semibold whitespace-nowrap text-text-2 transition-[border-color,background-color] duration-150 hover:bg-field hover:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong in-[.tv-mode]:size-[46px] in-[.tv-mode]:rounded-xl in-[.tv-mode]:border-line-strong in-[.tv-mode]:bg-field in-[.tv-mode]:text-strong in-[.tv-mode]:hover:bg-field-hover in-[.tv-mode]:aria-expanded:bg-field-hover"
+            panel="view-panel"
+            align="end"
+          >
             {() => (
               <>
                 <BrowseCardOptions />
                 {/* Which of the front page's rows show, and in what order (discover-rows.ts). */}
-                <div className="view-choice discover-rows-choice">
-                  <span className="view-label">
+                <div className="view-choice discover-rows-choice grid gap-2 border-t border-line pt-3">
+                  <span className="view-label text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
                     <Trans comment="Heading in Discover's View menu, over the list where the player hides and reorders Discover's rows">Customise rows</Trans>
                   </span>
                   <DiscoverRowOptions />
@@ -1084,42 +1168,60 @@ function BrowsePage({
           </Popover>
           {/* New apps come to the catalog through the website's form; adding one to the library is the library's. */}
           <button
-            className="tool submit-app"
+            className="tool submit-app inline-flex h-9 items-center gap-[7px] rounded-lg border border-transparent px-3 text-[13px] font-semibold whitespace-nowrap text-text-2 transition-[border-color,background-color] duration-150 hover:bg-field hover:text-strong @max-[440px]/browse-bar:w-9 @max-[440px]/browse-bar:justify-center @max-[440px]/browse-bar:p-0 in-[.tv-mode]:h-[46px] in-[.tv-mode]:rounded-xl in-[.tv-mode]:border-line-strong in-[.tv-mode]:bg-field in-[.tv-mode]:px-[18px] in-[.tv-mode]:text-sm in-[.tv-mode]:text-strong in-[.tv-mode]:hover:bg-field-hover"
             aria-label={t`Submit an app`}
             title={t`Suggest an app for the catalog, on quiverlauncher.com`}
             onClick={() => void native.openUrl(`${SITE}/submit`)}
           >
-            <PackagePlus size={15} aria-hidden="true" /> <span><Trans>Submit an app</Trans></span>
+            <PackagePlus size={15} aria-hidden="true" /> <span className="@max-[440px]/browse-bar:hidden"><Trans>Submit an app</Trans></span>
           </button>
         </div>
         {/* The search on a row of its own under the tools, centred and larger, as the library's. */}
-        <div className="search-row">
-          <label className="search browse-search">
+        <div className="search-row flex items-center justify-center gap-2.5">
+          <label className="search browse-search flex h-[42px] w-[min(460px,100%)] min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-line bg-field pr-1.5 pl-3 text-fg transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--accent-soft)] [&>svg]:shrink-0 [&>svg]:text-muted">
             <Search size={17} />
             <input
-              // Not on a phone, where the focus brings up the keyboard over the page each time Browse opens.
-              autoFocus={config.os !== "android" && config.os !== "ios"}
+              ref={takeFocus}
+              className="min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
               aria-label={t`Search the catalog`}
               placeholder={t`Search ports, games and tools`}
               value={search}
               onChange={(e) => onSearch(e.target.value)}
             />
             {search && (
-              <button type="button" className="search-clear" aria-label={t`Clear search`} onClick={() => onSearch("")}>
+              <button
+                type="button"
+                className="search-clear grid size-6 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-field-hover hover:text-strong"
+                aria-label={t`Clear search`}
+                onClick={() => onSearch("")}
+              >
                 <X size={14} />
               </button>
             )}
             {/* Filters, its icon alone, at the search's end. */}
-            <button type="button" className={`search-filters${filtersOpen || filterCount ? " on" : ""}${filterCount ? " filled" : ""}`} aria-label={t`Filters`} title={t`Filters`} aria-expanded={filtersOpen} aria-controls="browse-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+            <button
+              type="button"
+              className={`search-filters relative inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg border-0 bg-transparent p-0 text-muted transition-colors hover:bg-field-hover hover:text-strong${filtersOpen || filterCount ? " on text-accent" : ""}${filterCount ? " filled" : ""}`}
+              aria-label={t`Filters`}
+              title={t`Filters`}
+              aria-expanded={filtersOpen}
+              aria-controls="browse-filters"
+              onClick={() => setFiltersOpen(!filtersOpen)}
+            >
               <Filter size={16} />
-              {filterCount > 0 && <span className="tool-count">{filterCount}</span>}
+              {filterCount > 0 && (
+                <span className="tool-count absolute -top-1 -right-1 grid min-w-[16px] h-[16px] place-items-center rounded-full bg-accent px-1 text-[10px] leading-none font-bold text-white">
+                  {filterCount}
+                </span>
+              )}
             </button>
           </label>
           {/* Sort beside the search, on its right. */}
-          <span className="page-tools search-sort">
-            <span className="quiet-select">
-              <ArrowUpDown size={15} className="quiet-select-icon" aria-hidden="true" />
+          <span className="page-tools search-sort inline-flex h-[42px] items-center">
+            <span className="quiet-select relative inline-flex h-full items-center">
+              <ArrowUpDown size={15} className="quiet-select-icon pointer-events-none absolute left-2.5 text-muted max-[600px]:hidden" aria-hidden="true" />
               <select
+                className="h-full cursor-pointer appearance-none rounded-lg border-0 bg-transparent py-0 pr-7 pl-8 text-[13px] font-medium text-text-2 transition-colors [field-sizing:content] hover:bg-panel hover:text-strong focus-visible:bg-panel focus-visible:text-strong disabled:cursor-default disabled:bg-transparent disabled:text-muted max-[600px]:pl-2.5"
                 aria-label={t({ message: "Sort", comment: "The order the catalog's apps are listed in" })}
                 value={searching ? "" : (filters.sort ?? "added")}
                 disabled={searching}
@@ -1131,7 +1233,7 @@ function BrowsePage({
                 <option value="rating">{t`Top rated`}</option>
                 <option value="name">{t`Name A–Z`}</option>
               </select>
-              <ChevronDown size={14} aria-hidden="true" />
+              <ChevronDown size={14} className="pointer-events-none absolute right-2 text-muted" aria-hidden="true" />
             </span>
           </span>
         </div>
@@ -1142,11 +1244,16 @@ function BrowsePage({
         closed, with a picked order's first. Apps in your library shown has a pill only beside others, or with it open.
       */}
       {(filtersOpen || filtering > 0 || hiddenView !== "hide" || (sorted && !searching)) && (
-        <div id="browse-filters" className="filter-bar" role="group" aria-label={t`Catalog filters`}>
-          <span className="filter-pills">
+        <div
+          id="browse-filters"
+          className="filter-bar mb-5 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-2 max-[760px]:grid-cols-1"
+          role="group"
+          aria-label={t`Catalog filters`}
+        >
+          <span className="filter-pills col-start-2 flex flex-wrap items-center justify-center gap-2 max-[760px]:col-start-1 max-[760px]:justify-start">
             {sorted && !searching && (
               <FilterPill on={sortName(filters.sort)} onClear={() => (setSorted(false), choose({ ...filters, sort: fromSaved(saved).sort }))}>
-                <span className="pill-label">{sortName(filters.sort)}</span>
+                <span className="pill-label px-3 text-[13px] leading-none">{sortName(filters.sort)}</span>
               </FilterPill>
             )}
             {/* What it runs ("here"): on Linux, Linux's apps and Windows' (through Proton), as the library shows them. None ticked is every platform. */}
@@ -1209,14 +1316,14 @@ function BrowsePage({
               </FilterPill>
             )}
             {hiddenView === "only" && hidden.size > 0 && (
-              <button type="button" className="text-button" onClick={() => setSettings({ ...settings, browseHidden: undefined })}>
+              <button type="button" className="text-button rounded-md px-2 py-1 text-[13px] font-medium text-accent transition-colors hover:bg-accent-soft" onClick={() => setSettings({ ...settings, browseHidden: undefined })}>
                 <Plural value={hidden.size} one="Unhide # app" other="Unhide all # apps" />
               </button>
             )}
           </span>
           {filtering > 0 && (
-            <span className="filter-actions">
-              <button type="button" className="text-button" onClick={() => choose({ platforms: ["here"], sort: filters.sort })}>
+            <span className="filter-actions col-start-3 justify-self-end max-[760px]:col-start-1 max-[760px]:justify-self-start">
+              <button type="button" className="text-button rounded-md px-2 py-1 text-[13px] font-medium text-accent transition-colors hover:bg-accent-soft" onClick={() => choose({ platforms: ["here"], sort: filters.sort })}>
                 <Trans>Clear all</Trans>
               </button>
             </span>
@@ -1228,23 +1335,23 @@ function BrowsePage({
         <Discover onOpen={onOpen} showOwned={showOwned} hidden={hidden} action={shelfAction} onSeeAll={seeAll} />
       )}
       {error ? (
-        <div className="empty">
+        <div className={EMPTY_CLASS}>
           <p>{error}</p>
-          <button className="primary" onClick={() => load()}>
+          <button className={BTN_PRIMARY} onClick={() => load()}>
             <Trans>Try again</Trans>
           </button>
         </div>
       ) : (
         <>
           {typed && (
-            <p className="results-bar">
+            <p className="results-bar -mt-1.5 mb-[18px] text-[11px] text-muted">
               <Trans>Results for “{typed}”</Trans>
             </p>
           )}
           {games.length > 0 && (
             <>
               <GamesSection games={games} onOpen={onOpenGame} />
-              <h2 className="catalog-section-label">
+              <h2 className="catalog-section-label m-0 mb-2.5 text-[13px] font-semibold tracking-[1px] text-muted uppercase">
                 <Trans>Apps</Trans>
               </h2>
             </>
@@ -1262,36 +1369,36 @@ function BrowsePage({
           </div>
           {/* Or apps came, and none of them is for here, with no note below to say why: Only hidden apps, with none in these filters. */}
           {!waiting && (!all.length || (!entries.length && !left && !hiddenLeft && last?.isDone)) && (
-            <p className="empty">
+            <p className={EMPTY_CLASS}>
               <Trans>Nothing matches that search and those filters.</Trans>
             </p>
           )}
           {!waiting && left > 0 && (
-            <p className={entries.length ? "owned-note" : "empty"}>
+            <p className={entries.length ? "owned-note mt-3.5 mb-0 text-center text-[13px] text-muted" : EMPTY_CLASS}>
               <Plural value={left} one="# app here is already in your library." other="# apps here are already in your library." />{" "}
-              <button type="button" className="link-button" onClick={() => setShowOwned(true)}>
+              <button type="button" className={LINK_BTN_CLASS} onClick={() => setShowOwned(true)}>
                 <Plural value={left} one="Show it" other="Show them" />
               </button>
             </p>
           )}
           {!waiting && hiddenLeft > 0 && (
-            <p className={entries.length || left ? "owned-note" : "empty"}>
+            <p className={entries.length || left ? "owned-note mt-3.5 mb-0 text-center text-[13px] text-muted" : EMPTY_CLASS}>
               <Plural value={hiddenLeft} one="# app here is hidden." other="# apps here are hidden." />{" "}
-              <button type="button" className="link-button" onClick={() => setHiddenView("show")}>
+              <button type="button" className={LINK_BTN_CLASS} onClick={() => setHiddenView("show")}>
                 <Plural value={hiddenLeft} one="Show it" other="Show them" />
               </button>
             </p>
           )}
           {!waiting && mine > 0 && (
-            <p className="owned-note">
+            <p className="owned-note mt-3.5 mb-0 text-center text-[13px] text-muted">
               <Trans>Apps in your library are shown here too.</Trans>{" "}
-              <button type="button" className="link-button" onClick={() => setShowOwned(false)}>
+              <button type="button" className={LINK_BTN_CLASS} onClick={() => setShowOwned(false)}>
                 <Trans>Hide them</Trans>
               </button>
             </p>
           )}
           {waiting ? (
-            <div className="more">
+            <div className="more flex justify-center p-6">
               <span className="spinner" />
             </div>
           ) : (
@@ -1322,8 +1429,8 @@ function ShowMore({ onMore }: { onMore: () => void }) {
     return () => near.disconnect();
   }, []);
   return (
-    <div className="more" ref={ref}>
-      <button onClick={onMore}>
+    <div className="more flex justify-center p-6" ref={ref}>
+      <button className={BTN_SECONDARY} onClick={onMore}>
         <Trans>Show more</Trans>
       </button>
     </div>
@@ -1383,8 +1490,14 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
       <Play size={15} /> <Trans comment="Button that starts an app">Play</Trans>
     </>
   );
+  const heroPrimary =
+    "primary inline-flex min-h-[44px] w-auto min-w-[200px] items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-[15px] font-semibold whitespace-nowrap text-on-accent transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 hover:bg-accent-hover motion-reduce:transition-none [.app-page[data-tv]_&]:min-h-[54px] [.app-page[data-tv]_&]:rounded-xl [.app-page[data-tv]_&]:px-7 [.app-page[data-tv]_&]:text-lg";
+  const heroPrimaryWide = `${heroPrimary} wide`;
+  const heroSecondary =
+    "inline-flex min-h-[44px] flex-none items-center justify-center gap-2 rounded-[10px] bg-[color-mix(in_srgb,var(--button)_85%,transparent)] px-5 text-[15px] font-semibold whitespace-nowrap shadow-[inset_0_0_0_1px_var(--line-strong)] backdrop-blur-[6px] transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 hover:bg-[var(--button-hover)] motion-reduce:transition-none [.app-backdrop.has-art_&]:border [.app-backdrop.has-art_&]:border-white/22 [.app-backdrop.has-art_&]:bg-[rgb(12_17_25/0.66)] [.app-backdrop.has-art_&]:text-[#f3f7fb] [.app-backdrop.has-art_&]:shadow-none [.app-backdrop.has-art_&]:backdrop-blur-[8px] [.app-backdrop.has-art_&]:hover:border-white/34 [.app-backdrop.has-art_&]:hover:bg-[rgb(20_28_40/0.84)] [.app-backdrop.has-art_&]:hover:text-white [.app-page[data-tv]_&]:min-h-[54px] [.app-page[data-tv]_&]:rounded-xl [.app-page[data-tv]_&]:px-7 [.app-page[data-tv]_&]:text-lg";
+  const heroRow = "row flex flex-nowrap items-center gap-3";
   const choose = (
-    <button className="primary" onClick={() => setVersions(true)}>
+    <button className={apart ? heroPrimary : "primary"} onClick={() => setVersions(true)}>
       <History size={15} aria-hidden="true" /> <Trans>Choose a version</Trans>
     </button>
   );
@@ -1405,29 +1518,29 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
     const instead = job.instead;
     const other = versionLabel(instead?.version);
     return withDialogs(
-      <div className="job-error" role="alert">
+      <div className={apart ? "job-error grid max-w-[720px] gap-3" : "job-error"} role="alert">
         {!reasonElsewhere && (
-          <p>
+          <p className={apart ? "m-0 flex items-start gap-2 rounded-lg border border-[color-mix(in_srgb,var(--danger)_35%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,var(--panel))] px-3.5 py-2.5 text-sm leading-[1.45] text-danger [overflow-wrap:anywhere] [&_svg]:mt-0.5 [&_svg]:flex-none" : undefined}>
             <TriangleAlert size={15} aria-hidden="true" /> <span>{job.error}</span>
           </p>
         )}
-        <div className="row">
+        <div className={apart ? heroRow : "row"}>
           {/* Its file was gone or not the one Quiver checked: the newest other verified release, in its place. */}
           {instead && (
-            <button className="primary" onClick={() => get(catalog[entry.id] ?? entry, instead)}>
+            <button className={apart ? heroPrimary : "primary"} onClick={() => get(catalog[entry.id] ?? entry, instead)}>
               <Trans>Install {other} instead</Trans>
             </button>
           )}
           {/* Its folder is gone: moved, most likely, so where it went comes before downloading it again. */}
           {install && locatable(entry.id, install, job) && foldersOn(config.os) && (
-            <button className="primary" onClick={() => void locateInstall(entry)}>
+            <button className={apart ? heroPrimary : "primary"} onClick={() => void locateInstall(entry)}>
               <Trans>Locate existing install…</Trans>
             </button>
           )}
           {/* Nothing in its folder looks like its program: the player can say which it is. */}
           {install && noProgram(job) && (
             <button
-              className="primary"
+              className={apart ? heroPrimary : "primary"}
               onClick={() =>
                 void native.pickExecutable(install.folder, install.dir).then(
                   (executable) => {
@@ -1444,15 +1557,15 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
             </button>
           )}
           {/* A local app has nothing to download: Try again plays it again. */}
-          <button onClick={() => (install?.local ? (dismiss(entry.id), void play(entry.id)) : get(entry))}>
+          <button className={apart ? heroSecondary : undefined} onClick={() => (install?.local ? (dismiss(entry.id), void play(entry.id)) : get(entry))}>
             <Trans>Try again</Trans>
           </button>
-          <button onClick={() => dismiss(entry.id)}>
+          <button className={apart ? heroSecondary : undefined} onClick={() => dismiss(entry.id)}>
             <Trans>Dismiss</Trans>
           </button>
           {/* On its page, one not installed can be found on this computer instead: after the buttons that retry. */}
           {!install && apart && locatable(entry.id, install, job) && foldersOn(config.os) && (
-            <button onClick={() => void locateInstall(entry)}>
+            <button className={heroSecondary} onClick={() => void locateInstall(entry)}>
               <FolderSearch size={17} /> <Trans>Locate existing install…</Trans>
             </button>
           )}
@@ -1466,17 +1579,40 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
     const percent = job.total ? Math.round((job.received / job.total) * 100) : null;
     const name = entry.projectName;
     const bar = (
-      <div className="progress" aria-label={job.phase === "installing" ? t`Installing` : job.phase === "waiting" ? t`Waiting to download` : t`Downloading`}>
-        <div className="bar" style={{ width: `${job.phase === "installing" ? 100 : job.phase === "waiting" ? 0 : (percent ?? 5)}%` }} />
-        <span>{job.setup ? (config.os === "android" ? t`Installing: confirm it when Android asks` : t`Installing: finish its setup window`) : job.phase === "installing" ? t`Installing…` : job.phase === "waiting" ? t`Waiting…` : percent === null ? t`Downloading…` : t`Downloading ${percent}%`}</span>
+      <div
+        className={
+          apart
+            ? "progress relative h-[46px] w-[320px] flex-1 overflow-hidden rounded-lg bg-field max-[600px]:h-11 max-[600px]:w-auto max-[600px]:min-w-0 [.app-page[data-tv]_&]:h-[54px] [.app-page[data-tv]_&]:w-[340px] [.app-page[data-tv]_&]:rounded-xl"
+            : "progress relative h-8 overflow-hidden rounded-lg bg-field"
+        }
+        aria-label={job.phase === "installing" ? t`Installing` : job.phase === "waiting" ? t`Waiting to download` : t`Downloading`}
+      >
+        <div
+          className="bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200"
+          style={{ width: `${job.phase === "installing" ? 100 : job.phase === "waiting" ? 0 : (percent ?? 5)}%` }}
+        />
+        <span
+          className={
+            apart
+              ? "relative block size-full truncate px-2 text-center text-xs leading-[46px] max-[600px]:leading-[44px] [.app-page[data-tv]_&]:leading-[54px]"
+              : "relative block size-full truncate px-2 text-center text-xs leading-8 in-[.library-tile]:px-1.5"
+          }
+        >
+          {job.setup ? (config.os === "android" ? t`Installing: confirm it when Android asks` : t`Installing: finish its setup window`) : job.phase === "installing" ? t`Installing…` : job.phase === "waiting" ? t`Waiting…` : percent === null ? t`Downloading…` : t`Downloading ${percent}%`}
+        </span>
       </div>
     );
     // Once its files are going in, an install finishes: stopping then could leave the app half there.
     if (job.phase === "installing") return withDialogs(bar);
     return withDialogs(
-      <div className="row progress-row">
+      <div className={apart ? "row progress-row flex flex-nowrap items-center gap-1.5" : "row progress-row"}>
         {bar}
-        <button className="icon cancel-download" aria-label={t`Cancel downloading ${name}`} title={t`Cancel download`} onClick={() => cancel(entry.id)}>
+        <button
+          className={apart ? `icon cancel-download ${heroSecondary} size-[46px] min-h-[46px] p-0` : "icon cancel-download"}
+          aria-label={t`Cancel downloading ${name}`}
+          title={t`Cancel download`}
+          onClick={() => cancel(entry.id)}
+        >
           <X size={15} />
         </button>
       </div>
@@ -1485,16 +1621,16 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   const pulled = install && catalog[entry.id]?.withdrawn?.find((w) => w.version === install.version);
   if (pulled) {
     const row = (
-      <div className="row">
+      <div className={apart ? heroRow : "row"}>
         {/* A withdrawn release outranks a pin: the way off it is right here. */}
         {noWayOff ? (
           choose
         ) : (
-          <button className="primary" onClick={() => (install.updates === "pinned" && setUpdates(entry.id, undefined), get(catalog[entry.id]))}>
+          <button className={apart ? heroPrimary : "primary"} onClick={() => (install.updates === "pinned" && setUpdates(entry.id, undefined), get(catalog[entry.id]))}>
             {wayOffLabel(install, catalog[entry.id].verified ?? { version: "" })}
           </button>
         )}
-        <button onClick={() => play(entry.id)}>
+        <button className={apart ? heroSecondary : undefined} onClick={() => play(entry.id)}>
           <Trans>Play anyway</Trans>
         </button>
       </div>
@@ -1514,11 +1650,11 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   if (install && hasUpdate(catalog[entry.id] ?? entry, install)) {
     const next = versionLabel(updateFor(catalog[entry.id] ?? entry, install)?.version);
     return withDialogs(
-      <div className="row">
-        <button className="primary" onClick={() => play(entry.id)}>
+      <div className={apart ? heroRow : "row"}>
+        <button className={apart ? heroPrimary : "primary"} onClick={() => play(entry.id)}>
           {playLabel}
         </button>
-        <button onClick={() => get(catalog[entry.id] ?? entry)}>
+        <button className={apart ? heroSecondary : undefined} onClick={() => get(catalog[entry.id] ?? entry)}>
           <Trans>Update to {next}</Trans>
         </button>
       </div>
@@ -1527,17 +1663,17 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   if (install && (install.updates === "pinned" || (install.unverified && !install.blocked))) {
     const version = versionLabel(install.version);
     return withDialogs(
-      <div className="row pinned-action">
-        <button className="primary wide" onClick={() => play(entry.id)}>
+      <div className={apart ? `${heroRow} pinned-action` : "row pinned-action flex-nowrap"}>
+        <button className={apart ? heroPrimaryWide : "primary wide"} onClick={() => play(entry.id)}>
           {playLabel}
         </button>
         {install.unverified && !install.blocked && (
-          <span className="unverified-mark" role="img" aria-label={t`${version} was installed before Quiver offered it`} title={t`${version} was installed before Quiver offered it`}>
+          <span className={`unverified-mark inline-flex flex-none text-[var(--unverified)]${apart ? " -order-1" : ""}`} role="img" aria-label={t`${version} was installed before Quiver offered it`} title={t`${version} was installed before Quiver offered it`}>
             <ShieldAlert size={14} />
           </span>
         )}
         {install.updates === "pinned" && (
-          <span className="pin-mark" role="img" aria-label={t`Pinned to ${version}`} title={t`Pinned to ${version}`}>
+          <span className={`pin-mark inline-flex flex-none text-accent${apart ? " -order-1" : ""}`} role="img" aria-label={t`Pinned to ${version}`} title={t`Pinned to ${version}`}>
             <Pin size={14} />
           </span>
         )}
@@ -1546,7 +1682,7 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   }
   if (install)
     return withDialogs(
-      <button className="primary wide" onClick={() => play(entry.id)}>
+      <button className={apart ? heroPrimaryWide : "primary wide"} onClick={() => play(entry.id)}>
         {playLabel}
       </button>
     );
@@ -1554,16 +1690,16 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
     const os = OS_NAMES[config.os] ?? config.os;
     const hasReleases = !isLocal(entry.id) && Boolean(entry.verified || entry.lastReleaseVersion);
     return apart && hasReleases ? (
-      <div className="unavailable-row">
-        <p className="unavailable">
+      <div className="unavailable-row flex flex-wrap items-center gap-3">
+        <p className="unavailable m-0 py-1.5 text-center text-xs text-muted">
           <Trans>Not available for {os}</Trans>
         </p>
-        <button type="button" onClick={() => void get(entry, undefined, { pickFile: true })}>
+        <button type="button" className={heroSecondary} onClick={() => void get(entry, undefined, { pickFile: true })}>
           <Trans>Choose a file anyway…</Trans>
         </button>
       </div>
     ) : (
-      <p className="unavailable">
+      <p className="unavailable py-1.5 text-center text-xs text-muted">
         <Trans>Not available for {os}</Trans>
       </p>
     );
@@ -1571,22 +1707,22 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   // With no verified release, Get offers its newest after a warning; with none upstream either, there's nothing to get.
   if (!canGet(entry, config.os))
     return (
-      <p className="unavailable">
+      <p className="unavailable py-1.5 text-center text-xs text-muted">
         <Trans>No approved release yet</Trans>
       </p>
     );
   // Not in the library yet: Add puts it there without downloading it, and Install takes its place.
   if (!library.some((i) => i.id === entry.id))
     return (
-      <button className="primary wide" key="add" onClick={() => addToLibrary(entry)}>
+      <button className={apart ? heroPrimaryWide : "primary wide"} key="add" onClick={() => addToLibrary(entry)}>
         <Plus size={15} aria-hidden="true" /> <Trans comment="Button that adds an app to the library without installing it">Add</Trans>
       </button>
     );
-  if (noWayOff) return withDialogs(<div className="row">{choose}</div>);
+  if (noWayOff) return withDialogs(<div className={apart ? heroRow : "row"}>{choose}</div>);
   const name = entry.projectName;
   const builds = config.os === "linux" && entry.supportedOS.includes("linux") && entry.supportedOS.includes("windows");
   const getIt = (
-    <button className="primary wide" onClick={() => get(entry)}>
+    <button className={apart ? `${heroPrimaryWide} rounded-r-none [.app-page[data-tv]_&]:rounded-r-none` : "primary wide min-w-0 flex-1 rounded-r-none"} onClick={() => get(entry)}>
       <Download size={15} /> <Trans comment="Button that installs an app">Install</Trans>
     </button>
   );
@@ -1594,10 +1730,14 @@ function Action({ entry, apart, reasonElsewhere }: { entry: Entry; apart?: boole
   if (config.os === "android") return withDialogs(getIt);
   // Its own key: as a download's row it was, React would keep Cancel's button as the arrow, the focus still on it.
   return withDialogs(
-    <div className="get-split" key="get">
+    <div className={apart ? "get-split flex w-auto min-w-0" : "get-split flex w-full min-w-0"} key="get">
       {getIt}
       <button
-        className="primary get-more"
+        className={
+          apart
+            ? "primary get-more inline-flex min-h-[44px] w-[46px] min-w-0 flex-none items-center justify-center rounded-l-none rounded-r-[10px] border-l border-black/25 bg-accent p-0 text-on-accent transition-[background-color,color] duration-150 hover:bg-accent-hover [.app-page[data-tv]_&]:min-h-[54px] [.app-page[data-tv]_&]:w-[56px] [.app-page[data-tv]_&]:rounded-l-none [.app-page[data-tv]_&]:rounded-r-xl"
+            : "primary get-more w-[34px] min-w-0 flex-none rounded-l-none border-l border-black/25 p-0"
+        }
         title={builds ? t`Choose a version or platform` : t`Choose a version`}
         aria-label={builds ? t`Choose a version or platform of ${name}` : t`Choose a version of ${name}`}
         onClick={() => setGetting(true)}
@@ -1624,6 +1764,8 @@ function AppPage({
   toDiscover,
   at,
   onClose,
+  onHidden,
+  onReplaceApp,
   onOpenGame,
   onOpenApp,
   onSignIn,
@@ -1638,6 +1780,10 @@ function AppPage({
   /** Opened at its Releases, with that version's notes open, at its feedback, or at its README, rather than at the top of its Overview. */
   at?: PageAt;
   onClose?: () => void;
+  /** Opened from Discover, which leaves hidden apps out: hiding it from Discover goes back there. */
+  onHidden?: () => void;
+  /** Replaces the current app in-place (Previous / Next in library without growing Back history). */
+  onReplaceApp?: (entry: Entry) => void;
   onOpenGame: (game: GameLink) => void;
   /** Opens another app's page, from More like this. */
   onOpenApp: (entry: Entry, at?: PageAt) => void;
@@ -1726,7 +1872,7 @@ function AppPage({
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   if (tab === "releases" && historyFor !== entry.slug) setHistoryFor(entry.slug);
   const wantHistory = () => setHistoryFor(entry.slug);
-  // A tab's first answers asked for as the pointer or the focus comes to it, so it opens whole.
+  // A tab's first answers asked for once the pointer or the focus rests on it, so it opens whole.
   const discussionsAhead = useDiscussionsAhead();
   if (tab === "feedback" && releasesFor !== entry.slug) setReleasesFor(entry.slug);
   const tabAhead: Partial<Record<string, () => void>> = site
@@ -1742,14 +1888,42 @@ function AppPage({
   const history = useReleaseHistory(entry, site && historyFor === entry.slug);
   // Sharing feedback asked for here; signing in comes first when needed.
   const [intent, setIntent] = useState<Intent | null>(null);
+  const [feedbackFilter, setFeedbackFilter] = useState<Result | "all">("all");
+  const [changelogOpen, setChangelogOpen] = useState(false);
+  const openFeedback = (tier?: Result) => {
+    setFeedbackFilter(tier ?? "all");
+    setTab("feedback");
+  };
   const share = (next: Intent) => {
     setTab("feedback");
     setIntent(next);
     if (!user) onSignIn();
   };
+  // Previous / Next library sibling navigation when opened from Library (#550).
+  const librarySiblings = useMemo(() => {
+    if (!onReplaceApp || !toLibrary) return null;
+    const hidden = new Set(settings.hidden ?? []);
+    const ordered = library
+      .filter((i) => !hidden.has(i.id))
+      .map((i) => {
+        const base = catalog[i.id];
+        return base ? withOverrides(base, i.overrides) : null;
+      })
+      .filter((e): e is Entry => Boolean(e))
+      .sort((a, b) => a.projectName.localeCompare(b.projectName, i18n.locale));
+    const idx = ordered.findIndex((e) => e.id === entry.id);
+    if (idx < 0 || ordered.length < 2) return null;
+    return {
+      prev: ordered[(idx - 1 + ordered.length) % ordered.length],
+      next: ordered[(idx + 1) % ordered.length],
+    };
+  }, [onReplaceApp, toLibrary, library, catalog, settings.hidden, entry.id]);
+  const features = useMemo(() => portFeatures(entry), [entry]);
+  const developer = detail?.entry.developer ?? entry.developer;
   const said = entry.recommended + entry.reportIssues + entry.reportBroken;
-  // Live once the page is open; until that comes, the count the app's details carry, so the tab has it as it opens.
-  const threads = useDiscussionCount(entry.id, site) ?? detail?.discussionCount;
+  // The count the app's details carry; live only while its Discussions tab is open, where a new one shows at once.
+  // Each page opened used to watch it live, and the site answered again for every page left open.
+  const threads = useDiscussionCount(entry.id, site && tab === "discussions") ?? detail?.discussionCount;
   const checking = checkingOf(detail, entry);
   // Only when the app has videos, as on the website.
   const media = detail?.media ?? [];
@@ -1816,100 +1990,128 @@ function AppPage({
   const pulledVersion = versionLabel(pulled ? pulled.version : undefined);
   const blockedWhy = install?.blocked ?? "";
   const app = entry.projectName;
-  // What this computer has of the app, and its setup: a tab of its own, or the page itself for a local app.
+  // What this computer has of the app, and its setup: a clean 2-column card grid on desktop.
   const computer = (item || install) && (
-    <section className="app-panel computer-panel" aria-label={t({ message: "Manage", comment: "Tab of an app's page: its shortcuts, setup and place in the library" })}>
+    <section
+      className="app-panel computer-panel flex flex-col gap-4 rounded-lg border border-line bg-panel p-[22px] [&_h2]:text-base [&_h2]:font-semibold [&_.row]:flex-wrap"
+      aria-label={t({ message: "Manage", comment: "Tab of an app's page: its shortcuts, setup and place in the library" })}
+    >
       {/* A tab shows it already, so then it's for screen readers and heading lists only. */}
-      <h2 className={tabs.length ? "sr-only" : undefined}>
+      <h2 className={tabs.length ? "sr-only" : "mb-1 text-lg font-semibold text-strong"}>
         <Trans comment="Tab of an app's page: its shortcuts, setup and place in the library">Manage</Trans>
       </h2>
-      {/* A group with nothing in it for this app (no shortcuts on macOS, say) doesn't show. */}
-      <div className="panel-group">
-        <h3>
-          <Trans>Shortcuts</Trans>
-        </h3>
-        <Shortcuts entry={entry} />
-      </div>
-      <div className="panel-group">
-        <h3>
-          <Trans comment="Heading over an app's mods, launch options, versions and updates">Setup</Trans>
-        </h3>
-        <ModsButton entry={entry} />
-        {install && foldersOn(config.os) && <LaunchOptionsButton id={entry.id} />}
-        {filesAddable(install) && foldersOn(config.os) && !(job && !("error" in job)) && <AddFilesButton entry={entry} />}
-        {install?.installer && !job && <ReinstallButton id={entry.id} />}
-        {renamable(install) && foldersOn(config.os) && !(job && !("error" in job)) && (
-          <button className="panel-action opens" onClick={() => askRename(entry)}>
-            <FolderPen size={16} aria-hidden="true" /> <Trans>Rename folder</Trans>
-          </button>
-        )}
-        {/* Its own folder somewhere else, as its menu's Move to… and Install to… do. */}
-        {foldersOn(config.os) && !isLocal(entry.id) && !(job && !("error" in job)) &&
-          (appMoves[entry.id] ? (
-            <button className="panel-action" disabled>
-              <FolderInput size={16} aria-hidden="true" /> <Trans>Moving…</Trans>
-            </button>
-          ) : movable(install) ? (
-            <button className="panel-action opens" onClick={() => askPlace(entry)}>
-              <FolderInput size={16} aria-hidden="true" /> <Trans>Move to…</Trans>
-            </button>
-          ) : (
-            !install &&
-            canGet(known, config.os) &&
-            !pulledVerified(known) && (
-              <button className="panel-action opens" onClick={() => askPlace(entry)}>
-                <FolderInput size={16} aria-hidden="true" /> <Trans>Install to…</Trans>
-              </button>
-            )
-          ))}
-        {item && !isLocal(item.id) && <Versions entry={entry} source={source} />}
-        {locatable(entry.id, install, job) && foldersOn(config.os) && (
-          <button className="panel-action opens" onClick={() => void locateInstall(entry)}>
-            <FolderSearch size={16} aria-hidden="true" /> <Trans>Locate existing install…</Trans>
-          </button>
-        )}
-        {item && <UpdatesChoice id={item.id} />}
-        {item && <PrereleasesChoice id={item.id} />}
-        {item && <FormatChoice id={item.id} />}
-        <CacheChoice entry={entry} />
-        {item && !isLocal(item.id) && <ReleaseFiles entry={entry} source={source} />}
-      </div>
-      {item && (
-        <div className="panel-group">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* Card 1: Setup & files */}
+        <div className={PANEL_GROUP_CLASS}>
           <h3>
-            <Trans>Library</Trans>
+            <Trans comment="Heading over an app's mods, launch options, versions and updates">Setup</Trans>
           </h3>
-          <Customize id={item.id} />
-          {isOwn(item.id) && <ChangeGame id={item.id} />}
-          {isLocal(item.id) && <LinkToCatalog id={item.id} />}
-          <HideButton id={item.id} />
-          <Consoles id={item.id} />
-          <Tags id={item.id} />
-          <button
-            className="panel-action danger"
-            onClick={() => {
-              // Deleting its files asks first; taking it out of the library alone doesn't.
-              if (install && !install.local) return confirmUninstall({ entry, remove: true, then: onClose });
-              remove(entry.id);
-              onClose?.();
-            }}
-          >
-            <Trash2 size={16} aria-hidden="true" />
-            {install && !install.local ? t`Remove from library…` : t`Remove from library`}
-          </button>
-          {install?.local && (
-            <p className="muted small">
-              <Trans>Removing it from your library leaves its files where they are.</Trans>
-            </p>
+          <ModsButton entry={entry} />
+          {install && foldersOn(config.os) && <LaunchOptionsButton id={entry.id} />}
+          {filesAddable(install) && foldersOn(config.os) && !(job && !("error" in job)) && <AddFilesButton entry={entry} />}
+          {install?.installer && !job && <ReinstallButton id={entry.id} />}
+          {renamable(install) && foldersOn(config.os) && !(job && !("error" in job)) && (
+            <button className={PANEL_ACTION_OPENS} onClick={() => askRename(entry)}>
+              <FolderPen size={16} aria-hidden="true" /> <Trans>Rename folder</Trans>
+            </button>
+          )}
+          {foldersOn(config.os) && !isLocal(entry.id) && !(job && !("error" in job)) &&
+            (appMoves[entry.id] ? (
+              <button className={PANEL_ACTION} disabled>
+                <FolderInput size={16} aria-hidden="true" /> <Trans>Moving…</Trans>
+              </button>
+            ) : movable(install) ? (
+              <button className={PANEL_ACTION_OPENS} onClick={() => askPlace(entry)}>
+                <FolderInput size={16} aria-hidden="true" /> <Trans>Move to…</Trans>
+              </button>
+            ) : (
+              !install &&
+              canGet(known, config.os) &&
+              !pulledVerified(known) && (
+                <button className={PANEL_ACTION_OPENS} onClick={() => askPlace(entry)}>
+                  <FolderInput size={16} aria-hidden="true" /> <Trans>Install to…</Trans>
+                </button>
+              )
+            ))}
+          {locatable(entry.id, install, job) && foldersOn(config.os) && (
+            <button className={PANEL_ACTION_OPENS} onClick={() => void locateInstall(entry)}>
+              <FolderSearch size={16} aria-hidden="true" /> <Trans>Locate existing install…</Trans>
+            </button>
           )}
         </div>
-      )}
+
+        {/* Card 2: Updates & versions */}
+        <div className={PANEL_GROUP_CLASS}>
+          <h3>
+            <Trans>Updates &amp; versions</Trans>
+          </h3>
+          {item && !isLocal(item.id) && <Versions entry={entry} source={source} />}
+          {item && <UpdatesChoice id={item.id} />}
+          {item && <PrereleasesChoice id={item.id} />}
+          {item && <FormatChoice id={item.id} />}
+          <CacheChoice entry={entry} />
+          {item && !isLocal(item.id) && <ReleaseFiles entry={entry} source={source} />}
+        </div>
+
+        {/* Card 3: Shortcuts (auto-hidden when empty via :not(:has(> :not(h3)))) */}
+        <div className={PANEL_GROUP_CLASS}>
+          <h3>
+            <Trans>Shortcuts</Trans>
+          </h3>
+          <Shortcuts entry={entry} />
+        </div>
+
+        {/* Card 4: Library & metadata */}
+        {item && (
+          <div className={PANEL_GROUP_CLASS}>
+            <h3>
+              <Trans>Library</Trans>
+            </h3>
+            <Customize id={item.id} />
+            {isOwn(item.id) && <ChangeGame id={item.id} />}
+            {isLocal(item.id) && <LinkToCatalog id={item.id} />}
+            <HideButton id={item.id} />
+            <Consoles id={item.id} />
+            <Tags id={item.id} />
+            <button
+              className={PANEL_ACTION_DANGER}
+              onClick={() => {
+                if (install && !install.local) return confirmUninstall({ entry, remove: true, then: onClose });
+                remove(entry.id);
+                onClose?.();
+              }}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              {install && !install.local ? t`Remove from library…` : t`Remove from library`}
+            </button>
+            {install?.local && (
+              <p className="muted small text-xs text-muted">
+                <Trans>Removing it from your library leaves its files where they are.</Trans>
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
   const panel = (
     <>
       {tab === "overview" && (
         <>
+          {/* Zero-scroll KPI strip: version, download/recency, clickable health, playtime/library. */}
+          <AppKpiStrip
+            entry={entry}
+            install={install}
+            item={item}
+            os={config.os}
+            arch={config.arch}
+            updateVersion={update && hasUpdate(known, install) ? updateVersion : undefined}
+            withdrawn={Boolean(pulled || (entry.verified && pulledVerified(catalog[entry.id])))}
+            latestHistory={history.items?.[0]}
+            onOpenReleases={site ? () => setTab("releases") : undefined}
+            onOpenFeedback={site ? () => openFeedback() : undefined}
+            onOpenManage={item || install ? () => setTab("computer") : undefined}
+          />
           {/* A Linux build came out since the player installed Windows' through Wine: first, as it changes how it plays. */}
           {site && <LinuxBuildNotice entry={entry} />}
           {/* Short, general facts first, over the README, which can run long: beside it, with the column. */}
@@ -1936,340 +2138,567 @@ function AppPage({
           intent={intent}
           onIntentDone={() => setIntent(null)}
           onShare={share}
+          initialFilter={feedbackFilter}
         />
       )}
     </>
   );
+  const heroBtnSurface =
+    "border border-line-strong bg-panel text-text-2 hover:border-line-strong hover:bg-field-hover hover:text-strong focus-visible:border-line-strong focus-visible:bg-field-hover focus-visible:text-strong";
+  const heroDangerSurface =
+    "border border-line-strong bg-panel text-danger hover:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] hover:bg-[color-mix(in_srgb,var(--danger)_14%,var(--panel))] hover:text-[var(--red-strong)] focus-visible:border-[color-mix(in_srgb,var(--danger)_45%,var(--line-strong))] focus-visible:bg-[color-mix(in_srgb,var(--danger)_14%,var(--panel))] focus-visible:text-[var(--red-strong)]";
+  const heroIconBtnClass =
+    "inline-flex size-[44px] items-center justify-center rounded-[10px] text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 motion-reduce:transition-none [&_svg]:size-[18px]";
+  const capsule = entry.libraryArt?.capsule;
+  const appIcon = entry.artwork ?? entry.libraryArt?.logo;
+  const eyebrowText = [eyebrow, entry.games.length === 0 && PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])]
+    .filter(Boolean)
+    .join(" · ")
+    .toLocaleUpperCase(i18n.locale);
+  const versionBadge = (entry.verified || install || early) && (
+    <div className="app-version inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-line bg-panel px-2.5 py-0.5 text-xs [.app-backdrop.has-art_&]:border-white/22 [.app-backdrop.has-art_&]:bg-[rgb(12_17_25/0.66)] [.app-backdrop.has-art_&]:text-[#f3f7fb] [.app-backdrop.has-art_&]:backdrop-blur-[8px]">
+      {entry.verified && pulledVerified(catalog[entry.id]) ? (
+        <span className="verified withdrawn inline-flex items-center gap-1 text-danger" title={pulledVerified(catalog[entry.id])?.reason}>
+          <ShieldX size={13} />
+          <Trans>{verifiedVersion} · withdrawn</Trans>
+        </span>
+      ) : entry.verified && (
+        <span className="verified inline-flex items-center gap-1 font-medium text-green">
+          <ShieldCheck size={13} />
+          {isOwn(entry.id)
+            ? t`${verifiedVersion} · not checked by Quiver`
+            : entry.verified.pinned
+              ? verifiedVersion
+              : t`${verifiedVersion} · downloads can't be checked`}
+        </span>
+      )}
+      {install && !install.local && !(entry.verified && !pulledVerified(catalog[entry.id]) && versionKnown(install) && versionLabel(install.version) === verifiedVersion) && (
+        <span className="muted text-xs text-muted">
+          {versionKnown(install) ? (() => {
+            const installedVersion = boxVersion(versionLabel(install.version));
+            return <Trans>Installed {installedVersion}</Trans>;
+          })() : <Trans>Installed, version unknown</Trans>}
+        </span>
+      )}
+      {install?.unverified &&
+        (install.blocked ? (
+          <ReleaseBadge state="blocked" title={t`Quiver blocked it: ${blockedWhy}`} />
+        ) : (
+          <ReleaseBadge state="unverified" title={t`Installed before Quiver offered it`} />
+        ))}
+    </div>
+  );
+  const gameChips = entry.games.length > 0 && (
+    <div className="app-path-games flex min-w-0 flex-wrap items-center gap-1.5">
+      {site && entry.games.length === 1 ? (
+        <WaysToPlay entry={entry} onOpenApp={onOpenApp} onOpenGame={onOpenGame} />
+      ) : (
+        entry.games.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            className='game-chip inline-flex cursor-pointer items-center rounded-full border border-line bg-field px-2.5 py-0.5 text-xs font-medium text-fg transition-[background-color,color,border-color] duration-150 hover:border-line-strong hover:bg-field-hover hover:text-strong focus-visible:border-line-strong focus-visible:bg-field-hover focus-visible:text-strong motion-reduce:transition-none [.app-backdrop.has-art_&]:border-white/20 [.app-backdrop.has-art_&]:bg-[rgb(90_90_90/0.6)] [.app-backdrop.has-art_&]:text-white [.app-backdrop.has-art_&]:shadow-[0_2px_10px_rgb(0_0_0/0.28)] [.app-backdrop.has-art_&]:backdrop-blur-[8px] [.app-backdrop.has-art_&]:hover:bg-[rgb(110_110_110/0.75)] [.app-backdrop.has-art_&]:focus-visible:bg-[rgb(110_110_110/0.75)] [[data-theme="light"]_.app-backdrop.has-art_&]:bg-[rgb(12_17_25/0.62)] [[data-theme="light"]_.app-backdrop.has-art_&]:hover:bg-[rgb(12_17_25/0.84)]'
+            data-game={g.slug}
+            onClick={() => onOpenGame(g)}
+          >
+            <Disc3 size={12} className="game-chip-disc mr-1.5 align-[-1px] text-muted" aria-hidden="true" />
+            {g.title}
+          </button>
+        ))
+      )}
+    </div>
+  );
   return (
     <section ref={page} className="app-page" aria-label={entry.projectName}>
-      <div className={`app-backdrop${hero ? " has-art" : ""}`}>
-        {hero && <SourcedImage key={hero} className="backdrop-art" sources={launcherHero(hero)} alt="" priority onFail={() => {}} />}
-        <div className="backdrop-inner">
-          {/* The way back, and beside it where the app is: its console and kind. */}
-          <div className="app-path">
+      <div className="app-hero-split @container/hero relative z-[2] isolate bg-bg">
+        {hero && (
+          <div className="app-hero-art pointer-events-none absolute inset-x-0 top-0 z-[-1] h-[clamp(150px,22cqw,280px)] overflow-hidden">
+            <SourcedImage
+              key={hero}
+              className="backdrop-art size-full animate-[app-cover-in_0.16s_ease_backwards] object-cover object-[center_24%] opacity-100 saturate-[1.06] contrast-[1.02] motion-reduce:animate-none"
+              sources={launcherHero(hero)}
+              alt=""
+              priority
+              onFail={() => {}}
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.16)_0%,transparent_20%,transparent_44%,color-mix(in_srgb,var(--bg)_78%,transparent)_76%,var(--bg)_100%)]"
+              aria-hidden="true"
+            />
+          </div>
+        )}
+        <div className="px-[var(--gutter)]">
+        <div
+          className={`backdrop-inner relative mx-auto flex w-[min(100%,max(1200px,82%),1600px)] flex-col ${
+            hero ? "pt-4 pb-5" : "gap-3.5 pt-4 pb-5"
+          }`}
+        >
+          {/* Top navigation bar: compact floating glass pill over art */}
+          <div
+            className={`app-path flex flex-wrap items-center gap-x-2.5 gap-y-1.5 self-start empty:hidden ${
+              hero
+                ? "rounded-xl border border-white/15 bg-[rgb(12_17_25/0.62)] px-2.5 py-1 text-white shadow-[0_4px_16px_rgb(0_0_0/0.28)] backdrop-blur-md"
+                : ""
+            }`}
+          >
             {onClose && (
-              <button className="back-link" onClick={onClose}>
-                <ArrowLeft size={15} />
+              <button
+                className={`back-link inline-flex items-center gap-1.5 self-start bg-transparent py-0.5 text-[11px] font-semibold tracking-[1.5px] uppercase transition-[color,opacity] duration-150 motion-reduce:transition-none hover:opacity-100 focus-visible:opacity-100 [&>.lucide-arrow-left]:transition-[translate] [&>.lucide-arrow-left]:duration-300 [&>.lucide-arrow-left]:ease-[cubic-bezier(0.22,1,0.36,1)] hover:[&>.lucide-arrow-left]:-translate-x-1 focus-visible:[&>.lucide-arrow-left]:-translate-x-1 motion-reduce:[&>.lucide-arrow-left]:transition-none ${
+                  hero
+                    ? "text-white/92 opacity-90 hover:text-white focus-visible:text-white"
+                    : "text-text-2 opacity-75 hover:text-strong focus-visible:text-strong"
+                }`}
+                onClick={onClose}
+              >
+                <ArrowLeft size={14} />
                 {toLibrary && <Library size={13} aria-hidden="true" />}
                 {toDiscover && <Compass size={13} aria-hidden="true" />}
                 {back}
               </button>
             )}
-            <div className="eyebrow">{[eyebrow, entry.games.length === 0 && PROJECT_TYPES[entry.projectType] && i18n._(PROJECT_TYPES[entry.projectType])].filter(Boolean).join(" / ").toLocaleUpperCase(i18n.locale)}</div>
-            {/* The games it's based on, in place of its kind: each opens the game's page; one game also lists the other ways to play it. */}
-            {entry.games.length > 0 && (
-              <div className="app-path-games">
-                {site && entry.games.length === 1 ? (
-                  <WaysToPlay entry={entry} onOpenApp={onOpenApp} onOpenGame={onOpenGame} />
-                ) : (
-                  entry.games.map((g) => (
-                    <button key={g.id} type="button" className="game-chip" data-game={g.slug} onClick={() => onOpenGame(g)}>
-                      {/* A disc: one game (no stack of ways to play here), as WaysToPlay's pill has. */}
-                      <Disc3 size={13} className="game-chip-disc" aria-hidden="true" />
-                      {g.title}
-                    </button>
-                  ))
-                )}
+            {librarySiblings && onReplaceApp && (
+              <div
+                className={`inline-flex items-center overflow-hidden rounded-lg border ${
+                  hero ? "border-white/20 bg-white/10" : "border-line-strong/80 bg-panel/75"
+                }`}
+                role="group"
+                aria-label={t`Library navigation`}
+              >
+                <button
+                  type="button"
+                  className={`inline-flex h-6 w-6 items-center justify-center transition-colors ${
+                    hero ? "text-white/85 hover:bg-white/15 hover:text-white" : "text-text-2 hover:bg-field-hover hover:text-strong"
+                  }`}
+                  aria-label={t`Previous app: ${librarySiblings.prev.projectName}`}
+                  title={librarySiblings.prev.projectName}
+                  onClick={() => onReplaceApp(librarySiblings.prev)}
+                >
+                  <ChevronLeft size={14} aria-hidden="true" />
+                </button>
+                <span className={`h-3.5 w-px ${hero ? "bg-white/20" : "bg-line-strong/70"}`} aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`inline-flex h-6 w-6 items-center justify-center transition-colors ${
+                    hero ? "text-white/85 hover:bg-white/15 hover:text-white" : "text-text-2 hover:bg-field-hover hover:text-strong"
+                  }`}
+                  aria-label={t`Next app: ${librarySiblings.next.projectName}`}
+                  title={librarySiblings.next.projectName}
+                  onClick={() => onReplaceApp(librarySiblings.next)}
+                >
+                  <ChevronRight size={14} aria-hidden="true" />
+                </button>
               </div>
             )}
           </div>
-          <div className="app-hero">
-            <Artwork src={entry.artwork ?? entry.libraryArt?.logo} name={entry.projectName} />
-            <div className="app-heading">
-              {/* In the library: a double click on its name, or the pencil beside it, renames it. */}
-              <div className="app-title">
-                <h1 onDoubleClick={item ? () => askName(item.id) : undefined}>{entry.projectName}</h1>
-                {item && (
-                  <button type="button" className="title-rename" aria-label={t`Rename ${app}`} title={t({ message: "Rename", comment: "Button beside an app's name on its page: gives it a name of the player's own" })} onClick={() => askName(item.id)}>
-                    <Pencil size={15} aria-hidden="true" />
-                  </button>
+
+          {/* Unobstructed art breathing space (cover naturally rises into the bottom fade while bottom-aligning flush with the hero) */}
+          {hero && (
+            <div
+              className={
+                onClose
+                  ? "h-[clamp(78px,11cqw,138px)]"
+                  : "h-[clamp(98px,13.5cqw,164px)]"
+              }
+              aria-hidden="true"
+            />
+          )}
+
+          {/* Zone 2: Clean identity & action stage sitting on solid page background — bottom-aligned baseline across cover, identity, and Play */}
+          <div className="app-hero flex flex-col gap-5 @min-[1040px]/hero:flex-row @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-between @min-[1040px]/hero:gap-8">
+            <div className="flex min-w-0 flex-1 items-end gap-4 @min-[640px]/hero:gap-6">
+              {capsule ? (
+                <div className="relative shrink-0">
+                  <Artwork
+                    src={capsule}
+                    sources={cardSources(capsule, "240px")}
+                    name={entry.projectName}
+                    className="aspect-[2/3] w-[96px] overflow-hidden rounded-xl border border-line-strong/90 bg-panel p-0 shadow-[0_14px_36px_rgb(0_0_0/0.42)] @min-[640px]/hero:w-[128px] @min-[1040px]/hero:w-[144px] [&>img]:size-full [&>img]:object-cover"
+                  />
+                  {appIcon && appIcon !== capsule && (
+                    <Artwork
+                      src={appIcon}
+                      name=""
+                      className="absolute -right-2 -bottom-2 size-9 rounded-[10px] border-2 border-bg bg-panel p-1 shadow-[0_6px_16px_rgb(0_0_0/0.45)] @min-[640px]/hero:size-10 [&>img]:size-full [&>img]:object-contain"
+                    />
+                  )}
+                </div>
+              ) : (
+                <Artwork
+                  src={appIcon}
+                  name={entry.projectName}
+                  className="size-[72px] shrink-0 rounded-2xl border border-line-strong bg-panel p-2.5 shadow-[0_10px_28px_rgb(0_0_0/0.24)] @min-[640px]/hero:size-[88px]"
+                />
+              )}
+              <div className="app-heading flex min-w-0 flex-1 flex-col gap-2">
+                {(eyebrowText || gameChips) && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    {eyebrowText && (
+                      <div className="eyebrow inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[1.3px] text-accent">
+                        <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                        {eyebrowText}
+                      </div>
+                    )}
+                    {eyebrowText && gameChips && <span className="text-muted/50" aria-hidden="true">·</span>}
+                    {gameChips}
+                  </div>
                 )}
-                {/* Signed in as one who looks after the catalog: its entry on the website's admin pages, to change it there. */}
-                {site && managesCatalog(user) && (
-                  <button
-                    type="button"
-                    className="title-rename title-admin"
-                    aria-label={t({ message: "Edit in admin", comment: "Button beside an app's name on its page, only for catalog maintainers and admins: opens the app's entry on the website's admin pages" })}
-                    title={t`Open ${app} in the catalog's admin pages on quiverlauncher.com`}
-                    onClick={() => void native.openUrl(`${SITE}/admin/entries/${encodeURIComponent(entry.id)}/overview`)}
+
+                <div className="app-title group flex min-w-0 items-center gap-2">
+                  <h1
+                    className="m-0 min-w-0 text-[24px] font-bold leading-[1.12] tracking-tight text-strong @min-[640px]/hero:text-[30px] @min-[1040px]/hero:text-[34px]"
+                    onDoubleClick={item ? () => askName(item.id) : undefined}
                   >
-                    <Wrench size={15} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-            {/* The version, apart from the rest at the top right. */}
-            {(entry.verified || install || early) && (
-              <div className="app-version">
-                {/* A withdrawn one says so, never "verified" (the site should have moved verified back). */}
-                {entry.verified && pulledVerified(catalog[entry.id]) ? (
-                  <span className="verified withdrawn" title={pulledVerified(catalog[entry.id])?.reason}>
-                    <ShieldX size={15} />
-                    <Trans>{verifiedVersion} · withdrawn</Trans>
-                  </span>
-                ) : entry.verified && (
-                  <span className="verified">
-                    <ShieldCheck size={15} />
-                    {isOwn(entry.id)
-                      ? t`${verifiedVersion} · not checked by Quiver`
-                      : entry.verified.pinned
-                        ? verifiedVersion
-                        : t`${verifiedVersion} · downloads can't be checked`}
-                  </span>
-                )}
-                {/* Not where the green version above it is the same one. */}
-                {install && !install.local && !(entry.verified && !pulledVerified(catalog[entry.id]) && versionKnown(install) && versionLabel(install.version) === verifiedVersion) && (
-                  <span className="muted">
-                    {/* Not 3.x's 0.0.0, which every release is newer than: the update line asks which it is. */}
-                    {versionKnown(install) ? (() => {
-                      const installedVersion = boxVersion(versionLabel(install.version));
-                      return <Trans>Installed {installedVersion}</Trans>;
-                    })() : <Trans>Installed, version unknown</Trans>}
-                  </span>
-                )}
-                {install?.unverified &&
-                  (install.blocked ? (
-                    <ReleaseBadge state="blocked" title={t`Quiver blocked it: ${blockedWhy}`} />
-                  ) : (
-                    <ReleaseBadge state="unverified" title={t`Installed before Quiver offered it`} />
-                  ))}
-                {/* A newer release Quiver isn't offering yet: with the version, at the top right. */}
-                {early && (
-                  <p className="release-pinned-line early-line">
-                    <span>
-                      {stillWaiting(early.releasedAt) ? (
-                        <Trans>{earlyVersion} is less than 48 hours old, so Quiver Launcher isn't offering it yet.</Trans>
-                      ) : (
-                        <Trans>{earlyVersion} is out, but Quiver Launcher isn't offering it yet.</Trans>
-                      )}
-                    </span>
-                    <button type="button" className="link-button" onClick={() => void get(known, undefined, { early: true })}>
-                      {install ? <Trans>Update early…</Trans> : <Trans>Install latest…</Trans>}
+                    {entry.projectName}
+                  </h1>
+                  {item && (
+                    <button
+                      type="button"
+                      className="title-rename inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-muted opacity-55 group-hover:opacity-100 hover:bg-field-hover hover:text-strong focus-visible:opacity-100"
+                      aria-label={t`Rename ${app}`}
+                      title={t({ message: "Rename", comment: "Button beside an app's name on its page: gives it a name of the player's own" })}
+                      onClick={() => askName(item.id)}
+                    >
+                      <Pencil size={15} aria-hidden="true" />
                     </button>
-                  </p>
+                  )}
+                  {site && managesCatalog(user) && (
+                    <button
+                      type="button"
+                      className="title-rename title-admin inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-muted opacity-55 group-hover:opacity-100 hover:bg-field-hover hover:text-strong focus-visible:opacity-100"
+                      aria-label={t({ message: "Edit in admin", comment: "Button beside an app's name on its page, only for catalog maintainers and admins: opens the app's entry on the website's admin pages" })}
+                      title={t`Open ${app} in the catalog's admin pages on quiverlauncher.com`}
+                      onClick={() => void native.openUrl(`${SITE}/admin/entries/${encodeURIComponent(entry.id)}/overview`)}
+                    >
+                      <Wrench size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Calm byline row: Developer · OS icons · Version · Easy setup */}
+                {(developer || entry.supportedOS.length > 0 || hasEasySetup(entry) || versionBadge) && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] text-text-2">
+                    {developer && (
+                      <span className="inline-flex flex-wrap items-center gap-1.5">
+                        <span className="text-muted">
+                          <Trans comment="Before a developer's name in the app hero">by</Trans>
+                        </span>
+                        <DeveloperLink developer={developer} name={detail?.project.author || developer.name} own={!detail} badges={detail?.developerBadges} />
+                      </span>
+                    )}
+                    {developer && entry.supportedOS.length > 0 && <span className="text-muted/50" aria-hidden="true">·</span>}
+                    {entry.supportedOS.length > 0 && (
+                      <span className="inline-flex items-center text-text-3" title={platformList(entry.supportedOS)}>
+                        <PlatformIcons os={entry.supportedOS} />
+                      </span>
+                    )}
+                    {versionBadge}
+                    {hasEasySetup(entry) && <EasySetupChip />}
+                  </div>
+                )}
+
+                {/* Quiet feature highlights separated by a light hairline */}
+                {features.length > 0 && (
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-line/70 pt-2.5 text-[12px] font-medium text-text-3" aria-label={t`Features`}>
+                    {features.slice(0, 6).map((f) => (
+                      <span key={f.tag} className="inline-flex items-center gap-1.5">
+                        <span className="size-1 rounded-full bg-accent/70" aria-hidden="true" />
+                        {f.label}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-          <div className="app-main-actions">
-            {pulled && (
-              <div className="withdrawn-notice" role="alert">
-                <ShieldX size={18} aria-hidden="true" />
-                <p>
-                  <strong>
-                    <Trans>{pulledVersion} was withdrawn</Trans>
-                  </strong>
-                  <span>{pulled.reason}</span>
-                </p>
-              </div>
-            )}
-            <div className="app-actions">
-              <Action entry={entry} apart />
-              {/* Already on this computer: an app needn't be in the library, or downloaded, for this. */}
-              {!install && locatable(entry.id, install, job) && foldersOn(config.os) && !(job && "error" in job) && (
-                <button onClick={() => void locateInstall(entry)}>
-                  <FolderSearch size={17} /> <Trans>Locate existing install…</Trans>
-                </button>
-              )}
-              {install && foldersOn(config.os) && (
-                // A square with its icon; its name opens out under the pointer (app.css).
-                <button className="grow-label" aria-label={t`Open folder`} onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}>
-                  <FolderOpen size={17} />
-                  <span className="grow-text" aria-hidden="true">
-                    <Trans>Open folder</Trans>
-                  </span>
-                </button>
-              )}
-              {/* Its own launcher window, which Play skips, or straight in when Play opens that window (launch-options.tsx). */}
-              {install && ownLauncher && !(job && !("error" in job)) && (
-                <button className="grow-label" aria-label={ownAction.text} onClick={() => void play(entry.id, undefined, undefined, undefined, ownAction.own)}>
-                  {ownAction.own ? <SquareMenu size={17} /> : <Play size={17} />}
-                  <span className="grow-text" aria-hidden="true">
-                    {ownAction.text}
-                  </span>
-                </button>
-              )}
-              {/* Its files go; the app stays in the library to get again. Taking it out is under Manage. */}
-              {install && !install.local && !(job && !("error" in job)) && (
-                <button className="danger grow-label" aria-label={t`Uninstall`} onClick={() => confirmUninstall({ entry })}>
-                  <Trash2 size={17} />
-                  <span className="grow-text" aria-hidden="true">
-                    <Trans>Uninstall</Trans>
-                  </span>
-                </button>
-              )}
-              {/* What's seldom wanted, in a menu at the end so the buttons stay few: hiding it from Discover, as its card's menu has it, and telling the maintainers something on the page is wrong or missing. */}
-              {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} onSignIn={onSignIn} />}
-              {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
             </div>
-            {/* When it was added to the library is the sidebar's to say; here, what playing it has come to. */}
-            {!onClose && <PlayStats install={install} item={item} added={false} />}
-            {problem && (
-              <p className="job-error" role="status">
-                {problem}
-              </p>
-            )}
-            {switchable.length > 0 && (
-              <p className="release-pinned-line">
-                <ShieldCheck size={14} aria-hidden="true" />
-                <span>
-                  {install ? (
-                    <Trans>Quiver&apos;s catalog lists this app now, and checks its releases. Switching keeps its files, play time and your settings.</Trans>
-                  ) : (
-                    <Trans>Quiver&apos;s catalog lists this app now, and checks its releases.</Trans>
+
+            {/* Primary action & status cluster cleanly separated from identity */}
+            <div className="app-main-actions flex shrink-0 flex-col items-start gap-2.5 @min-[1040px]/hero:items-end @min-[1040px]/hero:justify-end max-[600px]:items-stretch">
+              {(site || (install && foldersOn(config.os) && !(job && !("error" in job)))) && (
+                <div className="flex flex-wrap items-center gap-2 @min-[1040px]/hero:max-w-[340px] @min-[1040px]/hero:flex-col @min-[1040px]/hero:items-end">
+                  {install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
+                  {site && (
+                    <div className="app-feedback-spot w-fit max-w-[min(340px,100%)] shrink-0">
+                      <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
+                    </div>
                   )}
-                </span>
-                {switchable.length === 1 ? (
-                  <button type="button" className="link-button" onClick={() => switchToCatalog(entry.id, switchable[0])}>
-                    <Trans>Switch to the catalog&apos;s</Trans>
+                </div>
+              )}
+              <div className="app-actions flex flex-wrap items-center gap-2 @min-[1040px]/hero:flex-nowrap @min-[1040px]/hero:justify-end max-[600px]:[&>.get-split]:min-w-0 max-[600px]:[&>.get-split]:flex-[1_1_150px] max-[600px]:[&>.primary]:min-w-0 max-[600px]:[&>.primary]:flex-[1_1_150px] max-[600px]:[&>.progress-row]:min-w-0 max-[600px]:[&>.progress-row]:flex-[1_1_150px] max-[600px]:[&>.row]:min-w-0 max-[600px]:[&>.row]:flex-[1_1_150px] max-[600px]:[&>.wide]:min-w-0 max-[600px]:[&>.wide]:flex-[1_1_150px]">
+                <Action entry={entry} apart />
+                {!install && locatable(entry.id, install, job) && foldersOn(config.os) && !(job && "error" in job) && (
+                  <button
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] px-3.5 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 motion-reduce:transition-none ${heroBtnSurface}`}
+                    onClick={() => void locateInstall(entry)}
+                  >
+                    <FolderSearch size={17} /> <Trans>Locate existing install…</Trans>
                   </button>
-                ) : (
-                  // One repository's several apps: the player says which this is.
-                  switchable.map((app) => {
-                    const name = app.projectName;
-                    return (
-                      <button type="button" key={app.id} className="link-button" onClick={() => switchToCatalog(entry.id, app)}>
-                        <Trans>Switch to {name}</Trans>
-                      </button>
-                    );
-                  })
                 )}
-              </p>
-            )}
-            {install?.differs && (
-              <p className="release-pinned-line differs" role="alert">
-                <ShieldAlert size={14} aria-hidden="true" />
-                <span>
-                  <Trans>The {installedVersion} Quiver offers isn&apos;t the file you installed.</Trans>
-                </span>
-                <button type="button" className="link-button" onClick={() => get(entry)}>
-                  <Trans>Reinstall {installedVersion}</Trans>
-                </button>
-              </p>
-            )}
-            {install && !install.local && install.updates === "pinned" && (
-              <p className="release-pinned-line">
-                <Pin size={14} aria-hidden="true" />
-                <span>
-                  {/* Quietly: no badge or count, but a pin never hides that there's more. */}
-                  {update ? (
-                    <Trans>Pinned to {installedVersion}. {updateVersion} is available.</Trans>
-                  ) : (
-                    <Trans>Pinned to {installedVersion}.</Trans>
-                  )}
-                </span>
-                <button type="button" className="link-button" onClick={() => setUpdates(entry.id, undefined)}>
-                  <Trans>Unpin</Trans>
-                </button>
-              </p>
-            )}
-            {update && hasUpdate(known, install) && (
-              <p className="release-pinned-line">
-                <span>
-                  {versionKnown(install) ? (
-                    <Trans>{updateVersion} is available.</Trans>
-                  ) : (
-                    <Trans>Quiver Launcher doesn&apos;t know which version this is. {updateVersion} is available.</Trans>
-                  )}
-                </span>
-                <button type="button" className="link-button" onClick={() => declineUpdate(entry.id, update.version)}>
-                  <Trans>Skip this update</Trans>
-                </button>
-                {/* A copy unzipped by hand, or an app that updated itself: the player tells Quiver once, nothing downloaded. */}
-                <button type="button" className="link-button" onClick={() => haveUpdate(entry.id, update)}>
-                  <Trans>I have {updateVersion}</Trans>
-                </button>
-              </p>
-            )}
-            {update && install?.updates !== "pinned" && declinedUpdate(known, install) && (
-              <p className="release-pinned-line">
-                <span>
-                  <Trans>You skipped {updateVersion}. Quiver Launcher offers the next new release.</Trans>
-                </span>
-                <button type="button" className="link-button" onClick={() => get(known)}>
-                  <Trans>Update to {updateVersion}</Trans>
-                </button>
-              </p>
-            )}
-            {install && !install.local && updatesOf(settings, install) === "auto" && skipped(known, install) && (
-              <p className="release-pinned-line">
-                <span>
-                  <Trans>Auto Update won&apos;t put {updateVersion} back. It installs the next new release.</Trans>
-                </span>
-                <button type="button" className="link-button" onClick={() => setUpdates(entry.id, "pinned")}>
-                  <Trans>Always stay on {installedVersion}</Trans>
-                </button>
-              </p>
-            )}
+                {install && foldersOn(config.os) && (
+                  <button
+                    className={`${heroIconBtnClass} ${heroBtnSurface}`}
+                    aria-label={t`Open folder`}
+                    title={t`Open folder`}
+                    onClick={() => (setProblem(null), native.openFolder(entry.id).catch((e) => setProblem(String(e))))}
+                  >
+                    <FolderOpen size={17} />
+                  </button>
+                )}
+                {install && ownLauncher && !(job && !("error" in job)) && (
+                  <button
+                    className={`${heroIconBtnClass} ${heroBtnSurface}`}
+                    aria-label={ownAction.text}
+                    title={ownAction.text}
+                    onClick={() => void play(entry.id, undefined, undefined, undefined, ownAction.own)}
+                  >
+                    {ownAction.own ? <SquareMenu size={17} /> : <Play size={17} />}
+                  </button>
+                )}
+                {install && !install.local && !(job && !("error" in job)) && (
+                  <button
+                    className={`danger ${heroIconBtnClass} ${heroDangerSurface}`}
+                    aria-label={t`Uninstall`}
+                    title={t`Uninstall`}
+                    onClick={() => confirmUninstall({ entry })}
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                )}
+                {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} onSignIn={onSignIn} onHidden={onHidden} />}
+              </div>
+            </div>
           </div>
-          {/* What players said, at the foot of the art across from the buttons; opened, the player's own say. */}
-          {site && (
-            <div className="app-feedback-spot">
-              <FeedbackBox entry={entry} count={said} own={own} onShare={share} />
+
+          {/* Full-width status notices strip (only rendered when there's an alert, update, or early release) */}
+          {(pulled || early || problem || switchable.length > 0 || install?.differs || (install && !install.local && install.updates === "pinned") || (update && hasUpdate(known, install)) || (update && install?.updates !== "pinned" && declinedUpdate(known, install)) || (install && !install.local && updatesOf(settings, install) === "auto" && skipped(known, install))) && (
+            <div className="mt-3 flex flex-col gap-2 border-t border-line/60 pt-3">
+              {pulled && (
+                <div
+                  className="withdrawn-notice flex max-w-[680px] items-start gap-3 rounded-lg border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_12%,var(--panel))] px-4 py-3 [&>svg]:mt-px [&>svg]:flex-none [&>svg]:text-danger"
+                  role="alert"
+                >
+                  <ShieldX size={18} aria-hidden="true" />
+                  <p className="m-0 grid gap-0.5 text-sm leading-[1.45] text-[var(--red-text)]">
+                    <strong className="font-semibold text-[var(--red-strong)]">
+                      <Trans>{pulledVersion} was withdrawn</Trans>
+                    </strong>
+                    <span>{pulled.reason}</span>
+                  </p>
+                </div>
+              )}
+              {early && (
+                <p className={RELEASE_PINNED_LINE_CLASS}>
+                  <span>
+                    {stillWaiting(early.releasedAt) ? (
+                      <Trans>{earlyVersion} is less than 48 hours old, so Quiver Launcher isn&apos;t offering it yet.</Trans>
+                    ) : (
+                      <Trans>{earlyVersion} is out, but Quiver Launcher isn&apos;t offering it yet.</Trans>
+                    )}
+                  </span>
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => void get(known, undefined, { early: true })}>
+                    {install ? <Trans>Update early…</Trans> : <Trans>Install latest…</Trans>}
+                  </button>
+                </p>
+              )}
+              {problem && (
+                <p className="job-error text-[13px] text-danger" role="status">
+                  {problem}
+                </p>
+              )}
+              {switchable.length > 0 && (
+                <p className={RELEASE_PINNED_LINE_CLASS}>
+                  <ShieldCheck size={14} aria-hidden="true" />
+                  <span>
+                    {install ? (
+                      <Trans>Quiver&apos;s catalog lists this app now, and checks its releases. Switching keeps its files, play time and your settings.</Trans>
+                    ) : (
+                      <Trans>Quiver&apos;s catalog lists this app now, and checks its releases.</Trans>
+                    )}
+                  </span>
+                  {switchable.length === 1 ? (
+                    <button type="button" className={LINK_BTN_CLASS} onClick={() => switchToCatalog(entry.id, switchable[0])}>
+                      <Trans>Switch to the catalog&apos;s</Trans>
+                    </button>
+                  ) : (
+                    switchable.map((app) => {
+                      const name = app.projectName;
+                      return (
+                        <button type="button" key={app.id} className={LINK_BTN_CLASS} onClick={() => switchToCatalog(entry.id, app)}>
+                          <Trans>Switch to {name}</Trans>
+                        </button>
+                      );
+                    })
+                  )}
+                </p>
+              )}
+              {install?.differs && (
+                <p className={`${RELEASE_PINNED_LINE_CLASS} differs [&_svg]:text-[var(--unverified)]`} role="alert">
+                  <ShieldAlert size={14} aria-hidden="true" />
+                  <span>
+                    <Trans>The {installedVersion} Quiver offers isn&apos;t the file you installed.</Trans>
+                  </span>
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => get(entry)}>
+                    <Trans>Reinstall {installedVersion}</Trans>
+                  </button>
+                </p>
+              )}
+              {install && !install.local && install.updates === "pinned" && (
+                <p className={RELEASE_PINNED_LINE_CLASS}>
+                  <Pin size={14} aria-hidden="true" />
+                  <span>
+                    {update ? (
+                      <Trans>Pinned to {installedVersion}. {updateVersion} is available.</Trans>
+                    ) : (
+                      <Trans>Pinned to {installedVersion}.</Trans>
+                    )}
+                  </span>
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => setUpdates(entry.id, undefined)}>
+                    <Trans>Unpin</Trans>
+                  </button>
+                </p>
+              )}
+              {update && hasUpdate(known, install) && (
+                <p className={RELEASE_PINNED_LINE_CLASS}>
+                  <span>
+                    {versionKnown(install) ? (
+                      <Trans>{updateVersion} is available.</Trans>
+                    ) : (
+                      <Trans>Quiver Launcher doesn&apos;t know which version this is. {updateVersion} is available.</Trans>
+                    )}
+                  </span>
+                  {site && (
+                    <button type="button" className={LINK_BTN_CLASS} onClick={() => setChangelogOpen(true)}>
+                      <Trans>See changelog</Trans>
+                    </button>
+                  )}
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => declineUpdate(entry.id, update.version)}>
+                    <Trans>Skip this update</Trans>
+                  </button>
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => haveUpdate(entry.id, update)}>
+                    <Trans>I have {updateVersion}</Trans>
+                  </button>
+                </p>
+              )}
+              {update && install?.updates !== "pinned" && declinedUpdate(known, install) && (
+                <p className={RELEASE_PINNED_LINE_CLASS}>
+                  <span>
+                    <Trans>You skipped {updateVersion}. Quiver Launcher offers the next new release.</Trans>
+                  </span>
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => get(known)}>
+                    <Trans>Update to {updateVersion}</Trans>
+                  </button>
+                </p>
+              )}
+              {install && !install.local && updatesOf(settings, install) === "auto" && skipped(known, install) && (
+                <p className={RELEASE_PINNED_LINE_CLASS}>
+                  <span>
+                    <Trans>Auto Update won&apos;t put {updateVersion} back. It installs the next new release.</Trans>
+                  </span>
+                  <button type="button" className={LINK_BTN_CLASS} onClick={() => setUpdates(entry.id, "pinned")}>
+                    <Trans>Always stay on {installedVersion}</Trans>
+                  </button>
+                </p>
+              )}
             </div>
           )}
-          {entry.description && <Tagline text={entry.description} />}
+        </div>
         </div>
       </div>
-      <div className="detail-bar">
+      {changelogOpen && update && (
+        <ChangelogDialog
+          entry={entry}
+          to={update.version}
+          have={install && versionKnown(install) ? install.version : undefined}
+          onUpdate={() => {
+            setChangelogOpen(false);
+            void get(known);
+          }}
+          onAll={() => {
+            setChangelogOpen(false);
+            setTab("releases");
+          }}
+          onClose={() => setChangelogOpen(false)}
+        />
+      )}
+      <div className="detail-bar flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-line bg-panel px-[var(--gutter)]">
         {tabs.length > 0 && (
-          <TabScroller open={tab}>
-          <div className="detail-tabs" role="tablist" aria-label={t`App sections`}>
-            <TabPrompt step="prevTab" />
-            {tabs.map(([key, label, count]) => {
-              const Icon = TAB_ICONS[key];
-              return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                // The tab it's on, chosen again, goes back to its list from a discussion open in it.
-                onClick={() => (key === "discussions" && tab === key ? thread.close() : setTab(key))}
-                {...(tabAhead[key] ? { onPointerEnter: tabAhead[key], onFocus: tabAhead[key] } : {})}
-              >
-                <Icon className="tab-icon" size={19} aria-hidden="true" />
-                {label}
-                {count !== undefined && <span className="tab-count">{count}</span>}
-              </button>
-              );
-            })}
-            <TabPrompt step="nextTab" />
+          <div className="mx-auto flex w-[min(100%,max(1200px,82%),1600px)] min-w-0 items-center justify-center">
+            <TabScroller open={tab}>
+              <div className="detail-tabs mx-0 flex min-w-0 items-center [justify-content:safe_center] gap-1.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" role="tablist" aria-label={t`App sections`}>
+                <TabPrompt step="prevTab" />
+                {tabs.map(([key, label, count]) => {
+                  const Icon = TAB_ICONS[key];
+                  const selected = tab === key;
+                  const circleIcon = key === "overview" || key === "media" || key === "releases" || key === "feedback";
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      className={`group relative inline-flex items-center gap-2 rounded-t-[10px] px-3.5 py-3.5 text-sm font-semibold whitespace-nowrap transition-[opacity,color] duration-180 motion-reduce:transition-none max-[760px]:px-3 max-[760px]:py-2.5 after:absolute after:right-2.5 after:bottom-0 after:left-2.5 after:h-[3px] after:rounded-t-[3px] after:bg-accent after:transition-[transform,opacity] after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] motion-reduce:after:transition-none focus-visible:rounded-xl focus-visible:outline-[2.5px] focus-visible:-outline-offset-[3px] focus-visible:outline-accent ${
+                        selected ? "text-accent opacity-100 after:scale-x-100 after:opacity-100" : "text-muted opacity-55 hover:text-fg hover:opacity-100 after:scale-x-0 after:opacity-0"
+                      }`}
+                      aria-selected={selected}
+                      onClick={() => (key === "discussions" && selected ? thread.close() : setTab(key))}
+                      {...(tabAhead[key] ? aheadOn(`tab:${entry.id}:${key}`, tabAhead[key]) : {})}
+                    >
+                      <Icon
+                        className={`tab-icon shrink-0 ${selected ? "text-accent [&>:first-child]:fill-accent" : "text-muted group-hover:text-fg"}${
+                          selected && circleIcon ? " [&>:not(:first-child)]:fill-on-accent [&>:not(:first-child)]:stroke-on-accent" : ""
+                        }`}
+                        size={18}
+                        aria-hidden="true"
+                      />
+                      {label}
+                      {count !== undefined && (
+                        <span
+                          className={`tab-count rounded-full px-[7px] py-px text-[11px] font-normal ${
+                            selected ? "bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] text-accent" : "bg-field text-text-3"
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                <TabPrompt step="nextTab" />
+              </div>
+            </TabScroller>
           </div>
-          </TabScroller>
         )}
-        {/* A catalog app's platforms and repository are in its Project details, beside every tab. */}
         {!site && (
-          <div className="app-links">
+          <div className="app-links mx-auto flex w-[min(100%,max(1200px,82%),1600px)] min-w-0 flex-wrap items-center gap-x-[18px] gap-y-1 py-2 text-sm [&_.platform-icons]:text-sm [&_.repo-link]:min-w-0 [&_.repo-link]:[overflow-wrap:anywhere]">
             <PlatformIcons os={entry.supportedOS} />
             {source && <RepositoryLink source={source} />}
           </div>
         )}
       </div>
-      <div className="app-columns">
-        <div ref={content} className={rail ? "app-content app-split" : "app-content"} role={tabs.length && !rail ? "tabpanel" : undefined}>
+      <div className="app-columns grid grid-cols-[minmax(0,1fr)] justify-items-center gap-8 px-[var(--gutter)] pt-7 pb-8 select-text">
+        <div
+          ref={content}
+          className={`${
+            rail ? "app-content app-split grid grid-cols-[minmax(0,1fr)_300px] items-start gap-[30px]" : "app-content flex flex-col gap-5"
+          } w-[min(100%,max(1200px,82%),1600px)] min-w-0`}
+          role={tabs.length && !rail ? "tabpanel" : undefined}
+        >
           {rail ? (
             <>
-              <div className="app-split-main" role={tabs.length ? "tabpanel" : undefined}>
+              <div className="app-split-main flex min-w-0 flex-col gap-5" role={tabs.length ? "tabpanel" : undefined}>
                 {panel}
               </div>
-              {/* Beside every tab: what the app is and how it runs, wherever the player is on its page. */}
-              {/* A discussion open in its tab has its own facts there instead: who started it, when, and following it. */}
               <Rail label={tab === "discussions" && thread.id ? t`About this discussion` : t`About ${app}`}>
                 {tab === "discussions" && thread.id ? (
                   <ThreadDetails id={thread.id} />
                 ) : (
                   <>
-                    {/* Its cover first, as the website's column has it. */}
-                    {entry.libraryArt?.header && (
-                      <div className="panel rail-cover">
+                    {!capsule && entry.libraryArt?.header && (
+                      <div className="panel rail-cover overflow-hidden rounded-xl border border-line bg-panel p-0 [&_.artwork]:block [&_.artwork]:aspect-[460/215] [&_.artwork]:w-full [&_.artwork]:rounded-none [&_.artwork]:p-0 [&_.artwork_img]:size-full [&_.artwork_img]:object-cover">
                         <Artwork src={entry.libraryArt.header} sources={cardSources(entry.libraryArt.header, "300px")} name={entry.projectName} />
                       </div>
                     )}
-                    <ProjectDetails entry={entry} detail={detail} source={source} />
+                    <ProjectDetails entry={entry} detail={detail} source={source} compact hideFeatures={features.length > 0} />
                     <CorrectionStatusPanel entry={entry} />
                     <ShareSetupPrompt entry={entry} install={install} onSignIn={onSignIn} />
-                    <HowItRuns entry={entry} onOpen={tab === "feedback" ? undefined : () => setTab("feedback")} />
+                    {tab !== "overview" && tab !== "feedback" && <HowItRuns entry={entry} onOpen={openFeedback} />}
                   </>
                 )}
               </Rail>
@@ -2294,15 +2723,6 @@ function AppPage({
 /** How wide an app's page is (not the window: in the library it shares it) before its tabs have a column beside them. */
 const RAIL_FROM = 1180;
 
-/** How long the pointer rests on a card before its page is asked for ahead. */
-const POINTER_REST = 150;
-/**
- * How long the focus does. A held direction steps every 120 ms after the first 300 (spatial.ts), and presses in a row
- * come about as fast, so at this only the card a controller or the keys stop on is asked for: each one passed used to
- * be, and asking is what the site pays for.
- */
-const FOCUS_REST = 350;
-
 /**
  * The column beside a wide page's tabs. It stays in view as the README scrolls by, when it fits the window
  * whole: one taller would hide its foot until the page's end.
@@ -2323,7 +2743,12 @@ function Rail({ label, children }: { label: string; children: ReactNode }) {
     return () => sized.disconnect();
   }, []);
   return (
-    <aside ref={rail} className="app-rail" data-fits={fits || undefined} aria-label={label}>
+    <aside
+      ref={rail}
+      className="app-rail flex min-w-0 flex-col gap-4 data-[fits]:sticky data-[fits]:top-4 [&_.content-panel]:px-5 [&_.content-panel]:py-[18px] [&_.content-panel>h2.eyebrow]:mt-0 [&_.content-panel>h2.eyebrow]:mb-3 [&_.project-details:not([data-open])]:py-3.5 [&_.project-details_dl]:block [&_.project-details_dl>div+div]:mt-0.5 [&_.thread-details_dl]:block [&_.thread-details_dl>div+div]:mt-0.5"
+      data-fits={fits || undefined}
+      aria-label={label}
+    >
       {children}
     </aside>
   );
@@ -2348,7 +2773,7 @@ type KeptBrowse = { filters: BrowseFilters; sorted: boolean };
 function ReinstallButton({ id }: { id: string }) {
   const { reinstall } = useLauncher();
   return (
-    <button className="panel-action" onClick={() => void reinstall(id)}>
+    <button className={PANEL_ACTION} onClick={() => void reinstall(id)}>
       <RotateCcw size={16} aria-hidden="true" /> <Trans>Run installer again</Trans>
     </button>
   );
@@ -2369,11 +2794,12 @@ function UpdatesChoice({ id }: { id: string }) {
       ? t({ message: "Use my default (install automatically)", comment: "How an app updates: whatever Settings, Updates says, which is to install them automatically" })
       : t({ message: "Use my default (offer them)", comment: "How an app updates: whatever Settings, Updates says, which is to offer new releases to install" });
   return (
-    <label className="panel-field">
-      <span className="field-label">
+    <label className={PANEL_FIELD_CLASS}>
+      <span className={FIELD_LABEL_CLASS}>
         <Trans comment="How an installed app gets new releases">Updates</Trans>
       </span>
       <select
+        className={PANEL_INPUT_CLASS}
         value={install.updates === "auto" && !auto ? "ask" : (install.updates ?? "default")}
         onChange={(e) => setUpdates(id, e.target.value === "default" ? undefined : (e.target.value as "auto" | "ask" | "pinned"))}
       >
@@ -2399,11 +2825,11 @@ function PrereleasesChoice({ id }: { id: string }) {
     ? t({ message: "Use my default (include pre-releases)", comment: "Which releases an app gets: whatever Settings, Updates says, which is to include pre-releases" })
     : t({ message: "Use my default (main releases only)", comment: "Which releases an app gets: whatever Settings, Updates says, which is main releases only" });
   return (
-    <label className="panel-field">
-      <span className="field-label">
+    <label className={PANEL_FIELD_CLASS}>
+      <span className={FIELD_LABEL_CLASS}>
         <Trans comment="Which of an app's releases it gets: main releases only, or pre-releases too">Releases</Trans>
       </span>
-      <select value={install.prereleases ?? "default"} onChange={(e) => setPrereleases(id, e.target.value === "default" ? undefined : (e.target.value as "include" | "main"))}>
+      <select className={PANEL_INPUT_CLASS} value={install.prereleases ?? "default"} onChange={(e) => setPrereleases(id, e.target.value === "default" ? undefined : (e.target.value as "include" | "main"))}>
         <option value="default">{byDefault}</option>
         <option value="main">{t({ message: "Main releases only", comment: "Which releases an app gets: only the ones its developer didn't mark as pre-releases" })}</option>
         <option value="include">{t({ message: "Include pre-releases", comment: "Which releases an app gets: pre-releases too" })}</option>
@@ -2421,16 +2847,16 @@ function FormatChoice({ id }: { id: string }) {
   const install = installs[id];
   if (config.os !== "linux" || !install || install.local || install.wine || install.installer || install.setup) return null;
   return (
-    <label className="panel-field">
-      <span className="field-label">
+    <label className={PANEL_FIELD_CLASS}>
+      <span className={FIELD_LABEL_CLASS}>
         <Trans comment="The kind of file a Linux app installs from: an archive, an AppImage or a Flatpak bundle">Download format</Trans>
       </span>
-      <select value={installedFormat(install)} onChange={(e) => setFormat(id, e.target.value as LinuxFormat)}>
+      <select className={PANEL_INPUT_CLASS} value={installedFormat(install)} onChange={(e) => setFormat(id, e.target.value as LinuxFormat)}>
         <option value="archive">{t({ message: "Archive (tar.gz, zip…), unpacked", comment: "Download format: an archive Quiver unpacks into the app's folder" })}</option>
         <option value="appimage">AppImage</option>
         <option value="flatpak">Flatpak</option>
       </select>
-      <small className="muted">
+      <small className="muted text-[13px] text-muted">
         <Trans>Its updates install this kind of file when a release has one.</Trans>
       </small>
     </label>
@@ -2443,7 +2869,7 @@ function HideButton({ id }: { id: string }) {
   const hidden = settings.hidden?.includes(id);
   return (
     <button
-      className="panel-action"
+      className={PANEL_ACTION}
       onClick={() =>
         setSettings({ ...settings, hidden: hidden ? settings.hidden!.filter((h) => h !== id) : [...(settings.hidden ?? []), id] })
       }
@@ -2456,22 +2882,31 @@ function HideButton({ id }: { id: string }) {
 
 /**
  * The app page's More (⋯) at the end of its buttons: whether Discover shows the app (browse-hidden.ts), for one not in
- * the library, and Report a problem, whose dialog stays when the menu closes.
+ * the library (hiding it also calls onHidden, showing it again doesn't), and Report a problem, whose dialog stays when
+ * the menu closes.
  */
-function MoreActions({ entry, discover, installed, install, onSignIn }: { entry: Entry; discover: boolean; installed?: string; install?: Install; onSignIn: () => void }) {
+function MoreActions({ entry, discover, installed, install, onSignIn, onHidden }: { entry: Entry; discover: boolean; installed?: string; install?: Install; onSignIn: () => void; onHidden?: () => void }) {
   const { settings, setSettings } = useLauncher();
   const spot = useRef<HTMLSpanElement>(null);
   // The menu's button: just before the spot, which holds nothing.
   const report = useReportProblem({ entry, installed, onSignIn, focusBack: () => spot.current?.previousElementSibling as HTMLElement | null });
   const share = useShareSetup({ entry, install, onSignIn, focusBack: () => spot.current?.previousElementSibling as HTMLElement | null });
   const hidden = settings.browseHidden?.some((h) => h.id === entry.id);
+  const moreSurface =
+    "border border-line-strong bg-[color-mix(in_srgb,var(--panel)_82%,transparent)] text-text-2 backdrop-blur-[6px] hover:border-line-strong hover:bg-[var(--button-hover)] hover:text-strong focus-visible:border-line-strong focus-visible:bg-[var(--button-hover)] focus-visible:text-strong";
   return (
     <>
-      <Popover label={t({ message: "More", comment: "App page button: a menu of what's seldom wanted (hide from Discover, report a problem)" })} icon={<MoreHorizontal size={20} />} role="menu" className="more-actions" panel="card-menu-panel">
+      <Popover
+        label={t({ message: "More", comment: "App page button: a menu of what's seldom wanted (hide from Discover, report a problem)" })}
+        icon={<MoreHorizontal size={20} />}
+        role="menu"
+        className={`more-actions inline-flex min-h-[44px] w-11 min-w-[44px] items-center justify-center rounded-[10px] p-0 transition-[background-color,color,border-color,box-shadow,opacity,transform] duration-150 motion-reduce:transition-none [&_svg]:size-[18px] ${moreSurface}`}
+        panel="card-menu-panel"
+      >
         {(close) => (
           <div className="game-menu" data-arrows="" onKeyDown={menuArrows}>
             {discover && (
-              <button type="button" role="menuitem" data-item onClick={() => (close(), setSettings({ ...settings, browseHidden: toggleHidden(settings.browseHidden, entry) }))}>
+              <button type="button" role="menuitem" data-item onClick={() => (close(), setSettings({ ...settings, browseHidden: toggleHidden(settings.browseHidden, entry) }), !hidden && onHidden?.())}>
                 {hidden ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />} {hidden ? t`Show in Discover` : t`Hide from Discover`}
               </button>
             )}
@@ -2502,7 +2937,7 @@ function Customize({ id }: { id: string }) {
   const [art, setArt] = useState(artValues(current));
   if (!open)
     return (
-      <button className="panel-action opens" onClick={() => setOpen(true)}>
+      <button className={PANEL_ACTION_OPENS} onClick={() => setOpen(true)}>
         <Pencil size={16} aria-hidden="true" /> <Trans>Change name or artwork</Trans>
       </button>
     );
@@ -2511,7 +2946,7 @@ function Customize({ id }: { id: string }) {
   const bad = !artValuesOk(art);
   return (
     <form
-      className="panel-form customize"
+      className="panel-form customize grid gap-3 rounded-lg border border-line bg-[color-mix(in_srgb,var(--panel)_55%,var(--bg))] p-3.5"
       aria-label={t`Name and artwork`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -2521,27 +2956,27 @@ function Customize({ id }: { id: string }) {
       }}
     >
       <PanelFormHead title={t`Name and artwork`} onClose={close} />
-      <label className="panel-field">
-        <span className="field-label">
+      <label className={PANEL_FIELD_CLASS}>
+        <span className={FIELD_LABEL_CLASS}>
           <Trans>Name</Trans>
         </span>
-        <input aria-label={t`Name`} maxLength={200} placeholder={catalog[id]?.projectName} value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={PANEL_INPUT_CLASS} aria-label={t`Name`} maxLength={200} placeholder={catalog[id]?.projectName} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       {/* Android's file picker gives no path to copy a picture from. */}
       <ArtFields values={art} catalog={catalog[id]} canPick={foldersOn(config.os)} onChange={setArt} />
       {bad && (
-        <p className="job-error">
+        <p className="job-error text-[13px] text-danger">
           <Trans>Use an https:// image address.</Trans>
         </p>
       )}
-      <button type="button" className="link-button" onClick={() => (setName(""), setArt(artValues({})))}>
+      <button type="button" className={`${LINK_BTN_CLASS} justify-self-start text-[13px]`} onClick={() => (setName(""), setArt(artValues({})))}>
         <Trans>Use the catalog&apos;s name and artwork</Trans>
       </button>
-      <div className="row">
-        <button className="primary">
+      <div className={ROW_CLASS}>
+        <button className={`${BTN_PRIMARY} flex-1`}>
           <Trans>Save</Trans>
         </button>
-        <button type="button" onClick={close}>
+        <button type="button" className={`${BTN_SECONDARY} flex-1`} onClick={close}>
           <Trans>Cancel</Trans>
         </button>
       </div>
@@ -2557,19 +2992,23 @@ function AccountButton({ onSignIn, named }: { onSignIn: () => void; named?: bool
   if (!ready) return null;
   const name = user?.name ?? "";
   return (
-    <div className={named ? "account" : "account icon-only"}>
+    <div className={`${named ? "account" : "account icon-only"} flex items-center gap-3 max-[520px]:ml-auto max-[520px]:min-w-0`}>
       {user ? (
         // One button with the player's name; Sign out is in its menu.
         <Popover
           label={t`Account: ${name}`}
-          className="account-button"
+          className={`account-button inline-flex items-center bg-transparent text-[13px] font-medium hover:bg-field hover:text-strong aria-expanded:bg-field aria-expanded:text-strong [&>svg:first-child]:flex-none [&>svg:first-child]:fill-[color-mix(in_srgb,var(--accent)_35%,transparent)] [&>svg:first-child]:text-accent ${
+            named
+              ? "max-w-[220px] gap-[7px] rounded-lg py-1.5 pr-2.5 pl-2 [&>svg:last-child]:flex-none [&>svg:last-child]:text-muted [&>svg:last-child]:transition-transform [&>svg:last-child]:duration-150 aria-expanded:[&>svg:last-child]:rotate-180"
+              : "size-[34px] justify-center rounded-full p-0 [&>svg:last-child]:hidden"
+          }`}
           align="end"
           role="menu"
-          panel="account-menu"
+          panel="account-menu min-w-[200px]"
           icon={
             <>
               <CircleUser size={17} aria-hidden="true" />
-              <span>{user.name}</span>
+              <span className={named ? 'min-w-0 truncate max-[900px]:hidden [[data-compact="2"]_&]:hidden [[data-compact="3"]_&]:hidden [.tv-mode_&]:hidden' : "hidden"}>{user.name}</span>
               <ChevronDown size={14} aria-hidden="true" />
             </>
           }
@@ -2577,31 +3016,35 @@ function AccountButton({ onSignIn, named }: { onSignIn: () => void; named?: bool
           {(close) =>
             asked ? (
               <>
-                <p className="account-menu-note">
+                <p className="account-menu-note px-2.5 pt-1.5 pb-2 text-[13px] text-muted">
                   <Plural value={unsynced} one="# change hasn't synced yet." other="# changes haven't synced yet." />
                 </p>
-                <button role="menuitem" onClick={() => void signOut().then(() => (setAsked(false), close()))}>
+                <button className="flex items-center gap-2 [&>svg]:text-text-3" role="menuitem" onClick={() => void signOut().then(() => (setAsked(false), close()))}>
                   <LogOut size={15} aria-hidden="true" /> <Trans>Sign out anyway</Trans>
                 </button>
-                <button role="menuitem" onClick={() => (setAsked(false), close())}>
+                <button className="flex items-center gap-2 [&>svg]:text-text-3" role="menuitem" onClick={() => (setAsked(false), close())}>
                   <Trans>Stay signed in</Trans>
                 </button>
               </>
             ) : (
               <>
                 {/* Where the button is only its icon (names off, or a phone), the name is here, ticked as signed in. */}
-                <p className="account-menu-name">
-                  <CircleCheck size={15} className="account-menu-check" aria-hidden="true" />
+                <p
+                  className={`account-menu-name mb-1 max-w-[260px] items-center gap-2 border-b border-line px-2.5 pt-1.5 pb-2 text-[13px] text-muted [overflow-wrap:anywhere] [&_strong]:font-semibold [&_strong]:text-strong ${
+                    named ? 'hidden max-[900px]:flex in-[body:has(.topbar[data-compact="2"])]:flex in-[body:has(.topbar[data-compact="3"])]:flex' : "flex"
+                  }`}
+                >
+                  <CircleCheck size={15} className="account-menu-check flex-none text-[#22c55e]" aria-hidden="true" />
                   <Trans>
                     Signed in as <strong>{name}</strong>
                   </Trans>
                 </p>
                 {user.addEmail && (
-                  <button role="menuitem" title={t`So you can reset your password if you forget it`} onClick={() => (void native.openUrl(`${SITE}/account#email`), close())}>
+                  <button className="flex items-center gap-2 [&>svg]:text-text-3" role="menuitem" title={t`So you can reset your password if you forget it`} onClick={() => (void native.openUrl(`${SITE}/account#email`), close())}>
                     <Mail size={15} aria-hidden="true" /> <Trans>Add an email</Trans>
                   </button>
                 )}
-                <button role="menuitem" onClick={() => (unsynced ? setAsked(true) : void signOut().then(close))}>
+                <button className="flex items-center gap-2 [&>svg]:text-text-3" role="menuitem" onClick={() => (unsynced ? setAsked(true) : void signOut().then(close))}>
                   <LogOut size={15} aria-hidden="true" /> <Trans>Sign out</Trans>
                 </button>
               </>
@@ -2609,9 +3052,16 @@ function AccountButton({ onSignIn, named }: { onSignIn: () => void; named?: bool
           }
         </Popover>
       ) : (
-        <button onClick={onSignIn} className="account-sign-in" aria-label={t`Sign in`} title={t`Sign in`}>
+        <button
+          onClick={onSignIn}
+          className={`account-sign-in inline-flex items-center bg-transparent text-[13px] font-medium hover:bg-field hover:text-strong [&>svg]:flex-none [&>svg]:fill-none [&>svg]:text-text-3 hover:[&>svg]:text-strong ${
+            named ? "gap-[7px] rounded-lg px-3.5 py-[7px]" : "size-[34px] justify-center rounded-full p-0"
+          }`}
+          aria-label={t`Sign in`}
+          title={t`Sign in`}
+        >
           <CircleUser size={17} aria-hidden="true" />
-          <span>
+          <span className={named ? undefined : "hidden"}>
             <Trans>Sign in</Trans>
           </span>
         </button>
@@ -2644,10 +3094,10 @@ function SignIn({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="overlay" {...closesOutside(onClose)}>
-      <section className="detail choose" role="dialog" aria-label={t`Sign in`} onClick={(e) => e.stopPropagation()}>
+    <div className={OVERLAY_CLASS} {...closesOutside(onClose)}>
+      <section className={DETAIL_CHOOSE_CLASS} role="dialog" aria-label={t`Sign in`} onClick={(e) => e.stopPropagation()}>
         <form
-          className="detail-body"
+          className={DETAIL_BODY_CLASS}
           onSubmit={(e) => {
             e.preventDefault();
             setBusy(true);
@@ -2657,7 +3107,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
           }}
         >
           <h2>{create ? t`Create your Quiver account` : t`Sign in to Quiver`}</h2>
-          <p className="muted">
+          <p className="muted text-[13px] text-muted">
             <Trans>Your library syncs across your devices, and you can review apps. Everything works without an account too.</Trans>
           </p>
           {(["github", "discord"] as const).map((provider) => {
@@ -2666,6 +3116,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
               <button
                 key={provider}
                 type="button"
+                className={BTN_SECONDARY}
                 disabled={busy}
                 // Pressed again, or the other pressed, while one waits: that one starts over (its page opening again), as a
                 // browser page left behind, or never shown, would otherwise keep the player from signing in.
@@ -2686,24 +3137,26 @@ function SignIn({ onClose }: { onClose: () => void }) {
             );
           })}
           {waiting && (
-            <p className="muted">
+            <p className="muted text-[13px] text-muted">
               <Trans>Finish signing in in your browser.</Trans>
             </p>
           )}
-          <p className="muted or">
+          <p className="muted or my-1 text-center text-[13px] text-muted">
             <Trans comment="Between the ways to sign in: with GitHub or Discord, or with a username">or</Trans>
           </p>
           <input
             autoFocus
             required
+            className={DIALOG_INPUT_CLASS}
             placeholder={emailLogin ? t`Email or username` : t`Username`}
             autoComplete="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
-          <span className="password-field">
+          <span className="password-field flex gap-2">
             <input
               required
+              className={`${DIALOG_INPUT_CLASS} min-w-0 flex-1`}
               type={showPassword ? "text" : "password"}
               placeholder={t`Password`}
               autoComplete={create ? "new-password" : "current-password"}
@@ -2713,31 +3166,38 @@ function SignIn({ onClose }: { onClose: () => void }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <button type="button" aria-label={showPassword ? t`Hide password` : t`Show password`} title={showPassword ? t`Hide password` : t`Show password`} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>
+            <button
+              type="button"
+              className="grid w-10 flex-none place-items-center rounded-lg border border-line bg-panel p-0 text-muted hover:border-line-strong hover:text-strong focus-visible:border-line-strong focus-visible:text-strong aria-pressed:border-line-strong aria-pressed:text-strong"
+              aria-label={showPassword ? t`Hide password` : t`Show password`}
+              title={showPassword ? t`Hide password` : t`Show password`}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword(!showPassword)}
+            >
               {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
             </button>
           </span>
-          {error && <p className="job-error">{error}</p>}
-          <button className="primary" disabled={busy}>
+          {error && <p className="job-error text-[13px] text-danger">{error}</p>}
+          <button className={BTN_PRIMARY} disabled={busy}>
             {create ? t`Create account` : t`Sign in`}
           </button>
           {emailLogin ? (
             // The site emails a link to confirm the address, which only works in the browser that asked for it.
             <>
-              <button type="button" onClick={() => (setOpenedSite(true), void native.openUrl(`${SITE}/signup`))}>
+              <button type="button" className={BTN_SECONDARY} onClick={() => (setOpenedSite(true), void native.openUrl(`${SITE}/signup`))}>
                 <Trans>Create an account</Trans>
               </button>
-              <button type="button" className="link-button" onClick={() => (setOpenedSite(true), void native.openUrl(`${SITE}/forgot-password`))}>
+              <button type="button" className={LINK_BTN_CLASS} onClick={() => (setOpenedSite(true), void native.openUrl(`${SITE}/forgot-password`))}>
                 <Trans>Forgot your password?</Trans>
               </button>
               {openedSite && (
-                <p className="muted">
+                <p className="muted text-[13px] text-muted">
                   <Trans>Finish in your browser, then sign in here.</Trans>
                 </p>
               )}
             </>
           ) : (
-            <button type="button" onClick={() => (setCreate(!create), setError(null))}>
+            <button type="button" className={BTN_SECONDARY} onClick={() => (setCreate(!create), setError(null))}>
               {create ? t`I already have an account` : t`Create an account`}
             </button>
           )}
@@ -2766,16 +3226,20 @@ export function Notice() {
   const close = () => setNotice(null);
   if (!notice.stays) {
     return (
-      <div className={`toast${notice.action ? " has-action" : ""}`} role="status" onClick={close}>
+      <div
+        className={`toast${notice.action ? " has-action flex items-center gap-4 py-2" : " py-3"} fixed bottom-[calc(24px+var(--pad-hints,env(safe-area-inset-bottom,0px)))] left-1/2 z-25 w-max max-w-[min(640px,calc(100vw-48px))] -translate-x-1/2 cursor-pointer rounded-lg border border-line-strong bg-raised px-[18px] text-sm text-strong shadow-[0_10px_28px_rgb(0_0_0/0.45)] [body:has(.tick-bar)_&]:bottom-[calc(92px+var(--pad-hints,env(safe-area-inset-bottom,0px)))]`}
+        role="status"
+        onClick={close}
+      >
         <p>{notice.text}</p>
         {notice.busy !== undefined && (
-          <div className="toast-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(notice.busy * 100)}>
-            <span style={{ width: `${Math.round(notice.busy * 100)}%` }} />
+          <div className="toast-progress mt-2 h-1 w-[min(320px,calc(100vw-84px))] overflow-hidden rounded-[2px] bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(notice.busy * 100)}>
+            <span className="block h-full bg-accent transition-[width] duration-200" style={{ width: `${Math.round(notice.busy * 100)}%` }} />
           </div>
         )}
         {/* Its click closes the toast too. */}
         {notice.action && (
-          <button type="button" className="toast-action" onClick={notice.action.act}>
+          <button type="button" className="toast-action flex-none rounded-lg px-3 py-1.5 font-semibold text-accent hover:bg-[var(--button-hover)] focus-visible:bg-[var(--button-hover)]" onClick={notice.action.act}>
             {notice.action.label}
           </button>
         )}
@@ -2784,10 +3248,10 @@ export function Notice() {
   }
   return (
     <Dialog label={t({ message: "Notice", comment: "Name, for a screen reader, of the dialog saying something failed or must be read" })} onClose={close}>
-      <div className="detail-body notice-prompt">
+      <div className="detail-body notice-prompt grid gap-4 px-6 pt-5 pb-6">
         <p>{notice.text}</p>
-        <div className="row">
-          <button className="primary" autoFocus onClick={close}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_PRIMARY} flex-1`} autoFocus onClick={close}>
             <Trans>OK</Trans>
           </button>
         </div>
@@ -2840,29 +3304,38 @@ function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
   };
   return (
     <Dialog label={t`Your cloud saves are full`} onClose={close}>
-      <div className="detail-body program-prompt saves-full">
+      <div className={`${DETAIL_BODY_CLASS} program-prompt saves-full`}>
         <h2>
           <Cloud size={18} aria-hidden="true" /> <Trans>Your cloud saves are full</Trans>
         </h2>
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           {usage ? t`${used} of ${limit} used.` : null} {(android ? t`The newest backup of ${name} is on this device only, and so is each one after it until there's room. Quiver sends it by itself then.` : t`The newest backup of ${name} is on this computer only, and so is each one after it until there's room. Quiver sends it by itself then.`)}
         </p>
-        <div className="choices">
-          <button autoFocus disabled={busy} onClick={() => (close(), onFreeUp())}>
-            <span>
+        <div className="choices flex flex-col gap-2">
+          <button
+            className="inline-flex min-h-9 flex-col items-start justify-start gap-px rounded-lg bg-field px-3.5 py-2.5 text-left text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+            autoFocus
+            disabled={busy}
+            onClick={() => (close(), onFreeUp())}
+          >
+            <span className="grid gap-0.5 text-left">
               <strong>
                 <Trans>Free up space</Trans>
               </strong>
-              <small>
+              <small className="text-xs font-normal text-muted [overflow-wrap:anywhere]">
                 <Trans>See what each app keeps in your account, and remove copies you don&apos;t need.</Trans>
               </small>
             </span>
           </button>
           {largest && largestInstall && (
-            <button disabled={busy} onClick={turnOff}>
-              <span>
+            <button
+              className="inline-flex min-h-9 flex-col items-start justify-start gap-px rounded-lg bg-field px-3.5 py-2.5 text-left text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+              disabled={busy}
+              onClick={turnOff}
+            >
+              <span className="grid gap-0.5 text-left">
                 <strong>{t`Turn off cloud saves for ${largestName}`}</strong>
-                <small>
+                <small className="text-xs font-normal text-muted [overflow-wrap:anywhere]">
                   {android
                     ? plural(count, {
                         one: `It keeps the most. Its # copy (${largestSize}) is removed from your account. Its saves and backups on this device stay.`,
@@ -2877,8 +3350,8 @@ function SavesFullPrompt({ onFreeUp }: { onFreeUp: () => void }) {
             </button>
           )}
         </div>
-        <div className="row">
-          <button disabled={busy} onClick={close}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_SECONDARY} flex-1`} disabled={busy} onClick={close}>
             <Trans>Not now</Trans>
           </button>
         </div>
@@ -2906,15 +3379,17 @@ export function SavesConflictPrompt() {
   const device = cloud.device;
   const cloudWhen = when(cloud.madeAt);
   const hereWhen = here ? when(here.at) : "";
+  const choiceBtn =
+    "inline-flex min-h-9 flex-col items-start justify-start gap-px rounded-lg bg-field px-3.5 py-2.5 text-left text-[13px] font-semibold hover:bg-field-hover hover:text-strong";
   return (
     <Dialog label={t`Which saves of ${name}?`} onClose={() => conflict.answer(null)}>
-      <div className="detail-body program-prompt saves-conflict">
+      <div className={`${DETAIL_BODY_CLASS} program-prompt saves-conflict`}>
         <h2>
           {folder ? <FolderSync size={18} aria-hidden="true" /> : <Cloud size={18} aria-hidden="true" />} {t`Which saves of ${name} do you want to keep?`}
         </h2>
         {conflict.places?.length ? (
           <>
-            <p className="muted">
+            <p className="muted text-[13px] text-muted">
               {folder ? (
                 <Trans>The saves in your sync folder would go in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this computer. Only use them if this is where the app saves:</Trans>
               ) : (
@@ -2928,7 +3403,7 @@ export function SavesConflictPrompt() {
             <SavePlaces places={conflict.places} />
           </>
         ) : conflict.newer ? (
-          <p className="muted">
+          <p className="muted text-[13px] text-muted">
             {folder
               ? update
                 ? t`The saves in your sync folder were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. Update first, then play.`
@@ -2938,31 +3413,31 @@ export function SavesConflictPrompt() {
                 : (android ? t`Your cloud saves were made with ${madeWith} of this app, and this device has ${have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab.` : t`Your cloud saves were made with ${madeWith} of this app, and this computer has ${have}. An older version may not be able to load them. The ones you don't pick are kept as a backup on the app's Saves tab.`)}
           </p>
         ) : (
-          <p className="muted">
+          <p className="muted text-[13px] text-muted">
             {(android ? t`${name} was played on this device and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab.` : t`${name} was played on this computer and on another one since your saves last synced, so there are two different sets of saves now. Choose which to continue from. The other set is kept as a backup on the app's Saves tab.`)}
           </p>
         )}
-        <div className="choices">
+        <div className="choices flex flex-col gap-2">
           {update && latest && (
             <button
               autoFocus
-              className="saves-update"
+              className={`saves-update ${choiceBtn}`}
               onClick={() => {
                 // Nothing starts and the saves stay as they are: after the update, Play brings the other saves in.
                 conflict.answer(null);
                 void get(latest);
               }}
             >
-              <span>
+              <span className="grid gap-0.5 text-left">
                 <strong>{t`Update to ${updateTo}`}</strong>
-                <small>
+                <small className="text-xs font-normal text-muted [overflow-wrap:anywhere]">
                   {folder ? <Trans>Then press Play, and the saves in your sync folder are put in place.</Trans> : <Trans>Then press Play, and your cloud saves are put in place.</Trans>}
                 </small>
               </span>
             </button>
           )}
-          <button autoFocus={!update} onClick={() => conflict.answer("cloud")}>
-            <span>
+          <button className={choiceBtn} autoFocus={!update} onClick={() => conflict.answer("cloud")}>
+            <span className="grid gap-0.5 text-left">
               <strong>
                 {folder ? (
                   conflict.newer ? (
@@ -2976,15 +3451,15 @@ export function SavesConflictPrompt() {
                   <Trans>Use my cloud saves</Trans>
                 )}
               </strong>
-              <small>{conflict.newer ? t`From ${device}, ${cloudWhen}. The saves here are backed up first.` : t`From ${device}, ${cloudWhen}`}</small>
+              <small className="text-xs font-normal text-muted [overflow-wrap:anywhere]">{conflict.newer ? t`From ${device}, ${cloudWhen}. The saves here are backed up first.` : t`From ${device}, ${cloudWhen}`}</small>
             </span>
           </button>
-          <button onClick={() => conflict.answer("here")}>
-            <span>
+          <button className={choiceBtn} onClick={() => conflict.answer("here")}>
+            <span className="grid gap-0.5 text-left">
               <strong>
                 {android ? <Trans>Play with the saves on this device</Trans> : <Trans>Play with the saves on this computer</Trans>}
               </strong>
-              <small>
+              <small className="text-xs font-normal text-muted [overflow-wrap:anywhere]">
                 {folder
                   ? conflict.places?.length
                     ? t`The saves in your sync folder stay there as a backup.`
@@ -3000,8 +3475,8 @@ export function SavesConflictPrompt() {
             </span>
           </button>
         </div>
-        <div className="row">
-          <button onClick={() => conflict.answer(null)}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_SECONDARY} flex-1`} onClick={() => conflict.answer(null)}>
             <Trans>Don&apos;t play yet</Trans>
           </button>
         </div>
@@ -3013,7 +3488,7 @@ export function SavesConflictPrompt() {
 /** The folders a backup would be put in, as they are on this computer. */
 function SavePlaces({ places }: { places: { template: string; path: string }[] }) {
   return (
-    <ul className="save-places">
+    <ul className="save-places mt-0 mb-3 list-none rounded-lg border border-line-strong px-3 py-2 font-mono text-[13px] select-text [overflow-wrap:anywhere] [&>li+li]:mt-1">
       {places.map((place) => (
         <li key={place.template}>{place.path || place.template}</li>
       ))}
@@ -3029,19 +3504,19 @@ export function SavesPlacesPrompt() {
   const name = asked.name;
   return (
     <Dialog label={t`Restore to this folder?`} onClose={() => asked.answer(false)}>
-      <div className="detail-body program-prompt saves-conflict">
+      <div className={`${DETAIL_BODY_CLASS} program-prompt saves-conflict`}>
         <h2>
           <Cloud size={18} aria-hidden="true" /> {t`Restore ${name}'s saves to this folder?`}
         </h2>
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           {android ? <Trans>This backup&apos;s saves were in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this device. Only restore it if this is where the app saves:</Trans> : <Trans>This backup&apos;s saves were in a folder Quiver hasn&apos;t kept this app&apos;s saves in on this computer. Only restore it if this is where the app saves:</Trans>}
         </p>
         <SavePlaces places={asked.places} />
-        <div className="row">
-          <button onClick={() => asked.answer(false)}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_SECONDARY} flex-1`} onClick={() => asked.answer(false)}>
             <Trans>Cancel</Trans>
           </button>
-          <button className="primary" onClick={() => asked.answer(true)}>
+          <button className={`${BTN_PRIMARY} flex-1`} onClick={() => asked.answer(true)}>
             <Trans>Restore</Trans>
           </button>
         </div>
@@ -3065,19 +3540,24 @@ function ProgramPrompt() {
   const name = catalog[id]?.projectName;
   return (
     <Dialog label={name ? t`Play ${name}` : t({ message: "Play", comment: "Button that starts an app" })} onClose={close}>
-      <div className="detail-body program-prompt">
+      <div className={`${DETAIL_BODY_CLASS} program-prompt`}>
         <h2>
           <Play size={18} aria-hidden="true" /> {name ? t`Start which of ${name}'s programs?` : t`Start which program?`}
         </h2>
-        <div className="choices">
+        <div className="choices flex flex-col gap-2">
           {programs.map((p, i) => (
-            <button key={p} autoFocus={i === 0} onClick={() => start(p)}>
+            <button
+              key={p}
+              className="inline-flex min-h-9 flex-col items-start justify-start gap-px rounded-lg bg-field px-3.5 py-2.5 text-left text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+              autoFocus={i === 0}
+              onClick={() => start(p)}
+            >
               <strong>{fileName(p)}</strong>
-              {p !== fileName(p) && <span className="muted">{p}</span>}
+              {p !== fileName(p) && <span className="muted text-xs text-muted [overflow-wrap:anywhere]">{p}</span>}
             </button>
           ))}
         </div>
-        <p className="muted small">
+        <p className="muted small text-xs text-muted">
           {remember ? (
             <Trans>Its folder has more than one program, and the catalog doesn&apos;t say which starts it here. Play remembers the one you pick: change it in Launch options.</Trans>
           ) : (
@@ -3125,9 +3605,9 @@ function UninstallPrompt() {
   const executable = going?.launch?.executable && outsideFolder(going.launch.executable, going.program) ? going.launch.executable : undefined;
   return (
     <Dialog label={keepable ? t`Remove ${name}` : t`Uninstall ${name}`} onClose={close}>
-      <div className="detail-body uninstall-prompt">
+      <div className={`${DETAIL_BODY_CLASS} uninstall-prompt`}>
         <h2>
-          <Trash2 size={18} /> {keepable ? t`Remove ${name} from your library?` : leaves ? t`Uninstall ${name} and remove it from your library?` : t`Uninstall ${name}?`}
+          <Trash2 size={18} className="text-danger" /> {keepable ? t`Remove ${name} from your library?` : leaves ? t`Uninstall ${name} and remove it from your library?` : t`Uninstall ${name}?`}
         </h2>
         <p>
           {keepable
@@ -3156,16 +3636,16 @@ function UninstallPrompt() {
             </Trans>
           </p>
         )}
-        <div className="row">
-          <button className="primary" autoFocus onClick={close}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_PRIMARY} flex-1`} autoFocus onClick={close}>
             <Trans>Cancel</Trans>
           </button>
           {keepable && (
-            <button onClick={() => go(true)}>
+            <button className={`${BTN_SECONDARY} flex-1`} onClick={() => go(true)}>
               <Trans comment="Button: takes an app out of the library and leaves its files on the computer">Keep files</Trans>
             </button>
           )}
-          <button className="danger" onClick={() => go(false)}>
+          <button className={`danger ${BTN_SECONDARY} flex-1 text-danger shadow-[inset_0_0_0_1px_var(--danger)]`} onClick={() => go(false)}>
             {leaves ? t`Uninstall and remove` : t`Uninstall`}
           </button>
         </div>
@@ -3203,7 +3683,7 @@ function RenameFolderPrompt() {
   return (
     <Dialog label={t`Rename ${app}'s folder`} onClose={close}>
       <form
-        className="detail-body rename-folder"
+        className={`${DETAIL_BODY_CLASS} rename-folder`}
         onSubmit={(e) => {
           e.preventDefault();
           setBusy(true);
@@ -3221,20 +3701,20 @@ function RenameFolderPrompt() {
         <h2>
           <FolderPen size={18} /> <Trans>Rename {app}&apos;s folder</Trans>
         </h2>
-        <input autoFocus required aria-label={t`Folder name`} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
-        <p className="muted">
+        <input className={DIALOG_INPUT_CLASS} autoFocus required aria-label={t`Folder name`} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
+        <p className="muted text-[13px] text-muted">
           <Trans>Updates keep installing into it. Desktop and Steam shortcuts you made before point at the old name, so make them again.</Trans>
         </p>
         {error && (
-          <p className="job-error" role="status">
+          <p className="job-error text-[13px] text-danger" role="status">
             {error}
           </p>
         )}
-        <div className="row">
-          <button className="primary" disabled={busy}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_PRIMARY} flex-1`} disabled={busy}>
             <Trans comment="Renames an app's folder">Rename</Trans>
           </button>
-          <button type="button" onClick={close}>
+          <button type="button" className={`${BTN_SECONDARY} flex-1`} onClick={close}>
             <Trans>Cancel</Trans>
           </button>
         </div>
@@ -3270,23 +3750,23 @@ function RenamePrompt() {
   };
   return (
     <Dialog label={t`Rename ${app}`} onClose={close}>
-      <form className="detail-body rename-folder" onSubmit={(e) => (e.preventDefault(), save(name))}>
+      <form className={`${DETAIL_BODY_CLASS} rename-folder`} onSubmit={(e) => (e.preventDefault(), save(name))}>
         <h2>
           <Pencil size={18} /> <Trans>Rename {app}</Trans>
         </h2>
-        <input autoFocus aria-label={t`Name`} maxLength={200} placeholder={original} value={name} onChange={(e) => setName(e.target.value)} onFocus={(e) => e.currentTarget.select()} />
-        <p className="muted">
+        <input className={DIALOG_INPUT_CLASS} autoFocus aria-label={t`Name`} maxLength={200} placeholder={original} value={name} onChange={(e) => setName(e.target.value)} onFocus={(e) => e.currentTarget.select()} />
+        <p className="muted text-[13px] text-muted">
           <Trans>Only your library shows this name. Its folder keeps the name it has.</Trans>
         </p>
-        <div className="row">
-          <button className="primary">
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_PRIMARY} flex-1`}>
             <Trans>Save</Trans>
           </button>
-          <button type="button" onClick={close}>
+          <button type="button" className={`${BTN_SECONDARY} flex-1`} onClick={close}>
             <Trans>Cancel</Trans>
           </button>
           {original && item.overrides?.name && (
-            <button type="button" className="link-button" onClick={() => save("")}>
+            <button type="button" className={`${LINK_BTN_CLASS} flex-1`} onClick={() => save("")}>
               <Trans>Use the catalog&apos;s name</Trans>
             </button>
           )}
@@ -3300,9 +3780,12 @@ function RenamePrompt() {
 function MovingBar({ moving }: { moving: AppMove }) {
   const percent = moving.size ? Math.round((moving.copied / moving.size) * 100) : null;
   return (
-    <div className={percent === null ? "progress waiting" : "progress"} aria-label={t`Moving`}>
-      <div className="bar" style={{ width: `${percent ?? 100}%` }} />
-      <span>{percent === null ? t`Moving…` : t`Moving ${percent}%`}</span>
+    <div className={`${percent === null ? "progress waiting" : "progress"} relative h-8 overflow-hidden rounded-lg bg-field`} aria-label={t`Moving`}>
+      <div
+        className={`bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200${percent === null ? " w-[30%] animate-[progress-sweep_1.4s_ease-in-out_infinite] motion-reduce:left-0 motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-50" : ""}`}
+        style={{ width: percent === null ? undefined : `${percent}%` }}
+      />
+      <span className="relative block size-full truncate px-2 text-center text-xs leading-8">{percent === null ? t`Moving…` : t`Moving ${percent}%`}</span>
     </div>
   );
 }
@@ -3367,25 +3850,25 @@ export function PlaceAppPrompt() {
   };
   return (
     <Dialog label={install ? t`Move ${app}` : also.length ? plural(count, { one: "Install # app to", other: "Install # apps to" }) : version ? t`Install ${app} ${version} to` : t`Install ${app} to`} onClose={close}>
-      <div className="detail-body place-app">
+      <div className={`${DETAIL_BODY_CLASS} place-app`}>
         <h2>
           <FolderOpen size={18} /> {install ? <Trans>Move {app}</Trans> : also.length ? <Plural value={count} one="Install # app to" other="Install # apps to" /> : version ? <Trans>Install {app} {version} to</Trans> : <Trans>Install {app} to</Trans>}
         </h2>
-        <div className="move-choice" role="radiogroup" aria-label={t`Folder`}>
+        <div className="move-choice grid gap-1.5" role="radiogroup" aria-label={t`Folder`}>
           {options.map((path) => {
             const current = Boolean(here && samePath(path, here));
             return (
-              <label key={path}>
+              <label key={path} className="flex items-baseline gap-2.5 [overflow-wrap:anywhere]">
                 <input type="radio" name="place-app" checked={Boolean(to && samePath(to, path))} disabled={current || Boolean(moving)} onChange={() => setTo(path)} />
-                <span className="place-app-folder">
-                  <span className="apps-folder-name">{path}</span>
+                <span className="place-app-folder flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="apps-folder-name font-semibold text-strong">{path}</span>
                   {samePath(path, config.appsDir) && (
-                    <span className="apps-folder-badge">
+                    <span className="apps-folder-badge flex-none rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-semibold text-accent">
                       <Trans comment="The apps folder new apps install in">Default</Trans>
                     </span>
                   )}
                   {current && (
-                    <span className="muted">
+                    <span className="muted text-[13px] text-muted">
                       {" "}
                       <Trans>It's here now.</Trans>
                     </span>
@@ -3395,12 +3878,12 @@ export function PlaceAppPrompt() {
             );
           })}
         </div>
-        <div className="row place-app-choose">
-          <button type="button" disabled={Boolean(moving)} onClick={() => void choose()}>
+        <div className={`${ROW_CLASS} place-app-choose`}>
+          <button type="button" className={`${BTN_SECONDARY} flex-none`} disabled={Boolean(moving)} onClick={() => void choose()}>
             <Trans>Choose a folder…</Trans>
           </button>
         </div>
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           {install ? (
             <Trans>It gets a folder of its own in there, with its saves and settings. Desktop and Steam shortcuts you made before point at the old place, so make them again.</Trans>
           ) : (
@@ -3409,15 +3892,15 @@ export function PlaceAppPrompt() {
         </p>
         {moving && <MovingBar moving={moving} />}
         {error && (
-          <p className="job-error" role="status">
+          <p className="job-error text-[13px] text-danger" role="status">
             {error}
           </p>
         )}
-        <div className="row">
-          <button className="primary" disabled={!to || Boolean(moving)} onClick={go}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_PRIMARY} flex-1`} disabled={!to || Boolean(moving)} onClick={go}>
             {install ? <Trans comment="Moves an app's folder">Move</Trans> : <Trans comment="Installs an app">Install</Trans>}
           </button>
-          <button type="button" onClick={close}>
+          <button type="button" className={`${BTN_SECONDARY} flex-1`} onClick={close}>
             {moving ? <Trans>Close</Trans> : <Trans>Cancel</Trans>}
           </button>
         </div>
@@ -3485,29 +3968,29 @@ function ChooseFileDialog({ choice }: { choice: Choice }) {
               ? t({ message: "Not approved", comment: "A release file a maintainer didn't tick for the app, in Which download?'s Show all files" })
               : "";
     return (
-      <span>
+      <span className="grid gap-0.5 text-left">
         <strong>
           {a.os === "unknown" ? t`Platform unspecified` : (OS_NAMES[a.os] ?? a.os)}
           {a.architecture !== "unknown" ? ` · ${a.architecture}` : ""}
           {isInstalledFile(a) && (
-            <span className="file-installed">
+            <span className="file-installed text-green">
               {" "}
               · <Trans comment="Badge on the release file the player currently has installed, in Which download?">Currently installed</Trans>
             </span>
           )}
           {matchesInstalled(a) && (
-            <span className="file-match">
+            <span className="file-match text-accent">
               {" "}
               · <Trans comment="Badge on an unoffered file that matches the format the player currently has installed">Matches installed</Trans>
             </span>
           )}
           {statusText && (
-            <span className={verdict === "flagged" ? "file-flagged" : undefined}>
+            <span className={verdict === "flagged" ? "file-flagged text-danger" : undefined}>
               {` · ${statusText}`}
             </span>
           )}
         </strong>
-        <small>{a.filename}</small>
+        <small className="text-xs font-normal text-muted [overflow-wrap:anywhere]">{a.filename}</small>
       </span>
     );
   };
@@ -3529,22 +4012,32 @@ function ChooseFileDialog({ choice }: { choice: Choice }) {
           : device
             ? t`${name} ${version} has more than one file for your device.`
             : t`${name} ${version} has more than one file for your computer.`;
+  const fileChoiceClass = (a: Asset, allowMatch: boolean) => {
+    const cur = isInstalledFile(a);
+    const match = allowMatch && matchesInstalled(a);
+    const flagged = a.scan?.verdict === "flagged";
+    return [
+      cur ? "current border-[color-mix(in_srgb,var(--green)_55%,var(--line))]" : "",
+      match ? "highlighted border-[color-mix(in_srgb,var(--accent)_60%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_10%,var(--field))]" : "",
+      flagged ? "flagged border-[color-mix(in_srgb,var(--danger)_50%,var(--line))]" : "",
+      "inline-flex min-h-9 items-center justify-start gap-1.5 rounded-lg border border-transparent px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong",
+      !match ? "bg-field" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  };
   return (
-    <div className="overlay">
-      <section className="detail choose" role="dialog" aria-label={t`Choose a download`}>
-        <div className="detail-body">
+    <div className={OVERLAY_CLASS}>
+      <section className={DETAIL_CHOOSE_CLASS} role="dialog" aria-label={t`Choose a download`}>
+        <div className={DETAIL_BODY_CLASS}>
           <h2>
             <Trans>Which download?</Trans>
           </h2>
-          <p className="muted">{intro}</p>
+          <p className="muted text-[13px] text-muted">{intro}</p>
           {choice.assets.length > 0 && (
-            <div className="choices">
+            <div className="choices flex flex-col gap-2">
               {choice.assets.map((a) => (
-                <button
-                  key={a.id}
-                  className={[isInstalledFile(a) ? "current" : "", a.scan?.verdict === "flagged" ? "flagged" : ""].filter(Boolean).join(" ") || undefined}
-                  onClick={() => choice.resolve(a)}
-                >
+                <button key={a.id} className={fileChoiceClass(a, false)} onClick={() => choice.resolve(a)}>
                   {showLabelsOnOffered ? labelled(a) : a.filename}
                 </button>
               ))}
@@ -3553,7 +4046,7 @@ function ChooseFileDialog({ choice }: { choice: Choice }) {
           {rest.length > 0 &&
             (showAll ? (
               <>
-                <p className="muted">
+                <p className="muted text-[13px] text-muted">
                   {choice.assets.length > 0 ? (
                     device ? (
                       <Trans>The release&apos;s other files. They may not run on your device.</Trans>
@@ -3566,27 +4059,23 @@ function ChooseFileDialog({ choice }: { choice: Choice }) {
                     <Trans>The release&apos;s files Quiver doesn&apos;t offer. They may not run on your computer.</Trans>
                   )}
                 </p>
-                <div className="choices">
+                <div className="choices flex flex-col gap-2">
                   {rest.map((a) => (
-                    <button
-                      key={a.id}
-                      className={[isInstalledFile(a) ? "current" : "", matchesInstalled(a) ? "highlighted" : "", a.scan?.verdict === "flagged" ? "flagged" : ""].filter(Boolean).join(" ") || undefined}
-                      onClick={() => choice.resolve(a)}
-                    >
+                    <button key={a.id} className={fileChoiceClass(a, true)} onClick={() => choice.resolve(a)}>
                       {labelled(a)}
                     </button>
                   ))}
                 </div>
               </>
             ) : (
-              <button type="button" className="show-all" aria-expanded={false} onClick={() => setShowAll(true)}>
+              <button type="button" className="show-all self-start border-0 bg-transparent px-0 py-1 text-[13px] text-link hover:underline" aria-expanded={false} onClick={() => setShowAll(true)}>
                 <Trans>Show all files</Trans>
               </button>
             ))}
           {showAll && choice.unapproved.length > 0 && (
             <SuggestPlatform entryId={choice.entry.id} version={choice.version} unapproved={choice.unapproved} files={[...choice.assets, ...rest]} from="file_choice" />
           )}
-          <button onClick={() => choice.resolve(null)}>
+          <button className={BTN_SECONDARY} onClick={() => choice.resolve(null)}>
             <Trans>Cancel</Trans>
           </button>
         </div>
@@ -3641,7 +4130,7 @@ function UnverifiedPromptDialog({ asking }: { asking: NonNullable<ReturnType<typ
             ? t`Install ${release} with a virus scan warning?`
             : t`Install ${release} before Quiver offers it?`;
   const scanLine = scan && (
-    <p className="scan-line">
+    <p className="scan-line text-text-2 [&_a]:text-link">
       VirusTotal: {scanText(scan)}{" "}
       {scan.url && (
         <a href={scan.url} target="_blank" rel="noreferrer">
@@ -3652,9 +4141,9 @@ function UnverifiedPromptDialog({ asking }: { asking: NonNullable<ReturnType<typ
   );
   return (
     <Dialog label={unchecked || unapproved || scanned ? title : t`Install a release before Quiver offers it`} onClose={() => resolve(false)}>
-      <div className={`detail-body unverified-prompt${flaggedUnapproved ? " blocked-prompt" : ""}`}>
+      <div className={`${DETAIL_BODY_CLASS} unverified-prompt${flaggedUnapproved ? " blocked-prompt" : ""} [&_p]:[overflow-wrap:anywhere]`}>
         <h2>
-          {flaggedUnapproved ? <ShieldX size={18} /> : <ShieldAlert size={18} />} {title}
+          {flaggedUnapproved ? <ShieldX size={18} className="text-danger" /> : <ShieldAlert size={18} />} {title}
         </h2>
         <p>
           {!file
@@ -3677,7 +4166,7 @@ function UnverifiedPromptDialog({ asking }: { asking: NonNullable<ReturnType<typ
         {/* Asked because of its scan: the scan first, as what the sentence above leads to. */}
         {scanned && scanLine}
         {reasons.length > 0 && (
-          <ul className="unverified-reasons">
+          <ul className="unverified-reasons m-0 pl-[18px] text-text-2">
             {reasons.map((r) => (
               <li key={r}>{r}</li>
             ))}
@@ -3685,22 +4174,30 @@ function UnverifiedPromptDialog({ asking }: { asking: NonNullable<ReturnType<typ
         )}
         {!scanned && scanLine}
         {waits && (
-          <p className="wait-line">
+          <p className="wait-line flex items-center gap-1.5 text-strong [&_svg]:flex-none [&_svg]:text-green">
             <ShieldCheck size={14} aria-hidden="true" />{" "}
             {plural(hours, { one: "If you wait, its 48 hours are up in about # hour.", other: "If you wait, its 48 hours are up in about # hours." })}
           </p>
         )}
         {flaggedUnapproved && (
-          <label className="blocked-consent">
+          <label className="blocked-consent flex items-center gap-2 font-semibold text-strong">
             <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />{" "}
             <Trans>I understand VirusTotal flagged this file, and I accept the risk</Trans>
           </label>
         )}
-        <div className="row">
-          <button className="primary" autoFocus onClick={() => resolve(false)}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_PRIMARY} flex-1`} autoFocus onClick={() => resolve(false)}>
             {waits ? t({ message: "Wait", comment: "Button: waits for the release to be verified instead of installing it now" }) : t`Cancel`}
           </button>
-          <button className={flaggedUnapproved ? "danger" : undefined} disabled={flaggedUnapproved && !understood} onClick={() => resolve(true)}>
+          <button
+            className={
+              flaggedUnapproved
+                ? `danger ${BTN_SECONDARY} flex-1 text-danger enabled:shadow-[inset_0_0_0_1px_var(--danger)]`
+                : `${BTN_SECONDARY} flex-1`
+            }
+            disabled={flaggedUnapproved && !understood}
+            onClick={() => resolve(true)}
+          >
             <Trans>Install anyway</Trans>
           </button>
         </div>
@@ -3729,7 +4226,7 @@ function SetupPromptDialog({ question }: { question: SetupAsking }) {
   const title = count > 1 ? plural(count, { one: "Open the setup program of # app?", other: "Open the setup programs of # apps?" }) : t`Open ${name}'s setup program?`;
   return (
     <Dialog label={title} onClose={() => resolve(false)}>
-      <div className="detail-body setup-prompt">
+      <div className={`${DETAIL_BODY_CLASS} setup-prompt`}>
         <h2>
           <Package size={18} /> {title}
         </h2>
@@ -3742,14 +4239,14 @@ function SetupPromptDialog({ question }: { question: SetupAsking }) {
               ? t`${name} updates with its own setup program. Quiver opens it, and you finish it there.`
               : t`${name} installs with its own setup program. Quiver opens it, and you finish it there.`}
         </p>
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           <Trans>To have Quiver run setup programs without asking, turn on Run setup programs for me in Settings › Apps.</Trans>
         </p>
-        <div className="row">
-          <button className="primary" autoFocus onClick={() => resolve(true)}>
+        <div className={ROW_CLASS}>
+          <button className={`${BTN_PRIMARY} flex-1`} autoFocus onClick={() => resolve(true)}>
             {count > 1 ? t`Run their setups` : t`Run its setup`}
           </button>
-          <button onClick={() => resolve(false)}>{count > 1 ? t`Skip them` : t`Cancel`}</button>
+          <button className={`${BTN_SECONDARY} flex-1`} onClick={() => resolve(false)}>{count > 1 ? t`Skip them` : t`Cancel`}</button>
         </div>
       </div>
     </Dialog>

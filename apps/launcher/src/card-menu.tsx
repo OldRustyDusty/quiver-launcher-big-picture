@@ -35,6 +35,14 @@ import { CUSTOMISE_CARDS } from "./library-view";
 /** How long a finger stays down before it's a long press, in ms. */
 const LONG_PRESS = 500;
 
+const MENU_ITEM =
+  "flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] whitespace-nowrap focus:outline-0 disabled:text-muted enabled:hover:bg-field-hover enabled:focus-visible:bg-field-hover [:root[data-navigating]_&]:enabled:focus:bg-field-hover aria-expanded:bg-field-hover";
+const MENU_HR = "mx-1.5 my-1 border-0 border-t border-line";
+const MENU_CHECK = "game-menu-check inline-grid w-3.5 place-items-center text-accent";
+const MENU_HEADING = "game-menu-heading max-w-[260px] truncate px-2.5 pt-1.5 pb-1 text-xs font-semibold text-muted";
+const MENU_NOTE = "game-menu-note px-2.5 py-1.5 text-[13px] text-muted";
+const MENU_NEW = "game-menu-new mt-0.5 rounded-lg border border-line bg-transparent px-2.5 py-[7px] text-[13px] text-inherit outline-0 focus:border-accent";
+
 /** At the top of a library card, opening below its ⋯ button; the card around it opens it too. `heading` and `pad`, as GameMenu's. */
 export function CardMenu({ entry, onOpen, heading, pad }: { entry: Entry; onOpen: () => void; heading?: string; pad?: boolean }) {
   const anchor = useRef<HTMLSpanElement>(null);
@@ -76,7 +84,7 @@ export function GameMenu({
     <Popover label={t({ message: `${name} menu`, comment: "An app's menu, named for the app" })} icon={<MoreHorizontal size={16} />} bare={bare} role="menu" opener={opener} escape={escape} align="end" panel="card-menu-panel">
       {(close) => (
         <>
-          {heading && <div className="game-menu-heading">{heading}</div>}
+          {heading && <div className={MENU_HEADING}>{heading}</div>}
           <MenuItems entry={entry} onOpen={onOpen} close={close} escape={escape} card={where === "card"} />
         </>
       )}
@@ -114,21 +122,21 @@ function BrowseMenuItems({ entry, onOpen, close, onReadme, onFeedback }: { entry
   const tickToggle = useTickToggle();
   const { ticked } = useTicked([entry.id]);
   const item = (text: string, act: () => void, disabled = false) => (
-    <button key={text} type="button" role="menuitem" data-item disabled={disabled} onClick={() => (close(), act())}>
+    <button key={text} type="button" role="menuitem" data-item className={MENU_ITEM} disabled={disabled} onClick={() => (close(), act())}>
       {text}
     </button>
   );
   return (
-    <div className="game-menu" data-arrows="" onKeyDown={menuArrows}>
+    <div className="game-menu flex flex-col" data-arrows="" onKeyDown={menuArrows}>
       {main && <MainItem main={main} onClick={() => (close(), main.act())} />}
       {top.map((i) => item(i.text, i.act))}
       {source === undefined
         ? item(t`View repository`, () => {}, true)
         : source && item(t`View on ${providerName(source.provider, source.host)}`, () => void native.openUrl(source.url))}
       {item(t`Read the README`, onReadme)}
-      <hr />
+      <hr className={MENU_HR} />
       {item(t`Share feedback…`, onFeedback)}
-      <hr />
+      <hr className={MENU_HR} />
       {item(hidden ? t`Show in Discover` : t`Hide from Discover`, toggle)}
       {tickToggle && item(ticked ? t({ message: "Unselect", comment: "Menu item: takes an app out of the apps selected in the library" }) : t({ message: "Select", comment: "Menu item: selects an app in the library, to change several at once" }), () => tickToggle([entry.id]))}
     </div>
@@ -310,7 +318,15 @@ function useMainItems(entry: Entry, onOpen: () => void): { main?: Item; top: Ite
 /** `main`, as the app's page has it. */
 function MainItem({ main, onClick, onPointerMove }: { main: Item; onClick: () => void; onPointerMove?: PointerEventHandler }) {
   return (
-    <button type="button" role="menuitem" data-item className="game-menu-main" disabled={main.disabled} onClick={onClick} onPointerMove={onPointerMove}>
+    <button
+      type="button"
+      role="menuitem"
+      data-item
+      className="game-menu-main mb-1 flex min-h-[46px] items-center justify-start gap-[9px] rounded-lg bg-accent px-2.5 py-0 text-left text-base font-medium whitespace-nowrap text-on-accent enabled:hover:bg-accent-hover focus:shadow-[0_0_0_2px_var(--panel),0_0_0_4px_var(--accent)] focus:outline-0 disabled:bg-field disabled:text-text-2"
+      disabled={main.disabled}
+      onClick={onClick}
+      onPointerMove={onPointerMove}
+    >
       {main.icon === "play" && <Play size={15} aria-hidden="true" />}
       {main.icon === "get" && <Download size={15} aria-hidden="true" />}
       {main.icon === "add" && <Plus size={15} aria-hidden="true" />}
@@ -541,11 +557,11 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
       <Fragment key={text}>{opens(open, text)}</Fragment>
     ) : (
       <Fragment key={text}>
-        <button type="button" role="menuitem" data-item className={kind} disabled={disabled} onClick={choose(act)} onPointerMove={inSub ? undefined : hover()}>
+        <button type="button" role="menuitem" data-item className={`${kind ? `${kind} text-danger ` : ""}${MENU_ITEM}`} disabled={disabled} onClick={choose(act)} onPointerMove={inSub ? undefined : hover()}>
           {glyph}
           {text}
         </button>
-        {note && <p className="game-menu-note">{note}</p>}
+        {note && <p className={MENU_NOTE}>{note}</p>}
       </Fragment>
     );
   const opens = (key: Sub["key"], text: string, glyph?: ReactNode) => (
@@ -554,6 +570,7 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
       role="menuitem"
       data-item
       data-sub={key}
+      className={MENU_ITEM}
       aria-haspopup="menu"
       aria-expanded={showing(key)}
       // A click opens it; a second one, or Confirm on a controller, closes it. Opened from a key or a controller, its first item takes focus.
@@ -566,16 +583,22 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
     >
       {glyph}
       {text}
-      <ChevronRight size={14} className="game-menu-arrow" aria-hidden="true" />
+      <ChevronRight size={14} className="game-menu-arrow ml-auto text-muted" aria-hidden="true" />
     </button>
   );
   const submenu = (key: Sub["key"], label: string, children: ReactNode, className = "") => {
     const here = places[key];
+    const side = here?.side ?? "right";
+    const isSteam = className.includes("steam");
+    const subClass =
+      side === "below"
+        ? `game-submenu below ${className} static flex min-w-0 flex-col border-0 bg-transparent p-0 shadow-none ${isSteam ? "z-[2] pl-6" : "z-[1] pl-3"}`
+        : `game-submenu ${side} ${className} absolute flex min-w-[190px] flex-col rounded-lg border border-line-strong bg-panel p-1.5 shadow-[0_12px_30px_var(--shadow)] ${isSteam ? "z-[2]" : "z-[1]"} ${side === "left" ? "right-[calc(100%-2px)]" : "left-[calc(100%-2px)]"}`;
     return (
       showing(key) && (
         <div
           ref={key === "steam" ? steamSubMenu : subMenu}
-          className={`game-submenu ${here?.side ?? "right"} ${className}`}
+          className={subClass}
           role="menu"
           aria-label={label}
           style={here ? (here.side === "below" ? undefined : { top: here.top }) : { visibility: "hidden" }}
@@ -622,7 +645,7 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
   };
 
   return (
-    <div ref={root} className="game-menu" data-arrows="" onKeyDown={keys} onPointerMoveCapture={track}>
+    <div ref={root} className="game-menu flex flex-col" data-arrows="" onKeyDown={keys} onPointerMoveCapture={track}>
       {main && <MainItem main={main} onClick={choose(main.act)} onPointerMove={hover()} />}
       {/* Under the main item: App page, Open folder, its repository and Manage; the rest under a line. */}
       {item({ glyph: <Info size={15} aria-hidden="true" />, text: t`App page`, act: onOpen })}
@@ -639,23 +662,23 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
               {i.sub === "steam" && steamChoices}
             </Fragment>
           ))}
-          <hr />
+          <hr className={MENU_HR} />
           {leave.map((i) => item(i, true))}
           {/* The rest of what the app's page has under Manage: its mods, launch options, updates and artwork. */}
           {(inLibrary || install) && (
             <>
-              <hr />
+              <hr className={MENU_HR} />
               {item({ text: t({ message: "All options…", comment: "Menu item, last under Manage: opens the app's page at its Manage tab" }), act: () => (askManage(entry.id), onOpen()) }, true)}
             </>
           )}
         </>,
       )}
-      <hr />
+      <hr className={MENU_HR} />
       {/* The rest, folded under More till it's opened, in the menu itself. */}
-      <button type="button" role="menuitem" data-item className="game-menu-more" aria-expanded={more} onClick={(e) => (setSub(null), setMore(!more), e.currentTarget.focus())} onPointerMove={hover()}>
+      <button type="button" role="menuitem" data-item className={`game-menu-more ${MENU_ITEM}`} aria-expanded={more} onClick={(e) => (setSub(null), setMore(!more), e.currentTarget.focus())} onPointerMove={hover()}>
         <MoreHorizontal size={15} aria-hidden="true" />
         {t({ message: "More", comment: "Menu item on an app's menu: unfolds the rest of its items under it" })}
-        <ChevronDown size={14} className="game-menu-arrow" aria-hidden="true" />
+        <ChevronDown size={14} className={`game-menu-arrow ml-auto text-muted transition-transform duration-150 ${more ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
       {more && (
         <>
@@ -667,24 +690,24 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
         <>
           {/* Ticked, Play starts it; with more than one ticked, Play asks which. */}
           {found === null ? (
-            <button type="button" role="menuitem" data-item disabled>
+            <button type="button" role="menuitem" data-item className={MENU_ITEM} disabled>
               <Trans>Looking for programs…</Trans>
             </button>
           ) : (
             [...found, ...picked.filter((p) => !found.includes(p))].map((p) => (
-              <button key={p} type="button" role="menuitemcheckbox" data-item aria-checked={picked.includes(p)} title={p} onClick={() => togglePlay(p)}>
-                <span className="game-menu-check">{picked.includes(p) && <Check size={14} />}</span>
+              <button key={p} type="button" role="menuitemcheckbox" data-item className={MENU_ITEM} aria-checked={picked.includes(p)} title={p} onClick={() => togglePlay(p)}>
+                <span className={MENU_CHECK}>{picked.includes(p) && <Check size={14} />}</span>
                 {fileName(p)}
-                {p !== fileName(p) && <span className="game-menu-path">{p.slice(0, -fileName(p).length - 1)}</span>}
+                {p !== fileName(p) && <span className="game-menu-path min-w-0 max-w-[180px] overflow-hidden text-ellipsis text-xs text-muted">{p.slice(0, -fileName(p).length - 1)}</span>}
               </button>
             ))
           )}
           {found?.length === 0 && picked.length === 0 && (
-            <p className="game-menu-note">
+            <p className={MENU_NOTE}>
               <Trans>No programs found in its folder.</Trans>
             </p>
           )}
-          <hr />
+          <hr className={MENU_HR} />
           {item({ text: t`Choose another…`, act: () => void chooseAnother() }, true)}
           {picked.length > 0 && item({ text: t`Let Quiver choose`, act: () => pick([]) }, true)}
         </>,
@@ -695,14 +718,14 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
         t({ message: "Add to playlist", comment: "Menu item opening the playlists to add an app to" }),
         <>
           {playlists.map((c) => (
-            <button key={c.key} type="button" role="menuitemcheckbox" data-item aria-checked={on(c.key)} onClick={() => toggle(c.key)}>
-              <span className="game-menu-check">{on(c.key) && <Check size={14} />}</span>
+            <button key={c.key} type="button" role="menuitemcheckbox" data-item className={MENU_ITEM} aria-checked={on(c.key)} onClick={() => toggle(c.key)}>
+              <span className={MENU_CHECK}>{on(c.key) && <Check size={14} />}</span>
               {c.name}
             </button>
           ))}
           <input
             data-item
-            className="game-menu-new"
+            className={MENU_NEW}
             aria-label={t`New playlist`}
             placeholder={t`+ New playlist…`}
             maxLength={60}
@@ -719,14 +742,14 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
           t({ message: "Tags", comment: "Menu item opening the player's tags for an app" }),
           <>
             {allTags.map((tag) => (
-              <button key={tag} type="button" role="menuitemcheckbox" data-item aria-checked={hasTag(tag)} onClick={() => toggleTag(tag)}>
-                <span className="game-menu-check">{hasTag(tag) && <Check size={14} />}</span>
+              <button key={tag} type="button" role="menuitemcheckbox" data-item className={MENU_ITEM} aria-checked={hasTag(tag)} onClick={() => toggleTag(tag)}>
+                <span className={MENU_CHECK}>{hasTag(tag) && <Check size={14} />}</span>
                 {tag}
               </button>
             ))}
             <input
               data-item
-              className="game-menu-new"
+              className={MENU_NEW}
               aria-label={t`Add a tag`}
               placeholder={t`+ New tag…`}
               maxLength={50}
@@ -736,12 +759,12 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
             />
             {theirTags.length > 0 && (
               <>
-                <div className="game-menu-heading">
+                <div className={MENU_HEADING}>
                   <Trans comment="Heading in an app's Tags menu, over the tags the catalog gave it">From the catalog</Trans>
                 </div>
                 {theirTags.map((tag) => (
-                  <button key={tag} type="button" role="menuitemcheckbox" data-item aria-checked={!hiddenOnApp(settings.hiddenTags, entry.id, tag)} onClick={() => toggleTheirs(tag)}>
-                    <span className="game-menu-check">{!hiddenOnApp(settings.hiddenTags, entry.id, tag) && <Check size={14} />}</span>
+                  <button key={tag} type="button" role="menuitemcheckbox" data-item className={MENU_ITEM} aria-checked={!hiddenOnApp(settings.hiddenTags, entry.id, tag)} onClick={() => toggleTheirs(tag)}>
+                    <span className={MENU_CHECK}>{!hiddenOnApp(settings.hiddenTags, entry.id, tag) && <Check size={14} />}</span>
                     {tagLabel(tag)}
                   </button>
                 ))}
@@ -749,7 +772,7 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
             )}
             {(allTags.length > 0 || theirTags.length > 0) && (
               <>
-                <hr />
+                <hr className={MENU_HR} />
                 {item({ text: t({ message: "Manage tags…", comment: "Menu item: rename or delete the player's tags, in Settings" }), act: manageTags }, true)}
               </>
             )}
@@ -762,7 +785,7 @@ function MenuItems({ entry, onOpen, close, escape, card }: { entry: Entry; onOpe
       {/* A library card's: Library look, at its Cards. */}
       {card && (
         <>
-          <hr />
+          <hr className={MENU_HR} />
           {item({ glyph: <SlidersHorizontal size={15} aria-hidden="true" />, text: t({ message: "Custom. card look", comment: "Menu item on a library card's menu, Customise short: opens Library look at its Cards" }), act: () => window.dispatchEvent(new Event(CUSTOMISE_CARDS)) })}
           {item({ glyph: <MoveHorizontal size={15} aria-hidden="true" />, text: t({ message: "Scroll behavior", comment: "Menu item on a library card's menu: opens Settings → Navigation at Mouse and rows" }), act: () => window.dispatchEvent(new Event(SCROLL_SETTINGS)) })}
         </>

@@ -95,7 +95,7 @@ export function FeaturedCarousel({
   const go = (step: number) => setIndex((shown + step + count) % count);
   return (
     <section
-      className="featured"
+      className="featured relative mb-9 after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:z-[1] after:h-[clamp(280px,32vw,440px)] after:rounded-[16px] after:border after:border-[var(--ql-card-line)] after:content-[''] max-[760px]:after:h-[440px] [@supports(height:round(1px,1px))]:min-[761px]:after:h-[round(clamp(280px,32vw,440px),1px)]"
       aria-roledescription={t({ message: "carousel", comment: "What the featured apps across the top of Browse are, for screen readers" })}
       aria-label={t({ message: "Featured", comment: "The apps shown one at a time across the top of Browse and the website's home" })}
       onPointerEnter={() => setPaused(true)}
@@ -105,7 +105,7 @@ export function FeaturedCarousel({
     >
       <div
         ref={all}
-        className="featured-slides"
+        className="featured-slides relative h-[clamp(280px,32vw,440px)] overflow-hidden rounded-[16px] shadow-[0_24px_60px_var(--ql-card-shadow)] [background:var(--ql-cover-1)] [touch-action:pan-y_pinch-zoom] max-[760px]:h-[440px] [@supports(height:round(1px,1px))]:min-[761px]:h-[round(clamp(280px,32vw,440px),1px)]"
         data-arrows="x"
         onKeyDown={(e) => {
           if (count < 2 || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
@@ -139,26 +139,49 @@ export function FeaturedCarousel({
           const content = (
             <>
               <FeaturedArt entry={entry} sources={sources} priority={i === 0} />
-              <span className="featured-text">
-                {reason && <span className="featured-reason">{reasonLabel(reason, entry)}</span>}
-                {(system || game) && <span className="featured-eyebrow">{[system, game].filter(Boolean).join(" · ")}</span>}
+              <span className="featured-text absolute bottom-[clamp(22px,3.6vw,46px)] left-[clamp(22px,4vw,52px)] z-[1] flex max-w-[min(520px,62%)] flex-col items-start gap-[9px] max-[760px]:right-5 max-[760px]:bottom-[54px] max-[760px]:max-w-none [&_.score]:rounded-full [&_.score]:bg-[rgb(4_8_15/0.6)] [&_.score]:px-[11px] [&_.score]:py-1 [&_.score]:text-[13px] [&_.score]:font-semibold">
+                {reason && (
+                  <span className="featured-reason rounded-full border border-[rgb(110_200_255/0.5)] bg-[rgb(10_40_70/0.62)] px-2.5 py-[3px] text-[12px] font-semibold tracking-[0.01em] text-[rgb(196_232_255)]">
+                    {reasonLabel(reason, entry)}
+                  </span>
+                )}
+                {(system || game) && (
+                  <span className="featured-eyebrow text-[12px] font-semibold tracking-[0.08em] text-white/78 uppercase">
+                    {[system, game].filter(Boolean).join(" · ")}
+                  </span>
+                )}
                 <FeaturedLogo entry={entry} />
-                <span className="featured-name">{entry.projectName}</span>
-                {entry.description && <span className="featured-description">{entry.description}</span>}
+                <span className="featured-name text-[18px] font-bold tracking-[-0.01em] max-[760px]:text-[16px]">{entry.projectName}</span>
+                {entry.description && <span className="featured-description line-clamp-2 text-[14px] leading-[1.5] text-white/84">{entry.description}</span>}
                 {entry.recommended + entry.reportIssues + entry.reportBroken > 0 && <Score runs={entry.recommended} issues={entry.reportIssues} minor={entry.reportMinor} broken={entry.reportBroken} />}
               </span>
             </>
           );
           return (
-            <div key={entry.id} className="featured-slide" data-slug={entry.slug} data-current={i === shown || undefined} aria-hidden={i !== shown} inert={i !== shown}>
-              {open(entry, content, { className: "featured-open", "aria-label": entry.projectName })}
+            <div
+              key={entry.id}
+              className="group featured-slide invisible absolute inset-0 opacity-0 [transition:opacity_0.6s_ease,visibility_0s_linear_0.6s] data-[current]:visible data-[current]:opacity-100 data-[current]:[transition:opacity_0.6s_ease,visibility_0s] motion-reduce:transition-none"
+              data-slug={entry.slug}
+              data-current={i === shown || undefined}
+              aria-hidden={i !== shown}
+              inert={i !== shown}
+            >
+              {open(entry, content, {
+                className: "featured-open absolute inset-0 block w-full overflow-hidden rounded-[inherit] p-0 text-left text-white focus-visible:outline-offset-[-4px]",
+                "aria-label": entry.projectName,
+              })}
             </div>
           );
         })}
       </div>
       {count > 1 && (
-        <div className="featured-controls">
-          <button type="button" className="featured-step" aria-label={t`Previous featured app`} onClick={() => go(-1)}>
+        <div className="featured-controls absolute right-[18px] bottom-[18px] z-[2] flex items-center gap-2 max-[760px]:inset-x-0 max-[760px]:bottom-5 max-[760px]:justify-center">
+          <button
+            type="button"
+            className="featured-step grid size-8 place-items-center rounded-full border border-white/20 bg-[rgb(4_8_15/0.55)] p-0 text-white hover:bg-[rgb(4_8_15/0.82)] max-[760px]:hidden"
+            aria-label={t`Previous featured app`}
+            onClick={() => go(-1)}
+          >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
           {slides.map(({ entry }, i) => {
@@ -167,14 +190,19 @@ export function FeaturedCarousel({
               <button
                 key={entry.id}
                 type="button"
-                className="featured-dot"
+                className="featured-dot -mx-1 grid h-6 min-w-6 place-items-center rounded-full bg-none px-1 py-0 before:h-2 before:w-2 before:rounded-full before:bg-white/45 before:content-[''] before:[transition:width_0.2s,background_0.2s,transform_0.2s] hover:before:scale-125 [&[aria-current]]:before:w-[22px] [&[aria-current]]:before:bg-[var(--ql-accent)]"
                 aria-label={t({ message: `Show ${name}`, comment: "A dot under the featured apps: shows that app's slide" })}
                 aria-current={i === shown || undefined}
                 onClick={() => setIndex(i)}
               />
             );
           })}
-          <button type="button" className="featured-step" aria-label={t`Next featured app`} onClick={() => go(1)}>
+          <button
+            type="button"
+            className="featured-step grid size-8 place-items-center rounded-full border border-white/20 bg-[rgb(4_8_15/0.55)] p-0 text-white hover:bg-[rgb(4_8_15/0.82)] max-[760px]:hidden"
+            aria-label={t`Next featured app`}
+            onClick={() => go(1)}
+          >
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
@@ -198,13 +226,16 @@ function reasonLabel(reason: FeaturedReason, entry: FeaturedEntry) {
  * The slide's art with its shade, in one box that moves as one (catalog.css): the art moving under a shade of its own
  * showed a strip of it unshaded along the banner's foot in WebKitGTK, where the two met the rounded edge apart.
  */
+const FEATURED_ART_CLASS =
+  "featured-art absolute -inset-[2px] block transition-transform duration-[7000ms] ease-out group-data-[current]:will-change-transform group-data-[current]:motion-safe:scale-[1.04] motion-reduce:transition-none after:absolute after:inset-0 after:content-[''] after:[background:linear-gradient(90deg,rgb(4_8_15/0.88)_0%,rgb(4_8_15/0.55)_36%,transparent_68%),linear-gradient(0deg,rgb(4_8_15/0.75),transparent_50%)]";
+
 function FeaturedArt({ entry, sources, priority }: { entry: FeaturedEntry; sources: (hero: string) => ImageSource[]; priority: boolean }) {
   const [failed, setFailed] = useState(false);
   const hero = entry.libraryArt?.hero;
-  if (!hero || failed) return <span className="featured-art featured-art-missing" />;
+  if (!hero || failed) return <span className={`${FEATURED_ART_CLASS} featured-art-missing [background:var(--ql-cover-2)]`} />;
   return (
-    <span className="featured-art">
-      <SourcedImage sources={sources(hero)} alt="" priority={priority} onFail={() => setFailed(true)} />
+    <span className={FEATURED_ART_CLASS}>
+      <SourcedImage className="block size-full object-cover object-[center_30%]" sources={sources(hero)} alt="" priority={priority} onFail={() => setFailed(true)} />
     </span>
   );
 }
@@ -214,8 +245,18 @@ function FeaturedLogo({ entry }: { entry: FeaturedEntry }) {
   const [failed, setFailed] = useState(false);
   const logo = entry.libraryArt?.logo;
   const game = entry.games[0]?.title ?? entry.projectName;
-  if (!logo || failed) return <span className="featured-title">{game}</span>;
-  return <SourcedImage className="featured-logo" sources={logoSources(logo)} alt={game} priority onFail={() => setFailed(true)} />;
+  if (!logo || failed) {
+    return <span className="featured-title text-[clamp(28px,3.6vw,38px)] leading-[1.02] font-bold tracking-[-0.03em] [text-shadow:0_2px_16px_rgb(0_0_0/0.5)]">{game}</span>;
+  }
+  return (
+    <SourcedImage
+      className="featured-logo max-h-[clamp(70px,9vw,130px)] max-w-[min(380px,100%)] object-contain object-left-bottom [filter:drop-shadow(0_0_1px_rgb(255_255_255/0.6))_drop-shadow(0_0_10px_rgb(255_255_255/0.18))_drop-shadow(0_6px_18px_rgb(0_0_0/0.5))] max-[760px]:max-h-24 max-[760px]:max-w-[82%]"
+      sources={logoSources(logo)}
+      alt={game}
+      priority
+      onFail={() => setFailed(true)}
+    />
+  );
 }
 
 /**
@@ -289,23 +330,36 @@ export function Shelf({
     const room = rowRoom(el);
     el.scrollBy({ left: way * (room.width + room.gap), behavior: reducedMotion() ? "auto" : "smooth" });
   };
+  const arrowBtn =
+    "grid size-8 place-items-center rounded-full border border-[var(--ql-card-line)] bg-[var(--ql-card)] p-0 hover:enabled:border-[var(--ql-line-strong)] disabled:cursor-default disabled:opacity-35";
   return (
-    <section className="shelf" aria-label={title}>
-      <header className="shelf-head">
-        <h2>{title}</h2>
+    <section className="shelf mb-[30px]" aria-label={title}>
+      <header className="shelf-head mb-3 flex items-center gap-3.5">
+        <h2 className="m-0 text-[18px] font-semibold tracking-[-0.02em]">{title}</h2>
         {action}
-        <span className="shelf-arrows">
+        <span className="shelf-arrows ml-auto flex gap-1.5 [@media(hover:none)]:hidden">
           {/* Mouse helpers: the focus moves along the row itself, so these stay out of its way. */}
-          <button type="button" tabIndex={-1} aria-label={t`Scroll ${title} back`} disabled={ends.start} onClick={() => page(-1)}>
+          <button type="button" className={arrowBtn} tabIndex={-1} aria-label={t`Scroll ${title} back`} disabled={ends.start} onClick={() => page(-1)}>
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
-          <button type="button" tabIndex={-1} aria-label={t`Scroll ${title} on`} disabled={ends.end} onClick={() => page(1)}>
+          <button type="button" className={arrowBtn} tabIndex={-1} aria-label={t`Scroll ${title} on`} disabled={ends.end} onClick={() => page(1)}>
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </span>
       </header>
-      <div className="shelf-row" ref={row}>
-        {loading ? Array.from({ length: 8 }, (_, i) => <span key={i} className="shelf-placeholder" aria-hidden="true" />) : children}
+      <div
+        className="shelf-row -mx-2 -mt-2.5 -mb-4 grid auto-cols-[var(--shelf-fit,var(--shelf-card,176px))] grid-flow-col overflow-x-auto overscroll-x-contain px-2 pt-2.5 pb-4 [scroll-padding-inline:8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start"
+        ref={row}
+      >
+        {loading
+          ? Array.from({ length: 8 }, (_, i) => (
+              <span
+                key={i}
+                className="shelf-placeholder mb-[127px] aspect-[2/3] animate-[shelf-pulse_1.4s_ease-in-out_infinite] rounded-lg border border-[var(--ql-card-line)] bg-[var(--ql-card)] motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+            ))
+          : children}
       </div>
     </section>
   );

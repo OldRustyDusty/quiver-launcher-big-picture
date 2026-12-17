@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "vitest";
 import type { Asset, Os } from "@quiverlauncher/api";
-import { assetFilterFor, bestAssets, fileWanted, formatChoices, hasBuildFor, installable, installedFormat, installFormat, installPreference, keepFormat, keepFormatStrict, otherSystems, parseFileFilter, pickedBefore, releaseFor, runsHere, wantedFiles } from "./assets";
+import { assetFilterFor, bestAssets, fileWanted, formatChoices, hasBuildFor, installable, installedFormat, installFormat, installPreference, keepFormat, keepFormatStrict, otherSystems, parseFileFilter, pickedBefore, releaseFiles, releaseFor, runsHere, wantedFiles, withoutExtras } from "./assets";
 
 const asset = (filename: string, os: Asset["os"], architecture: Asset["architecture"] = "x64"): Asset => ({
   id: filename, url: `https://example.com/${filename}`, filename, os, architecture, format: "",
@@ -384,4 +384,22 @@ describe("an AppImage beside an archive, as Birdman 64 releases", () => {
     expect(installPreference({ preferFlatpak: true })).toBe("flatpak");
     expect(installPreference({ preferFlatpak: true, preferredInstallFormat: "archive" })).toBe("archive");
   });
+});
+
+test("offers a debug build only where the release has no other build", () => {
+  const names = (list: Asset[]) => list.map((a) => a.filename);
+  const debug = asset("app-debug.apk", "android", "unknown");
+  expect(names(bestAssets([debug], "android", "arm64"))).toEqual(["app-debug.apk"]);
+  expect(names(bestAssets([debug, asset("app-release.apk", "android", "unknown")], "android", "arm64"))).toEqual(["app-release.apk"]);
+  // Debug symbols are never the app, alone or not.
+  expect(installable([asset("Game-debug-symbols.zip", "windows")], "windows")).toEqual([]);
+  // Not by name alone on any system: a lone debug archive is the app.
+  const linux = asset("Game-linux-debug.tar.gz", "linux");
+  expect(names(bestAssets([linux], "linux", "x64"))).toEqual(["Game-linux-debug.tar.gz"]);
+  // Linux runs the Windows release build rather than the native debug one.
+  expect(names(bestAssets([linux, asset("Game-windows.zip", "windows")], "linux", "x64"))).toEqual(["Game-windows.zip"]);
+  // For the cache and the lists, which cover every system: each keeps its debug build if that's all it has.
+  const all = [debug, asset("Game-windows.zip", "windows"), asset("Game-windows-debug.zip", "windows")];
+  expect(names(releaseFiles(all))).toEqual(["app-debug.apk", "Game-windows.zip"]);
+  expect(names(withoutExtras(all))).toEqual(["app-debug.apk", "Game-windows.zip"]);
 });

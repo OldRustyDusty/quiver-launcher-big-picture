@@ -41,6 +41,8 @@ mod snapshots;
 mod specs;
 mod steam;
 mod sync_folder;
+#[cfg(desktop)]
+mod test_control;
 #[cfg(windows)]
 mod tray;
 mod tv;
@@ -1889,17 +1891,26 @@ fn steam_message(name: &str, done: SteamDone, how: &str) -> String {
     }
 }
 
-/// Several shortcuts being added to Steam together. Steam is looked for once, as the batch starts: the shortcuts it
-/// can't add itself are held, then written in one go (one write of Steam's file and one backup, not one for every
-/// game) if Steam was closed, or left in one file for a waiting copy if it was open.
+/// Several shortcuts being added to Steam together. Steam and its active account are looked up once, as the batch
+/// starts: the shortcuts Steam can't add itself are held, then written in one go (one write of Steam's file and one
+/// backup, not one for every game) if Steam was closed, or left in one file for a waiting copy if it was open.
 struct SteamBatch {
     open: bool,
+    user: PathBuf,
     held: Vec<steam::Shortcut>,
 }
 
 /// Whether Steam is open for adding a shortcut: as a batch found it, or now.
 fn steam_open(batch: &Option<&mut SteamBatch>) -> bool {
     batch.as_ref().map_or_else(steam::running, |b| b.open)
+}
+
+/// The Steam account's userdata folder for adding a shortcut: as a batch found it, or now.
+fn steam_user(batch: &Option<&mut SteamBatch>) -> Option<PathBuf> {
+    match batch {
+        Some(batch) => Some(batch.user.clone()),
+        None => steam::account().ok().map(|(user, _)| user),
+    }
 }
 
 /// What a shortcut for one game needs before Steam is touched: what it starts, its icon and its artwork.
@@ -1993,7 +2004,7 @@ async fn add_selected_to_steam(app: tauri::AppHandle, requests: Vec<shortcut::Sh
     use futures_util::StreamExt;
     let data = app.state::<Data>();
     // One answer for all of them, rather than the same failure once for every game.
-    steam::account()?;
+    let (user, _) = steam::account()?;
     // The player can add games one at a time from Steam's Big Picture instead; the launcher can't while it runs under Steam.
     #[cfg(not(target_os = "linux"))]
     if steam_runs_us() {
@@ -2014,7 +2025,7 @@ async fn add_selected_to_steam(app: tauri::AppHandle, requests: Vec<shortcut::Sh
     let mut fetching = futures_util::stream::iter(jobs)
         .map(|(dir, folder, art)| tauri::async_runtime::spawn(steam_pictures(dir, folder, art)))
         .buffered(STEAM_PICTURES_AT_ONCE);
-    let mut batch = SteamBatch { open: steam::running(), held: Vec::new() };
+    let mut batch = SteamBatch { open: steam::running(), user, held: Vec::new() };
     let mut done = Vec::new();
     // Each game goes to Steam as its pictures come in, counted for the Library to show while it works.
     let _ = app.emit("steam-progress", SteamProgress { done: 0, total });
@@ -2032,7 +2043,7 @@ async fn add_selected_to_steam(app: tauri::AppHandle, requests: Vec<shortcut::Sh
         counted += 1;
         let _ = app.emit("steam-progress", SteamProgress { done: counted, total });
     }
-    let SteamBatch { open, held } = batch;
+    let SteamBatch { open, held, .. } = batch;
     if !held.is_empty() {
         // Steam was closed: all of them in one write. Opened since, they wait for it to close like the rest.
         let written = if open { Err(String::new()) } else { steam::apply_all(&held) };
@@ -2152,13 +2163,15 @@ fn put_in_steam(
     }
     #[cfg(not(target_os = "linux"))]
     {
-        let existing = steam::existing_named(name);
+        let user = steam_user(&batch);
+        let existing = user.as_deref().and_then(|user| steam::existing_named(user, name));
         // It's already in Steam the way it would be made: leave Steam's files as they are.
         if existing.is_some_and(|(_, through)| same_kind(through, bypass)) {
             return Ok(SteamDone::already_there());
         }
         let mut shortcut = steam::Shortcut::new(name, target, icon);
         shortcut.art = art;
+        shortcut.account = user.as_deref().and_then(steam::account_id_of);
         if !steam_open(&batch) {
             let done = if existing.is_some() { SteamDone::changed() } else { SteamDone::added(shortcut.proton, false, false) };
             match batch {
@@ -2344,17 +2357,21 @@ fn add_proton(
     art: Vec<(String, PathBuf)>,
     batch: Option<&mut SteamBatch>,
 ) -> Result<SteamDone, String> {
+    let user = steam_user(&batch);
     let desktop = steam::Launcher::desktop_at(&data.0, folder);
-    let existing = steam::existing_desktop(&desktop);
+    let existing = user.as_deref().and_then(|user| steam::existing_desktop(user, &desktop));
     let mut shortcut = steam::Shortcut::new(name, target, icon);
     // It's already in Steam the way it would be made: leave Steam's files as they are. One with other launch options
     // (made before it was given Quiver's prefix, or with other options since) is changed.
-    if matches!(existing, Some((_, false))) && steam::existing_options(&desktop).as_deref() == Some(shortcut.launch_options.as_str()) {
+    if matches!(existing, Some((_, false)))
+        && user.as_deref().and_then(|user| steam::existing_options(user, &desktop)).as_deref() == Some(shortcut.launch_options.as_str())
+    {
         return Ok(SteamDone::already_there());
     }
     let launcher = steam::Launcher::write_proton(&data.0, folder, name, target, icon)?;
     shortcut.shortcut_path = launcher.desktop().to_string_lossy().into_owned();
     shortcut.art = art;
+    shortcut.account = user.as_deref().and_then(steam::account_id_of);
     // Steam reads the grid folder as it loads, so artwork added now shows after a restart; the shortcut itself is already there.
     let art_after_restart = !shortcut.art.is_empty();
     if !steam_open(&batch) {
@@ -2375,7 +2392,7 @@ fn add_proton(
             return Ok(SteamDone::changed_after_restart());
         }
         None => match steam::add_now(launcher.desktop()) {
-            Ok(()) => steam_ids(&launcher, name),
+            Ok(()) => steam_ids(user.as_deref(), &launcher, name),
             // Steam wouldn't take it now: a waiting copy adds it once Steam closes.
             Err(_) => {
                 queue_or_hold(data, folder, &shortcut, batch)?;
@@ -2383,7 +2400,7 @@ fn add_proton(
             }
         },
     };
-    if let Ok((user, _)) = steam::account() {
+    if let Some(user) = user {
         for id in ids {
             let _ = steam::place_art(&user, id, &shortcut.art);
         }
@@ -2414,13 +2431,15 @@ fn add_native(
     bypass: Option<bool>,
     batch: Option<&mut SteamBatch>,
 ) -> Result<SteamDone, String> {
-    let existing = steam::existing_desktop(&steam::Launcher::desktop_at(&data.0, folder));
+    let user = steam_user(&batch);
+    let existing = user.as_deref().and_then(|user| steam::existing_desktop(user, &steam::Launcher::desktop_at(&data.0, folder)));
     // It's already in Steam the way it would be made: leave Steam's files as they are.
     if existing.is_some_and(|(_, through)| same_kind(through, bypass)) {
         return Ok(SteamDone::already_there());
     }
     let launcher = steam::Launcher::write(&data.0, folder, name, target, icon)?;
-    let shortcut = launcher.shortcut(name, target, icon, art);
+    let mut shortcut = launcher.shortcut(name, target, icon, art);
+    shortcut.account = user.as_deref().and_then(steam::account_id_of);
     // Steam reads the grid folder as it loads, so artwork added now shows after a restart; the shortcut itself is already there.
     let art_after_restart = !shortcut.art.is_empty();
     if !steam_open(&batch) {
@@ -2436,13 +2455,12 @@ fn add_native(
         // The player chose the other kind for this app: Steam's add can't change the one it has, so a waiting copy
         // writes this one with its id once Steam closes.
         Some((id, _)) => {
-            let mut shortcut = shortcut;
             shortcut.appid = Some(id);
             queue_or_hold(data, folder, &shortcut, batch)?;
             return Ok(SteamDone::changed_after_restart());
         }
         None => match steam::add_now(launcher.desktop()) {
-            Ok(()) => steam_ids(&launcher, name),
+            Ok(()) => steam_ids(user.as_deref(), &launcher, name),
             // Steam wouldn't take it now: a waiting copy adds it once Steam closes.
             Err(_) => {
                 queue_or_hold(data, folder, &shortcut, batch)?;
@@ -2450,7 +2468,7 @@ fn add_native(
             }
         },
     };
-    if let Ok((user, _)) = steam::account() {
+    if let Some(user) = user {
         for id in ids {
             let _ = steam::place_art(&user, id, &shortcut.art);
         }
@@ -2464,12 +2482,14 @@ fn add_native(
 /// id it chose is used. Without one in time, the ids the shortcut might get are
 /// guessed instead, so the artwork lands whichever way Steam wrote it.
 #[cfg(target_os = "linux")]
-fn steam_ids(launcher: &steam::Launcher, name: &str) -> Vec<u32> {
-    for _ in 0..16 {
-        if let Some(id) = steam::existing_id(launcher).or_else(|| steam::id_of(name, &launcher.exe())) {
-            return vec![id];
+fn steam_ids(user: Option<&Path>, launcher: &steam::Launcher, name: &str) -> Vec<u32> {
+    if let Some(user) = user {
+        for _ in 0..16 {
+            if let Some(id) = steam::existing_id(user, launcher).or_else(|| steam::id_of(user, name, &launcher.exe())) {
+                return vec![id];
+            }
+            std::thread::sleep(std::time::Duration::from_millis(250));
         }
-        std::thread::sleep(std::time::Duration::from_millis(250));
     }
     launcher.app_ids(name)
 }
@@ -2933,15 +2953,18 @@ async fn pick_executable(
     folder: String,
     dir: Option<String>,
     program: Option<String>,
+    current: Option<String>,
 ) -> Result<Option<String>, String> {
     let data = app.state::<Data>();
     let root = match &program {
         Some(program) => Path::new(program).parent().map(Path::to_path_buf).unwrap_or_default(),
         None => app_dir(&data, &folder, dir)?,
     };
+    // Open where the executable already chosen is, when it's there; else in the app's folder.
+    let start = current.as_deref().map(|c| root.join(c)).and_then(|c| c.parent().map(Path::to_path_buf)).filter(|d| d.is_dir()).unwrap_or_else(|| root.clone());
     let picked = match std::env::var_os("QUIVER_PICK") {
         Some(path) => Some(PathBuf::from(path)),
-        None => picker::choose(&app, &window, picker::Want::File, "Choose the executable that starts the app", Some(&root), None).await,
+        None => picker::choose(&app, &window, picker::Want::File, "Choose the executable that starts the app", Some(&start), None).await,
     };
     let Some(picked) = picked else { return Ok(None) };
     if program.is_some() {
@@ -2974,10 +2997,10 @@ async fn automatic_runner() -> Option<String> {
 
 /// Asks for a Proton the launcher didn't find: its folder.
 #[tauri::command]
-async fn pick_proton(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<Option<String>, String> {
+async fn pick_proton(app: tauri::AppHandle, window: tauri::WebviewWindow, current: Option<String>) -> Result<Option<String>, String> {
     let picked = match std::env::var_os("QUIVER_PICK_FOLDER") {
         Some(path) => Some(PathBuf::from(path)),
-        None => picker::choose(&app, &window, picker::Want::Folder, "Choose a Proton folder", None, None).await,
+        None => picker::choose(&app, &window, picker::Want::Folder, "Choose a Proton folder", current.as_deref().map(Path::new), None).await,
     };
     let Some(picked) = picked else { return Ok(None) };
     launch::proton_script(&picked.to_string_lossy()).map_err(|_| "That folder isn't a Proton: it has no proton script in it.".to_string())?;
@@ -3324,11 +3347,22 @@ fn copy_in_place(data: State<'_, Data>, folder: String, dir: Option<String>, win
 /// one; null if they cancel. `QUIVER_PICK_FOLDER` answers instead in
 /// end-to-end tests.
 #[tauri::command]
-async fn pick_folder(app: tauri::AppHandle, window: tauri::WebviewWindow, title: String, dir: Option<String>) -> Option<String> {
+async fn pick_folder(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    title: String,
+    dir: Option<String>,
+    app_folder: Option<(String, Option<String>)>,
+) -> Option<String> {
     if let Some(path) = std::env::var_os("QUIVER_PICK_FOLDER") {
         return Some(path.to_string_lossy().into());
     }
-    let path = picker::choose(&app, &window, picker::Want::Folder, &title, dir.as_deref().map(Path::new), None).await?;
+    // With no folder given, open in the app's own folder, when one is named.
+    let start = dir.map(PathBuf::from).or_else(|| {
+        let (folder, adopted) = app_folder?;
+        app_dir(&app.state::<Data>(), &folder, adopted).ok()
+    });
+    let path = picker::choose(&app, &window, picker::Want::Folder, &title, start.as_deref(), None).await?;
     Some(path.to_string_lossy().into())
 }
 
@@ -4059,8 +4093,13 @@ fn main_window(
     webview_cache_mb: u64,
     debug_port: Option<&str>,
     disable_gpu: bool,
+    init_script: Option<&str>,
 ) -> tauri::Result<bool> {
     let builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &app.config().app.windows[0])?.theme(theme);
+    let builder = match init_script {
+        Some(script) => builder.initialization_script(script),
+        None => builder,
+    };
     #[cfg(desktop)]
     let builder = builder.decorations(system_title_bar(title_bar));
     #[cfg(mobile)]
@@ -4287,6 +4326,12 @@ pub fn run() {
             let full = settings["fullscreen"] == true || std::env::args().any(|a| a == "--fullscreen") || in_game_mode();
             let disable_gpu = settings["hardwareAcceleration"] == false || std::env::args().any(|a| a == "--disable-gpu");
             append_log(&dir.join("quiver.log"), &startup_log_line(&app.package_info().version.to_string(), disable_gpu));
+            #[cfg(desktop)]
+            let tc_config = test_control::take_config(&dir.join("quiver.log"));
+            #[cfg(desktop)]
+            let tc_script = tc_config.as_ref().map(|_| test_control::init_script());
+            #[cfg(not(desktop))]
+            let tc_script: Option<&str> = None;
             // Started by Windows as the player signs in: in the tray, the window unseen till they open it.
             #[cfg(windows)]
             let unseen = std::env::args().any(|a| a == tray::ARG);
@@ -4329,6 +4374,7 @@ pub fn run() {
                 webview_cache_mb,
                 debug_port.as_deref(),
                 disable_gpu,
+                tc_script,
             )?;
             #[cfg(not(windows))]
             let _ = maximize;
@@ -4369,7 +4415,14 @@ pub fn run() {
             // The games' own logs, kept from growing without end (game_log.rs).
             #[cfg(desktop)]
             game_log::keep_small(&dir);
+            #[cfg(desktop)]
+            let tc_dir = dir.clone();
             app.manage(Data(dir, std::sync::Mutex::new(apps)));
+            #[cfg(desktop)]
+            if let Some(tc) = tc_config {
+                let tc_log = tc_dir.join("quiver.log");
+                test_control::start(app.handle().clone(), tc, tc_dir, tc_log);
+            }
             app.manage(Snapshotted(Default::default()));
             app.manage(gamepad::Pads::default());
             app.manage(Installing::default());

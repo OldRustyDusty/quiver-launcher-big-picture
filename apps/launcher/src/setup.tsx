@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ArrowUpDown, Bug, ChevronLeft, ChevronRight, CircleCheck, Clock3, Cloud, Disc3, Download, FolderSearch, Gamepad2, Languages, Laptop, ListPlus, ListVideo, Maximize, MessageSquare, Monitor, Music, RefreshCw, Save, Share2, ShieldCheck, Sofa, Sparkles, Tv, UserRound, Users, VolumeX, type LucideIcon } from "lucide-react";
+import { ArrowUpDown, BarChart3, Bug, Check, ChevronLeft, ChevronRight, CircleCheck, Clock3, Cloud, Disc3, Download, FolderDown, FolderSearch, Gamepad2, Hand, History, Languages, Laptop, ListPlus, ListVideo, Maximize, MessageSquare, Monitor, Music, RefreshCw, Save, Share2, ShieldCheck, SkipForward, Sofa, Sparkles, Tv, UserRound, Users, VolumeX, type LucideIcon } from "lucide-react";
 import { useLauncher, type Settings } from "./store";
 import { useAccount } from "./account";
 import { AppsFolder, LanguageSetting, MoveOldApps } from "./settings-page";
@@ -89,61 +89,146 @@ export function Setup({ onClose, onSignIn }: { onClose: (brought: boolean) => vo
     usage: t`Usage data`,
     account: t`Sign in to sync your library`,
   };
+  const marks: Record<Step, [string, LucideIcon]> = {
+    welcome: [t({ message: "Welcome", comment: "The setup's timeline: the first step" }), Hand],
+    apps: [t({ message: "Apps folder", comment: "The setup's timeline: where apps install" }), FolderDown],
+    v3: [t({ message: "Quiver 3", comment: "The setup's timeline: bringing apps over from Quiver Launcher 3" }), History],
+    copies: [t({ message: "Game copies", comment: "The setup's timeline: where the player's games are" }), Disc3],
+    updates: [t({ message: "Updates", comment: "The setup's timeline: how apps update" }), ShieldCheck],
+    music: [t({ message: "Music", comment: "The setup's timeline: background music" }), Music],
+    usage: [t({ message: "Usage data", comment: "The setup's timeline: usage data" }), BarChart3],
+    account: [t({ message: "Account", comment: "The setup's timeline: signing in" }), UserRound],
+  };
+  const jumpTo = (index: number) => {
+    if (busy || index === at) return;
+    if (index > at) setSettings((st) => ({ ...st, ...answered(step) }));
+    setOffering(false);
+    setAt(index);
+  };
   const n = at + 1;
   const total = steps.length;
+  const StepIcon = marks[step][1];
   return (
-    <div className="overlay">
-      <section ref={dialog} className="detail choose setup" role="dialog" aria-label={t`Set up Quiver Launcher`}>
-        <div className="detail-body">
-          <p className="muted setup-count">
-            <Trans>
-              Step {n} of {total}
-            </Trans>
-          </p>
-          <h2>{titles[step]}</h2>
-          <div className="setup-step" key={step}>
-            {step === "welcome" && <Welcome />}
-            {step === "v3" && imported && (
-              <>
-                {imported.missing.length > 0 && <p role="status">{notImported(imported.missing)}</p>}
-                <MoveOldApps dirs={imported.dirs} onBusy={setBusy} onKeep={() => onward.current()} />
-              </>
-            )}
-            {step === "v3" && !imported && (
-              <OldLibraryStep
-                onOffer={setOffering}
-                onBusy={setBusy}
-                onImported={(missing, dirs) => {
-                  // The step stays, to say what came and offer to move its installs. Here, not by the step's onBusy,
-                  // which goes with the step.
-                  setImported({ missing, dirs });
-                  setOffering(false);
-                  setBusy(false);
-                }}
-              />
-            )}
-            {step === "apps" && <AppsStep onBusy={setBusy} />}
-            {step === "copies" && <CopiesStep />}
-            {step === "updates" && <AppUpdatesSetting inSetup />}
-            {step === "music" && <MusicStep />}
-            {step === "usage" && <TelemetrySetting />}
-            {step === "account" && <AccountStep onSignIn={onSignIn} />}
-          </div>
-          <div className="setup-nav">
-            <button className="setup-skip" disabled={busy} onClick={() => finish(true)}>
-              <Trans>Skip setup</Trans>
-            </button>
-            {at > 0 && (
-              <button disabled={busy} onClick={back}>
-                <Trans comment="The setup's previous step">Back</Trans>
+    <div className="overlay setup-overlay fixed inset-0 z-10 flex flex-col items-center justify-center gap-3.5 bg-overlay p-6 pb-[calc(24px+max(var(--pad-hints,0px),var(--steam-keyboard,0px)))] backdrop-blur-sm">
+      <div className="setup-frame flex w-[min(760px,100%)] max-h-full flex-col gap-3">
+        {/* Clickable horizontal step timeline above the setup window */}
+        <ol className="setup-timeline m-0 flex list-none flex-wrap items-center justify-center gap-1.5 p-0" aria-label={t`Setup steps`}>
+          {steps.map((s, i) => {
+            const [name, Icon] = marks[s];
+            const current = i === at;
+            const done = i < at;
+            return (
+              <li key={s} aria-current={current ? "step" : undefined}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => jumpTo(i)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    current
+                      ? "border-accent bg-accent text-on-accent shadow-sm"
+                      : done
+                        ? "border-accent/40 bg-accent-soft text-strong hover:border-accent"
+                        : "border-line bg-raised/90 text-muted hover:border-line-strong hover:text-fg"
+                  }`}
+                >
+                  {done ? <Check size={13} strokeWidth={2.5} className="shrink-0 text-accent" aria-hidden="true" /> : <Icon size={13} className="shrink-0" aria-hidden="true" />}
+                  <span>{name}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <section
+          ref={dialog}
+          className="detail choose setup relative max-h-full w-full overflow-auto overscroll-contain rounded-2xl border border-line-strong bg-raised shadow-2xl [&_.settings-section]:border-t-0 [&_.settings-section]:pt-0"
+          role="dialog"
+          aria-label={t`Set up Quiver Launcher`}
+        >
+          <div className="detail-body flex min-h-[440px] flex-col gap-3.5 px-7 pb-6 pt-6">
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-3.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent" aria-hidden="true">
+                  <StepIcon size={20} />
+                </span>
+                <div className="min-w-0">
+                  <p className="muted setup-count m-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
+                    <Trans>
+                      Step {n} of {total}
+                    </Trans>
+                  </p>
+                  <h2 className="m-0 text-balance text-xl font-semibold leading-tight text-strong">{titles[step]}</h2>
+                </div>
+              </div>
+            </div>
+            <div className="setup-step flex flex-1 flex-col gap-3 [&_.add-choice]:ml-0" key={step}>
+              {step === "welcome" && <Welcome />}
+              {step === "v3" && imported && (
+                <>
+                  {imported.missing.length > 0 && (
+                    <p className="m-0 text-sm text-fg" role="status">
+                      {notImported(imported.missing)}
+                    </p>
+                  )}
+                  <MoveOldApps dirs={imported.dirs} onBusy={setBusy} onKeep={() => onward.current()} />
+                </>
+              )}
+              {step === "v3" && !imported && (
+                <OldLibraryStep
+                  onOffer={setOffering}
+                  onBusy={setBusy}
+                  onImported={(missing, dirs) => {
+                    // The step stays, to say what came and offer to move its installs. Here, not by the step's onBusy,
+                    // which goes with the step.
+                    setImported({ missing, dirs });
+                    setOffering(false);
+                    setBusy(false);
+                  }}
+                />
+              )}
+              {step === "apps" && <AppsStep onBusy={setBusy} />}
+              {step === "copies" && <CopiesStep />}
+              {step === "updates" && <AppUpdatesSetting inSetup />}
+              {step === "music" && <MusicStep />}
+              {step === "usage" && <TelemetrySetting />}
+              {step === "account" && <AccountStep onSignIn={onSignIn} />}
+            </div>
+            <div className="setup-nav mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+              <div className="flex items-center gap-2">
+                {at > 0 && (
+                  <button
+                    className="inline-flex items-center gap-1 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                    disabled={busy}
+                    onClick={back}
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" />
+                    <Trans comment="The setup's previous step">Back</Trans>
+                  </button>
+                )}
+                <button
+                  className="setup-skip inline-flex items-center gap-1.5 bg-transparent px-2 py-2 text-sm font-normal text-muted shadow-none transition-colors hover:text-strong"
+                  disabled={busy}
+                  onClick={() => finish(true)}
+                >
+                  <SkipForward size={15} aria-hidden="true" />
+                  <Trans>Skip setup</Trans>
+                </button>
+              </div>
+              <button
+                className={
+                  offering
+                    ? "setup-next inline-flex items-center gap-1.5 rounded-lg border border-line bg-field px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+                    : "setup-next primary inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+                }
+                disabled={busy}
+                onClick={next}
+              >
+                {offering ? t`Not now` : at < steps.length - 1 ? t({ message: "Next", comment: "The setup's next step" }) : t`Start using Quiver`}
+                {at < steps.length - 1 || offering ? <ChevronRight size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
               </button>
-            )}
-            <button className={offering ? "setup-next" : "setup-next primary"} disabled={busy} onClick={next}>
-              {offering ? t`Not now` : at < steps.length - 1 ? t({ message: "Next", comment: "The setup's next step" }) : t`Start using Quiver`}
-            </button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
@@ -155,17 +240,17 @@ export function Setup({ onClose, onSignIn }: { onClose: (brought: boolean) => vo
 function Welcome() {
   return (
     <>
-      <p>
+      <p className="m-0 text-sm leading-relaxed text-text-2">
         <Trans>Quiver Launcher is one place to find, install, update and play the games and apps people release on GitHub, GitLab, Codeberg and other sites, such as modern ports (source ports and recompilations) and fan projects.</Trans>
       </p>
-      <p>
+      <p className="m-0 text-sm leading-relaxed text-text-2">
         <Trans>Quiver Launcher 4 has been rebuilt from the ground up. We've tried to make sure it does everything Quiver Launcher 3 did, with some extras:</Trans>
       </p>
       <FeatureTour />
-      <p>
+      <p className="m-0 text-sm leading-relaxed text-text-2">
         <Trans>Some things look and work differently now. Take a moment to find your way around.</Trans>
       </p>
-      <p className="muted setup-questions">
+      <p className="muted setup-questions mt-1 border-t border-line pt-4 text-sm text-muted">
         <Trans>A few quick questions to get you started. You can change any of these later in Settings.</Trans>
       </p>
       <LanguageSetting />
@@ -175,14 +260,34 @@ function Welcome() {
 
 type Feature = { key: string; title: string; text: string; art: ReactNode };
 
+const TOUR_AROUND_POS = ["left-3.5 top-3.5 -rotate-8", "right-3.5 top-[22px] rotate-7", "bottom-3.5 right-[26px] -rotate-5"];
+
+const TOUR_WORD_POS = ["left-2.5 top-3.5", "right-2.5 top-5", "left-3.5 top-[62px]", "right-2 top-[92px]", "bottom-3.5 left-[26px]", "bottom-2 right-10"];
+
+const TOUR_GRADIENT: Record<string, string> = {
+  cloud: "from-sky-500 to-indigo-600",
+  account: "from-violet-500 to-pink-600",
+  easy: "from-emerald-500 to-cyan-700",
+  protection: "from-amber-500 to-red-600",
+  views: "from-cyan-500 to-blue-600",
+  tv: "from-indigo-500 to-indigo-950",
+  playlists: "from-pink-500 to-orange-500",
+  languages: "from-teal-500 to-violet-600",
+};
+
 /** A picture for a feature: its icon large, with smaller ones round it for what it does. */
-const art = (Main: LucideIcon, around: LucideIcon[]) => (
+const art = (Main: LucideIcon, around: LucideIcon[], compact = false) => (
   <>
-    <span className="tour-main">
+    <span
+      className={`tour-main absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/15 shadow-[0_0_0_10px_rgb(255_255_255/0.07),0_10px_30px_rgb(0_0_0/0.2)] ${compact ? "h-[70px] w-[70px]" : "h-[84px] w-[84px]"}`}
+    >
       <Main size={46} strokeWidth={1.6} />
     </span>
     {around.map((Icon, i) => (
-      <span key={i} className={`tour-around tour-around-${i}`}>
+      <span
+        key={i}
+        className={`tour-around tour-around-${i} absolute grid h-[38px] w-[38px] place-items-center rounded-xl bg-white/18 shadow-[0_6px_16px_rgb(0_0_0/0.14)] backdrop-blur-[2px] ${TOUR_AROUND_POS[i] ?? ""}`}
+      >
         <Icon size={20} />
       </span>
     ))}
@@ -202,7 +307,10 @@ function features(): Feature[] {
       art: (
         <>
           {art(ShieldCheck, [Download, Users])}
-          <span className="tour-hours" aria-hidden="true">
+          <span
+            className="tour-hours absolute bottom-4 left-4 inline-flex items-center gap-1 rounded-full bg-white px-[9px] py-[3px] text-xs font-bold text-slate-900"
+            aria-hidden="true"
+          >
             <Clock3 size={14} /> 48h
           </span>
         </>
@@ -214,17 +322,17 @@ function features(): Feature[] {
       text: t`List, inspired by Steam, and Grid, with box art, covers or icons, and your playlists along the top or in a side panel.`,
       art: (
         <>
-          <span className="tour-list">
+          <span className="tour-list absolute bottom-[22px] left-3.5 top-[22px] grid w-[78px] auto-rows-fr gap-1.5 rounded-lg bg-white/15 p-2 shadow-[0_8px_22px_rgb(0_0_0/0.2)]">
             {[0, 1, 2, 3].map((i) => (
-              <span key={i}>
-                <i />
-                <b />
+              <span key={i} className="flex items-center gap-[5px]">
+                <i className="h-3 w-3 flex-none rounded bg-white" />
+                <b className="h-[5px] flex-1 rounded bg-white/60" />
               </span>
             ))}
           </span>
-          <span className="tour-grid">
+          <span className="tour-grid absolute bottom-[22px] right-3.5 top-[22px] grid w-[92px] grid-cols-3 gap-1.5 rounded-lg bg-white/15 p-2 shadow-[0_8px_22px_rgb(0_0_0/0.2)]">
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <i key={i} />
+              <i key={i} className={i % 2 === 0 ? "rounded bg-white/50" : "rounded bg-white/75"} />
             ))}
           </span>
         </>
@@ -238,10 +346,14 @@ function features(): Feature[] {
       text: t`Quiver speaks ten languages. Choose yours below.`,
       art: (
         <>
-          {art(Languages, [])}
+          {art(Languages, [], true)}
           {/* Each in itself, so no translation. */}
           {["Deutsch", "Français", "한국어", "Español", "中文", "Русский"].map((name, i) => (
-            <span key={name} className={`tour-word tour-word-${i}`} lang={["de", "fr", "ko", "es", "zh", "ru"][i]}>
+            <span
+              key={name}
+              className={`tour-word tour-word-${i} absolute whitespace-nowrap rounded-full bg-white/18 px-2 py-0.5 text-[11px] font-semibold ${TOUR_WORD_POS[i] ?? ""}`}
+              lang={["de", "fr", "ko", "es", "zh", "ru"][i]}
+            >
               {name}
             </span>
           ))}
@@ -280,7 +392,7 @@ function FeatureTour() {
   const n = at + 1;
   return (
     <section
-      className="tour"
+      className="tour grid touch-pan-y select-none grid-cols-1 gap-x-[18px] gap-y-2.5 rounded-xl border border-line bg-panel p-3.5 min-[621px]:grid-cols-[210px_minmax(0,1fr)]"
       aria-roledescription={t({ message: "carousel", comment: "What a screen reader calls the setup's slides of new features" })}
       aria-label={t`New in Quiver Launcher 4`}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
@@ -295,11 +407,11 @@ function FeatureTour() {
         go(at + (e.clientX < from ? 1 : -1));
       }}
     >
-      <div className="tour-slides" aria-live={picked ? "polite" : "off"}>
+      <div className="tour-slides col-span-full row-start-1 grid" aria-live={picked ? "polite" : "off"}>
         {slides.map((slide, i) => (
           <div
             key={slide.key}
-            className="tour-slide"
+            className={`tour-slide col-start-1 row-start-1 grid content-start grid-cols-1 grid-rows-[auto_1fr] gap-x-[18px] gap-y-1.5 transition-[opacity,transform] duration-350 ease-out motion-reduce:transform-none motion-reduce:transition-none min-[621px]:grid-cols-[210px_minmax(0,1fr)] ${i === at ? "visible translate-x-0 opacity-100" : "invisible translate-x-3.5 opacity-0"}`}
             data-feature={slide.key}
             data-shown={i === at || undefined}
             role="group"
@@ -308,24 +420,44 @@ function FeatureTour() {
             aria-hidden={i !== at || undefined}
             inert={i !== at || undefined}
           >
-            <div className="tour-art" aria-hidden="true">
+            <div
+              className={`tour-art relative mb-1.5 h-[130px] overflow-hidden rounded-xl bg-gradient-to-br text-white before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/0.25),transparent_55%),radial-gradient(circle_at_80%_110%,rgb(0_0_0/0.19),transparent_60%)] before:content-[''] min-[621px]:row-span-2 min-[621px]:mb-0 min-[621px]:h-[150px] ${TOUR_GRADIENT[slide.key] ?? "from-sky-500 to-indigo-600"}`}
+              aria-hidden="true"
+            >
               {slide.art}
             </div>
-            <h3>{slide.title}</h3>
-            <p>{slide.text}</p>
+            <h3 className="m-0 self-end text-lg font-semibold text-strong">{slide.title}</h3>
+            <p className="m-0 pb-0 text-sm leading-relaxed text-text-2 min-[621px]:pb-[42px]">{slide.text}</p>
           </div>
         ))}
       </div>
-      <div className="tour-nav">
-        <button className="icon" aria-label={t`Previous feature`} title={t`Previous feature`} onClick={() => go(at - 1)}>
+      <div className="tour-nav relative z-1 col-start-1 row-start-2 flex items-center justify-center gap-1 min-[621px]:col-start-2 min-[621px]:row-start-1 min-[621px]:justify-start min-[621px]:self-end">
+        <button
+          className="icon grid h-8 w-8 place-items-center rounded-full bg-transparent p-0 text-text-2 transition-colors hover:bg-field hover:text-strong"
+          aria-label={t`Previous feature`}
+          title={t`Previous feature`}
+          onClick={() => go(at - 1)}
+        >
           <ChevronLeft size={18} />
         </button>
-        <div className="tour-dots">
+        <div className="tour-dots flex flex-wrap justify-center">
           {slides.map((slide, i) => (
-            <button key={slide.key} className="tour-dot" aria-label={slide.title} title={slide.title} aria-current={i === at || undefined} onClick={() => go(i)} />
+            <button
+              key={slide.key}
+              className={`tour-dot relative h-6 w-6 rounded-full bg-transparent p-0 shadow-none after:absolute after:left-1/2 after:top-1/2 after:h-2 after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-full after:transition-[width,background-color] after:duration-250 after:ease-out after:content-[''] motion-reduce:after:transition-none ${i === at ? "after:w-5 after:bg-accent" : "after:w-2 after:bg-line-strong hover:after:bg-muted"}`}
+              aria-label={slide.title}
+              title={slide.title}
+              aria-current={i === at || undefined}
+              onClick={() => go(i)}
+            />
           ))}
         </div>
-        <button className="icon" aria-label={t`Next feature`} title={t`Next feature`} onClick={() => go(at + 1)}>
+        <button
+          className="icon grid h-8 w-8 place-items-center rounded-full bg-transparent p-0 text-text-2 transition-colors hover:bg-field hover:text-strong"
+          aria-label={t`Next feature`}
+          title={t`Next feature`}
+          onClick={() => go(at + 1)}
+        >
           <ChevronRight size={18} />
         </button>
       </div>
@@ -337,7 +469,7 @@ function FeatureTour() {
 function AppsStep({ onBusy }: { onBusy: (busy: boolean) => void }) {
   return (
     <>
-      <p className="muted">
+      <p className="muted m-0 text-sm text-muted">
         <Trans>New apps install here. Pick another drive or folder if this one is short of space, such as a Steam Deck's microSD card.</Trans>
       </p>
       <AppsFolder inSetup onBusy={onBusy} />
@@ -348,7 +480,7 @@ function AppsStep({ onBusy }: { onBusy: (busy: boolean) => void }) {
 function CopiesStep() {
   return (
     <>
-      <p className="muted">
+      <p className="muted m-0 text-sm text-muted">
         <Trans>Most apps need your own copy of a game, like a ROM or a disc image, and Quiver Launcher has Easy setup for some of them. Add folders for a console or two now, and add more in Settings anytime.</Trans>
       </p>
       <GameCopySettings inSetup />
@@ -370,23 +502,39 @@ function MusicStep() {
   };
   return (
     <>
-      <div className="update-choices" role="radiogroup" aria-label={t`Background music`}>
-        <button type="button" role="radio" aria-checked={on} className="add-choice update-choice" onClick={() => pick(true)}>
+      <div className="update-choices grid gap-2.5" role="radiogroup" aria-label={t`Background music`}>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={on}
+          className="add-choice update-choice flex w-full items-center justify-start gap-3.5 rounded-xl border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent aria-checked:border-accent aria-checked:bg-accent-soft [&>svg]:shrink-0 [&>svg]:text-muted aria-checked:[&>svg]:text-accent"
+          onClick={() => pick(true)}
+        >
           <Music size={22} aria-hidden="true" />
-          <span>
-            <strong>{t({ message: "Play music", comment: "The setup's music step: Quiver plays its own music in the background" })}</strong>
-            <small>{t`Quiver plays its own music while it's open. It fades out while you play.`}</small>
+          <span className="grid min-w-0 gap-0.5">
+            <strong className={on ? "font-semibold text-strong" : "font-semibold text-fg"}>
+              {t({ message: "Play music", comment: "The setup's music step: Quiver plays its own music in the background" })}
+            </strong>
+            <small className="text-xs text-muted">{t`Quiver plays its own music while it's open. It fades out while you play.`}</small>
           </span>
         </button>
-        <button type="button" role="radio" aria-checked={!on} className="add-choice update-choice" onClick={() => pick(false)}>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={!on}
+          className="add-choice update-choice flex w-full items-center justify-start gap-3.5 rounded-xl border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent aria-checked:border-accent aria-checked:bg-accent-soft [&>svg]:shrink-0 [&>svg]:text-muted aria-checked:[&>svg]:text-accent"
+          onClick={() => pick(false)}
+        >
           <VolumeX size={22} aria-hidden="true" />
-          <span>
-            <strong>{t({ message: "No music", comment: "The setup's music step: Quiver plays no music" })}</strong>
-            <small>{t`Quiver stays quiet.`}</small>
+          <span className="grid min-w-0 gap-0.5">
+            <strong className={!on ? "font-semibold text-strong" : "font-semibold text-fg"}>
+              {t({ message: "No music", comment: "The setup's music step: Quiver plays no music" })}
+            </strong>
+            <small className="text-xs text-muted">{t`Quiver stays quiet.`}</small>
           </span>
         </button>
       </div>
-      <p className="muted setup-music-credit">
+      <p className="muted setup-music-credit m-0 text-xs text-muted">
         <Trans>"Ethos" by Epic Spectrum, from freetouse.com. Change it, or choose music of your own, in Settings → Sounds.</Trans>
       </p>
     </>
@@ -397,14 +545,22 @@ function AccountStep({ onSignIn }: { onSignIn: () => void }) {
   const { user } = useAccount();
   const name = user?.name;
   let body: ReactNode;
-  if (name) body = <p role="status">{t`You're signed in as ${name}.`}</p>;
+  if (name)
+    body = (
+      <p className="m-0 text-sm text-fg" role="status">
+        {t`You're signed in as ${name}.`}
+      </p>
+    );
   else
     body = (
       <>
-        <p className="muted">
+        <p className="muted m-0 text-sm text-muted">
           <Trans>Your library syncs across your devices, and you can review apps. Everything works without an account too.</Trans>
         </p>
-        <button className="primary" onClick={onSignIn}>
+        <button
+          className="primary self-start rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          onClick={onSignIn}
+        >
           <Trans>Sign in</Trans>
         </button>
       </>

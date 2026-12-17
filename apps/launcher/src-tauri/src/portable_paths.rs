@@ -241,6 +241,15 @@ fn resolve_str(slot: &mut Value, base: &Path, explicit_only: bool) {
     }
 }
 
+/// The music setting: a sound file's path, or the built-in music's name (`"quiver:ethos"`, music.ts), which is not a
+/// path and stays as it is.
+fn resolve_music(slot: &mut Value, base: &Path) {
+    if slot.as_str().is_some_and(|raw| raw.starts_with("quiver:")) {
+        return;
+    }
+    resolve_str(slot, base, false);
+}
+
 fn relativize_str(slot: &mut Value, root: &Path) {
     let Some(raw) = slot.as_str() else { return };
     if !is_full_absolute(raw) {
@@ -340,10 +349,13 @@ pub fn relativize_installs(value: &mut Value, data: &Path) {
 pub fn resolve_settings(value: &mut Value, data: &Path) {
     let Some(obj) = value.as_object_mut() else { return };
     let base = base_for(data);
-    for key in ["syncFolder", "libraryBackground", "music"] {
+    for key in ["syncFolder", "libraryBackground"] {
         if let Some(slot) = obj.get_mut(key) {
             resolve_str(slot, &base, false);
         }
+    }
+    if let Some(slot) = obj.get_mut("music") {
+        resolve_music(slot, &base);
     }
     if let Some(cache) = obj.get_mut("cache").and_then(Value::as_object_mut) {
         if let Some(slot) = cache.get_mut("dir") {
@@ -750,5 +762,26 @@ mod tests {
         let mut settings = json!({ "libraryBackground": wall });
         relativize_settings(&mut settings, &data);
         assert_eq!(settings["libraryBackground"], wall);
+    }
+
+    #[test]
+    fn built_in_music_stays_a_name() {
+        let tmp = tempfile::tempdir().unwrap();
+        let installed = tmp.path().join("appdata");
+        fs::create_dir_all(&installed).unwrap();
+        let portable = make_portable(&tmp.path().join("Pack"));
+        for data in [&installed, &portable] {
+            let mut settings = json!({ "music": "quiver:ethos" });
+            resolve_settings(&mut settings, data);
+            assert_eq!(settings["music"], "quiver:ethos");
+            relativize_settings(&mut settings, data);
+            assert_eq!(settings["music"], "quiver:ethos");
+
+            // A sound file whose name starts so is still a path.
+            let file = tmp.path().join("Music").join("quiver:mix.mp3").to_string_lossy().into_owned();
+            let mut settings = json!({ "music": file });
+            resolve_settings(&mut settings, data);
+            assert_eq!(settings["music"], file);
+        }
     }
 }

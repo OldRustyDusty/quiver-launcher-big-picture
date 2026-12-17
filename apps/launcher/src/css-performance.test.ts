@@ -4,11 +4,11 @@
  * is for, and how to measure a change, is in docs/ui-performance.md; e2e/perf.test.js counts the restyles in a real
  * browser.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const SHEETS = ["app.css", "base.css", "discussions.css", "tv/tv.css", "../../../packages/ui/src/catalog.css", "../../../packages/ui/src/controls.css"];
+const SHEETS = ["styles.css", "app.css", "base.css", "tv/tv.css", "../../../packages/ui/src/catalog.css"];
 
 /** Every selector of every rule in a stylesheet (a list's, each on its own), with the line its rule starts on. */
 export function selectorsOf(css: string) {
@@ -98,7 +98,6 @@ const ROOT_FLAG = /^(:where\()?(:root|html)[^\s>+~]*\[data-(?!theme)/;
  * elements are on the page. Not to be added to: take one off as its rule goes.
  */
 const KNOWN_STATE_IN_HAS = [
-  ".cloud-app:has(> .cloud-app-row:hover)",
   ":is(.settings-pane, .settings-search-group, .settings-section) > :is(.toggle, .ql-field):has(+ p.muted:hover)",
   ":has(+ p.muted:hover)",
 ];
@@ -119,7 +118,9 @@ describe("selectorsOf", () => {
 
 describe("the stylesheets", () => {
   it("found the launcher's rules", () => {
-    expect(all.length).toBeGreaterThan(2000);
+    // Sanity check that the parser actually read the remaining hand-written stylesheets (now smaller after migrating
+    // component styling to Tailwind v4 utilities).
+    expect(all.length).toBeGreaterThan(500);
   });
 
   it("never put a pointer's or the focus's state inside :has()", () => {
@@ -147,5 +148,16 @@ describe("the stylesheets", () => {
       return parts.length > 1 && ROOT_FLAG.test(parts[0]) && !named(parts.at(-1)!);
     });
     expect(bad.map(at)).toEqual([]);
+  });
+
+  it("never adds new .css files or grows legacy app.css beyond its Tailwind migration ceiling", () => {
+    // New and updated UI must use Tailwind CSS v4 utilities and @quiverlauncher/ui/theme.css tokens.
+    const cssFiles = readdirSync(import.meta.dirname)
+      .filter((f) => f.endsWith(".css"))
+      .sort();
+    expect(cssFiles).toEqual(["app.css", "base.css", "styles.css"]);
+
+    const appCssLines = readFileSync(resolve(import.meta.dirname, "app.css"), "utf8").split(/\r?\n/).length;
+    expect(appCssLines).toBeLessThanOrEqual(743);
   });
 });

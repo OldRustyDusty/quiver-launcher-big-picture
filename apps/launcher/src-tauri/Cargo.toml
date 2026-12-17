@@ -25,13 +25,16 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["fs", "io-util", "net", "sync"] }
+tokio = { version = "1", features = ["fs", "io-util", "net", "sync", "time"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
 futures-util = "0.3"
 sha2 = "0.10"
 sha1 = "0.10"
 hex = "0.4"
 zip = { version = "2", default-features = false, features = ["deflate", "deflate64", "bzip2", "lzma"] }
+# zip 2 brings in bzip2 0.5 / bzip2-sys, which otherwise links system libbz2.so.1.0 via pkg-config on Ubuntu 24.04+
+# and breaks inside the GNOME Flatpak runtime (which ships libbz2.so.1). Build it statically everywhere.
+bzip2-sys = { version = "0.1", features = ["static"] }
 tar = "0.4"
 flate2 = "1"
 lzma-rust2 = { version = "0.23", default-features = false, features = ["std", "optimization", "xz"] }
@@ -93,6 +96,8 @@ winreg = "0.55"
 # WebView2's own menu for selected text, without the item that copies a link to the launcher's page (lib.rs).
 webview2-com = "0.39"
 windows-core = "0.62"
+# Native WebView2 CapturePreview stream for opt-in local MCP visual inspection (test_control/page.rs).
+windows = { version = "0.62", default-features = false, features = ["Win32_System_Com", "Win32_UI_Shell"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # The system's proxy (net.rs). Windows asks WinHTTP for its own instead: this feature reads it from the registry there.

@@ -31,9 +31,9 @@ export function AddApp({ onClose, onOpen }: { onClose: () => void; onOpen: (entr
   const done = (entry: Entry) => (onClose(), onOpen(entry));
   const back = () => setStep("choose");
   return (
-    <div className="overlay" {...closesOutside(onClose)}>
-      <section className="detail choose add-app" role="dialog" aria-label={t`Add an app`} onClick={(e) => e.stopPropagation()}>
-        <div className="detail-body">
+    <div className="overlay fixed inset-0 z-10 flex items-center justify-center bg-[var(--overlay)] p-6 pb-[calc(24px+max(var(--pad-hints,0px),var(--steam-keyboard,0px)))]" {...closesOutside(onClose)}>
+      <section className="detail choose add-app w-[min(580px,100%)] rounded-xl border border-line bg-raised" role="dialog" aria-label={t`Add an app`} onClick={(e) => e.stopPropagation()}>
+        <div className="detail-body flex flex-col gap-3 px-6 pb-6 pt-5">
           {step === "choose" && <Choose onPick={setStep} />}
           {step === "repository" && <FromRepository onBack={back} onDone={done} />}
           {step === "program" && <FromProgram onBack={back} onDone={done} />}
@@ -46,20 +46,24 @@ export function AddApp({ onClose, onOpen }: { onClose: () => void; onOpen: (entr
 
 function Choose({ onPick }: { onPick: (step: Step) => void }) {
   const option = (step: Step, icon: ReactNode, title: string, text: string) => (
-    <button type="button" className="add-choice" onClick={() => onPick(step)}>
+    <button
+      type="button"
+      className="add-choice flex w-full items-center justify-start gap-3.5 rounded-xl border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent [&>svg]:shrink-0 [&>svg]:text-accent"
+      onClick={() => onPick(step)}
+    >
       {icon}
-      <span>
-        <strong>{title}</strong>
-        <small>{text}</small>
+      <span className="grid min-w-0 gap-0.5">
+        <strong className="font-semibold text-strong">{title}</strong>
+        <small className="text-xs text-muted">{text}</small>
       </span>
     </button>
   );
   return (
     <>
-      <h2>
+      <h2 className="m-0 text-lg font-semibold text-strong">
         <Trans>Add an app</Trans>
       </h2>
-      <p className="muted">
+      <p className="muted m-0 text-sm text-muted">
         <Trans>For an app the catalog doesn't have. It's yours alone; to add one for everyone, suggest it on quiverlauncher.com.</Trans>
       </p>
       {option("repository", <GitBranch size={22} />, t`From a git repository`, t`Installs from the repository's releases, and updates like other apps.`)}
@@ -72,10 +76,14 @@ function Choose({ onPick }: { onPick: (step: Step) => void }) {
 function Heading({ title, onBack }: { title: string; onBack: () => void }) {
   return (
     <>
-      <button type="button" className="back-link" onClick={onBack}>
+      <button
+        type="button"
+        className="back-link -mb-1 inline-flex items-center gap-[7px] self-start bg-transparent py-1 text-[13px] font-normal text-text-2 transition-colors hover:text-strong focus-visible:text-strong"
+        onClick={onBack}
+      >
         <ArrowLeft size={15} /> <Trans>Other ways to add</Trans>
       </button>
-      <h2>{title}</h2>
+      <h2 className="m-0 break-words text-lg font-semibold text-strong">{title}</h2>
     </>
   );
 }
@@ -107,13 +115,18 @@ function FromRepository({ onBack, onDone }: Done) {
   }, []);
   if (several.length)
     return (
-      <div className="pick-listed">
+      <div className="pick-listed grid gap-1.5">
         <Heading title={t`Which app?`} onBack={() => setSeveral([])} />
-        <p className="muted">
+        <p className="muted m-0 text-sm text-muted">
           <Trans>Quiver&apos;s catalog lists more than one app from this repository.</Trans>
         </p>
         {several.map((entry) => (
-          <button type="button" key={entry.id} onClick={() => onDone(entry)}>
+          <button
+            type="button"
+            key={entry.id}
+            className="min-h-9 rounded-lg border border-line bg-panel px-3 py-1.5 text-start text-sm text-fg transition-colors hover:border-line-strong hover:bg-field"
+            onClick={() => onDone(entry)}
+          >
             {entry.projectName}
           </button>
         ))}
@@ -122,6 +135,7 @@ function FromRepository({ onBack, onDone }: Done) {
   if (!preview)
     return (
       <form
+        className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           setBusy(true);
@@ -139,13 +153,24 @@ function FromRepository({ onBack, onDone }: Done) {
         }}
       >
         <Heading title={t`From a git repository`} onBack={onBack} />
-        <input autoFocus aria-label={t`Repository`} placeholder={t`owner/name, or a repository address (github.com, gitlab.com, codeberg.org, …)`} value={input} onChange={(e) => setInput(e.target.value)} />
-        <p className="muted">
+        <input
+          autoFocus
+          className="w-full min-w-0 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-fg outline-none transition-colors focus:border-accent"
+          aria-label={t`Repository`}
+          placeholder={t`owner/name, or a repository address (github.com, gitlab.com, codeberg.org, …)`}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <p className="muted m-0 text-[13px] text-muted">
           <Trans>Or paste an app&apos;s link from quiverlauncher.com to open its page.</Trans>
         </p>
-        <label className="field">
+        <label className="field grid gap-1.5 text-[13px] text-muted">
           <Trans>Where it&apos;s hosted</Trans>
-          <select value={forge} onChange={(e) => setForge(e.target.value)}>
+          <select
+            className="w-full min-w-0 rounded-lg border border-line bg-panel px-2.5 py-[7px] text-sm text-fg outline-none transition-colors focus:border-accent"
+            value={forge}
+            onChange={(e) => setForge(e.target.value)}
+          >
             <option value="auto">{t`Detect it`}</option>
             {providerChoices.map((p) => (
               <option key={p.id} value={p.id}>
@@ -155,8 +180,11 @@ function FromRepository({ onBack, onDone }: Done) {
             <option value="feed">{t`Release feed`}</option>
           </select>
         </label>
-        {error && <p className="job-error">{error}</p>}
-        <button className="primary" disabled={busy || !input.trim()}>
+        {error && <p className="job-error m-0 text-[13px] text-danger">{error}</p>}
+        <button
+          className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          disabled={busy || !input.trim()}
+        >
           {busy ? t`Looking it up…` : t`Look it up`}
         </button>
       </form>
@@ -168,6 +196,7 @@ function FromRepository({ onBack, onDone }: Done) {
   const date = latest?.releasedAt ? fullDate(latest.releasedAt) : "";
   return (
     <form
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         // Several apps in one release: keep to the one picked, in later releases too.
@@ -176,33 +205,39 @@ function FromRepository({ onBack, onDone }: Done) {
       }}
     >
       <Heading title={`${preview.app.host ?? defaultHost(preview.app.provider) ?? preview.app.provider}/${preview.app.repository}`} onBack={onBack} />
-      <label className="field">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans comment="The app's name, a form field">Name</Trans>
-        <input aria-label={t({ message: "Name", comment: "The app's name, a form field" })} maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          className="w-full min-w-0 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-fg outline-none transition-colors focus:border-accent"
+          aria-label={t({ message: "Name", comment: "The app's name, a form field" })}
+          maxLength={200}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </label>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted">
         {latest ? (date ? t`Latest release ${version} · ${date}` : t`Latest release ${version}`) : t`This repository has no releases yet.`}
         {" · "}
         <Trans>Quiver hasn't checked this app.</Trans>
       </p>
       {!syncableCustom(preview.app) && (
-        <p className="muted">
+        <p className="muted m-0 text-[13px] text-muted">
           <Trans>This app stays on this computer: account sync doesn't support this kind of host yet.</Trans>
         </p>
       )}
       {latest && files.length === 0 && (
-        <p className="job-error">
+        <p className="job-error m-0 text-[13px] text-danger">
           {device ? <Trans>None of this release's files are for this device.</Trans> : <Trans>None of this release's files are for this computer.</Trans>}
         </p>
       )}
       {files.length === 1 && (
-        <p className="muted">
+        <p className="muted m-0 text-[13px] text-muted [overflow-wrap:anywhere]">
           <Trans comment="Followed by a file name: the file that gets downloaded">Downloads {only}</Trans>
         </p>
       )}
       {files.length > 1 && (
-        <fieldset className="pick-file">
-          <legend>
+        <fieldset className="pick-file m-0 flex flex-wrap gap-2 border-0 p-0">
+          <legend className="mb-1.5 w-full text-[13px] text-muted">
             {device ? (
               <Trans>This release has several downloads for this device. Which app is this?</Trans>
             ) : (
@@ -210,14 +245,17 @@ function FromRepository({ onBack, onDone }: Done) {
             )}
           </legend>
           {filenames.map((f) => (
-            <label key={f}>
+            <label key={f} className="flex w-full items-center gap-2 text-[13px] text-fg [overflow-wrap:anywhere]">
               <input type="radio" name="file" value={f} checked={file === f} onChange={() => setFile(f)} /> {f}
             </label>
           ))}
         </fieldset>
       )}
       <ArtMatch name={name} value={art} onChange={setArt} />
-      <button className="primary" disabled={!files.length || !name.trim()}>
+      <button
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        disabled={!files.length || !name.trim()}
+      >
         <Trans>Add and get</Trans>
       </button>
     </form>
@@ -251,6 +289,7 @@ function FromProgram({ onBack, onDone }: Done) {
   };
   return (
     <form
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (!path) return;
@@ -258,26 +297,40 @@ function FromProgram({ onBack, onDone }: Done) {
       }}
     >
       <Heading title={t`A program on this computer`} onBack={onBack} />
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted">
         {i18n._(PROGRAMS[config.os] ?? ANY_PROGRAM)} <Trans>It starts where it is, and removing it from your library leaves it there.</Trans>
       </p>
-      <div className="row">
-        <button type="button" onClick={choose} disabled={picking}>
+      <div className="row flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          onClick={choose}
+          disabled={picking}
+        >
           {path ? t`Choose another program…` : t`Choose the program…`}
         </button>
       </div>
       {path && (
         <>
-          <p className="muted picked-path">{path}</p>
-          <label className="field">
+          <p className="muted picked-path m-0 text-xs text-muted [overflow-wrap:anywhere]">{path}</p>
+          <label className="field grid gap-1.5 text-[13px] text-muted">
             <Trans comment="The app's name, a form field">Name</Trans>
-            <input aria-label={t({ message: "Name", comment: "The app's name, a form field" })} maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
+            <input
+              className="w-full min-w-0 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-fg outline-none transition-colors focus:border-accent"
+              aria-label={t({ message: "Name", comment: "The app's name, a form field" })}
+              maxLength={200}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </label>
           <ArtMatch name={name} value={art} onChange={setArt} />
         </>
       )}
-      {error && <p className="job-error">{error}</p>}
-      <button className="primary" disabled={!path || !name.trim()}>
+      {error && <p className="job-error m-0 text-[13px] text-danger">{error}</p>}
+      <button
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        disabled={!path || !name.trim()}
+      >
         <Trans comment="Button: add the app to the library">Add</Trans>
       </button>
     </form>
@@ -293,6 +346,7 @@ function FromFolder({ onBack, onDone }: Done) {
   const dir = config.appsDir;
   return (
     <form
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         setBusy(true);
@@ -301,16 +355,26 @@ function FromFolder({ onBack, onDone }: Done) {
       }}
     >
       <Heading title={t`A folder you fill yourself`} onBack={onBack} />
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted [overflow-wrap:anywhere]">
         <Trans>Quiver makes a folder for it in {dir} and opens it. Put the app's files there; Play starts the first program in it.</Trans>
       </p>
-      <label className="field">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans comment="The app's name, a form field">Name</Trans>
-        <input autoFocus aria-label={t({ message: "Name", comment: "The app's name, a form field" })} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          autoFocus
+          className="w-full min-w-0 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-fg outline-none transition-colors focus:border-accent"
+          aria-label={t({ message: "Name", comment: "The app's name, a form field" })}
+          maxLength={100}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </label>
       <ArtMatch name={name} value={art} onChange={setArt} />
-      {error && <p className="job-error">{error}</p>}
-      <button className="primary" disabled={busy || !name.trim()}>
+      {error && <p className="job-error m-0 text-[13px] text-danger">{error}</p>}
+      <button
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        disabled={busy || !name.trim()}
+      >
         <Trans>Make the folder</Trans>
       </button>
     </form>
@@ -360,17 +424,29 @@ function ArtMatch({ name, value, keep = false, onChange }: { name: string; value
   // A pick from an earlier name stays on offer.
   const shown = value && !matches.some((m) => m.slug === value.game.slug) ? [{ slug: value.game.slug, title: value.game.title, art: value.libraryArt?.capsule, apps: 0 }, ...matches] : matches;
   return (
-    <fieldset className="art-match">
-      <legend>
+    <fieldset className="art-match m-0 flex flex-wrap gap-2 border-0 p-0">
+      <legend className="mb-1.5 w-full text-[13px] text-muted">
         <Trans>Artwork and consoles from the game</Trans>
       </legend>
       {shown.map((g) => (
-        <button type="button" key={g.slug} data-game={g.slug} aria-pressed={value?.game.slug === g.slug} onClick={() => pick(g.slug)}>
-          <Artwork src={g.art} name={g.title} className="cover-photo" />
+        <button
+          type="button"
+          key={g.slug}
+          data-game={g.slug}
+          aria-pressed={value?.game.slug === g.slug}
+          className="flex min-h-9 items-center justify-start gap-2 rounded-lg border border-line bg-panel py-1 pl-1.5 pr-2.5 text-start text-xs text-fg transition-colors hover:border-line-strong hover:bg-field aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-strong"
+          onClick={() => pick(g.slug)}
+        >
+          <Artwork src={g.art} name={g.title} className="cover-photo h-10 w-7 shrink-0 rounded bg-field [&_svg]:h-4 [&_svg]:w-4" />
           <span>{g.title}</span>
         </button>
       ))}
-      <button type="button" aria-pressed={!value} onClick={() => pick(null)}>
+      <button
+        type="button"
+        aria-pressed={!value}
+        className="flex min-h-9 items-center justify-start gap-2 rounded-lg border border-line bg-panel px-2.5 py-1 text-start text-xs text-fg transition-colors hover:border-line-strong hover:bg-field aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-strong"
+        onClick={() => pick(null)}
+      >
         <span>
           <Trans comment="No game's artwork and consoles">None</Trans>
         </span>
@@ -389,7 +465,7 @@ export function ChangeGame({ id }: { id: string }) {
   if (!open)
     return (
       <button
-        className="panel-action opens"
+        className="panel-action opens flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-text-3 after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']"
         onClick={() => {
           setSearch(current?.game.title ?? catalog[id]?.projectName ?? "");
           setArt(current);
@@ -401,7 +477,7 @@ export function ChangeGame({ id }: { id: string }) {
     );
   return (
     <form
-      className="panel-form change-game"
+      className="panel-form change-game grid gap-3 rounded-xl border border-line bg-panel p-3.5"
       aria-label={t`Change game`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -410,18 +486,27 @@ export function ChangeGame({ id }: { id: string }) {
       }}
     >
       <PanelFormHead title={t`Change game`} onClose={() => setOpen(false)} />
-      <label className="panel-field">
-        <span className="field-label">
+      <label className="panel-field grid gap-[5px]">
+        <span className="field-label text-[13px] text-muted">
           <Trans>Game</Trans>
         </span>
-        <input aria-label={t`Search for a game`} value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input
+          className="min-h-[38px] w-full min-w-0 rounded-lg border border-line-strong bg-raised px-[11px] py-[7px] text-sm text-fg outline-none transition-colors focus:border-accent"
+          aria-label={t`Search for a game`}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </label>
       <ArtMatch name={search} value={art} keep onChange={setArt} />
-      <div className="row">
-        <button className="primary">
+      <div className="row flex flex-wrap items-center gap-2">
+        <button className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">
           <Trans>Save</Trans>
         </button>
-        <button type="button" onClick={() => setOpen(false)}>
+        <button
+          type="button"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          onClick={() => setOpen(false)}
+        >
           <Trans>Cancel</Trans>
         </button>
       </div>
@@ -461,7 +546,7 @@ export function LinkToCatalog({ id }: { id: string }) {
   if (!open)
     return (
       <button
-        className="panel-action opens"
+        className="panel-action opens flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-fg transition-colors hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-text-3 after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']"
         onClick={() => {
           setSearch(catalog[id]?.projectName ?? "");
           setChosen(null);
@@ -474,7 +559,7 @@ export function LinkToCatalog({ id }: { id: string }) {
   const close = () => setOpen(false);
   return (
     <form
-      className="panel-form link-catalog"
+      className="panel-form link-catalog grid gap-3 rounded-xl border border-line bg-panel p-3.5"
       aria-label={t`Link to a catalog app`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -482,29 +567,47 @@ export function LinkToCatalog({ id }: { id: string }) {
       }}
     >
       <PanelFormHead title={t`Link to a catalog app`} onClose={close} />
-      <label className="panel-field">
-        <span className="field-label">
+      <label className="panel-field grid gap-[5px]">
+        <span className="field-label text-[13px] text-muted">
           <Trans>App</Trans>
         </span>
-        <input aria-label={t`Search the catalog`} value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input
+          className="min-h-[38px] w-full min-w-0 rounded-lg border border-line-strong bg-raised px-[11px] py-[7px] text-sm text-fg outline-none transition-colors focus:border-accent"
+          aria-label={t`Search the catalog`}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </label>
-      <div className="pick-listed">
+      <div className="pick-listed grid gap-1.5">
         {found.map((entry) => (
-          <button type="button" key={entry.id} aria-pressed={chosen?.id === entry.id} onClick={() => setChosen(entry)}>
+          <button
+            type="button"
+            key={entry.id}
+            aria-pressed={chosen?.id === entry.id}
+            className="min-h-9 rounded-lg border border-line bg-panel px-3 py-1.5 text-start text-sm text-fg transition-colors hover:border-line-strong hover:bg-field aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-strong"
+            onClick={() => setChosen(entry)}
+          >
             {entry.projectName}
           </button>
         ))}
       </div>
       {chosen && (
-        <p className="muted small">
+        <p className="muted small m-0 text-xs text-muted">
           <Trans>This app gets that app&apos;s page, artwork and reviews. Its files stay yours: Quiver won&apos;t update, move or delete them, so you&apos;d get new versions yourself.</Trans>
         </p>
       )}
-      <div className="row">
-        <button className="primary" disabled={!chosen}>
+      <div className="row flex flex-wrap items-center gap-2">
+        <button
+          className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+          disabled={!chosen}
+        >
           <Trans>Link</Trans>
         </button>
-        <button type="button" onClick={close}>
+        <button
+          type="button"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          onClick={close}
+        >
           <Trans>Cancel</Trans>
         </button>
       </div>

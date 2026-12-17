@@ -3,9 +3,14 @@
 //! `.quiver-mods.json` in the app's folder (as Quiver Launcher 3 does), with
 //! the files each one put in the mods folder, so they update and uninstall
 //! cleanly and nothing else there is touched.
+//!
+//! Downloads run together, each in a folder of its own, but files are put in place one install at a time: two
+//! installs would otherwise unpack into the same place and read and write the same record.
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard};
 
 pub const RECORD: &str = ".quiver-mods.json";
 
@@ -268,6 +273,21 @@ fn save(app: &Path, mods: Vec<Installed>) -> Result<(), String> {
         .map_err(|e| format!("Couldn't save the list of mods: {e}"))
 }
 
+/// One install or uninstall at a time: they read and write the same record, and an update replaces the files of the
+/// version it had before. Downloads still run together, each in its own folder.
+static INSTALLS: Mutex<()> = Mutex::new(());
+
+fn lock_installs() -> MutexGuard<'static, ()> {
+    INSTALLS.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// A folder of its own for one download, so two running together don't remove or overwrite each other's file. A
+/// launcher that ends mid-download can leave one behind; the next download only removes its own.
+fn download_folder(app: &Path) -> PathBuf {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    app.join(format!(".quiver-mod-download-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)))
+}
+
 /// A folder name from a mod's name.
 fn folder_name(name: &str) -> String {
     let clean: String = name.chars().map(|c| if c.is_alphanumeric() || " -_.()".contains(c) { c } else { '_' }).collect();
@@ -286,6 +306,7 @@ const THUNDERSTORE_FILES: [&str; 4] = ["manifest.json", "icon.png", "readme.md",
 /// files in the mods folder, removes what an earlier version left that this
 /// one doesn't have, and records it.
 pub fn install(app: &Path, config: &Config, package: &Package, download: &Path, name: &str) -> Result<Installed, String> {
+    let _installs = lock_installs();
     let mods = folder(app, config)?;
     let staging = app.join(".quiver-mod-staging");
     let _ = fs::remove_dir_all(&staging);
@@ -338,7 +359,7 @@ pub fn install(app: &Path, config: &Config, package: &Package, download: &Path, 
 /// Downloads a mod's file, then installs it from there.
 pub async fn download_and_install(app: &Path, config: &Config, package: &Package, file: &ModFile) -> Result<Installed, String> {
     let name = crate::install::plain_name(&file.name)?.to_string();
-    let dir = app.join(".quiver-mod-download");
+    let dir = download_folder(app);
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(&name);
@@ -387,6 +408,7 @@ fn remove(mods: &Path, relative: &str) {
 }
 
 pub fn uninstall(app: &Path, config: &Config, key: &str) -> Result<(), String> {
+    let _installs = lock_installs();
     let mods = folder(app, config)?;
     let mut record = installed(app);
     if let Some(i) = record.iter().position(|m| m.key == key) {
@@ -496,6 +518,45 @@ mod tests {
         assert!(!app.join("mods/big_head.nrm").exists());
         assert_eq!(fs::read_to_string(app.join("mods/players-own.nrm")).unwrap(), "mine");
         assert!(installed(&app).is_empty());
+    }
+
+    #[test]
+    fn two_installs_at_once_keep_both_mods() {
+        use std::sync::{Arc, Barrier};
+        let root = tempfile::tempdir().unwrap();
+        let app = root.path().join("app");
+        fs::create_dir_all(app.join("mods")).unwrap();
+        let config = Config { path: "mods".into(), layout: None };
+        let (one, two) = (root.path().join("one"), root.path().join("two"));
+        fs::create_dir_all(&one).unwrap();
+        fs::create_dir_all(&two).unwrap();
+        let start = Arc::new(Barrier::new(2));
+        let run = |dir: &Path, key: &str, file: &str, name: &str, start: Arc<Barrier>| {
+            let zip = zip_of(dir, &[(file, file)]);
+            let (app, config, package, name) = (app.clone(), config.clone(), package(key, "thunderstore", "1.0.0"), name.to_string());
+            std::thread::spawn(move || {
+                start.wait();
+                install(&app, &config, &package, &zip, &name)
+            })
+        };
+        let first = run(&one, "thunderstore:Alice-One", "one.nrm", "one.zip", start.clone());
+        let second = run(&two, "thunderstore:Alice-Two", "two.nrm", "two.zip", start);
+        first.join().unwrap().unwrap();
+        second.join().unwrap().unwrap();
+        assert_eq!(fs::read_to_string(app.join("mods/one.nrm")).unwrap(), "one.nrm");
+        assert_eq!(fs::read_to_string(app.join("mods/two.nrm")).unwrap(), "two.nrm");
+        let mut keys: Vec<_> = installed(&app).into_iter().map(|m| m.key).collect();
+        keys.sort();
+        assert_eq!(keys, ["thunderstore:Alice-One", "thunderstore:Alice-Two"]);
+        assert!(!app.join(".quiver-mod-staging").exists());
+    }
+
+    #[test]
+    fn each_download_gets_its_own_folder() {
+        let root = tempfile::tempdir().unwrap();
+        let (first, second) = (download_folder(root.path()), download_folder(root.path()));
+        assert_ne!(first, second);
+        assert_eq!(first.parent(), Some(root.path()));
     }
 
     fn installed_versions(app: &Path) -> Vec<String> {

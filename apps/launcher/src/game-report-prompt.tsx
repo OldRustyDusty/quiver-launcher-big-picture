@@ -89,14 +89,14 @@ function GameFailed({ failure, entry, onClose }: { failure: GameFailure; entry: 
 
   const title = message ? t`${app} closed with a message` : failure.kind === "crashed" ? t`${app} crashed` : t`${app} closed right after starting`;
   return (
-    <Dialog label={title} className="game-failed" onClose={onClose}>
-      <div className="detail-body game-failed-body">
-        <h2>
+    <Dialog label={title} className="game-failed w-[min(600px,100%)]" onClose={onClose}>
+      <div className="detail-body game-failed-body grid gap-3 px-6 pt-5 pb-6">
+        <h2 className="m-0 flex items-center gap-2 text-lg font-semibold text-strong [&>svg]:flex-none [&>svg]:text-danger">
           <TriangleAlert size={18} aria-hidden="true" /> {title}
         </h2>
         {message ? (
           <>
-            <p>
+            <p className="m-0">
               {explained ? (
                 code ? (
                   <Trans>It closed with exit code {code}, which its developer explains like this:</Trans>
@@ -107,13 +107,16 @@ function GameFailed({ failure, entry, onClose }: { failure: GameFailure; entry: 
                 <Trans>It closed right after starting. This is what it said:</Trans>
               )}
             </p>
-            <pre className="game-failed-message" tabIndex={0}>
+            <pre
+              className="game-failed-message m-0 max-h-[220px] overflow-auto rounded-lg border border-line bg-field p-3 text-[13px] whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
+              tabIndex={0}
+            >
               {message}
             </pre>
           </>
         ) : (
           <>
-            <p>
+            <p className="m-0">
               {failure.kind === "crashed" ? (
                 <Trans>It stopped by itself while it was running.</Trans>
               ) : code ? (
@@ -125,14 +128,19 @@ function GameFailed({ failure, entry, onClose }: { failure: GameFailure; entry: 
             </p>
             {log ? (
               <details className="game-failed-log" open>
-                <summary>
+                <summary className="cursor-pointer text-[13px] text-muted">
                   <Trans>What it said last</Trans>
                 </summary>
-                <pre tabIndex={0}>{log}</pre>
+                <pre
+                  className="mt-2 mb-0 max-h-[220px] overflow-auto rounded-lg border border-line bg-field p-3 text-xs whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
+                  tabIndex={0}
+                >
+                  {log}
+                </pre>
               </details>
             ) : (
               log === "" && (
-                <p className="muted">
+                <p className="muted m-0 text-[13px] text-muted">
                   <Trans>It didn&apos;t say why.</Trans>
                 </p>
               )
@@ -140,30 +148,44 @@ function GameFailed({ failure, entry, onClose }: { failure: GameFailure; entry: 
           </>
         )}
         {toQuiver && (
-          <p className="muted">
+          <p className="muted m-0 text-[13px] text-muted">
             <Trans>A report has the app and its version, your system, and the text above. Folder and user names are taken out.</Trans>
           </p>
         )}
         {sent === "sent" && (
-          <p className="game-failed-sent" role="status">
+          <p className="game-failed-sent m-0 inline-flex items-center gap-2 text-[13px]" role="status">
             <CircleCheck size={16} aria-hidden="true" /> <Trans>Report sent. Thanks.</Trans>
           </p>
         )}
         {sent === "failed" && (
-          <p className="job-error" role="status">
+          <p className="job-error m-0 text-[13px] text-danger" role="status">
             <Trans>Couldn&apos;t send the report. Check your connection and try again.</Trans>
           </p>
         )}
-        <div className="row">
+        <div className="row flex flex-wrap items-center gap-2">
           {toQuiver && sent !== "sent" && (
-            <button className="primary" autoFocus disabled={sent === "sending" || log === null} onClick={send}>
+            <button
+              className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:enabled:bg-accent-hover"
+              autoFocus
+              disabled={sent === "sending" || log === null}
+              onClick={send}
+            >
               <Send size={15} aria-hidden="true" /> {sent === "sending" ? <Trans>Sending…</Trans> : <Trans>Send report</Trans>}
             </button>
           )}
-          <button type="button" disabled={log === null} onClick={copy}>
+          <button
+            type="button"
+            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-fg transition-colors hover:enabled:bg-field-hover hover:enabled:text-strong"
+            disabled={log === null}
+            onClick={copy}
+          >
             {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />} {copied ? <Trans>Copied</Trans> : <Trans>Copy details</Trans>}
           </button>
-          <button type="button" onClick={onClose}>
+          <button
+            type="button"
+            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+            onClick={onClose}
+          >
             <Trans>Close</Trans>
           </button>
         </div>

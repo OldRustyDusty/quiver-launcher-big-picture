@@ -27,14 +27,14 @@ export function BackgroundOptions({ disabled }: { disabled?: boolean }) {
     if (picked) setSettings({ ...settings, libraryBackground: picked });
   };
   return (
-    <fieldset className="view-fieldset" disabled={disabled}>
+    <fieldset className="view-fieldset m-0 grid min-w-0 gap-1.5 border-0 bg-transparent p-0 transition-opacity duration-150 disabled:opacity-40 in-[.view-options.sectioned]:py-0.5" disabled={disabled}>
       {/* One row as a setting's, as Sounds' Music file: its short name and the file (or none) under it, the buttons on the right. */}
-      <div className="steam-row-line">
+      <div className="steam-row-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 transition-colors duration-180">
         <OptionText
           name={<Trans comment="Setting: the picture shown behind the library's grid">Picture file</Trans>}
           description={name ?? <Trans comment="Under the Picture file setting, while no picture is chosen">None chosen. The List layout doesn't show it.</Trans>}
         />
-        <div className="music-buttons">
+        <div className="music-buttons m-0 flex flex-none flex-wrap gap-2">
           <Button onClick={() => void choose()}>{picture ? <Trans>Change…</Trans> : <Trans>Choose a picture…</Trans>}</Button>
           {picture && (
             <Button onClick={() => setSettings({ ...settings, libraryBackground: undefined })}>
@@ -44,13 +44,13 @@ export function BackgroundOptions({ disabled }: { disabled?: boolean }) {
         </div>
       </div>
       {url && broken !== url && (
-        <div className="background-preview">
+        <div className="background-preview aspect-video w-[min(280px,100%)] overflow-hidden rounded-lg border border-line bg-bg">
           {/* At full strength: the Opacity slider above sets how strongly it shows in the library. */}
-          <img src={url} alt="" style={{ opacity: PICTURE_OPACITY }} onError={() => setBroken(url)} />
+          <img className="block size-full object-cover" src={url} alt="" style={{ opacity: PICTURE_OPACITY }} onError={() => setBroken(url)} />
         </div>
       )}
       {picture && (url === null || (url && broken === url)) && (
-        <p className="job-error" role="status">
+        <p className="job-error m-0 text-[13px] text-danger" role="status">
           <Trans>Quiver couldn't show that picture. It may have been moved or deleted.</Trans>
         </p>
       )}

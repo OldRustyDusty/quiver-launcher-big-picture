@@ -70,7 +70,8 @@ corporate version of this agreement. Open an issue and we'll sort it out before 
 
 - Work on a branch and open a pull request against `main`. Every change is reviewed before it's merged.
 - Keep each pull request to one change, and describe what a player would see before and after it.
-- Run `pnpm typecheck` and `pnpm test` before you push.
+- **UI changes require screenshots.** Any pull request that adds or redesigns a screen, layout, tab, or dialog must attach screenshots (desktop Dark, desktop Light, and TV mode or phone when affected) and follow the **Structural & Restraint Rules** in [DESIGN.md](DESIGN.md). You can capture live screenshots directly from the native app using the opt-in local MCP server ([docs/test-control.md](docs/test-control.md)).
+- Run `pnpm verify` (or at minimum `pnpm typecheck` and `pnpm test`) before you push.
 
 ## How the code is laid out
 

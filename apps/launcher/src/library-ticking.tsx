@@ -172,11 +172,14 @@ export function SelectArea({ shown, keep, bar, children }: { shown: readonly str
   return (
     <TickContext.Provider value={tick}>
       {children}
-      {ticking && <div className="tick-space" aria-hidden="true" />}
+      {ticking && <div className="tick-space h-[84px] [.library-split~&]:hidden" aria-hidden="true" />}
       {ticking && bar({ ids: [...ticked], shown, menu, onSelectAll: () => setTicked((t) => new Set([...t, ...shown])), onDone: () => setTicked(new Set()) })}
     </TickContext.Provider>
   );
 }
+
+const TICK_TOOL =
+  "h-[34px] items-center gap-1.5 rounded-lg border border-transparent bg-panel px-3 text-[13px] whitespace-nowrap text-fg hover:bg-field hover:text-strong aria-expanded:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)] aria-expanded:text-strong disabled:cursor-default disabled:opacity-50 [.tv-mode_&]:h-11 [.tv-mode_&]:text-sm";
 
 /** Along the foot while apps are selected: how many, Select all and Done, and what to change on them. */
 function TickBar({ ids, shown, playlist, menu, onSelectAll, onDone }: BarProps & { playlist?: string }) {
@@ -186,36 +189,50 @@ function TickBar({ ids, shown, playlist, menu, onSelectAll, onDone }: BarProps &
   const items = (part: Part) => (close: () => void) => <TickedItems ids={ids} part={part} playlist={playlist} close={close} onDone={onDone} onUninstall={setUninstalling} />;
   return (
     <>
-    <div className="tick-bar" role="toolbar" aria-label={t`Selected apps`}>
-      <button type="button" className="icon" aria-label={t`Stop selecting`} title={t`Stop selecting`} onClick={onDone}>
+    <div
+      className="tick-bar fixed bottom-[calc(20px+var(--pad-hints,env(safe-area-inset-bottom,0px)))] left-1/2 z-[24] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-xl border border-line-strong bg-raised py-2 pr-2.5 pl-2 text-strong shadow-[0_12px_32px_rgb(0_0_0/0.5)]"
+      role="toolbar"
+      aria-label={t`Selected apps`}
+    >
+      <button
+        type="button"
+        className="icon grid size-8 place-items-center rounded-lg border-0 bg-transparent p-0 text-muted hover:bg-field hover:text-strong"
+        aria-label={t`Stop selecting`}
+        title={t`Stop selecting`}
+        onClick={onDone}
+      >
         <X size={16} />
       </button>
-      <span className="tick-count" aria-live="polite">
+      <span className="tick-count text-sm font-semibold whitespace-nowrap" aria-live="polite">
         {plural(count, { one: "# selected", other: "# selected" })}
-        {away > 0 && <span className="muted"> {plural(away, { one: "(# not showing)", other: "(# not showing)" })}</span>}
+        {away > 0 && <span className="muted font-normal text-muted"> {plural(away, { one: "(# not showing)", other: "(# not showing)" })}</span>}
       </span>
       {shown.some((id) => !ids.includes(id)) && (
-        <button type="button" className="text-button" onClick={onSelectAll}>
+        <button type="button" className="text-button border-0 bg-transparent px-1.5 py-0 text-[13px] whitespace-nowrap text-link hover:underline" onClick={onSelectAll}>
           <Trans comment="Selects every app the library shows">Select all</Trans>
         </button>
       )}
-      <span className="tick-actions">
-        <Popover label={t`Add to playlist`} icon={<><ListPlus size={15} /> <span className="tool-label">{t({ message: "Playlists", comment: "Button over the selected apps: puts them on playlists" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className="tool tick-part" panel="card-menu-panel">
+      <span className="tick-actions ml-1.5 flex items-center gap-1.5">
+        <Popover label={t`Add to playlist`} icon={<><ListPlus size={15} /> <span className="tool-label">{t({ message: "Playlists", comment: "Button over the selected apps: puts them on playlists" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className={`tool tick-part inline-flex max-[760px]:hidden ${TICK_TOOL}`} panel="card-menu-panel">
           {items("playlists")}
         </Popover>
-        <Popover label={t({ message: "Tags", comment: "Button over the selected apps: the player's tags to put on them" })} icon={<><Tag size={15} /> <span className="tool-label">{t({ message: "Tags", comment: "Button over the selected apps: the player's tags to put on them" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className="tool tick-part" panel="card-menu-panel">
+        <Popover label={t({ message: "Tags", comment: "Button over the selected apps: the player's tags to put on them" })} icon={<><Tag size={15} /> <span className="tool-label">{t({ message: "Tags", comment: "Button over the selected apps: the player's tags to put on them" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className={`tool tick-part inline-flex max-[760px]:hidden ${TICK_TOOL}`} panel="card-menu-panel">
           {items("tags")}
         </Popover>
         <HideButton ids={ids} onDone={onDone} />
-        <Popover label={t({ message: "More", comment: "Button over the selected apps: the rest of what can change on them" })} icon={<><MoreHorizontal size={15} /> <span className="tool-label">{t({ message: "More", comment: "Button over the selected apps: the rest of what can change on them" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className="tool tick-part" panel="card-menu-panel">
+        <Popover label={t({ message: "More", comment: "Button over the selected apps: the rest of what can change on them" })} icon={<><MoreHorizontal size={15} /> <span className="tool-label">{t({ message: "More", comment: "Button over the selected apps: the rest of what can change on them" })}</span> <ChevronDown size={13} aria-hidden="true" /></>} role="menu" up className={`tool tick-part inline-flex max-[760px]:hidden ${TICK_TOOL}`} panel="card-menu-panel">
           {items("more")}
         </Popover>
         {/* Where the bar is too narrow for the buttons above: all of it in one menu. */}
-        <Popover label={t`Edit selected`} icon={<><MoreHorizontal size={15} /> <span className="tool-label">{t`Edit selected`}</span></>} role="menu" up className="tool tick-whole" panel="card-menu-panel">
+        <Popover label={t`Edit selected`} icon={<><MoreHorizontal size={15} /> <span className="tool-label">{t`Edit selected`}</span></>} role="menu" up className={`tool tick-whole hidden max-[760px]:inline-flex ${TICK_TOOL}`} panel="card-menu-panel">
           {items("all")}
         </Popover>
       </span>
-      <button type="button" className="primary tick-done" onClick={onDone}>
+      <button
+        type="button"
+        className="primary tick-done inline-flex h-[34px] min-h-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-0 text-[13px] font-semibold text-on-accent hover:bg-accent-hover [.tv-mode_&]:h-11 [.tv-mode_&]:text-sm"
+        onClick={onDone}
+      >
         <Trans comment="Button: stops selecting apps in the library">Done</Trans>
       </button>
       {/* A right-click or Options on a card while selecting: all of it at that point. */}
@@ -235,7 +252,7 @@ function HideButton({ ids, onDone }: { ids: string[]; onDone: () => void }) {
   const hide = useHide(ids, onDone);
   const shown = tickState(ids, (id) => Boolean(settings.hidden?.includes(id))) === "all";
   return (
-    <button type="button" className="tool tick-part" onClick={hide}>
+    <button type="button" className={`tool tick-part inline-flex max-[760px]:hidden ${TICK_TOOL}`} onClick={hide}>
       <EyeOff size={15} /> <span className="tool-label">{shown ? t`Show in library` : t`Hide from library`}</span>
     </button>
   );
@@ -270,7 +287,11 @@ type Part = "playlists" | "tags" | "more" | "all";
 
 /** A box ticked, half-ticked or not, by how many of the selected apps have it. */
 export function TickBox({ state }: { state: TickState }) {
-  return <span className="game-menu-check">{state === "all" ? <Check size={14} /> : state === "some" ? <Minus size={14} /> : null}</span>;
+  return (
+    <span className={`game-menu-check inline-grid w-3.5 place-items-center ${state === "some" ? "text-muted" : "text-accent"}`}>
+      {state === "all" ? <Check size={14} /> : state === "some" ? <Minus size={14} /> : null}
+    </span>
+  );
 }
 
 /**
@@ -377,7 +398,7 @@ function TickedItems({ ids, part, playlist, close, onDone, onUninstall }: { ids:
   };
 
   return (
-    <div className="game-menu tick-menu" data-arrows="" onKeyDown={menuArrows}>
+    <div className="game-menu tick-menu max-h-[min(55vh,360px)] min-w-[220px] overflow-y-auto [&>*]:shrink-0" data-arrows="" onKeyDown={menuArrows}>
       {part === "all" && <div className="game-menu-heading">{plural(n, { one: "# app selected", other: "# apps selected" })}</div>}
       {show("playlists") && (
         <>
@@ -523,14 +544,14 @@ function UninstallTicked({ ids, remove, onClose, onDone }: { ids: string[]; remo
   };
   return (
     <Dialog label={remove ? t`Remove apps` : t`Uninstall apps`} onClose={onClose}>
-      <div className="detail-body uninstall-prompt">
-        <h2>
-          <Trash2 size={18} />{" "}
+      <div className="detail-body uninstall-prompt flex flex-col gap-3 px-6 pt-5 pb-6">
+        <h2 className="m-0 flex items-center gap-2 text-lg font-semibold text-strong">
+          <Trash2 size={18} className="shrink-0 text-danger" />{" "}
           {remove
             ? plural(count, { one: "Remove # app from your library?", other: "Remove # apps from your library?" })
             : plural(count, { one: "Uninstall # app?", other: "Uninstall # apps?" })}
         </h2>
-        <p className="muted">{more > 0 ? t`${listed} and ${more} more` : listed}</p>
+        <p className="muted text-[13px] text-muted">{more > 0 ? t`${listed} and ${more} more` : listed}</p>
         <p>
           {remove
             ? files
@@ -548,16 +569,26 @@ function UninstallTicked({ ids, remove, onClose, onDone }: { ids: string[]; remo
               : plural(portable.length, { one: "# of them may keep your saves in its folder. They'll go to the trash too.", other: "# of them may keep your saves in their folders. They'll go to the trash too." })}
           </p>
         )}
-        <div className="row">
-          <button className="primary" autoFocus onClick={onClose}>
+        <div className="row flex flex-wrap items-center gap-2">
+          <button
+            className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover"
+            autoFocus
+            onClick={onClose}
+          >
             <Trans>Cancel</Trans>
           </button>
           {remove && files > 0 && (
-            <button onClick={() => void go(true)}>
+            <button
+              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+              onClick={() => void go(true)}
+            >
               <Trans comment="Button: takes an app out of the library and leaves its files on the computer">Keep files</Trans>
             </button>
           )}
-          <button className="danger" onClick={() => void go()}>
+          <button
+            className="danger inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-danger shadow-[inset_0_0_0_1px_var(--danger)] hover:bg-field-hover"
+            onClick={() => void go()}
+          >
             {remove ? (files ? t`Uninstall and remove` : t({ message: "Remove", comment: "Button: takes the selected apps out of the library" })) : t`Uninstall`}
           </button>
         </div>

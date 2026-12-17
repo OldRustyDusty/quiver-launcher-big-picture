@@ -91,7 +91,10 @@ export function CacheSettingsSection({ onOpen }: { onOpen: (entry: Entry) => voi
   const [usedLabel, limitLabel] = [sizeLabel(used), sizeLabel(cache.limit ?? 0)];
   const mode = CACHE_MODES.find((m) => m.mode === cache.mode)!;
   return (
-    <section className="settings-section download-cache" aria-label={t({ message: "Archive apps", comment: "Heading in Settings → Apps: a folder of downloaded release files, kept to install again and as a backup (the download cache)" })}>
+    <section
+      className="settings-section download-cache grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      aria-label={t({ message: "Archive apps", comment: "Heading in Settings → Apps: a folder of downloaded release files, kept to install again and as a backup (the download cache)" })}
+    >
       <SettingsHeading
         icon={<Archive size={17} aria-hidden="true" />}
         title={<Trans comment="Heading in Settings → Apps: a folder of downloaded release files, kept to install again and as a backup (the download cache)">Archive apps</Trans>}
@@ -99,42 +102,42 @@ export function CacheSettingsSection({ onOpen }: { onOpen: (entry: Entry) => voi
         details={t({ message: "Keep the files Quiver downloads, to install them again without downloading, even offline, and as a backup of what was released. Each file is checked against the catalog before it's installed.", comment: "Settings: description under the Archive apps heading, while it's open" })}
       />
       <SettingsGroup icon={<Archive size={16} aria-hidden="true" />} title={<Trans comment="Settings → Archive apps: the group of what it keeps">Mode</Trans>} />
-      <div className="update-choices" role="radiogroup" aria-label={t`What the download cache keeps`}>
+      <div className="update-choices grid gap-2.5" role="radiogroup" aria-label={t`What the download cache keeps`}>
         {CACHE_MODES.map((m) => (
           <button
             key={m.mode}
             type="button"
             role="radio"
             aria-checked={cache.mode === m.mode}
-            className="add-choice update-choice"
+            className="add-choice update-choice group flex w-full items-center justify-start gap-3.5 rounded-lg border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent aria-checked:border-accent aria-checked:bg-accent-soft [&>svg]:shrink-0 [&>svg]:text-muted aria-checked:[&>svg]:text-accent"
             onClick={() => set((c) => ({ ...c, mode: m.mode }))}
           >
             {ICONS[m.mode]}
-            <span>
-              <strong>{i18n._(m.name)}</strong>
-              <small>{i18n._(m.about)}</small>
+            <span className="grid gap-0.5">
+              <strong className="text-[14px] font-semibold text-fg group-aria-checked:text-strong">{i18n._(m.name)}</strong>
+              <small className="text-[12px] font-normal text-muted">{i18n._(m.about)}</small>
             </span>
           </button>
         ))}
       </div>
       {mode.warning && (
-        <p className="cache-warning" role="note">
+        <p className="cache-warning m-0 flex items-start gap-2 rounded-lg border border-danger/45 bg-field px-3 py-2.5 text-[13px] text-strong [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-danger" role="note">
           <TriangleAlert size={16} aria-hidden="true" /> {i18n._(mode.warning)}
         </p>
       )}
       {cache.on && (
         <>
           <SettingsGroup icon={<ListChecks size={16} aria-hidden="true" />} title={<Trans comment="Settings → Archive apps: the group of keeping every system's files and source code">What to keep</Trans>} />
-          <label className="toggle">
+          <label className="toggle flex items-center gap-2">
             <input type="checkbox" checked={cache.allPlatforms} onChange={(e) => set((c) => ({ ...c, allPlatforms: e.target.checked || undefined }))} />
             <Trans comment="Download cache setting: keep a release's builds for Windows, Linux, macOS and Android, not only this computer's">Keep every system's files</Trans>
           </label>
-          <label className="toggle">
+          <label className="toggle flex items-center gap-2">
             <input type="checkbox" checked={cache.sources} onChange={(e) => set((c) => ({ ...c, sources: e.target.checked || undefined }))} />
             <Trans comment="Download cache setting: also keep the source code of each app's release it keeps">Keep source code</Trans>
           </label>
           {cache.sources && (
-            <p className="muted cache-note">
+            <p className="muted cache-note m-0 text-[13px] text-muted">
               <Trans>
                 Each app's source code as its host archives the release's tag, beside its files. Only the latest is kept. Release feeds have no source archive.
               </Trans>
@@ -159,13 +162,13 @@ export function CacheSettingsSection({ onOpen }: { onOpen: (entry: Entry) => voi
               )}
             </select>
           </Field>
-          <div className="cache-usage">
+          <div className="cache-usage grid gap-1.5">
             {cache.limit !== undefined && (
-              <div className="storage-bar" role="meter" aria-label={t`Download cache used`} aria-valuemin={0} aria-valuemax={cache.limit} aria-valuenow={used}>
-                <span style={{ width: `${Math.min(100, (used / cache.limit) * 100)}%` }} />
+              <div className="storage-bar h-2 max-w-[760px] overflow-hidden rounded-lg bg-field" role="meter" aria-label={t`Download cache used`} aria-valuemin={0} aria-valuemax={cache.limit} aria-valuenow={used}>
+                <span className="block h-full rounded-lg bg-accent" style={{ width: `${Math.min(100, (used / cache.limit) * 100)}%` }} />
               </div>
             )}
-            <p className="save-note">
+            <p className="save-note m-0 text-[12px] text-muted">
               {status
                 ? [
                     plural(status.files, { one: "# file", other: "# files" }),
@@ -177,26 +180,38 @@ export function CacheSettingsSection({ onOpen }: { onOpen: (entry: Entry) => voi
           {(fetches(cache) || cache.mode === "installed") && <FetchProgress manual={cache.mode === "installed"} />}
         </>
       )}
-      <div className="save-row cache-folder">
-        <span className="save-main">
-          <span className="save-path">{cache.dir}</span>
-          <span className="save-note">{settings.cache?.dir ? t`Your own folder` : t`The default folder, in Quiver's data folder`}</span>
+      <div className="save-row cache-folder flex min-h-[38px] flex-wrap items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px]">
+        <span className="save-main flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="save-path break-words text-fg [overflow-wrap:anywhere]">{cache.dir}</span>
+          <span className="save-note text-[12px] text-muted">{settings.cache?.dir ? t`Your own folder` : t`The default folder, in Quiver's data folder`}</span>
         </span>
-        <button type="button" className="save-button" onClick={() => void native.cacheOpen().catch((e) => setSaid({ text: String(e), error: true }))}>
+        <button
+          type="button"
+          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+          onClick={() => void native.cacheOpen().catch((e) => setSaid({ text: String(e), error: true }))}
+        >
           <FolderOpen size={14} aria-hidden="true" /> <Trans>Open</Trans>
         </button>
-        <button type="button" className="save-button" onClick={() => void choose()}>
+        <button
+          type="button"
+          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+          onClick={() => void choose()}
+        >
           <Trans>Change…</Trans>
         </button>
         {settings.cache?.dir && (
-          <button type="button" className="save-button" onClick={() => set(({ dir: _, ...c }) => c)}>
+          <button
+            type="button"
+            className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+            onClick={() => set(({ dir: _, ...c }) => c)}
+          >
             <Trans>Use default</Trans>
           </button>
         )}
       </div>
       {loose.length > 0 &&
         (orphaning ? (
-          <div className="cache-clear">
+          <div className="cache-clear flex flex-wrap items-center gap-2 text-[13px] text-fg">
             <span>
               {cache.mode === "selected"
                 ? plural(loose.length, {
@@ -208,35 +223,59 @@ export function CacheSettingsSection({ onOpen }: { onOpen: (entry: Entry) => voi
                     other: `Remove # files (${size}) of apps that aren't installed?`,
                   })}
             </span>
-            <button type="button" className="danger" onClick={() => void clearOrphans()}>
+            <button
+              type="button"
+              className="danger rounded-lg bg-danger/15 px-3 py-1.5 text-[13px] font-semibold text-danger transition-colors hover:bg-danger/25"
+              onClick={() => void clearOrphans()}
+            >
               <Trans comment="Button: removes the cache's files of apps it no longer keeps">Clear orphans</Trans>
             </button>
-            <button type="button" onClick={() => setOrphaning(false)}>
+            <button
+              type="button"
+              className="rounded-lg bg-field px-3 py-1.5 text-[13px] font-medium text-fg transition-colors hover:bg-field-hover"
+              onClick={() => setOrphaning(false)}
+            >
               <Trans>Cancel</Trans>
             </button>
           </div>
         ) : (
-          <button type="button" className="text-button" onClick={() => (setClearing(false), setOrphaning(true))}>
+          <button
+            type="button"
+            className="text-button min-h-0 justify-self-start bg-transparent p-0 text-[13px] font-medium text-link underline underline-offset-2 hover:bg-transparent hover:text-strong"
+            onClick={() => (setClearing(false), setOrphaning(true))}
+          >
             <Trans comment="Button: asks first, then removes the cache's files of apps it no longer keeps">Clear orphans…</Trans>
           </button>
         ))}
       {Boolean(status?.files) &&
         (clearing ? (
-          <div className="cache-clear">
+          <div className="cache-clear flex flex-wrap items-center gap-2 text-[13px] text-fg">
             <span>{t`Remove every file in the download cache? Installed apps aren't affected.`}</span>
-            <button type="button" className="danger" onClick={() => void clear()}>
+            <button
+              type="button"
+              className="danger rounded-lg bg-danger/15 px-3 py-1.5 text-[13px] font-semibold text-danger transition-colors hover:bg-danger/25"
+              onClick={() => void clear()}
+            >
               <Trans>Clear cache</Trans>
             </button>
-            <button type="button" onClick={() => setClearing(false)}>
+            <button
+              type="button"
+              className="rounded-lg bg-field px-3 py-1.5 text-[13px] font-medium text-fg transition-colors hover:bg-field-hover"
+              onClick={() => setClearing(false)}
+            >
               <Trans>Cancel</Trans>
             </button>
           </div>
         ) : (
-          <button type="button" className="text-button" onClick={() => (setOrphaning(false), setClearing(true))}>
+          <button
+            type="button"
+            className="text-button min-h-0 justify-self-start bg-transparent p-0 text-[13px] font-medium text-link underline underline-offset-2 hover:bg-transparent hover:text-strong"
+            onClick={() => (setOrphaning(false), setClearing(true))}
+          >
             <Trans>Clear cache…</Trans>
           </button>
         ))}
-      {said && <p className={said.error ? "save-said error" : "save-said"}>{said.text}</p>}
+      {said && <p className={said.error ? "save-said error m-0 text-[13px] text-danger" : "save-said m-0 text-[13px] text-fg"}>{said.text}</p>}
       {cache.mode === "selected" && (
         <SelectedTitles
           apps={cache.apps}
@@ -258,19 +297,19 @@ function FetchProgress({ manual }: { manual: boolean }) {
   const [name, version, looked, finished] = [c?.name ?? "", c?.version ?? "", s.apps, s.finishedAt ? new Date(s.finishedAt).toLocaleString(i18n.locale) : ""];
   const shown = c?.filename ? (c.total ? `${sizeLabel(c.received ?? 0)} / ${sizeLabel(c.total)}` : sizeLabel(c.received ?? 0)) : undefined;
   return (
-    <div className="save-row cache-fetch" aria-live="polite">
-      <Download size={16} aria-hidden="true" />
-      <span className="save-main">
+    <div className="save-row cache-fetch flex min-h-[38px] flex-wrap items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px]" aria-live="polite">
+      <Download size={16} className="shrink-0 text-muted" aria-hidden="true" />
+      <span className="save-main flex min-w-0 flex-1 flex-col gap-0.5">
         {s.running ? (
           <>
-            <span>
+            <span className="text-fg">
               {c?.filename
                 ? t({ message: `Downloading ${name} ${version}`, comment: "Download cache: the app and version it's downloading by itself now" })
                 : c
                   ? t({ message: `Looking at ${name}`, comment: "Download cache: the app whose releases it's reading" })
                   : t`Starting…`}
             </span>
-            <span className="save-note">
+            <span className="save-note text-[12px] text-muted">
               {[of ? t`App ${looked} of ${of}` : plural(s.apps, { one: "# app looked at", other: "# apps looked at" }), plural(s.fetched, { one: "# file kept", other: "# files kept" }), shown]
                 .filter(Boolean)
                 .join(" · ")}
@@ -278,8 +317,8 @@ function FetchProgress({ manual }: { manual: boolean }) {
           </>
         ) : s.finishedAt ? (
           <>
-            <span>{s.fetched ? plural(s.fetched, { one: "# new file kept", other: "# new files kept" }) : t`Up to date`}</span>
-            <span className="save-note">
+            <span className="text-fg">{s.fetched ? plural(s.fetched, { one: "# new file kept", other: "# new files kept" }) : t`Up to date`}</span>
+            <span className="save-note text-[12px] text-muted">
               {[
                 t`Checked ${finished}`,
                 s.failed ? plural(s.failed, { one: "# file couldn't be downloaded", other: "# files couldn't be downloaded" }) : "",
@@ -290,7 +329,7 @@ function FetchProgress({ manual }: { manual: boolean }) {
             </span>
           </>
         ) : (
-          <span>
+          <span className="text-fg">
             {manual
               ? t`Apps you install from now on are kept as they install. Check now keeps the version you have installed of every app.`
               : t`Downloads start shortly after Quiver opens, then every 6 hours.`}
@@ -298,11 +337,19 @@ function FetchProgress({ manual }: { manual: boolean }) {
         )}
       </span>
       {s.running ? (
-        <button type="button" className="save-button" onClick={() => void native.cacheFetchCancel().catch(() => {})}>
+        <button
+          type="button"
+          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+          onClick={() => void native.cacheFetchCancel().catch(() => {})}
+        >
           <X size={14} aria-hidden="true" /> <Trans comment="Stops the download cache's current download">Stop</Trans>
         </button>
       ) : (
-        <button type="button" className="save-button" onClick={fetchNow}>
+        <button
+          type="button"
+          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+          onClick={fetchNow}
+        >
           <Trans>Check now</Trans>
         </button>
       )}
@@ -350,39 +397,57 @@ function SelectedTitles({
     })
     .sort((a, b) => b.bytes - a.bytes || (a.entry?.projectName ?? a.app.slug).localeCompare(b.entry?.projectName ?? b.app.slug));
   return (
-    <div className="cache-titles-box">
-      <h4>
-        <Trans comment="Heading in Settings › Cache over the apps it keeps">Selected titles</Trans> <span className="download-count">({apps.length})</span>
+    <div className="cache-titles-box mt-2 grid gap-2 pt-3.5">
+      <h4 className="m-0 text-[14px] font-semibold text-strong">
+        <Trans comment="Heading in Settings › Cache over the apps it keeps">Selected titles</Trans>{" "}
+        <span className="download-count font-normal text-muted">({apps.length})</span>
       </h4>
       {!apps.length ? (
-        <p className="muted">
+        <p className="muted m-0 text-[13px] text-muted">
           <Trans>No titles chosen yet. Open an app's page, then Manage, and turn on Keep in download cache.</Trans>
         </p>
       ) : (
-        <ul ref={list} className="cache-titles" aria-label={t`Titles kept in the download cache`}>
+        <ul ref={list} className="cache-titles m-0 grid list-none gap-1.5 overflow-y-auto p-0 pr-1" aria-label={t`Titles kept in the download cache`}>
           {rows.map(({ app, entry, bytes, files }) => {
             const shown = entry?.projectName ?? app.slug;
             const size = sizeLabel(bytes);
             const art = entry && coverOf(entry);
             return (
-              <li key={app.id} className="cache-title">
+              <li key={app.id} className="cache-title relative">
                 {/* The whole row opens the app's page; its two buttons sit over it, at its end. */}
-                <button type="button" className="cache-title-open" disabled={!entry} onClick={() => entry && onOpen(entry)}>
-                  <span className="download-thumb">
+                <button
+                  type="button"
+                  className="cache-title-open flex w-full items-center justify-start gap-4 rounded-lg border border-line bg-panel py-2 pr-24 pl-2 text-left text-inherit transition-colors hover:enabled:border-accent hover:enabled:bg-panel disabled:cursor-default disabled:opacity-100"
+                  disabled={!entry}
+                  onClick={() => entry && onOpen(entry)}
+                >
+                  <span className="download-thumb grid h-12 w-24 shrink-0 place-items-center overflow-hidden rounded-md bg-field">
                     <Artwork src={art} sources={art ? cardSources(art, "100px") : undefined} name={shown} className={entry?.libraryArt?.header || entry?.libraryArt?.capsule ? "cover-photo" : ""} />
                   </span>
-                  <span className="download-names">
-                    <span className="download-name">{shown}</span>
-                    <span className="download-detail">
+                  <span className="download-names grid min-w-0 flex-1 gap-0.5">
+                    <span className="download-name truncate font-semibold text-strong">{shown}</span>
+                    <span className="download-detail text-[12px] text-muted">
                       {files ? [size, plural(files, { one: "# file", other: "# files" })].join(" · ") : t({ message: "Not kept yet", comment: "Settings › Cache: a selected app none of whose files are in the cache yet" })}
                     </span>
                   </span>
                 </button>
-                <div className="cache-title-actions">
-                  <button type="button" className="save-button" aria-label={t`Open ${shown}'s folder in the download cache`} title={t`Open folder`} disabled={!files} onClick={() => onFolder(app.id)}>
+                <div className="cache-title-actions absolute top-1/2 right-3 flex -translate-y-1/2 gap-1.5">
+                  <button
+                    type="button"
+                    className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                    aria-label={t`Open ${shown}'s folder in the download cache`}
+                    title={t`Open folder`}
+                    disabled={!files}
+                    onClick={() => onFolder(app.id)}
+                  >
                     <FolderOpen size={14} aria-hidden="true" />
                   </button>
-                  <button type="button" className="save-button" aria-label={t`Stop keeping ${shown}`} onClick={() => onRemove(app)}>
+                  <button
+                    type="button"
+                    className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                    aria-label={t`Stop keeping ${shown}`}
+                    onClick={() => onRemove(app)}
+                  >
                     <X size={14} aria-hidden="true" />
                   </button>
                 </div>
@@ -457,7 +522,7 @@ export function CacheChoice({ entry }: { entry: { id: string; slug: string } }) 
   if (cache.mode !== "selected" || isOwn(entry.id) || !entry.slug) return null;
   const on = isSelected(cache, entry.id);
   return (
-    <label className="toggle panel-toggle">
+    <label className="toggle panel-toggle flex min-h-[38px] items-center gap-2.5 rounded-lg bg-field px-3 text-[14px] text-strong">
       <input type="checkbox" checked={on} onChange={(e) => setSettings((s) => ({ ...s, cache: withSelected(s.cache, entry, e.target.checked) }))} />
       <Trans comment="Toggle on an app's Manage tab: the download cache keeps this app's newest release">Keep in download cache</Trans>
     </label>

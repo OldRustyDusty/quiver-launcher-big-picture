@@ -1,8 +1,9 @@
 /**
  * Catalog components shared by Quiver Launcher and quiverlauncher.com, so an
  * app looks the same in both. Router-free: callers pass `onOpen`, links and
- * actions. Styles are in `@quiverlauncher/ui/catalog.css`; README rendering is
- * `@quiverlauncher/ui/markdown`, kept apart because it's large.
+ * actions. Styled with Tailwind CSS v4 utilities over `--ql-*` tokens (with
+ * markdown and shared card base primitives in `@quiverlauncher/ui/catalog.css`);
+ * README rendering is `@quiverlauncher/ui/markdown`, kept apart because it's large.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Clock, Gamepad2, PackageX, ShieldAlert, ShieldCheck, ShieldX, WandSparkles, type LucideIcon } from "lucide-react";
@@ -47,7 +48,7 @@ export function PlatformIcons({ os }: { os: readonly string[] }) {
   if (!shown.length) return null;
   const label = shown.map((id) => OS_NAMES[id]).join(", ");
   return (
-    <span className="platform-icons" role="img" aria-label={label} title={label}>
+    <span className="platform-icons flex items-center" role="img" aria-label={label} title={label}>
       {shown.map((id) => {
         const Icon = OS_ICONS[id];
         return Icon ? <Icon key={id} data-os={id} aria-hidden /> : null;
@@ -67,9 +68,25 @@ export type ImageSource = { src: string; srcSet?: string; sizes?: string };
 const RESIZER = "https://quiverlauncher.com/cdn-cgi/image";
 /** SteamGridDB's grids and heroes, which it keeps a small JPEG of too. */
 const STEAMGRIDDB = /^https:\/\/cdn2\.steamgriddb\.com\/(?:grid|hero)\/([0-9a-f]+)\.\w+$/i;
-const resizable = (url: string) => /^https:\/\//i.test(url) && !/\.(ico|svg)(?:[?#]|$)/i.test(url);
+/**
+ * Hosts that either already serve pre-sized WebP from our R2 CDN (`art.quiverlauncher.com`)
+ * or refuse Cloudflare's image fetcher with 403/hotlink blocks, so routing them through
+ * `/cdn-cgi/image/` only wastes transformation quota and slows loads.
+ */
+const SKIP_RESIZE_HOST =
+  /^(?:(?:art|cdn)\.quiverlauncher\.com|encrypted-tbn\d*\.gstatic\.com|gamesdb-images\.launchbox\.gg|static\.wikia\.nocookie\.net)$/i;
+function resizable(url: string): boolean {
+  if (!/^https:\/\//i.test(url) || /\.(ico|svg)(?:[?#]|$)/i.test(url)) return false;
+  try {
+    return !SKIP_RESIZE_HOST.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
 const resized = (url: string, width: number, quality = 85) => `${RESIZER}/width=${Math.min(width, 3840)},quality=${quality},format=auto,fit=scale-down/${url}`;
-const CARD_WIDTHS = [240, 360, 480, 720, 960];
+// Keep width buckets tight (matching quiverlauncher.com/src/images.ts) to avoid
+// multiplying Cloudflare Image Transformations across 5+ widths per image.
+const CARD_WIDTHS = [360, 720];
 
 /**
  * A card's picture at about the size it shows (`sizes`, as an img's), as the
@@ -79,7 +96,7 @@ const CARD_WIDTHS = [240, 360, 480, 720, 960];
  */
 export function cardSources(url: string, sizes: string): ImageSource[] {
   const sources: ImageSource[] = [];
-  if (resizable(url)) sources.push({ src: resized(url, 480, 70), srcSet: CARD_WIDTHS.map((w) => `${resized(url, w, 70)} ${w}w`).join(", "), sizes });
+  if (resizable(url)) sources.push({ src: resized(url, 360, 70), srcSet: CARD_WIDTHS.map((w) => `${resized(url, w, 70)} ${w}w`).join(", "), sizes });
   const thumb = STEAMGRIDDB.exec(url);
   if (thumb) sources.push({ src: `https://cdn2.steamgriddb.com/thumb/${thumb[1]}.jpg` });
   sources.push({ src: url });
@@ -97,8 +114,8 @@ export const tinySource = (url: string, width = 64) => (resizable(url) ? resized
  */
 export function heroSources(url: string, sizes = "100vw"): ImageSource[] {
   if (!resizable(url)) return [{ src: url }];
-  const widths = [1280, 1920, 2560, 3840];
-  return [{ src: resized(url, 1920), srcSet: widths.map((w) => `${resized(url, w)} ${w}w`).join(", "), sizes }, { src: url }];
+  const widths = [1280, 1920];
+  return [{ src: resized(url, 1280), srcSet: widths.map((w) => `${resized(url, w)} ${w}w`).join(", "), sizes }, { src: url }];
 }
 
 /**
@@ -197,11 +214,19 @@ export function Artwork({
   priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const coverPhoto = /\bcover-photo\b/.test(className);
   return (
-    <span className={`artwork ${className}`}>
+    <span
+      className={`artwork flex items-center justify-center overflow-hidden text-[var(--ql-artwork-icon)] ${
+        coverPhoto
+          ? "in-[.card-cover]:h-full in-[.card-cover]:p-0 in-[.entry-card.box_.card-cover]:w-full in-[.entry-card.box_.card-cover]:p-0"
+          : "in-[.card-cover]:h-full in-[.card-cover]:px-[34px] in-[.card-cover]:pt-[30px] in-[.card-cover]:pb-[24px] in-[.entry-card.box_.card-cover]:w-full in-[.entry-card.box_.card-cover]:p-[18%] in-[.box-fallback]:relative"
+      }${className ? ` ${className}` : ""}`}
+    >
       {src && !failed ? (
         <SourcedImage
           key={src}
+          className={coverPhoto ? "size-full object-cover [filter:none]" : "size-full object-contain [filter:drop-shadow(0_10px_10px_var(--ql-artwork-shadow))]"}
           sources={sources?.length ? sources : [{ src }]}
           alt={t`${name} artwork`}
           priority={priority}
@@ -352,11 +377,25 @@ export function ScrollingText({
     return () => animation.cancel();
   }, [active, shift, speed]);
   return (
-    <span ref={outer} className={`scrolling-text${shift ? " overflows" : ""}${active ? " scrolling" : ""}`} title={shift ? text : undefined}>
-      <span ref={inner}>{children ?? text}</span>
+    <span
+      ref={outer}
+      className={`scrolling-text overflow-hidden in-[.card-title.with-icon]:min-w-0 in-[.card-title.with-icon]:flex-1 ${active ? "text-clip" : "text-ellipsis"}${shift ? " overflows" : ""}${active ? " scrolling" : ""}`}
+      title={shift ? text : undefined}
+    >
+      <span ref={inner} className={active ? "inline-block" : undefined}>
+        {children ?? text}
+      </span>
     </span>
   );
 }
+
+const SCORE_TONE_CLASS = {
+  positive: "text-[var(--ql-positive)]",
+  minor: "text-[var(--ql-minor,var(--minor))]",
+  caution: "text-[var(--ql-caution)]",
+  negative: "text-[var(--ql-negative)]",
+  muted: "text-[var(--ql-score-muted)]",
+} as const;
 
 /** What players said about an app, in one line. */
 export function Score({
@@ -377,12 +416,12 @@ export function Score({
 }) {
   const major = issues - minor;
   const total = runs + issues + broken;
-  if (total === 0) return <span className="score muted">{t`Not rated yet`}</span>;
+  if (total === 0) return <span className={`score muted text-[length:var(--size-11)] ${SCORE_TONE_CLASS.muted}`}>{t`Not rated yet`}</span>;
   // Always one verdict, as ProtonDB always shows one tier: what most players
   // said, and when it's a tie the more careful of the answers tied (the
   // counts after it show the split).
   const max = Math.max(runs, minor, major, broken);
-  const [label, tone] =
+  const [label, tone]: [string, keyof typeof SCORE_TONE_CLASS] =
     broken === max
       ? [t`Doesn't run`, "negative"]
       : major === max
@@ -406,14 +445,14 @@ export function Score({
       <small>{counts}</small>
     </>
   );
-  return <span className={`score ${tone}`}>{scroll ? <ScrollingText text={label + counts}>{content}</ScrollingText> : content}</span>;
+  return <span className={`score ${tone} text-[length:var(--size-11)] ${SCORE_TONE_CLASS[tone]}`}>{scroll ? <ScrollingText text={label + counts}>{content}</ScrollingText> : content}</span>;
 }
 
 /** A small neutral chip; nothing is shown when no AI use is known. */
 export function AiChip({ level }: { level?: Entry["aiLevel"] }) {
   if (!level || level === "none") return null;
   return (
-    <span className="ai-chip" title={level === "assisted" ? t`Built with some AI assistance` : t`Mostly AI-generated`}>
+    <span className="ai-chip self-center rounded-[var(--radius-pill)] whitespace-nowrap" title={level === "assisted" ? t`Built with some AI assistance` : t`Mostly AI-generated`}>
       {level === "assisted" ? t`AI-assisted` : t`Mostly AI`}
     </span>
   );
@@ -428,7 +467,10 @@ export const hasEasySetup = (entry: { launcher?: { setupFiles?: readonly unknown
 /** A small chip saying an app has Easy setup. */
 export function EasySetupChip() {
   return (
-    <span className="ai-chip easy-chip" title={t`Easy setup: Quiver Launcher finds your copy of the game and puts it where the app needs it.`}>
+    <span
+      className="ai-chip easy-chip inline-flex items-center gap-[3px] self-center rounded-[var(--radius-pill)] whitespace-nowrap"
+      title={t`Easy setup: Quiver Launcher finds your copy of the game and puts it where the app needs it.`}
+    >
       <WandSparkles size={10} aria-hidden="true" />
       {t({ message: "Easy setup", comment: "Chip on apps whose game files Quiver Launcher finds and puts in place for the player" })}
     </span>
@@ -479,8 +521,8 @@ export function TitleIcon({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
-    <span className="card-icon" aria-hidden="true">
-      <SourcedImage sources={iconSources(src)} alt="" onFail={() => setFailed(true)} />
+    <span className="card-icon size-[1.2em] flex-none overflow-hidden rounded-[var(--radius-4)]" aria-hidden="true">
+      <SourcedImage className="block size-full object-contain" sources={iconSources(src)} alt="" onFail={() => setFailed(true)} />
     </span>
   );
 }
@@ -488,19 +530,19 @@ export function TitleIcon({ src }: { src: string }) {
 /** When its latest release came out ("Updated 3 days ago"), or that there's been none for a year or ever. */
 export function ReleaseAge({ entry }: { entry: CardEntry }) {
   const at = entry.lastReleaseAt;
-  if (at === undefined) return <span className="release-age none">{t`No releases`}</span>;
+  if (at === undefined) return <span className="release-age none inline-flex items-center gap-1 whitespace-nowrap text-[var(--ql-release-none)]">{t`No releases`}</span>;
   const title = `${entry.lastReleaseVersion ?? t`Latest release`} · ${fullDate(at)}`;
   if (isStale(at)) {
     const years = Math.floor((Date.now() - at) / STALE_AFTER_MS);
     return (
-      <span className="release-age stale" title={title}>
+      <span className="release-age stale inline-flex items-center gap-1 whitespace-nowrap text-[var(--ql-caution)]" title={title}>
         <Clock size={11} /> {plural(years, { one: "No release in # yr+", other: "No release in # yr+" })}
       </span>
     );
   }
   const when = relativeTime(at);
   return (
-    <span className="release-age" title={title}>
+    <span className="release-age inline-flex items-center gap-1 whitespace-nowrap" title={title}>
       {t({ message: `Updated ${when}`, comment: "when: \"today\", \"3 days ago\", \"2 wk ago\"…" })}
     </span>
   );
@@ -577,8 +619,17 @@ function BoxArt({ entry, sources, name }: { entry: CardEntry; sources?: readonly
   const src = boxOf(entry);
   if (entry.libraryArt?.capsule || !src) return <Artwork src={src} sources={sources} name={name} className={src ? "cover-photo" : ""} />;
   return (
-    <span className="box-fallback">
-      {entry.libraryArt?.header && <img className="box-fallback-blur" src={blurSource(src)} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+    <span className="box-fallback absolute inset-0 flex">
+      {entry.libraryArt?.header && (
+        <img
+          className="box-fallback-blur absolute -inset-[12%] h-[124%] w-[124%] object-cover [filter:blur(18px)_saturate(1.2)_brightness(0.55)]"
+          src={blurSource(src)}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       <Artwork src={src} sources={sources} name={name} />
     </span>
   );
@@ -649,20 +700,28 @@ export function EntryCardContent({
   const shelf = status !== undefined;
   const shows = (detail: CardDetail) => (details ? details.includes(detail) : look === "wide" || detail !== "new");
   const icon = shows("icon") ? ownIcon(entry) : undefined;
+  const titleClass = `${icon ? "card-title with-icon" : "card-title"}${look === "box" ? " text-[length:var(--size-14)] tracking-[-0.01em]" : ""}`;
   const title = (
-    <Title className={icon ? "card-title with-icon" : "card-title"}>
+    <Title className={titleClass}>
       {icon && <TitleIcon key={icon} src={icon} />}
       <ScrollingText text={entry.projectName} onCut={setCut} />
     </Title>
   );
   const score = <Score runs={entry.recommended} issues={entry.reportIssues} minor={entry.reportMinor} broken={entry.reportBroken} scroll />;
   const fresh = !badge && !shelf && shows("new") && isNew(entry.addedAt);
-  const newBadge = <span className="cover-badge">{t({ message: "New", comment: "Badge on an app added to the catalog lately" })}</span>;
+  const badgeClass = `cover-badge absolute rounded-[var(--radius-4)] bg-[var(--ql-badge-bg)] px-[7px] py-[3px] text-[length:var(--size-11)] font-semibold tracking-[0.06em] text-[var(--ql-badge-fg)] uppercase ${
+    look === "box" ? "top-2 left-2" : "top-3 right-3"
+  }`;
+  const newBadge = <span className={badgeClass}>{t({ message: "New", comment: "Badge on an app added to the catalog lately" })}</span>;
   const bottom = (shows("rating") || shows("updated")) && (
-    <span className="card-bottom">
+    <span
+      className={`card-bottom order-2 [&_.score]:text-[length:var(--size-12)] [&_.score_small]:text-[length:var(--size-11)] [&>.score]:min-w-0 [&>.score]:truncate${
+        look === "box" ? " mt-2 flex-col items-start gap-[1px] pt-[7px] [&>.score]:max-w-full" : ""
+      }`}
+    >
       {shows("rating") && score}
       {shows("updated") && (
-        <span className="card-meta">
+        <span className="card-meta flex shrink-0 items-center gap-2">
           <ReleaseAge entry={entry} />
         </span>
       )}
@@ -675,59 +734,59 @@ export function EntryCardContent({
     const os = shows("platforms") ? entry.supportedOS.filter((id) => Object.hasOwn(OS_ICONS, id)) : [];
     return (
       <>
-        <span className="card-cover" title={cut ? entry.projectName : undefined}>
+        <span className="card-cover flex-none" title={cut ? entry.projectName : undefined}>
           {artwork ?? <BoxArt entry={entry} sources={coverSources} name={entry.projectName} />}
           {mark}
-          {badge ? <span className="cover-badge">{badge}</span> : fresh && newBadge}
+          {badge ? <span className={badgeClass}>{badge}</span> : fresh && newBadge}
           {/* The platforms in the corner the badge leaves, so the foot of the art is the chips' alone. */}
           {!shelf && os.length > 0 && (
-            <span className="cover-platforms">
+            <span className="cover-platforms absolute top-2 right-2 flex rounded-[var(--radius-4)] bg-[rgb(5_9_16/0.62)] px-1.5 py-1 text-[var(--ql-on-art-fg,#fff)] [&_.platform-icons]:gap-[5px] [&_.platform-icons]:text-[length:var(--size-11)] [&_.platform-icons]:text-inherit">
               <PlatformIcons os={os} />
             </span>
           )}
           {!shelf && (ai || easy) && (
-            <span className="cover-strip">
+            <span className="cover-strip absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-[7px] pt-5 pb-[7px] text-[var(--ql-on-art-fg,#fff)] [background:linear-gradient(transparent,rgb(5_9_16/0.86)_62%)] [&_.ai-chip]:border-0 [&_.ai-chip]:p-0 [&_.ai-chip]:text-[length:var(--size-11)] [&_.ai-chip]:font-semibold [&_.ai-chip]:tracking-[0.06em] [&_.ai-chip]:text-inherit [&_.ai-chip]:uppercase [&_.ai-chip.easy-chip]:text-[var(--ql-easy-chip-on-art,inherit)]">
               {easy && <EasySetupChip />}
               {ai && <AiChip level={entry.aiLevel} />}
             </span>
           )}
         </span>
-        <Body className="card-body">
+        <Body className="card-body flex flex-1 flex-col before:order-1 before:flex-1 before:content-['']">
           {!shelf && shows("kinds") && kinds.length > 0 && (
-            <span className="card-kind">
+            <span className="card-kind mb-[3px] block text-[length:var(--size-11)] font-semibold tracking-[0.06em] text-[var(--ql-card-kind)] uppercase">
               <ScrollingText text={kinds.join(" · ")} />
             </span>
           )}
           {title}
           {games && (
-            <span className="card-subtitle">
+            <span className="card-subtitle mt-0.5 block overflow-hidden text-[length:var(--size-12)] text-ellipsis whitespace-nowrap text-[var(--ql-card-meta)] in-[.wrap-names]:whitespace-normal in-[.wrap-names]:[overflow-wrap:anywhere]">
               <ScrollingText text={games} />
             </span>
           )}
-          {shelf ? <span className="card-status">{status}</span> : bottom}
+          {shelf ? <span className="card-status mt-0.5 block truncate text-[length:var(--size-12)] text-[var(--ql-card-meta)]">{status}</span> : bottom}
         </Body>
       </>
     );
   }
   return (
     <>
-      <span className="card-cover" title={cut ? entry.projectName : undefined}>
+      <span className="card-cover flex-none" title={cut ? entry.projectName : undefined}>
         {artwork ?? <Artwork src={coverOf(entry)} sources={coverSources} name={entry.projectName} className={wide ? "cover-photo" : ""} />}
         {mark}
-        {badge ? <span className="cover-badge">{badge}</span> : fresh && newBadge}
+        {badge ? <span className={badgeClass}>{badge}</span> : fresh && newBadge}
         <span className="card-arrow">
           <ArrowUpRight size={17} />
         </span>
       </span>
-      <Body className="card-body">
+      <Body className="card-body flex flex-1 flex-col before:order-1 before:flex-1 before:content-['']">
         {shelf ? (
           <>
             {title}
-            <span className="card-status">{status}</span>
+            <span className="card-status mt-[3px] block min-h-[1.5em] truncate text-[length:var(--size-12)] text-[var(--ql-card-meta)]">{status}</span>
           </>
         ) : (
           <>
-            <span className="card-tags">
+            <span className="card-tags [&>.ai-chip]:box-border [&>.ai-chip]:inline-flex [&>.ai-chip]:min-h-4 [&>.ai-chip]:items-center [&>.platform-icons]:box-border [&>.platform-icons]:min-h-4">
               {shows("kinds") && kinds.length > 0 && (
                 <span className="card-kind">
                   <ScrollingText text={kinds.join(" · ")} />
@@ -739,18 +798,21 @@ export function EntryCardContent({
             </span>
             {title}
             {shows("subtitle") && entry.games.length > 0 && (
-              <span className="based-on">
-                <span className="based-on-label">{t({ message: "Based on", comment: "Before the game(s) an app is made from" })}</span>
+              <span className="based-on flex-nowrap overflow-hidden in-[.wrap-names]:items-start [&>*]:shrink-0">
+                <span className="based-on-label in-[.wrap-names]:leading-6">{t({ message: "Based on", comment: "Before the game(s) an app is made from" })}</span>
                 {entry.games.length === 1 && entry.games[0] ? (
-                  <span className="game-chip">
+                  <span className="game-chip min-w-0 shrink in-[.wrap-names]:rounded-[12px] in-[.wrap-names]:whitespace-normal in-[.wrap-names]:[overflow-wrap:anywhere] in-[.wrap-names]:[&_.scrolling-text]:whitespace-normal in-[.wrap-names]:[&_.scrolling-text]:[overflow-wrap:anywhere]">
                     <ScrollingText text={entry.games[0].title} />
                   </span>
                 ) : (
                   // Several games keep full-size chips; the row scrolls on hover.
-                  <span className="game-chip-row">
+                  <span className="game-chip-row min-w-0 flex-1 [&_.scrolling-text]:text-clip [&_.scrolling-text.overflows:not(.scrolling)]:[mask-image:linear-gradient(to_right,#000_80%,transparent)] [&_.scrolling-text>span]:inline-flex [&_.scrolling-text>span]:gap-1.5 [&_.scrolling-text>span]:align-top in-[.wrap-names]:[&_.scrolling-text]:whitespace-normal in-[.wrap-names]:[&_.scrolling-text]:[overflow-wrap:anywhere] in-[.wrap-names]:[&_.scrolling-text>span]:flex in-[.wrap-names]:[&_.scrolling-text>span]:flex-wrap">
                     <ScrollingText text={entry.games.map((g) => g.title).join(", ")} speed={45}>
                       {entry.games.map((game) => (
-                        <span key={game.id} className="game-chip">
+                        <span
+                          key={game.id}
+                          className="game-chip max-w-none shrink-0 in-[.wrap-names]:max-w-full in-[.wrap-names]:shrink in-[.wrap-names]:rounded-[12px] in-[.wrap-names]:whitespace-normal in-[.wrap-names]:[overflow-wrap:anywhere]"
+                        >
                           {game.title}
                         </span>
                       ))}

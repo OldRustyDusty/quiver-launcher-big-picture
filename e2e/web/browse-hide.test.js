@@ -62,6 +62,37 @@ test("a card's menu hides an app, Only hidden apps shows it, and Show in Browse 
   assert.equal(await empty().count(), 0);
 });
 
+test("Hide from Discover on an app's page goes back to Discover, or to its search; Show in Discover stays on the page", async () => {
+  const layer = page.locator(".page-layer:not([hidden])");
+  const more = async (name) => {
+    await layer.locator(".app-actions").getByRole("button", { name: "More", exact: true }).click();
+    await item(name).click();
+  };
+  await card("tampered-port").locator(".card-open").first().click();
+  await more("Hide from Discover");
+  await layer.waitFor({ state: "detached" });
+  await page.locator(".owned-note", { hasText: "1 app here is hidden." }).waitFor();
+  assert.equal(await card("tampered-port").count(), 0);
+
+  // Opened from the hidden ones, showing it again leaves its page open.
+  await filters();
+  await hiddenView("only");
+  await card("tampered-port").locator(".card-open").first().click();
+  await more("Show in Discover");
+  await menu().waitFor({ state: "detached" });
+  assert.equal(await layer.count(), 1);
+  await layer.locator(".back-link").click();
+  await layer.waitFor({ state: "detached" });
+
+  // From a search's results, back to them.
+  await page.getByLabel("Search the catalog").fill("Tampered");
+  await card("tampered-port").locator(".card-open").first().click();
+  await more("Hide from Discover");
+  await layer.waitFor({ state: "detached" });
+  assert.equal(await page.getByLabel("Search the catalog").inputValue(), "Tampered");
+  await card("tampered-port").first().waitFor({ state: "detached" });
+});
+
 test("a right-click puts the focus on the menu's main action, Add", async () => {
   await card("tampered-port").first().click({ button: "right" });
   await item("Read the README").waitFor();

@@ -38,8 +38,17 @@ test("Discover's rows are hidden, moved and reset from View options", async () =
 
     // The panel shut and opened again: as it was left.
     await page.keyboard.press("Escape");
+    await page.locator(".view-panel").waitFor({ state: "detached" });
     await page.locator(".browse-tools").getByRole("button", { name: "View options" }).click();
     assert.equal(await list.getByRole("checkbox", { name: "Players say it runs well" }).isChecked(), false);
+
+    // Shut and its button pressed again at once, as it slides out: it stays open, the press not lost to the closing.
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      document.querySelector(".browse-tools button[aria-label='View options']").click();
+    });
+    await page.waitForTimeout(400);
+    assert.equal(await list.count(), 1, "View options open after Escape and its button at once");
 
     // Every row hidden: the grid alone.
     for (const box of await list.getByRole("checkbox").all()) await box.uncheck();

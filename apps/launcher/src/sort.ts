@@ -74,8 +74,8 @@ export type SortFacts = { lastPlayed?: number; addedAt?: number; installedAt?: n
 /** The game an app plays, or its own name for an app without one. */
 const gameOf = (entry: Entry) => entry.games[0]?.title ?? entry.projectName;
 
-/** When an app last had a release: its newest verified one, else its newest at all; apps the player added have none. */
-const updatedAt = (entry: Entry) => entry.verified?.releasedAt ?? entry.lastReleaseAt ?? 0;
+/** When an app last had a release, verified or not, as its card's "Updated" says and Discover sorts; apps the player added have none. */
+const updatedAt = (entry: Entry) => entry.lastReleaseAt ?? 0;
 
 /**
  * How well players rate an app, in the order Browse's Top rated puts them: the lower bound of the 95% Wilson score

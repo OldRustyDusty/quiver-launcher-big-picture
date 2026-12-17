@@ -80,14 +80,14 @@ function Brings({ library }: { library: V3Library }) {
     filters > 0 && t`${plural(filters, { one: "# tag filter, as a playlist", other: "# tag filters, as playlists" })}`,
   ].filter((l): l is string => Boolean(l));
   return (
-    <ul className="old-library-brings" aria-label={t`What comes over`}>
+    <ul className="old-library-brings m-0 grid list-none gap-1 p-0" aria-label={t`What comes over`}>
       {lines.map((line) => (
-        <li key={line}>
+        <li key={line} className="flex items-start gap-1.5 [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-accent">
           <Check size={15} aria-hidden="true" /> {line}
         </li>
       ))}
       {left > 0 && (
-        <li className="muted">
+        <li className="muted flex items-start gap-1.5 text-muted [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-muted">
           <X size={15} aria-hidden="true" />{" "}
           {t`${plural(left, { one: "# app can't come over, as Quiver Launcher 3 doesn't know where it comes from", other: "# apps can't come over, as Quiver Launcher 3 doesn't know where they come from" })}`}
         </li>
@@ -110,7 +110,7 @@ function movedHint(library: V3Library) {
  */
 function KeepNote({ library, inSetup }: { library: V3Library; inSetup?: boolean }) {
   return (
-    <p className="muted old-library-keep">
+    <p className="muted old-library-keep m-0 text-[13px] text-muted">
       {installedIn(library) && inSetup
         ? t`Adding them moves nothing: your installed apps stay where Quiver Launcher 3 put them, and play from there. Next, you choose whether to move them into Quiver Launcher 4's folder now or later.`
         : installedIn(library)
@@ -123,10 +123,13 @@ function KeepNote({ library, inSetup }: { library: V3Library; inSetup?: boolean 
 /** How far an import has got, as a download's bar shows it. */
 function Importing({ done, total }: Progress) {
   return (
-    <div className="progress old-library-progress" role="status" aria-label={t`Adding apps`}>
-      <div className="bar" style={{ width: `${total ? Math.max(4, Math.floor((done / total) * 100)) : 4}%` }} />
-      <span>
-        <LoaderCircle size={14} className="spinning" aria-hidden="true" /> {t`Adding ${done} of ${total}…`}
+    <div className="progress old-library-progress relative h-8 overflow-hidden rounded-lg bg-field" role="status" aria-label={t`Adding apps`}>
+      <div
+        className="bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200"
+        style={{ width: `${total ? Math.max(4, Math.floor((done / total) * 100)) : 4}%` }}
+      />
+      <span className="relative inline-flex h-full w-full items-center justify-center gap-1.5 truncate px-2 text-center text-xs leading-8">
+        <LoaderCircle size={14} className="spinning flex-none animate-spin motion-reduce:animate-none" aria-hidden="true" /> {t`Adding ${done} of ${total}…`}
       </span>
     </div>
   );
@@ -168,7 +171,10 @@ function useFolderChoice(library: V3Library | null | undefined, onFound: (found:
 /** The choice of folder once there's a library: for its installs when they look to have moved, otherwise just in case. */
 function ChooseFolder({ library, onClick }: { library: V3Library; onClick: () => void }) {
   return (
-    <button onClick={onClick}>
+    <button
+      className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+      onClick={onClick}
+    >
       <FolderInput size={15} aria-hidden="true" /> {looksMoved(library) ? <Trans>Choose a folder…</Trans> : <Trans>Look in another folder…</Trans>}
     </button>
   );
@@ -185,13 +191,23 @@ export function OldLibrary({ onOpen }: { onOpen: () => void }) {
   if (!oldLibrary && oldInstalls) {
     const count = Object.keys(oldInstalls).length;
     return (
-      <div className="banner old-library-notice" role="status" aria-label="Quiver Launcher 3">
-        <ArchiveRestore size={18} aria-hidden="true" />
-        <p>{t`${plural(count, { one: "Quiver Launcher 3 already installed # app in your library. Use that copy where it is, instead of downloading it again?", other: "Quiver Launcher 3 already installed # apps in your library. Use those copies where they are, instead of downloading them again?" })}`}</p>
-        <button className="primary" onClick={() => answerOldInstalls(true)}>
+      <div
+        className="banner old-library-notice mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-accent/33 bg-accent/[0.08] px-4 py-3.5 text-sm"
+        role="status"
+        aria-label="Quiver Launcher 3"
+      >
+        <ArchiveRestore size={18} className="shrink-0 text-accent" aria-hidden="true" />
+        <p className="m-0 flex-[1_1_220px]">{t`${plural(count, { one: "Quiver Launcher 3 already installed # app in your library. Use that copy where it is, instead of downloading it again?", other: "Quiver Launcher 3 already installed # apps in your library. Use those copies where they are, instead of downloading them again?" })}`}</p>
+        <button
+          className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+          onClick={() => answerOldInstalls(true)}
+        >
           {t`${plural(count, { one: "Use it", other: "Use them" })}`}
         </button>
-        <button onClick={() => answerOldInstalls(false)}>
+        <button
+          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+          onClick={() => answerOldInstalls(false)}
+        >
           <Trans>Not now</Trans>
         </button>
       </div>
@@ -201,17 +217,27 @@ export function OldLibrary({ onOpen }: { onOpen: () => void }) {
   if (oldLibrary === undefined || settings.oldLibraryNoticeSeen || config.os === "android" || config.os === "ios") return null;
   const count = oldLibrary?.apps.length ?? 0;
   return (
-    <div className="banner old-library-notice" role="status" aria-label="Quiver Launcher 3">
-      <ArchiveRestore size={18} aria-hidden="true" />
-      <p>
+    <div
+      className="banner old-library-notice mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-accent/33 bg-accent/[0.08] px-4 py-3.5 text-sm"
+      role="status"
+      aria-label="Quiver Launcher 3"
+    >
+      <ArchiveRestore size={18} className="shrink-0 text-accent" aria-hidden="true" />
+      <p className="m-0 flex-[1_1_220px]">
         {oldLibrary
           ? t`${plural(count, { one: "Bring your app over from Quiver Launcher 3?", other: "Bring your # apps over from Quiver Launcher 3?" })}`
           : t`Coming from Quiver Launcher 3? Show Quiver where its folder is, and your apps will appear here.`}
       </p>
-      <button className="primary" onClick={() => (answer(), onOpen())}>
+      <button
+        className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover"
+        onClick={() => (answer(), onOpen())}
+      >
         <SettingsIcon size={15} aria-hidden="true" /> <Trans comment="Banner button that opens Settings where a Quiver Launcher 3 library is brought over">Open Settings</Trans>
       </button>
-      <button onClick={answer}>
+      <button
+        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover"
+        onClick={answer}
+      >
         <Trans>Not now</Trans>
       </button>
     </div>
@@ -246,7 +272,11 @@ export function FindOldLibrary({ shown }: { shown?: boolean }) {
     section.current?.querySelector<HTMLElement>("button.primary, button")?.focus({ preventScroll: true });
   }, [shown]);
   return (
-    <section ref={section} className="settings-section" aria-label={t`Quiver Launcher 3`}>
+    <section
+      ref={section}
+      className="settings-section grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] transition-[background-color] duration-180 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 data-[folded=true]:bg-transparent data-[side-open]:bg-strong/[0.092] [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden"
+      aria-label={t`Quiver Launcher 3`}
+    >
       <SettingsHeading
         icon={<History size={17} aria-hidden="true" />}
         title={<Trans>Coming from Quiver Launcher 3?</Trans>}
@@ -255,27 +285,33 @@ export function FindOldLibrary({ shown }: { shown?: boolean }) {
       />
       {(!library || done) && (
         // What it brings over is in its heading's description (SettingsHeading); here, just the way to start.
-        <button onClick={choose}>
+        <button
+          className="inline-flex items-center gap-2 justify-self-start rounded-lg bg-field px-4 py-2 text-[13px] font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+          onClick={choose}
+        >
           <FolderInput size={15} aria-hidden="true" /> <Trans>Choose my Quiver Launcher 3 folder…</Trans>
         </button>
       )}
       {problem && (
-        <p className="job-error" role="status">
+        <p className="job-error m-0 text-[13px] text-danger" role="status">
           {problem}
         </p>
       )}
       {library && !done && (
         <>
-          <p role="status">{t`Found in ${library.folder}. This comes over:`}</p>
+          <p className="m-0 text-[13.5px] text-fg" role="status">{t`Found in ${library.folder}. This comes over:`}</p>
           <Brings library={library} />
-          {movedHint(library) && <p className="muted">{movedHint(library)}</p>}
+          {movedHint(library) && <p className="muted m-0 text-[13px] text-muted">{movedHint(library)}</p>}
           <KeepNote library={library} />
           {pictures(library)}
           {importing(state) ? (
             <Importing {...state} />
           ) : (
-            <div className="row">
-              <button className="primary" onClick={() => start(library)}>
+            <div className="row flex flex-wrap items-center gap-2">
+              <button
+                className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+                onClick={() => start(library)}
+              >
                 {importLabel(library.apps.length)}
               </button>
               <ChooseFolder library={library} onClick={choose} />
@@ -284,7 +320,7 @@ export function FindOldLibrary({ shown }: { shown?: boolean }) {
         </>
       )}
       {done && (
-        <p className="muted" role="status">
+        <p className="muted m-0 text-[13px] text-muted" role="status">
           {state.length ? notImported(state) : t`Your apps are in your library.`}{" "}
           {t`Any that were installed play from where Quiver Launcher 3 put them: keep that folder until you move them, in Settings › Apps.`}
         </p>
@@ -335,7 +371,7 @@ export function OldLibraryStep({
   }
   if (library === undefined) {
     return (
-      <p className="muted" role="status">
+      <p className="muted m-0 text-[13px] text-muted" role="status">
         <Trans>Looking for Quiver Launcher 3…</Trans>
       </p>
     );
@@ -346,19 +382,22 @@ export function OldLibraryStep({
         <p>
           <Trans>Show Quiver where your Quiver Launcher 3 folder is, and your apps come over with the tags you gave them, your hidden apps, the pictures you chose and your tag filters. Anything already installed plays from where it is, so nothing downloads again, and nothing is moved or deleted.</Trans>
         </p>
-        <button className="add-choice" onClick={choose}>
+        <button
+          className="add-choice flex w-full items-center justify-start gap-3.5 rounded-lg border border-line bg-panel px-4 py-3.5 text-left transition-colors hover:border-accent focus-visible:border-accent [&>svg]:shrink-0 [&>svg]:text-accent"
+          onClick={choose}
+        >
           <FolderInput size={22} aria-hidden="true" />
-          <span>
-            <strong>
+          <span className="grid gap-0.5">
+            <strong className="text-[14px] font-semibold text-strong">
               <Trans>Choose my Quiver Launcher 3 folder…</Trans>
             </strong>
-            <small>
+            <small className="text-[12px] text-muted">
               <Trans>The folder with Quiver Launcher 3's program in it. For a portable copy, that's the folder you unzipped it to.</Trans>
             </small>
           </span>
         </button>
         {problem && (
-          <p className="job-error" role="status">
+          <p className="job-error m-0 text-[13px] text-danger" role="status">
             {problem}
           </p>
         )}
@@ -371,20 +410,24 @@ export function OldLibraryStep({
     <>
       <p>{t`Quiver found your Quiver Launcher 3 library. This comes over:`}</p>
       <Brings library={library} />
-      {hint && <p className="muted">{hint}</p>}
+      {hint && <p className="muted m-0 text-[13px] text-muted">{hint}</p>}
       <KeepNote library={library} inSetup />
       {pictures(library)}
-      <button className="link-button old-library-list" aria-expanded={listed} onClick={() => setListed(!listed)}>
+      <button
+        className="link-button old-library-list self-start rounded-none bg-transparent p-0 text-[13px] font-normal text-link underline underline-offset-2 hover:bg-transparent hover:text-strong"
+        aria-expanded={listed}
+        onClick={() => setListed(!listed)}
+      >
         <Trans>See which apps</Trans>
       </button>
       {listed && (
         <>
-          <p className="old-library-folder">{t`Found in ${folder}`}</p>
-          <ul className="old-library-apps" aria-label={t`Apps in that folder`}>
+          <p className="old-library-folder mt-1 block text-xs text-muted [overflow-wrap:anywhere]">{t`Found in ${folder}`}</p>
+          <ul className="old-library-apps m-0 grid max-h-[220px] list-none gap-1.5 overflow-auto p-0" aria-label={t`Apps in that folder`}>
             {apps.map(({ name, dir, repository }, i) => (
-              <li key={i}>
-                <strong>{name}</strong>
-                <small>
+              <li key={i} className="grid gap-px rounded-lg border border-line bg-panel px-2.5 py-2 text-[13px]">
+                <strong className="text-strong">{name}</strong>
+                <small className="break-words text-[12px] text-muted">
                   {dir
                     ? t`Installed in ${dir}`
                     : repository
@@ -397,15 +440,18 @@ export function OldLibraryStep({
         </>
       )}
       {problem && (
-        <p className="job-error" role="status">
+        <p className="job-error m-0 text-[13px] text-danger" role="status">
           {problem}
         </p>
       )}
       {busy ? (
         <Importing {...state} />
       ) : (
-        <div className="row">
-          <button className="primary" onClick={() => start(library)}>
+        <div className="row flex flex-wrap items-center gap-2">
+          <button
+            className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+            onClick={() => start(library)}
+          >
             {importLabel(apps.length)}
           </button>
           <ChooseFolder library={library} onClick={choose} />

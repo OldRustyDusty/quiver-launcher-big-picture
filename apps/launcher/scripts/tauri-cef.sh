@@ -26,8 +26,10 @@ command=$1; shift
 # tauri.cef.conf.json adds to the AppImage what Chromium loads at run time and the bundler misses: NSS's modules,
 # which Ubuntu keeps in <triple>/nss/ (flatten them into <triple>/ first, `cp /usr/lib/x86_64-linux-gnu/nss/*.so
 # /usr/lib/x86_64-linux-gnu/`; without them Chromium takes SteamOS's, which need a newer glibc than the bundle's,
-# and aborts), and libxkbcommon-x11, which winit loads.
-${TAURI_CEF_CLI:-cargo tauri} "$command" --features cef --ignore-version-mismatches --config $tauri/tauri.cef.conf.json "$@" \
+# and aborts), and libxkbcommon-x11, which winit loads. Its paths name x86_64's triple, swapped here for this
+# machine's (aarch64-linux-gnu on ARM).
+config=$(sed "s/x86_64-linux-gnu/$(uname -m)-linux-gnu/g" $tauri/tauri.cef.conf.json)
+${TAURI_CEF_CLI:-cargo tauri} "$command" --features cef --ignore-version-mismatches --config "$config" "$@" \
   -- --config "$PWD/$tauri/.cargo/cef.toml"
 # The AppImage's runtime (uruntime) keeps its mount for a while after Quiver closes, in case it's started again,
 # looking every REUSE_CHECK_DELAY (5s) to see if it's still used. Started from a Steam shortcut (shortcut_play.rs),

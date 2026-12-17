@@ -6,17 +6,29 @@
  * library sync (account.tsx).
  */
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { useConvex, useMutation, usePaginatedQuery, useQuery, type ConvexReactClient } from "convex/react";
-import { getFunctionName, makeFunctionReference, type FunctionReference } from "convex/server";
+import { useConvex, useMutation, usePaginatedQuery, useQuery } from "convex/react";
+import { makeFunctionReference, type FunctionReference } from "convex/server";
 import { ConvexError } from "convex/values";
 import { ArrowLeft, Bell, ChevronRight, BellOff, Eye, EyeOff, Flag, Lock, LockOpen, MessageSquare, MessagesSquare, Pencil, Pin, PinOff, Search, X } from "lucide-react";
 import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@quiverlauncher/i18n";
 import { Artwork, SourcedImage, fullDate, heroSources, iconSources, relativeTime } from "@quiverlauncher/ui";
+import {
+  DISCUSSION_CATEGORY_HINTS as CATEGORY_HINTS,
+  DISCUSSION_CATEGORY_LABELS as CATEGORY_LABELS,
+  DiscussionAuthorName,
+  DiscussionAvatar,
+  DiscussionFlags,
+  DiscussionHiddenNote,
+  Linkified as SharedLinkified,
+  type DiscussionAuthor as Author,
+  type DiscussionCategory as Category,
+} from "@quiverlauncher/ui/discussions";
 import { useAccount, useLive } from "./account";
+import { aheadOn, watchAhead } from "./ahead";
 import { ErrorBoundary } from "./boundary";
+import { topbarPageBtnClass } from "./top-bar-buttons";
 import { isOwn } from "./custom";
 import { pageArea } from "./spatial";
 import { tvModeOn, useLauncher } from "./store";
@@ -28,20 +40,11 @@ export const BODY_LIMIT = 4000;
 export const COMMENT_LIMIT = 2000;
 
 /** The Community board's one category: help with Quiver Launcher goes to Discord and GitHub Issues. */
-export type Category = "general";
-
-// Put in the language when shown, not here, where the module loads before any is picked.
-export const CATEGORY_LABELS: Record<Category, MessageDescriptor> = {
-  general: msg({ message: "General", comment: "Community board category for anything about ports and games" }),
-};
-const CATEGORY_HINTS: Record<Category, MessageDescriptor> = {
-  general: msg`Ports, games, mods and anything else.`,
-};
+export { CATEGORY_LABELS, type Category };
 
 const DISCORD_URL = "https://discord.gg/5XRThpWHGk";
 const ISSUES_URL = "https://github.com/QuiverLauncher/quiver-launcher/issues";
 
-type Author = { userId: string; author: string; avatar?: string; badge?: "developer" | "staff"; developerKey?: string };
 type Hidden = { underReview?: boolean; moderatorHidden?: boolean };
 export type Summary = Author &
   Hidden & {
@@ -186,14 +189,14 @@ function reason(error: unknown, fallback: string) {
 function Live({ children }: { children: ReactNode }) {
   if (!useLive())
     return (
-      <p className="muted">
+      <p className="muted text-[13px] text-muted">
         <Trans>Discussions aren't available right now.</Trans>
       </p>
     );
   return (
     <ErrorBoundary
       fallback={() => (
-        <p className="muted" role="alert">
+        <p className="muted text-[13px] text-muted" role="alert">
           <Trans>Couldn't load discussions. Try again later.</Trans>
         </p>
       )}
@@ -205,90 +208,46 @@ function Live({ children }: { children: ReactNode }) {
 
 /** Text with its web addresses made into links (main.tsx opens them in the browser). */
 export function Linkified({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/g);
-  return <>{parts.map((part, i) => (i % 2 ? <a key={i} href={part} rel="noopener noreferrer nofollow ugc">{part}</a> : part))}</>;
+  return <SharedLinkified text={text} external={false} />;
 }
 
 function Avatar({ author }: { author: Author }) {
-  return author.avatar ? <img className="avatar" src={author.avatar} alt="" /> : <span className="avatar" aria-hidden="true">{author.author.slice(0, 1).toUpperCase()}</span>;
+  return <DiscussionAvatar author={author} />;
 }
 
 function Name({ author }: { author: Author }) {
   const { user } = useAccount();
-  return (
-    <span className="discussion-name">
-      <strong>{author.author}</strong>
-      {author.badge === "developer" && (
-        <span className="developer-tag">
-          <Trans comment="Tag after the name of an app's developer">Developer</Trans>
-        </span>
-      )}
-      {author.badge === "staff" && (
-        <span className="developer-tag">
-          <Trans comment="Tag after the name of someone who runs Quiver">Quiver staff</Trans>
-        </span>
-      )}
-      {user?.id === author.userId && (
-        <span className="you-tag">
-          <Trans comment="Tag on the viewer's own post">You</Trans>
-        </span>
-      )}
-    </span>
-  );
+  return <DiscussionAuthorName author={author} me={user?.id} />;
 }
 
 function HiddenNote({ post }: { post: Hidden }) {
-  if (!post.underReview && !post.moderatorHidden) return null;
-  return (
-    <p className="discussion-hidden" role="note">
-      <EyeOff size={16} aria-hidden="true" />{" "}
-      {post.moderatorHidden ? t`Quiver staff hid this, so others can't see it.` : t`This is waiting for Quiver staff to review it before others can see it.`}
-    </p>
-  );
+  return <DiscussionHiddenNote post={post} />;
 }
 
 function Flags({ thread }: { thread: Summary }) {
-  return (
-    <>
-      {thread.unseen && (
-        <span className="discussion-flag new">
-          <Trans comment="A followed discussion has comments the viewer hasn't seen">New comments</Trans>
-        </span>
-      )}
-      {thread.pinned && (
-        <span className="discussion-flag">
-          <Pin size={12} aria-hidden="true" /> <Trans comment="A discussion kept at the top of the list">Pinned</Trans>
-        </span>
-      )}
-      {thread.locked && (
-        <span className="discussion-flag">
-          <Lock size={12} aria-hidden="true" /> <Trans comment="A discussion that takes no new comments">Locked</Trans>
-        </span>
-      )}
-    </>
-  );
+  return <DiscussionFlags unseen={thread.unseen} pinned={thread.pinned} locked={thread.locked} />;
 }
 
 function Row({ thread }: { thread: Summary }) {
   const { open, current } = useOpenThread();
   const { thread: threadAhead } = useDiscussionsAhead();
   const active = relativeTime(thread.lastActivityAt);
+  const isCurrent = current === thread.id;
   return (
-    <li className="discussion-row">
+    <li className="discussion-row border-t border-line first:border-t-0">
       <button
         type="button"
-        className="discussion-row-link"
+        className="discussion-row-link group flex w-full cursor-pointer flex-col items-start gap-1 rounded-none border-0 bg-transparent px-4 py-3 text-left text-fg [&[aria-current]]:bg-accent-soft [&[aria-current]]:shadow-[inset_3px_0_0_var(--accent)]"
         data-thread={thread.id}
-        aria-current={current === thread.id || undefined}
+        aria-current={isCurrent || undefined}
         onClick={() => open(thread.id)}
-        onPointerEnter={() => threadAhead(thread.id)}
-        onFocus={() => threadAhead(thread.id)}
+        {...aheadOn(`thread:${thread.id}`, () => threadAhead(thread.id))}
       >
-        <span className="discussion-row-title">
+        <span className={`discussion-row-title flex flex-wrap items-center gap-2 text-[14px] font-semibold text-strong [overflow-wrap:anywhere]${isCurrent ? "" : " group-hover:text-link group-focus-visible:text-link"}`}>
           <Flags thread={thread} />
           {thread.title}
         </span>
-        <span className="discussion-row-meta">
+        <span className="discussion-row-meta text-[12px] text-muted">
           {[
             thread.author,
             plural(thread.comments, { one: "# comment", other: "# comments" }),
@@ -310,10 +269,10 @@ function Row({ thread }: { thread: Summary }) {
 export function DiscussionsTab({ entryId, thread, detailsBeside }: { entryId: string; thread: OpenThread; detailsBeside: boolean }) {
   const place = useMemo(() => ({ open: thread.open, current: thread.id }), [thread.open, thread.id]);
   return (
-    <section className="discussions" aria-label={t`Discussions`}>
+    <section className="discussions flex flex-col gap-4" aria-label={t`Discussions`}>
       <Live>
         <ThreadPlace.Provider value={place}>
-          <div className="discussion-board" hidden={!!thread.id}>
+          <div className={`discussion-board min-w-0 flex-col gap-4 ${thread.id ? "hidden" : "flex"}`} hidden={!!thread.id}>
             <Board entryId={entryId} />
           </div>
           {thread.id && <ThreadPane key={thread.id} id={thread.id} back={t`All discussions`} onClose={thread.close} inApp detailsBeside={detailsBeside} />}
@@ -340,13 +299,24 @@ function ThreadPane({ id, back, onClose, beside, inApp, detailsBeside }: { id: s
     if (el && view && !beside && el.getBoundingClientRect().top < view.getBoundingClientRect().top) el.scrollIntoView({ block: "start" });
   }, [beside]);
   return (
-    <div ref={pane} className="thread-pane" data-beside={beside || undefined}>
+    <div
+      ref={pane}
+      className={`thread-pane flex min-w-0 flex-col gap-3${beside ? " sticky top-4 overflow-y-auto overscroll-contain border-l border-line pt-1 pr-1 pb-4 pl-8" : ""}`}
+      data-beside={beside || undefined}
+    >
       {beside ? (
-        <button ref={first} type="button" className="icon thread-close" aria-label={t`Close discussion`} title={t`Close discussion`} onClick={onClose}>
+        <button
+          ref={first}
+          type="button"
+          className="icon thread-close -mt-1 -mb-2 grid h-[34px] w-[34px] place-items-center self-end rounded-full p-0 hover:bg-field"
+          aria-label={t`Close discussion`}
+          title={t`Close discussion`}
+          onClick={onClose}
+        >
           <X size={18} aria-hidden="true" />
         </button>
       ) : (
-        <button ref={first} type="button" className="back-link" onClick={onClose}>
+        <button ref={first} type="button" className="back-link inline-flex items-center gap-[7px] self-start bg-transparent py-1 text-[13px] font-medium text-text-2 hover:text-strong focus-visible:text-strong" onClick={onClose}>
           <ArrowLeft size={15} aria-hidden="true" /> {back}
         </button>
       )}
@@ -411,11 +381,11 @@ function Details({ id }: { id: string }) {
   const setFollowing = useMutation(fns.setFollowing);
   if (!thread) return null;
   return (
-    <section className="panel content-panel thread-details" aria-label={t`About this discussion`}>
-      <h2 className="eyebrow">
+    <section className="panel content-panel thread-details rounded-lg border border-line bg-panel px-6 py-[22px]" aria-label={t`About this discussion`}>
+      <h2 className="eyebrow text-[11px] font-semibold tracking-[1.8px] text-muted">
         <Trans comment="Heading over a discussion's facts, in the column beside it">DISCUSSION</Trans>
       </h2>
-      <dl>
+      <dl className="m-0 block text-xs [&_dd]:m-0 [&_dd]:[overflow-wrap:anywhere] [&_dt]:mt-[17px] [&_dt]:mb-1 [&_dt]:text-[11px] [&_dt]:tracking-[0.06em] [&_dt]:text-muted [&_dt]:uppercase">
         <div>
           <dt>
             <Trans comment="Who started a discussion">Started by</Trans>
@@ -442,13 +412,13 @@ function Details({ id }: { id: string }) {
         </div>
       </dl>
       {user && (
-        <div className="discussion-actions">
+        <div className="discussion-actions mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
           <FollowAction thread={thread} onToggle={() => setFollowing({ id: thread.id, following: !thread.following })} />
           {!thread.mine && <ReportControl target={{ discussionId: thread.id }} reported={thread.reported} />}
         </div>
       )}
       {user && (
-        <p className="muted thread-details-note">
+        <p className="muted thread-details-note mt-2 mb-0 text-[12px] text-muted">
           {thread.following ? t`You'll see its new comments in Community's Following.` : t`Follow it to see its new comments in Community's Following.`}
         </p>
       )}
@@ -472,53 +442,27 @@ function FollowAction({ thread, onToggle }: { thread: Thread; onToggle: () => Pr
   );
 }
 
-/** How many discussions an app has, for its tab; undefined until known, or without the site live. */
+/** Each app's discussion count as the site last answered it live (useDiscussionCount). */
+const lastCount = new Map<string, number>();
+
+/**
+ * How many discussions an app has, for its tab: live while `on`, then the last live answer, so a discussion just
+ * started still counts once the tab is left. Undefined until the site has answered for it, or without the site live.
+ */
 export function useDiscussionCount(entryId: string, on: boolean) {
   const live = useLive();
-  return useSafeQuery<number>(fns.count, live && on ? { entryId } : "skip");
+  const count = useSafeQuery<number>(fns.count, live && on ? { entryId } : "skip");
+  if (count !== undefined) lastCount.set(entryId, count);
+  return count ?? lastCount.get(entryId);
 }
-
-/** Queries asked ahead (useDiscussionsAhead), each watched a minute, the newest few. */
-const ahead = new Map<string, { stop: () => void; timer: number }>();
-const AHEAD_MS = 60_000;
-const AHEAD_MAX = 12;
 
 /** A list's first page, as a paginated query asks for it (useFirstPage reads it). */
 const firstPage = (numItems: number) => ({ numItems, cursor: null });
 
-/** Watches `query` for a minute, or a minute more if it's watched already. */
-function watchAhead(client: ConvexReactClient, query: FunctionReference<"query">, args: Record<string, unknown>) {
-  const key = `${getFunctionName(query)}|${JSON.stringify(args)}`;
-  const had = ahead.get(key);
-  let stop = had?.stop;
-  if (had) {
-    window.clearTimeout(had.timer);
-    ahead.delete(key);
-  } else {
-    try {
-      stop = client.watchQuery(query, args).onUpdate(() => {});
-    } catch {
-      return;
-    }
-  }
-  const timer = window.setTimeout(() => {
-    ahead.get(key)?.stop();
-    ahead.delete(key);
-  }, AHEAD_MS);
-  ahead.set(key, { stop: stop!, timer });
-  for (const [k, kept] of ahead) {
-    if (ahead.size <= AHEAD_MAX) break;
-    window.clearTimeout(kept.timer);
-    kept.stop();
-    ahead.delete(k);
-  }
-}
-
 /**
- * What the community asks the site for, asked ahead as the pointer or the focus comes to what shows it: an app's
- * discussion count (its card), its Discussions tab, a discussion (its row), Community (its button). Each is watched a
- * minute, so the page or tab, opened meanwhile, shows it as it opens rather than a moment after. Nothing without the
- * site live.
+ * What the community asks the site for, asked ahead once the pointer or the focus rests on what shows it (aheadOn): an
+ * app's Discussions tab, a discussion (its row), Community (its button). Each is watched a while (watchAhead), so the
+ * page or tab, opened meanwhile, shows it as it opens rather than a moment after. Nothing without the site live.
  */
 export function useDiscussionsAhead() {
   const client = useConvex();
@@ -526,7 +470,6 @@ export function useDiscussionsAhead() {
   return useMemo(() => {
     const watch = (query: FunctionReference<"query">, args: Record<string, unknown>) => live && client && watchAhead(client, query, args);
     return {
-      count: (entryId: string) => watch(fns.count, { entryId }),
       board: (entryId: string) => {
         watch(fns.pinned, { entryId });
         watch(fns.list, { entryId, paginationOpts: firstPage(BOARD_PAGE) });
@@ -583,11 +526,11 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
   const found = useQuery(fns.search, text ? { ...where, text } : "skip") as Summary[] | undefined;
   const empty = list.status === "Exhausted" && results.length === 0 && (pinned?.length ?? 0) === 0;
   const start = user ? (
-    <button type="button" className="button" onClick={() => setComposing(true)}>
+    <button type="button" className="button inline-flex items-center justify-center gap-[9px] rounded-lg border border-transparent bg-accent px-[18px] py-[11px] text-xs font-semibold text-on-accent hover:bg-accent-hover" onClick={() => setComposing(true)}>
       <MessageSquare size={16} aria-hidden="true" /> <Trans>Start a discussion</Trans>
     </button>
   ) : (
-    <button type="button" className="button secondary" onClick={signIn}>
+    <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={signIn}>
       <Trans>Sign in</Trans>
     </button>
   );
@@ -596,14 +539,14 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
       {composing && user ? (
         <Composer entryId={entryId} category={category} onClose={() => setComposing(false)} />
       ) : empty && !text ? (
-        <div className="discussion-empty panel">
-          <MessagesSquare size={28} aria-hidden="true" />
-          <p>{t`No discussions yet. Ask a question or share a tip.`}</p>
+        <div className="discussion-empty panel flex flex-col items-center gap-3 rounded-lg border border-line bg-panel px-6 py-10 text-center">
+          <MessagesSquare size={28} aria-hidden="true" className="text-muted" />
+          <p className="m-0 text-[14px] text-muted">{t`No discussions yet. Ask a question or share a tip.`}</p>
           {start}
         </div>
       ) : (
-        <div className="discussions-head">
-          <p className="muted">
+        <div className="discussions-head flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <p className="muted m-0 max-w-[72ch] text-[14px] text-muted">
             {!user
               ? t`Sign in to start a discussion or comment.`
               : entryId
@@ -617,13 +560,13 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
         found === undefined ? (
           <Spinner label={t`Searching…`} />
         ) : found.length ? (
-          <ul className="discussion-list panel">
+          <ul className="discussion-list panel m-0 list-none overflow-hidden rounded-lg border border-line bg-panel p-0">
             {found.map((thread) => (
               <Row key={thread.id} thread={thread} />
             ))}
           </ul>
         ) : (
-          <p className="muted">
+          <p className="muted text-[13px] text-muted">
             <Trans>No discussion titles match “{text}”.</Trans>
           </p>
         )
@@ -631,7 +574,7 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
         <Spinner label={t`Loading discussions…`} />
       ) : (
         !empty && (
-          <ul className="discussion-list panel">
+          <ul className="discussion-list panel m-0 list-none overflow-hidden rounded-lg border border-line bg-panel p-0">
             {(pinned ?? []).map((thread) => (
               <Row key={thread.id} thread={thread} />
             ))}
@@ -642,7 +585,7 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
         )
       )}
       {!text && list.status === "CanLoadMore" && (
-        <button type="button" className="button secondary" onClick={() => list.loadMore(20)}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => list.loadMore(20)}>
           <Trans>Load more</Trans>
         </button>
       )}
@@ -652,7 +595,7 @@ function Board({ entryId, category, search = "" }: { entryId?: string; category?
 
 function Spinner({ label }: { label: string }) {
   return (
-    <div className="more" role="status" aria-label={label}>
+    <div className="more flex justify-center p-6" role="status" aria-label={label}>
       <span className="spinner" />
     </div>
   );
@@ -679,7 +622,7 @@ function Composer({
   const [message, setMessage] = useState("");
   return (
     <form
-      className="discussion-composer panel"
+      className="discussion-composer panel grid gap-3 rounded-lg border border-line bg-panel p-4"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -700,14 +643,15 @@ function Composer({
         }
       }}
     >
-      <h3>{editing ? <Trans>Edit your discussion</Trans> : <Trans>Start a discussion</Trans>}</h3>
-      <label className="field">
+      <h3 className="m-0 text-[16px]">{editing ? <Trans>Edit your discussion</Trans> : <Trans>Start a discussion</Trans>}</h3>
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans comment="Form field: a discussion's title">Title</Trans>
-        <input value={title} required minLength={3} maxLength={TITLE_LIMIT} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <input className="rounded-lg border border-line bg-panel px-3 py-[9px] text-fg outline-0 focus:border-accent" value={title} required minLength={3} maxLength={TITLE_LIMIT} onChange={(e) => setTitle(e.target.value)} autoFocus />
       </label>
-      <label className="field">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         <Trans comment="Form field: the opening post of a discussion">Post</Trans>
         <textarea
+          className="min-h-[70px] w-full resize-y rounded-lg border border-line bg-panel px-3 py-[9px] [font:inherit] text-fg outline-0 focus:border-accent"
           value={body}
           required
           rows={6}
@@ -717,8 +661,8 @@ function Composer({
         />
       </label>
       <Count length={body.length} limit={BODY_LIMIT} />
-      <div className="discussion-form-actions">
-        <button className="button" disabled={busy}>
+      <div className="discussion-form-actions flex gap-2">
+        <button className="button inline-flex items-center justify-center gap-[9px] rounded-lg border border-transparent bg-accent px-[18px] py-[11px] text-xs font-semibold text-on-accent hover:bg-accent-hover" disabled={busy}>
           {busy ? (
             <Trans comment="Button label while a post is being saved">Posting…</Trans>
           ) : editing ? (
@@ -727,7 +671,7 @@ function Composer({
             <Trans comment="Button that posts a new discussion">Post</Trans>
           )}
         </button>
-        <button type="button" className="button secondary" disabled={busy} onClick={onClose}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" disabled={busy} onClick={onClose}>
           <Trans>Cancel</Trans>
         </button>
       </div>
@@ -739,7 +683,7 @@ function Composer({
 function Count({ length, limit }: { length: number; limit: number }) {
   const max = limit.toLocaleString(i18n.locale);
   return (
-    <div className={`discussion-count${length >= limit ? " full" : ""}`}>
+    <div className={`discussion-count flex justify-between text-[12px] ${length >= limit ? "full text-caution" : "text-muted"}`}>
       <span aria-live="polite">{length >= limit ? t`You've reached the ${max}-character limit.` : ""}</span>
       <span>
         {length}/{limit}
@@ -765,21 +709,21 @@ function ReportControl({ target, reported }: { target: Target; reported: boolean
   const [error, setError] = useState("");
   if (reported)
     return (
-      <span className="muted discussion-reported">
+      <span className="muted discussion-reported inline-flex items-center gap-1 text-[12px] text-muted">
         <Flag size={14} aria-hidden="true" /> <Trans comment="The viewer already reported this post">Reported</Trans>
       </span>
     );
   if (!open)
     return (
-      <button type="button" className="text-button" onClick={() => setOpen(true)}>
+      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" onClick={() => setOpen(true)}>
         <Flag size={14} aria-hidden="true" /> <Trans comment="Button that reports a post to Quiver staff">Report</Trans>
       </button>
     );
   return (
-    <span className="discussion-report" role="group">
+    <span className="discussion-report inline-flex flex-wrap items-center gap-2 text-[13px]" role="group">
       <label>
         <Trans>Why are you reporting this?</Trans>{" "}
-        <select value={why} onChange={(e) => setWhy(e.target.value as ReportReason)}>
+        <select className="rounded-lg border border-line bg-panel px-2.5 py-[7px]" value={why} onChange={(e) => setWhy(e.target.value as ReportReason)}>
           {(Object.keys(REPORT_REASONS) as ReportReason[]).map((key) => (
             <option key={key} value={key}>
               {i18n._(REPORT_REASONS[key])}
@@ -789,7 +733,7 @@ function ReportControl({ target, reported }: { target: Target; reported: boolean
       </label>
       <button
         type="button"
-        className="button small secondary"
+        className="button small secondary inline-flex items-center justify-center gap-[7px] rounded-lg border border-line-strong bg-field px-3 py-[7px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -806,7 +750,7 @@ function ReportControl({ target, reported }: { target: Target; reported: boolean
       >
         <Trans comment="Button that sends a report">Report</Trans>
       </button>
-      <button type="button" className="text-button" disabled={busy} onClick={() => setOpen(false)}>
+      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" disabled={busy} onClick={() => setOpen(false)}>
         <Trans>Cancel</Trans>
       </button>
       {error && <span role="alert">{error}</span>}
@@ -821,7 +765,7 @@ function Action({ onClick, children }: { onClick: () => Promise<unknown>; childr
     <>
       <button
         type="button"
-        className="text-button"
+        className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -838,7 +782,7 @@ function Action({ onClick, children }: { onClick: () => Promise<unknown>; childr
         {children}
       </button>
       {error && (
-        <span className="job-error" role="alert">
+        <span className="job-error text-[13px] text-danger" role="alert">
           {error}
         </span>
       )}
@@ -869,16 +813,16 @@ function Delete({ prompt, onConfirm }: { prompt: string; onConfirm: () => Promis
   const [busy, setBusy] = useState(false);
   if (!asking)
     return (
-      <button type="button" className="text-button danger" onClick={() => setAsking(true)}>
+      <button type="button" className="text-button danger inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-danger" onClick={() => setAsking(true)}>
         <Trans>Delete</Trans>
       </button>
     );
   return (
-    <span className="discussion-report" role="group" aria-label={prompt}>
+    <span className="discussion-report inline-flex flex-wrap items-center gap-2 text-[13px]" role="group" aria-label={prompt}>
       <span>{prompt}</span>
       <button
         type="button"
-        className="button small secondary danger"
+        className="button small secondary danger inline-flex items-center justify-center gap-[7px] rounded-lg border border-line-strong bg-field px-3 py-[7px] text-xs font-semibold text-danger hover:border-muted hover:bg-field-hover"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -892,7 +836,7 @@ function Delete({ prompt, onConfirm }: { prompt: string; onConfirm: () => Promis
       >
         {busy ? t`Deleting…` : t`Yes, delete`}
       </button>
-      <button type="button" className="text-button" disabled={busy} onClick={() => setAsking(false)} autoFocus>
+      <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" disabled={busy} onClick={() => setAsking(false)} autoFocus>
         <Trans>Cancel</Trans>
       </button>
     </span>
@@ -901,7 +845,7 @@ function Delete({ prompt, onConfirm }: { prompt: string; onConfirm: () => Promis
 
 function When({ at, edited }: { at: number; edited?: number }) {
   return (
-    <small>
+    <small className="text-[12px] text-muted">
       <span title={fullDate(at)}>{relativeTime(at)}</span>
       {edited && (
         <span title={fullDate(edited)}>
@@ -925,14 +869,14 @@ function ThreadLoader({ id, inApp, detailsBeside, gone }: { id: string; inApp?: 
   if (thread === undefined) return <Spinner label={t`Loading discussion…`} />;
   if (thread === null)
     return (
-      <div className="empty panel">
+      <div className="empty panel flex flex-col items-center gap-3 rounded-lg border border-line bg-panel px-5 py-20 text-center text-muted [&_h2]:text-strong">
         <h2>
           <Trans>This discussion isn't available</Trans>
         </h2>
         <p>
           <Trans>It may have been deleted or hidden.</Trans>
         </p>
-        <button type="button" className="button secondary" onClick={gone.onClose}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={gone.onClose}>
           {gone.label}
         </button>
       </div>
@@ -958,15 +902,15 @@ function ThreadView({ thread, inApp, detailsBeside }: { thread: Thread; inApp?: 
   const hidden = !!(thread.underReview || thread.moderatorHidden);
   return (
     <article className="discussion-thread">
-      {inApp ? null : entry ? <DiscussionApp entry={entry} onOpen={() => openApp(entry.id, entry.slug)} /> : <p className="eyebrow">{place}</p>}
-      <h2 className="discussion-thread-title">{thread.title}</h2>
+      {inApp ? null : entry ? <DiscussionApp entry={entry} onOpen={() => openApp(entry.id, entry.slug)} /> : <p className="eyebrow m-0 mb-1 text-[11px] font-semibold tracking-[1.8px] text-muted">{place}</p>}
+      <h2 className="discussion-thread-title m-0 mb-4 text-[22px] leading-[1.2] [overflow-wrap:anywhere]">{thread.title}</h2>
       {editing ? (
         <Composer editing={{ id: thread.id, title: thread.title, body: thread.body }} onClose={() => setEditing(false)} />
       ) : (
-        <div className="discussion-post panel">
-          <header className="discussion-post-head">
+        <div className="discussion-post panel rounded-lg border border-line bg-panel p-4">
+          <header className="discussion-post-head flex items-center gap-3">
             <Avatar author={thread} />
-            <div>
+            <div className="flex min-w-0 flex-1 flex-col">
               <Name author={thread} />
               <When at={thread.createdAt} edited={thread.editedAt} />
             </div>
@@ -974,18 +918,18 @@ function ThreadView({ thread, inApp, detailsBeside }: { thread: Thread; inApp?: 
           </header>
           <HiddenNote post={thread} />
           {thread.removed ? (
-            <p className="muted discussion-deleted">
+            <p className="muted discussion-deleted mt-3 mb-0 text-[13px] text-muted italic">
               <Trans comment="In place of a post its author deleted">Deleted</Trans>
             </p>
           ) : (
-            <p className="discussion-body">
+            <p className="discussion-body mt-3 mb-0 whitespace-pre-line text-[14px] leading-[1.5] [overflow-wrap:anywhere] [&_a]:text-link [&_a]:underline">
               <Linkified text={thread.body} />
             </p>
           )}
-          <div className="discussion-actions">
+          <div className="discussion-actions mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
             {user && !detailsBeside && <FollowAction thread={thread} onToggle={() => setFollowing({ id: thread.id, following: !thread.following })} />}
             {thread.mine && !thread.removed && !thread.locked && (
-              <button type="button" className="text-button" onClick={() => setEditing(true)}>
+              <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" onClick={() => setEditing(true)}>
                 <Pencil size={14} aria-hidden="true" /> <Trans>Edit</Trans>
               </button>
             )}
@@ -1031,7 +975,7 @@ function ThreadView({ thread, inApp, detailsBeside }: { thread: Thread; inApp?: 
             )}
           </div>
           {error && (
-            <p className="job-error" role="alert">
+            <p className="job-error text-[13px] text-danger" role="alert">
               {error}
             </p>
           )}
@@ -1048,25 +992,25 @@ function Comments({ thread }: { thread: Thread }) {
   const list = useFirstPage(fns.comments, { discussionId: thread.id }, COMMENTS_PAGE, usePaginatedQuery(fns.comments, { discussionId: thread.id }, { initialNumItems: COMMENTS_PAGE }));
   const results = list.results as Comment[];
   return (
-    <section className="discussion-comments" aria-label={t`Comments`}>
-      <h3>{plural(thread.comments, { one: "# comment", other: "# comments" })}</h3>
+    <section className="discussion-comments mt-6 flex flex-col" aria-label={t`Comments`}>
+      <h3 className="m-0 mb-2 text-[18px]">{plural(thread.comments, { one: "# comment", other: "# comments" })}</h3>
       {list.status === "LoadingFirstPage" ? (
         <Spinner label={t`Loading comments…`} />
       ) : (
         results.map((c) => <CommentView key={c.id} comment={c} thread={thread} />)
       )}
       {list.status === "CanLoadMore" && (
-        <button type="button" className="button secondary" onClick={() => list.loadMore(30)}>
+        <button type="button" className="button secondary my-2 inline-flex items-center justify-center gap-[9px] self-center rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => list.loadMore(30)}>
           <Trans>Load more</Trans>
         </button>
       )}
       {thread.locked && !thread.moderate ? (
-        <p className="discussion-locked muted" role="note">
+        <p className="discussion-locked muted flex items-center gap-2 border-t border-line pt-4 text-[13px] text-muted" role="note">
           <Lock size={14} aria-hidden="true" /> <Trans>This discussion is locked, so it takes no new comments.</Trans>
         </p>
       ) : !user ? (
-        <p className="muted">
-          <button type="button" className="link-button" onClick={signIn}>
+        <p className="muted text-[13px] text-muted">
+          <button type="button" className="link-button cursor-pointer border-0 bg-transparent p-0 [font:inherit] text-accent underline hover:text-strong focus-visible:text-strong" onClick={signIn}>
             <Trans>Sign in to start a discussion or comment.</Trans>
           </button>
         </p>
@@ -1084,18 +1028,18 @@ function CommentView({ comment, thread }: { comment: Comment; thread: Thread }) 
   const [error, setError] = useState("");
   if (comment.deleted)
     return (
-      <div className="discussion-comment deleted">
-        <p className="muted">
+      <div className="discussion-comment deleted border-t border-line py-4">
+        <p className="muted m-0 text-[13px] text-muted italic">
           <Trans comment="In place of a comment its author deleted">Deleted</Trans>
         </p>
       </div>
     );
   return (
     // A stop of its own, for a controller's d-pad (and Tab) to read down the list.
-    <div className={`discussion-comment${comment.hidden ? " is-hidden" : ""}`} tabIndex={0}>
-      <header className="discussion-post-head">
+    <div className={`discussion-comment border-t border-line py-4${comment.hidden ? " is-hidden opacity-70" : ""}`} tabIndex={0}>
+      <header className="discussion-post-head flex items-center gap-3">
         <Avatar author={comment} />
-        <div>
+        <div className="flex min-w-0 flex-1 flex-col">
           <Name author={comment} />
           <When at={comment.createdAt} edited={comment.editedAt} />
         </div>
@@ -1104,14 +1048,14 @@ function CommentView({ comment, thread }: { comment: Comment; thread: Thread }) 
       {editing ? (
         <CommentBox editing={{ id: comment.id, body: comment.body }} onDone={() => setEditing(false)} />
       ) : (
-        <p className="discussion-body">
+        <p className="discussion-body mt-3 mb-0 whitespace-pre-line text-[14px] leading-[1.5] [overflow-wrap:anywhere] [&_a]:text-link [&_a]:underline">
           <Linkified text={comment.body} />
         </p>
       )}
       {!editing && (
-        <div className="discussion-actions">
+        <div className="discussion-actions mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
           {comment.mine && !thread.locked && !comment.moderatorHidden && (
-            <button type="button" className="text-button" onClick={() => setEditing(true)}>
+            <button type="button" className="text-button inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent py-2 text-xs text-link" onClick={() => setEditing(true)}>
               <Pencil size={14} aria-hidden="true" /> <Trans>Edit</Trans>
             </button>
           )}
@@ -1148,7 +1092,7 @@ function CommentBox({ discussionId, editing, onDone }: { discussionId?: string; 
   const [message, setMessage] = useState("");
   return (
     <form
-      className="discussion-comment-box"
+      className="discussion-comment-box grid gap-2 border-t border-line pt-4"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -1168,13 +1112,13 @@ function CommentBox({ discussionId, editing, onDone }: { discussionId?: string; 
         }
       }}
     >
-      <label className="field">
+      <label className="field grid gap-1.5 text-[13px] text-muted">
         {editing ? <Trans>Edit your comment</Trans> : <Trans>Add a comment</Trans>}
-        <textarea value={body} required rows={editing ? 4 : 3} maxLength={COMMENT_LIMIT} onChange={(e) => setBody(e.target.value)} />
+        <textarea className="min-h-[70px] w-full resize-y rounded-lg border border-line bg-panel px-3 py-[9px] [font:inherit] text-fg outline-0 focus:border-accent" value={body} required rows={editing ? 4 : 3} maxLength={COMMENT_LIMIT} onChange={(e) => setBody(e.target.value)} />
       </label>
       <Count length={body.length} limit={COMMENT_LIMIT} />
-      <div className="discussion-form-actions">
-        <button className="button" disabled={busy || !body.trim()}>
+      <div className="discussion-form-actions flex gap-2">
+        <button className="button inline-flex items-center justify-center gap-[9px] rounded-lg border border-transparent bg-accent px-[18px] py-[11px] text-xs font-semibold text-on-accent hover:bg-accent-hover" disabled={busy || !body.trim()}>
           {busy ? (
             <Trans comment="Button label while a post is being saved">Posting…</Trans>
           ) : editing ? (
@@ -1184,7 +1128,7 @@ function CommentBox({ discussionId, editing, onDone }: { discussionId?: string; 
           )}
         </button>
         {editing && (
-          <button type="button" className="button secondary" disabled={busy} onClick={onDone}>
+          <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" disabled={busy} onClick={onDone}>
             <Trans>Cancel</Trans>
           </button>
         )}
@@ -1244,52 +1188,77 @@ export function CommunityPage({ asked, back, onBack }: { asked: { thread?: strin
     { id: "new", label: t({ message: "New discussions", comment: "Community filter: newest started first, not newest comment" }) },
   ];
   return (
-    <section ref={page} className="app-page community-page" data-split={beside || undefined} aria-label={t`Community`}>
-      <button className="back-link" onClick={onBack}>
+    <section
+      ref={page}
+      className="app-page community-page mx-auto flex w-[min(100%,max(1280px,80%),1600px)] flex-col gap-4 px-[var(--gutter)] pt-5 pb-12"
+      data-split={beside || undefined}
+      aria-label={t`Community`}
+    >
+      <button className="back-link inline-flex items-center gap-[7px] self-start bg-transparent py-1 text-[13px] font-medium text-text-2 hover:text-strong focus-visible:text-strong" onClick={onBack}>
         <ArrowLeft size={15} /> {back}
       </button>
-      <h1>
+      <h1 className="m-0 text-[28px] leading-[1.2]">
         <Trans comment="The page where players talk about anything that isn't one app">Community</Trans>
       </h1>
-      <p className="muted">
+      <p className="muted m-0 text-[14px] text-muted [&_a]:text-link [&_a]:underline">
         <Trans>
           What players are talking about across the catalog, and a place for everything else. Need help with Quiver Launcher? Ask on <a href={DISCORD_URL}>Discord</a> or in{" "}
           <a href={ISSUES_URL}>GitHub Issues</a>.
         </Trans>
       </p>
       <ThreadPlace.Provider value={at}>
-        <div className="community-body">
-          <div className="community-list" hidden={over}>
-          <div className="community-bar">
-            <div className="detail-tabs" role="tablist" aria-label={t({ message: "Community", comment: "The Community page's tabs" })}>
+        <div className={`community-body min-w-0 ${beside ? "grid grid-cols-[minmax(380px,5fr)_minmax(0,7fr)] items-start gap-8" : "flex flex-col gap-4"}`}>
+          <div className={`community-list min-w-0 flex-col gap-4 ${over ? "hidden" : "flex"}`} hidden={over}>
+          <div className="community-bar mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <div className="detail-tabs m-0 flex min-w-0 items-center gap-1 overflow-x-auto overflow-y-hidden border-b border-line pt-0 [scrollbar-width:none]" role="tablist" aria-label={t({ message: "Community", comment: "The Community page's tabs" })}>
               {tabs.map((tab) => (
-                <button key={tab.id} type="button" role="tab" aria-selected={shown === tab.id} onClick={() => setPlace(tab.id)}>
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  className={`group relative inline-flex items-center gap-2 rounded-t-[10px] px-[14px] pt-[10px] pb-3 text-[16px] font-semibold whitespace-nowrap transition-[opacity,color] duration-180 motion-reduce:transition-none first:-ml-[14px] after:absolute after:right-2.5 after:bottom-0 after:left-2.5 after:h-[3px] after:rounded-t-[3px] after:bg-accent after:transition-[transform,opacity] after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] motion-reduce:after:transition-none focus-visible:rounded-xl focus-visible:outline-[2.5px] focus-visible:-outline-offset-[3px] focus-visible:outline-accent ${shown === tab.id ? "text-accent opacity-100 after:scale-x-100 after:opacity-100" : "text-muted opacity-55 hover:text-fg hover:opacity-100 after:scale-x-0 after:opacity-0"}`}
+                  aria-selected={shown === tab.id}
+                  onClick={() => setPlace(tab.id)}
+                >
                   {tab.label}
                   {tab.id === "following" && live && (
                     <ErrorBoundary fallback={() => null}>
-                      <NewComments className="tab-count" />
+                      <NewComments className="tab-count ml-0.5 rounded-full bg-field px-[7px] py-px text-[11px] font-normal text-text-3 group-aria-selected:bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] group-aria-selected:text-accent" />
                     </ErrorBoundary>
                   )}
                 </button>
               ))}
             </div>
             {shown !== "following" && (
-              <label className="community-search">
+              <label className="community-search flex items-center gap-2 rounded-lg bg-field px-3 py-0 text-muted">
                 <Search size={16} aria-hidden="true" />
-                <input type="search" value={typed} placeholder={t`Search titles`} aria-label={t`Search discussion titles`} onChange={(e) => setTyped(e.target.value)} />
+                <input
+                  type="search"
+                  className="h-9 w-[200px] border-0 bg-transparent text-[13px] text-fg"
+                  value={typed}
+                  placeholder={t`Search titles`}
+                  aria-label={t`Search discussion titles`}
+                  onChange={(e) => setTyped(e.target.value)}
+                />
               </label>
             )}
           </div>
           {shown === "recent" && !search.trim() && (
-            <div className="community-filters">
-              <div className="community-chips" role="group" aria-label={t`Show`}>
+            <div className="community-filters flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <div className="community-chips flex flex-wrap gap-2" role="group" aria-label={t`Show`}>
                 {filters.map((f) => (
-                  <button key={f.id} type="button" className="community-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`community-chip rounded-full border px-3 py-1.5 text-[12px] font-medium ${filter === f.id ? "border-accent bg-accent-soft text-strong" : "border-line bg-transparent text-muted hover:text-fg"}`}
+                    aria-pressed={filter === f.id}
+                    onClick={() => setFilter(f.id)}
+                  >
                     {f.label}
                   </button>
                 ))}
               </div>
-              <p className="muted community-hint">
+              <p className="muted community-hint m-0 text-[13px] text-muted">
                 <Trans>Start a discussion from an app's page, or in General.</Trans>
               </p>
             </div>
@@ -1302,9 +1271,9 @@ export function CommunityPage({ asked, back, onBack }: { asked: { thread?: strin
             <ThreadPane key={thread.id} id={thread.id} back={listName} onClose={thread.close} beside={beside} />
           ) : (
             beside && (
-              <div className="thread-pane thread-empty" data-beside>
+              <div className="thread-pane thread-empty sticky top-4 flex min-h-[320px] min-w-0 flex-col items-center justify-center gap-3 overflow-y-auto overscroll-contain border-l border-line pt-1 pr-1 pb-4 pl-8 text-center text-muted" data-beside>
                 <MessagesSquare size={28} aria-hidden="true" />
-                <p>
+                <p className="m-0 text-[14px]">
                   <Trans>Choose a discussion to read it here.</Trans>
                 </p>
               </div>
@@ -1347,13 +1316,13 @@ function Recent({ filter, search }: { filter: RecentFilter; search: string }) {
       {rows === undefined ? (
         <Spinner label={text ? t`Searching…` : t`Loading discussions…`} />
       ) : rows.length ? (
-        <ul className="discussion-list panel">
+        <ul className="discussion-list panel m-0 list-none overflow-hidden rounded-lg border border-line bg-panel p-0">
           {rows.map((thread) => (
             <ActivityRow key={thread.id} thread={{ ...thread, unseen: unseen.has(thread.id) }} />
           ))}
         </ul>
       ) : (
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           {text ? (
             <Trans>No discussion titles match “{text}”.</Trans>
           ) : mine ? (
@@ -1364,7 +1333,7 @@ function Recent({ filter, search }: { filter: RecentFilter; search: string }) {
         </p>
       )}
       {more && (
-        <button type="button" className="button secondary" onClick={() => (mine ? setLimit((n) => n + 20) : all.loadMore(20))}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => (mine ? setLimit((n) => n + 20) : all.loadMore(20))}>
           <Trans>Load more</Trans>
         </button>
       )}
@@ -1382,34 +1351,42 @@ function ActivityRow({ thread }: { thread: Summary }) {
   const consoles = [...new Set((entry?.consoles ?? []).map((c) => consoleNames[c] ?? c.toUpperCase()))].slice(0, 2);
   const active = relativeTime(thread.lastActivityAt);
   const author = thread.author;
+  const isCurrent = current === thread.id;
   return (
-    <li className="discussion-row activity">
+    <li className="discussion-row activity border-t border-line first:border-t-0">
       <button
         type="button"
-        className="discussion-row-link"
+        className="discussion-row-link group flex w-full cursor-pointer flex-row items-center gap-4 rounded-none border-0 bg-transparent px-4 py-3 text-left text-fg [&[aria-current]]:bg-accent-soft [&[aria-current]]:shadow-[inset_3px_0_0_var(--accent)]"
         data-thread={thread.id}
-        aria-current={current === thread.id || undefined}
+        aria-current={isCurrent || undefined}
         onClick={() => open(thread.id)}
-        onPointerEnter={() => threadAhead(thread.id)}
-        onFocus={() => threadAhead(thread.id)}
+        {...aheadOn(`thread:${thread.id}`, () => threadAhead(thread.id))}
       >
         {entry ? (
-          <Artwork className="discussion-row-icon" src={icon} sources={icon ? iconSources(icon) : undefined} name={entry.name} />
+          <Artwork
+            className="discussion-row-icon h-11 w-11 flex-none overflow-hidden rounded-lg [&_img]:object-cover [&_img]:filter-none [&_svg]:h-[22px] [&_svg]:w-[22px]"
+            src={icon}
+            sources={icon ? iconSources(icon) : undefined}
+            name={entry.name}
+          />
         ) : (
-          <span className="discussion-row-icon general" aria-hidden="true">
+          <span
+            className="discussion-row-icon general grid h-11 w-11 flex-none place-items-center overflow-hidden rounded-lg bg-field text-muted [&_svg]:h-[22px] [&_svg]:w-[22px]"
+            aria-hidden="true"
+          >
             <MessagesSquare size={20} />
           </span>
         )}
-        <span className="discussion-row-body">
-          <span className="discussion-row-place">
-            <span className="discussion-row-app">{entry?.name ?? i18n._(CATEGORY_LABELS.general)}</span>
+        <span className="discussion-row-body flex min-w-0 flex-1 flex-col gap-1">
+          <span className="discussion-row-place flex flex-wrap items-center gap-2 text-[12px] text-muted">
+            <span className="discussion-row-app rounded border border-line px-[7px] py-[1px] font-medium text-fg">{entry?.name ?? i18n._(CATEGORY_LABELS.general)}</span>
             {consoles.length > 0 && <span>{consoles.join(", ")}</span>}
           </span>
-          <span className="discussion-row-title">
+          <span className={`discussion-row-title flex flex-wrap items-center gap-2 text-[14px] font-semibold text-strong [overflow-wrap:anywhere]${isCurrent ? "" : " group-hover:text-link group-focus-visible:text-link"}`}>
             <Flags thread={{ ...thread, pinned: false }} />
             {thread.title}
           </span>
-          <span className="discussion-row-meta">
+          <span className="discussion-row-meta text-[12px] text-muted">
             {[
               t({ message: `Started by ${author}`, comment: "Who started a discussion, in a list of discussions" }),
               plural(thread.comments, { one: "# comment", other: "# comments" }),
@@ -1429,18 +1406,18 @@ function Followed() {
   return (
     <>
       {results.length === 0 ? (
-        <p className="muted">
+        <p className="muted text-[13px] text-muted">
           <Trans>Discussions you start or comment in show here, with their new comments.</Trans>
         </p>
       ) : (
-        <ul className="discussion-list panel">
+        <ul className="discussion-list panel m-0 list-none overflow-hidden rounded-lg border border-line bg-panel p-0">
           {results.map((thread) => (
             <ActivityRow key={thread.id} thread={thread} />
           ))}
         </ul>
       )}
       {list.status === "CanLoadMore" && (
-        <button type="button" className="button secondary" onClick={() => list.loadMore(20)}>
+        <button type="button" className="button secondary inline-flex items-center justify-center gap-[9px] rounded-lg border border-line-strong bg-field px-[18px] py-[11px] text-xs font-semibold text-fg hover:border-muted hover:bg-field-hover" onClick={() => list.loadMore(20)}>
           <Trans>Load more</Trans>
         </button>
       )}
@@ -1456,16 +1433,15 @@ export function CommunityButton({ open, onOpen, name }: { open: boolean; onOpen:
   const { community } = useDiscussionsAhead();
   return (
     <button
-      className={`icon page-button community-button${open ? " active" : ""}${name ? " named" : ""}`}
+      className={topbarPageBtnClass("community-button", open, Boolean(name))}
       aria-label={t`Community`}
       title={t`Community`}
       aria-current={open ? "page" : undefined}
       onClick={onOpen}
-      onPointerEnter={community}
-      onFocus={community}
+      {...aheadOn("community", community)}
     >
       <MessagesSquare size={19} />
-      {name && <span className="topbar-name">{name}</span>}
+      {name && <span className='topbar-name text-[13px] font-medium whitespace-nowrap [[data-compact="2"]_&]:hidden [[data-compact="3"]_&]:hidden'>{name}</span>}
       {live && user && (
         <ErrorBoundary fallback={() => null}>
           <NewComments />
@@ -1475,7 +1451,11 @@ export function CommunityButton({ open, onOpen, name }: { open: boolean; onOpen:
   );
 }
 
-function NewComments({ className = "downloads-count" }: { className?: string }) {
+function NewComments({
+  className = "downloads-count absolute -top-[3px] -right-[5px] h-[17px] min-w-[17px] rounded-full bg-accent px-1 text-center text-[11px] leading-[17px] font-bold text-on-accent",
+}: {
+  className?: string;
+}) {
   const count = useQuery(fns.unseenCount, {}) as number | undefined;
   if (!count) return null;
   return (
@@ -1497,14 +1477,34 @@ function DiscussionApp({ entry, onOpen }: { entry: NonNullable<Summary["entry"]>
   const consoles = [...new Set((entry.consoles ?? known?.consoles ?? []).map((c) => consoleNames[c] ?? c.toUpperCase()))];
   const [broken, setBroken] = useState(false);
   return (
-    <button type="button" className={`discussion-app${hero && !broken ? " has-art" : ""}`} onClick={onOpen}>
-      {hero && !broken && <SourcedImage key={hero} className="discussion-app-art" sources={heroSources(hero)} alt="" priority onFail={() => setBroken(true)} />}
-      <Artwork className="discussion-app-icon" src={icon} sources={icon ? iconSources(icon) : undefined} name={entry.name} priority />
-      <span className="discussion-app-text">
-        <span className="discussion-app-name">{entry.name}</span>
-        {consoles.length > 0 && <span className="discussion-app-consoles">{consoles.join(", ")}</span>}
+    <button
+      type="button"
+      className={`discussion-app group relative isolate m-0 mb-4 flex min-h-[112px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl border border-line bg-[radial-gradient(120%_90%_at_20%_0%,var(--backdrop-1)_0%,var(--backdrop-2)_55%,var(--bg)_100%)] p-6 text-left [font:inherit] text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link${hero && !broken ? " has-art" : ""}`}
+      onClick={onOpen}
+    >
+      {hero && !broken && (
+        <SourcedImage
+          key={hero}
+          className="discussion-app-art absolute inset-0 -z-20 h-full w-full object-cover [object-position:center_35%] opacity-90"
+          sources={heroSources(hero)}
+          alt=""
+          priority
+          onFail={() => setBroken(true)}
+        />
+      )}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-bg/80 via-bg/40 to-transparent" />
+      <Artwork
+        className="discussion-app-icon h-16 w-16 flex-none overflow-hidden rounded-lg [&_img]:object-cover [&_img]:filter-none"
+        src={icon}
+        sources={icon ? iconSources(icon) : undefined}
+        name={entry.name}
+        priority
+      />
+      <span className="discussion-app-text flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="discussion-app-name text-[18px] font-semibold [overflow-wrap:anywhere]">{entry.name}</span>
+        {consoles.length > 0 && <span className="discussion-app-consoles text-[13px] text-muted">{consoles.join(", ")}</span>}
       </span>
-      <ChevronRight size={20} aria-hidden="true" className="discussion-app-go" />
+      <ChevronRight size={20} aria-hidden="true" className="discussion-app-go box-content flex-none rounded-full bg-panel/85 p-1.5 text-muted group-hover:text-fg" />
     </button>
   );
 }

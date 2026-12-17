@@ -530,14 +530,38 @@ export function GroupRow({ children, bottom, more, hoverScroll, wheelCards }: { 
     scroller.scrollBy({ left: way * step * (shown >= 5 ? 4 : 3), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   slideRef.current = slide;
+  const arrowSvgClass = `pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 box-content rounded-full bg-black/16 p-2 shadow-[0_2px_8px_rgb(0_0_0/0.12)] backdrop-blur-[6px] transition-[background-color,scale] duration-150 group-hover/arrow:scale-[1.06] group-hover/arrow:bg-black/32 ${
+    bottom ? "top-[calc(100%-28px-var(--row-tall,0px)/2)]" : "top-1/2"
+  }`;
   return (
-    <div ref={box} className={`group-row${bottom ? " bottom-row" : ""}`}>
+    <div
+      ref={box}
+      className={`group-row${bottom ? " bottom-row" : " transition-opacity duration-[350ms]"} relative -mx-[var(--gutter)] overflow-x-clip select-none in-[.console-section.boxed]:mx-0 in-[.library-panelled]:ml-0`}
+    >
       {children}
-      <button type="button" className="group-arrow back" tabIndex={-1} aria-label={t({ message: "Previous", comment: "A library group on one row: the big arrow at its left end, sliding it back" })} onClick={() => slide(-1)} {...hoverArrow(-1)}>
-        <ChevronLeft size={22} aria-hidden="true" />
+      <button
+        type="button"
+        className={`group-arrow back group/arrow pointer-events-none absolute -left-4 z-[2] block w-[150px] cursor-pointer rounded-none border-0 bg-transparent p-0 text-white opacity-0 transition-opacity duration-200 in-[.group-row[data-more-left]]:pointer-events-auto in-[.group-row[data-more-left]]:opacity-100 ${
+          bottom ? "-top-[52px] -bottom-4" : "inset-y-0"
+        }`}
+        tabIndex={-1}
+        aria-label={t({ message: "Previous", comment: "A library group on one row: the big arrow at its left end, sliding it back" })}
+        onClick={() => slide(-1)}
+        {...hoverArrow(-1)}
+      >
+        <ChevronLeft size={22} className={arrowSvgClass} aria-hidden="true" />
       </button>
-      <button type="button" className="group-arrow on" tabIndex={-1} aria-label={t({ message: "Next", comment: "A library group on one row: the big arrow at its right end, sliding it on" })} onClick={() => slide(1)} {...hoverArrow(1)}>
-        <ChevronRight size={22} aria-hidden="true" />
+      <button
+        type="button"
+        className={`group-arrow on group/arrow pointer-events-none absolute -right-4 z-[2] block w-[150px] cursor-pointer rounded-none border-0 bg-transparent p-0 text-white opacity-0 transition-opacity duration-200 in-[.group-row[data-more-right]]:pointer-events-auto in-[.group-row[data-more-right]]:opacity-100 ${
+          bottom ? "-top-[52px] -bottom-4" : "inset-y-0"
+        }`}
+        tabIndex={-1}
+        aria-label={t({ message: "Next", comment: "A library group on one row: the big arrow at its right end, sliding it on" })}
+        onClick={() => slide(1)}
+        {...hoverArrow(1)}
+      >
+        <ChevronRight size={22} className={arrowSvgClass} aria-hidden="true" />
       </button>
     </div>
   );

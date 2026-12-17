@@ -9,15 +9,17 @@ describe("Button", () => {
   it("is a neutral button that doesn't submit a form unless asked to", () => {
     const { getByRole } = render(<Button>Open folder</Button>);
     const button = getByRole("button", { name: "Open folder" });
-    expect(button.className).toBe("ql-button");
+    expect(button.classList.contains("ql-button")).toBe(true);
+    expect(button.classList.contains("main")).toBe(false);
     expect(button.getAttribute("type")).toBe("button");
   });
 
   it("takes its look from the variant", () => {
-    expect(buttonClass("main")).toBe("ql-button main");
-    expect(buttonClass("danger", { wide: true, className: "mine" })).toBe("ql-button danger wide mine");
+    expect(buttonClass("main").split(/\s+/)).toEqual(expect.arrayContaining(["ql-button", "main"]));
+    expect(buttonClass("danger", { wide: true, className: "mine" }).split(/\s+/)).toEqual(expect.arrayContaining(["ql-button", "danger", "wide", "mine"]));
     const { getByRole } = render(<Button variant="text">Learn more</Button>);
-    expect(getByRole("button").className).toBe("ql-button text");
+    expect(getByRole("button").classList.contains("ql-button")).toBe(true);
+    expect(getByRole("button").classList.contains("text")).toBe(true);
   });
 
   it("can't be pressed while busy, and says what's happening", () => {
@@ -51,6 +53,21 @@ describe("Button", () => {
     expect(getByText("Download").hasAttribute("href")).toBe(false);
     expect(getByText("Download").getAttribute("aria-disabled")).toBe("true");
   });
+
+  it("lets caller utility overrides replace conflicting defaults without dropping marker classes", () => {
+    const compact = buttonClass("neutral", { className: "own-tag-button min-h-8 gap-1.5 px-[9px] py-[5px]" }).split(/\s+/);
+    expect(compact).toEqual(expect.arrayContaining(["ql-button", "own-tag-button", "min-h-8", "gap-1.5", "px-[9px]", "py-[5px]"]));
+    expect(compact).not.toContain("min-h-9");
+    expect(compact).not.toContain("gap-2");
+    expect(compact).not.toContain("px-4");
+    expect(compact).not.toContain("py-2");
+
+    const customColor = buttonClass("neutral", { className: "bg-danger text-white hover:bg-danger hover:text-white" }).split(/\s+/);
+    expect(customColor).toEqual(expect.arrayContaining(["ql-button", "bg-danger", "text-white", "hover:bg-danger", "hover:text-white"]));
+    expect(customColor).not.toContain("bg-field");
+    expect(customColor).not.toContain("text-fg");
+    expect(customColor).not.toContain("hover:text-strong");
+  });
 });
 
 describe("Field", () => {
@@ -63,7 +80,7 @@ describe("Field", () => {
       </Field>,
     );
     expect(getByLabelText(/Language/).tagName).toBe("SELECT");
-    expect(getByText("Used across Quiver").className).toBe("ql-field-hint");
+    expect(getByText("Used across Quiver").classList.contains("ql-field-hint")).toBe(true);
   });
 
   it("shows what's wrong in place of the hint", () => {
@@ -75,6 +92,27 @@ describe("Field", () => {
     expect(getByRole("alert").textContent).toBe("Enter a name");
     expect(queryByText("Shown on your profile")).toBeNull();
   });
+
+  it("drops default display when caller passes flex, but keeps grid for variant-scoped flex", () => {
+    const { container, rerender } = render(
+      <Field label="Row" className="flex text-[14px] text-text-2">
+        <select />
+      </Field>,
+    );
+    const label = container.querySelector("label.ql-field")!;
+    expect(label.classList.contains("flex")).toBe(true);
+    expect(label.classList.contains("grid")).toBe(false);
+    expect(label.classList.contains("text-[14px]")).toBe(true);
+    expect(label.classList.contains("text-[13px]")).toBe(false);
+
+    rerender(
+      <Field label="Row" className="in-[.settings-pane]:flex">
+        <select />
+      </Field>,
+    );
+    expect(label.classList.contains("grid")).toBe(true);
+    expect(label.classList.contains("in-[.settings-pane]:flex")).toBe(true);
+  });
 });
 
 describe("Panel", () => {
@@ -84,8 +122,20 @@ describe("Panel", () => {
         <p>Body</p>
       </Panel>,
     );
-    expect(getByRole("heading", { level: 2, name: "Apps folders" }).className).toBe("ql-panel-title");
+    expect(getByRole("heading", { level: 2, name: "Apps folders" }).classList.contains("ql-panel-title")).toBe(true);
     expect(container.querySelector("section.ql-panel")).not.toBeNull();
+  });
+
+  it("lets caller border color override default border-line while keeping border width", () => {
+    const { container } = render(
+      <Panel className="border-accent">
+        <p>Body</p>
+      </Panel>,
+    );
+    const section = container.querySelector("section.ql-panel")!;
+    expect(section.classList.contains("border")).toBe(true);
+    expect(section.classList.contains("border-accent")).toBe(true);
+    expect(section.classList.contains("border-line")).toBe(false);
   });
 });
 
@@ -105,7 +155,8 @@ describe("Dialog", () => {
     const { getByRole, getAllByRole, getByText } = render(ask());
     expect(getByRole("dialog", { hidden: true }).getAttribute("aria-labelledby")).toBe(getByText("Remove this app?").id);
     expect(getAllByRole("button", { hidden: true }).map((b) => b.textContent)).toEqual(["Cancel", "Remove"]);
-    expect(getByText("Remove").className).toBe("ql-button main");
+    expect(getByText("Remove").classList.contains("ql-button")).toBe(true);
+    expect(getByText("Remove").classList.contains("main")).toBe(true);
   });
 
   it("cancels from its button", () => {
@@ -119,7 +170,8 @@ describe("Dialog", () => {
     let done = () => {};
     const onConfirm = vi.fn(() => new Promise<void>((resolve) => (done = resolve)));
     const { getByText } = render(ask({ tone: "danger", onConfirm, busyLabel: "Removing…" }));
-    expect(getByText("Remove").className).toBe("ql-button danger");
+    expect(getByText("Remove").classList.contains("ql-button")).toBe(true);
+    expect(getByText("Remove").classList.contains("danger")).toBe(true);
     fireEvent.click(getByText("Remove"));
     expect((getByText("Removing…") as HTMLButtonElement).disabled).toBe(true);
     expect((getByText("Cancel") as HTMLButtonElement).disabled).toBe(true);

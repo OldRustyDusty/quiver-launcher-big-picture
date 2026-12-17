@@ -66,28 +66,28 @@ export function PortSettingsTab({ entry, state }: { entry: Entry; state: PortSet
     setAdvanced(!advanced);
   };
   return (
-    <section className="app-panel port-settings" aria-label={t({ message: "Settings", comment: "Tab of an app's page: the game's own settings, from its setup file" })}>
-      <p className="muted">
+    <section className="app-panel port-settings flex w-[min(760px,100%)] flex-col gap-3.5 self-center rounded-lg border border-line bg-panel p-[22px]" aria-label={t({ message: "Settings", comment: "Tab of an app's page: the game's own settings, from its setup file" })}>
+      <p className="muted text-[13px] text-muted">
         <Trans>These are the game's own settings, as its developer lists them. Changes go into its settings file straight away, and changes you make in the game show here once it closes.</Trans>
       </p>
       {shown.map((s, i) => (
         <div key={s.id}>
-          {s.group && s.group !== shown[i - 1]?.group && <h4 className="port-settings-group">{s.group}</h4>}
+          {s.group && s.group !== shown[i - 1]?.group && <h4 className="port-settings-group mt-3 mb-0 border-t border-line pt-3 text-sm font-semibold text-strong">{s.group}</h4>}
           <Row setting={s} onChange={(pick) => void change(s.id, pick)} />
         </div>
       ))}
       {hidden > 0 && (
-        <Button className="port-settings-advanced" onClick={toggle}>
+        <Button className="port-settings-advanced self-start" onClick={toggle}>
           {advanced ? <Trans>Hide advanced options</Trans> : <Trans>Show advanced options</Trans>}
         </Button>
       )}
       {view.unreadable.map((path) => (
-        <p key={path} className="job-error" role="status">
+        <p key={path} className="job-error text-[13px] text-danger" role="status">
           <Trans>Quiver couldn't read {path}, so the settings kept there aren't shown.</Trans>
         </p>
       ))}
       {problem && (
-        <p className="job-error" role="status">
+        <p className="job-error text-[13px] text-danger" role="status">
           {problem}
         </p>
       )}
@@ -98,7 +98,7 @@ export function PortSettingsTab({ entry, state }: { entry: Entry; state: PortSet
 function Row({ setting: s, onChange }: { setting: PortSetting; onChange: (pick: PortPick) => void }) {
   const hint = [s.help, s.commandLine ? t`Used when you press Play.` : null, s.enabled ? null : s.needs ? t`Only used when ${s.needs[0]} is ${s.needs[1]}.` : t`Only used with another setting changed.`].filter(Boolean).join(" ") || undefined;
   return (
-    <Field label={s.label} hint={hint} className={s.enabled ? "port-setting" : "port-setting port-setting-off"}>
+    <Field label={s.label} hint={hint} className={s.enabled ? "port-setting" : "port-setting port-setting-off opacity-60"}>
       {s.choices ? (
         <select
           aria-label={s.label}
@@ -144,9 +144,9 @@ function SliderControl({ setting: s, onChange }: { setting: PortSetting; onChang
   const places = Math.min(4, (String(slider.step).split(".")[1] ?? "").length);
   const said = value === null ? (s.commandLine ? t`Game's own` : (slider.text ?? t`Not set`)) : moving === null && slider.text && Number(slider.text) === value ? slider.text : value.toFixed(places);
   return (
-    <span className="port-slider">
-      <input type="range" aria-label={s.label} min={slider.min} max={slider.max} step={slider.step} value={value ?? slider.min} style={{ "--fill": `${slider.max > slider.min ? (((value ?? slider.min) - slider.min) / (slider.max - slider.min)) * 100 : 0}%` } as CSSProperties} disabled={!s.enabled} onChange={(e) => move(Number(e.target.value))} />
-      <output>{said}</output>
+    <span className="port-slider flex items-center gap-3">
+      <input className="flex-1 disabled:cursor-default disabled:opacity-50" type="range" aria-label={s.label} min={slider.min} max={slider.max} step={slider.step} value={value ?? slider.min} style={{ "--fill": `${slider.max > slider.min ? (((value ?? slider.min) - slider.min) / (slider.max - slider.min)) * 100 : 0}%` } as CSSProperties} disabled={!s.enabled} onChange={(e) => move(Number(e.target.value))} />
+      <output className="min-w-[4ch] text-end tabular-nums">{said}</output>
     </span>
   );
 }

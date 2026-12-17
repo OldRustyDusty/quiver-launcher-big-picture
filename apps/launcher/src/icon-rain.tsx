@@ -37,13 +37,14 @@ export function IconRain({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(done);
   }, [drops, onDone]);
   return createPortal(
-    <div className="icon-rain" aria-hidden="true">
+    <div className="icon-rain pointer-events-none fixed inset-0 z-[1000] overflow-hidden contain-strict motion-reduce:hidden" aria-hidden="true">
       {drops.map((d, i) => (
         <img
           key={i}
           src={d.src}
           decoding="async"
           alt=""
+          className="absolute top-0 object-contain will-change-transform [animation-fill-mode:both] [animation-name:icon-fall] [animation-timing-function:linear]"
           style={{ left: `${d.left}%`, width: d.size, height: d.size, animationDelay: `${d.delay}ms`, animationDuration: `${d.fall}ms`, "--turn": `${d.turn}deg` } as CSSProperties}
         />
       ))}

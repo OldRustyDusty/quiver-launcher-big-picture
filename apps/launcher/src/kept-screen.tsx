@@ -16,7 +16,7 @@ import { createPortal } from "react-dom";
 export function KeptScreen({ shown, children }: { shown: boolean; children: ReactNode }) {
   const [box] = useState(() => {
     const div = document.createElement("div");
-    div.className = "kept-box";
+    div.className = "kept-box contents";
     return div;
   });
   const wasShown = useRef(shown);
@@ -36,7 +36,7 @@ export function KeptScreen({ shown, children }: { shown: boolean; children: Reac
     <>
       {/* Put in or taken out as each change is made, before the screen's own effects measure anything in it. */}
       <div
-        className="kept-screen"
+        className="kept-screen contents"
         ref={(spot) => {
           if (!spot) return;
           if (!shown) box.remove();

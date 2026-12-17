@@ -34,13 +34,16 @@ const restore = (id: string) => native.restoreSnapshot(id).then(() => window.loc
 
 function SnapshotList({ snapshots, onRestore }: { snapshots: Snapshot[]; onRestore: (id: string) => void }) {
   return (
-    <ul className="snapshots" aria-label={t`Backups`}>
+    <ul className="snapshots m-0 grid w-full max-w-[420px] list-none gap-2 p-0" aria-label={t`Backups`}>
       {snapshots.map((s) => (
-        <li key={s.id}>
-          <span>
+        <li key={s.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-panel px-3.5 py-2.5 text-sm text-fg">
+          <span className="min-w-0 text-fg">
             {when(s.at)} · {apps(s.apps)}
           </span>
-          <button onClick={() => onRestore(s.id)}>
+          <button
+            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3 py-1.5 text-[13px] font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+            onClick={() => onRestore(s.id)}
+          >
             <Trans>Restore</Trans>
           </button>
         </li>
@@ -56,39 +59,46 @@ export function Recovery({ problems }: { problems: StateProblem[] }) {
   useEffect(() => void native.listSnapshots().then(setSnapshots, () => setSnapshots([])), []);
   const fail = (e: unknown) => setError(String(e));
   return (
-    <main className="empty recovery" role="alert" aria-label={t`Library problem`}>
-      <h2>
+    <main
+      className="empty recovery mx-auto flex min-h-screen w-full max-w-[600px] flex-col items-center justify-center gap-3.5 px-5 py-16 text-center text-muted"
+      role="alert"
+      aria-label={t`Library problem`}
+    >
+      <h2 className="m-0 text-xl font-semibold text-strong">
         <Trans>Quiver couldn&apos;t open your library</Trans>
       </h2>
       {problems.map((p) => {
         const sentence = (p.problem === "damaged" ? DAMAGED : MISSING)[p.name];
         return (
-          <p key={p.name}>
+          <p key={p.name} className="m-0 max-w-[520px] text-sm text-text-2">
             {sentence ? i18n._(sentence) : p.problem === "damaged" ? t`A file Quiver keeps is damaged.` : t`A file Quiver keeps is missing.`}
           </p>
         );
       })}
       {snapshots?.length ? (
         <>
-          <p>
+          <p className="m-0 max-w-[520px] text-sm text-muted">
             <Trans>Restore a backup Quiver kept. The newest is first.</Trans>
           </p>
           <SnapshotList snapshots={snapshots.slice(0, 10)} onRestore={(id) => restore(id).catch(fail)} />
         </>
       ) : (
         snapshots && (
-          <p>
+          <p className="m-0 max-w-[520px] text-sm text-muted">
             <Trans>There are no backups to restore.</Trans>
           </p>
         )
       )}
-      <button onClick={() => native.startEmptyLibrary().then(() => window.location.reload(), fail)}>
+      <button
+        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-4 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+        onClick={() => native.startEmptyLibrary().then(() => window.location.reload(), fail)}
+      >
         <Trans>Continue without restoring</Trans>
       </button>
-      <p className="muted small">
+      <p className="muted small m-0 max-w-[520px] text-xs text-muted">
         <Trans>Apps installed on this computer stay in your library. A damaged file is kept beside the new one, so nothing is deleted.</Trans>
       </p>
-      {error && <p className="job-error">{error}</p>}
+      {error && <p className="job-error m-0 max-w-[520px] text-[13px] text-danger">{error}</p>}
     </main>
   );
 }
@@ -100,24 +110,33 @@ export function Snapshots() {
   const [error, setError] = useState<string | null>(null);
   if (!snapshots)
     return (
-      <button onClick={() => native.listSnapshots().then(setSnapshots, (e) => setError(String(e)))}>
+      <button
+        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-line bg-field px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+        onClick={() => native.listSnapshots().then(setSnapshots, (e) => setError(String(e)))}
+      >
         <ArchiveRestore size={15} aria-hidden="true" /> <Trans>Choose a backup…</Trans>
       </button>
     );
   const taken = asking ? when(asking.at) : "";
   const count = asking?.apps ?? 0;
   return (
-    <div className="snapshot-picker">
+    <div className="snapshot-picker flex flex-col gap-2.5">
       {asking ? (
-        <div className="confirm" role="group" aria-label={t`Restore backup`}>
-          <p>
+        <div className="confirm flex max-w-[480px] flex-col gap-2.5 rounded-xl border border-accent bg-panel p-3.5" role="group" aria-label={t`Restore backup`}>
+          <p className="m-0 text-sm text-fg">
             {t`Replace your library with the one from ${taken} (${plural(count, { one: "# app", other: "# apps" })})? Your library as it is now is kept as a backup too.`}
           </p>
-          <div className="row">
-            <button className="primary" onClick={() => restore(asking.id).catch((e) => setError(String(e)))}>
+          <div className="row flex flex-wrap items-center gap-2">
+            <button
+              className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+              onClick={() => restore(asking.id).catch((e) => setError(String(e)))}
+            >
               <Trans>Restore</Trans>
             </button>
-            <button onClick={() => setAsking(null)}>
+            <button
+              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-field px-3.5 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-field-hover hover:text-strong"
+              onClick={() => setAsking(null)}
+            >
               <Trans>Cancel</Trans>
             </button>
           </div>
@@ -125,11 +144,11 @@ export function Snapshots() {
       ) : snapshots.length ? (
         <SnapshotList snapshots={snapshots.slice(0, 10)} onRestore={(id) => setAsking(snapshots.find((s) => s.id === id) ?? null)} />
       ) : (
-        <p className="muted">
+        <p className="muted m-0 text-sm text-muted">
           <Trans>There are no backups yet.</Trans>
         </p>
       )}
-      {error && <p className="job-error">{error}</p>}
+      {error && <p className="job-error m-0 text-[13px] text-danger">{error}</p>}
     </div>
   );
 }

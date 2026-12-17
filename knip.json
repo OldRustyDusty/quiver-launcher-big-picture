@@ -7,7 +7,7 @@
     "apps/launcher": {
       "entry": ["src/main.tsx", "src/*.test.{ts,tsx}"],
       "project": ["src/**/*.{ts,tsx}"],
-      "ignoreDependencies": ["jsdom"]
+      "ignoreDependencies": ["jsdom", "tailwindcss"]
     },
     "packages/api": {
       "entry": ["src/*.test.ts"],

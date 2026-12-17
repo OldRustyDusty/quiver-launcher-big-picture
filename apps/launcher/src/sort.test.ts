@@ -30,6 +30,9 @@ describe("library sorting", () => {
   it("puts whichever was latest first, played, added or updated", () => {
     const apps = [app("A"), app("B"), { ...app("C"), lastReleaseAt: 7 } as Entry];
     expect(sorted("recent", apps, { A: { lastPlayed: 5, addedAt: 1 }, B: { addedAt: 9 } })).toEqual(["B", "C", "A"]);
+    // A new release counts once it's out, as its card's Updated says, not once it's verified.
+    const unverified = { ...app("D"), verified: { releasedAt: 2 }, lastReleaseAt: 8 } as Entry;
+    expect(sorted("recent", [...apps, unverified], { A: { lastPlayed: 5, addedAt: 1 }, B: { addedAt: 9 } })).toEqual(["B", "D", "C", "A"]);
   });
 
   it("puts the most recently played or added first", () => {
@@ -51,11 +54,11 @@ describe("library sorting", () => {
     expect(sorted("released-new", apps, facts)).toEqual(["Recomp", "Other", "Port", "Mine"]);
   });
 
-  it("puts the app with the newest release first, by its verified one when it has one", () => {
-    const released = (name: string, verified?: number, last?: number) => ({ ...app(name), ...(verified ? { verified: { releasedAt: verified } } : {}), lastReleaseAt: last }) as Entry;
-    // B's newest release isn't verified yet: its verified one counts.
-    const apps = [released("A", 3), released("B", 2, 9), released("C", undefined, 5), released("D")];
-    expect(sorted("updated", apps)).toEqual(["C", "A", "B", "D"]);
+  it("puts the app with the newest release first, as its card's Updated says, verified or not", () => {
+    const released = (name: string, last?: number, verified?: number) => ({ ...app(name), ...(verified ? { verified: { releasedAt: verified } } : {}), lastReleaseAt: last }) as Entry;
+    // B's newest release isn't verified yet: it counts, as on its card and in Discover, not its older verified one.
+    const apps = [released("A", 3, 3), released("B", 9, 2), released("C", 5), released("D")];
+    expect(sorted("updated", apps)).toEqual(["B", "C", "A", "D"]);
   });
 
   it("puts the best rated first, as Browse's Top rated does", () => {

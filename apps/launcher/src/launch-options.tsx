@@ -47,14 +47,14 @@ export function RunnerSelect({ value, onChange, onError, automatic, direct }: { 
   }, []);
   const pick = (choice: string) => {
     if (choice !== "other") return onChange(runnerFrom(choice));
-    native.pickProton().then(
+    native.pickProton(value?.kind === "proton" ? value.path : undefined).then(
       (path) => path && onChange({ kind: "proton", path }),
       (e) => onError(String(e)),
     );
   };
   const listed = value?.kind === "proton" && !protons.some((p) => p.path === value.path) ? [...protons, { name: folderName(value.path), path: value.path }] : protons;
   return (
-    <select aria-label={t`Run with`} value={runnerValue(value)} onChange={(e) => pick(e.target.value)}>
+    <select className="min-w-0 max-w-full rounded-lg border border-line bg-panel px-2.5 py-[7px]" aria-label={t`Run with`} value={runnerValue(value)} onChange={(e) => pick(e.target.value)}>
       <option value="">{automatic}</option>
       {direct && <option value="direct">{t`Nothing, run it directly`}</option>}
       <option value="wine">Wine</option>
@@ -140,18 +140,22 @@ export function OwnLauncherSetting() {
   const { config, settings, setSettings } = useLauncher();
   if (config.os === "android" || config.os === "ios") return null;
   return (
-    <section className="settings-section" aria-label={t`When you press Play`}>
+    <section className="settings-section -mx-[min(18px,var(--gutter))] -mt-[7px] grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] pt-[25px] transition-[background-color] duration-180 data-[folded=true]:mt-0 data-[folded=true]:pt-[18px] data-[folded=true]:not-data-[side-open]:bg-transparent data-[side-open]:bg-strong/[0.092] in-[.settings-results]:m-0 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden" aria-label={t`When you press Play`}>
       <SettingsHeading
         icon={<SquareMenu size={16} aria-hidden="true" />}
         title={<Trans>When you press Play</Trans>}
         summary={t({ message: "Skip or open an app's own launcher", comment: "Settings: short description under the When you press Play heading" })}
         details={t({ message: "Whether Play skips an app's own launcher window or opens it first. Each app's launch options can choose otherwise.", comment: "Settings: description under the When you press Play heading, while it's open" })}
       />
-      <label className="panel-field">
-        <span className="field-label">
+      <label className="panel-field grid gap-[5px]">
+        <span className="field-label text-[13px] font-medium text-text-3">
           <Trans>When you press Play</Trans>
         </span>
-        <select value={settings.openOwnLauncher !== false ? "own" : "straight"} onChange={(e) => setSettings({ ...settings, openOwnLauncher: e.target.value === "own" ? undefined : false })}>
+        <select
+          className="min-w-0 max-w-full rounded-lg border border-line bg-panel px-2.5 py-[7px]"
+          value={settings.openOwnLauncher !== false ? "own" : "straight"}
+          onChange={(e) => setSettings({ ...settings, openOwnLauncher: e.target.value === "own" ? undefined : false })}
+        >
           <option value="straight">{t`Go straight into the app`}</option>
           <option value="own">{t`Open the app's own launcher first`}</option>
         </select>
@@ -170,7 +174,7 @@ export function WindowsRunnerSetting() {
   const [error, setError] = useState<string | null>(null);
   if (config.os !== "linux") return null;
   return (
-    <section className="settings-section" aria-label={t`Windows apps`}>
+    <section className="settings-section -mx-[min(18px,var(--gutter))] -mt-[7px] grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-strong/[0.046] p-[18px] pt-[25px] transition-[background-color] duration-180 data-[folded=true]:mt-0 data-[folded=true]:pt-[18px] data-[folded=true]:not-data-[side-open]:bg-transparent data-[side-open]:bg-strong/[0.092] in-[.settings-results]:m-0 in-[.settings-results]:rounded-none in-[.settings-results]:bg-transparent in-[.settings-results]:p-0 [&[data-folded='true']:not([data-side-open])>*:not(h3)]:hidden" aria-label={t`Windows apps`}>
       <SettingsHeading
         icon={<FaWindows size={16} aria-hidden="true" />}
         title={<Trans>Windows apps</Trans>}
@@ -238,10 +242,13 @@ export function LaunchOptionsButton({ id }: { id: string }) {
   const set = Boolean(install.launch);
   if (!open)
     return (
-      <button className="panel-action opens" onClick={() => setOpen(true)}>
-        <SlidersHorizontal size={16} aria-hidden="true" /> <Trans>Launch options</Trans>
+      <button
+        className="panel-action opens flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap hover:bg-field-hover after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']"
+        onClick={() => setOpen(true)}
+      >
+        <SlidersHorizontal size={16} aria-hidden="true" className="flex-none text-text-3" /> <Trans>Launch options</Trans>
         {set && (
-          <span className="action-note">
+          <span className="action-note font-normal text-muted">
             {" "}
             <Trans comment="Beside Launch options: the player changed them">(changed)</Trans>
           </span>
@@ -250,7 +257,7 @@ export function LaunchOptionsButton({ id }: { id: string }) {
     );
   const choose = () => {
     setError(null);
-    native.pickExecutable(install.folder, install.dir, install.program).then(
+    native.pickExecutable(install.folder, install.dir, install.program, executable).then(
       (path) => path && setExecutable(path),
       (e) => setError(String(e)),
     );
@@ -271,7 +278,7 @@ export function LaunchOptionsButton({ id }: { id: string }) {
   };
   return (
     <form
-      className="panel-form launch-options"
+      className="panel-form launch-options grid gap-3 rounded-lg border border-line bg-[color-mix(in_srgb,var(--panel)_55%,var(--bg))] p-3.5 [&>*]:min-w-0 [&_select]:w-full [&_select]:min-w-0"
       aria-label={t`Launch options`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -281,18 +288,18 @@ export function LaunchOptionsButton({ id }: { id: string }) {
       }}
     >
       <PanelFormHead title={t`Launch options`} onClose={() => setOpen(false)} />
-      <div className="launch-program">
-        <span className="field-label">
+      <div className="launch-program grid gap-1.5">
+        <span className="field-label text-[13px] font-medium text-text-3">
           <Trans>Executable</Trans>
         </span>
-        <p className="muted">
+        <p className="muted m-0 mb-0.5 text-[13px] text-muted">
           {executable ? (
             <Trans>
-              Quiver will launch <code>{executable}</code> when you press Play.
+              Quiver will launch <code className="[overflow-wrap:anywhere]">{executable}</code> when you press Play.
             </Trans>
           ) : found ? (
             <Trans>
-              Quiver will launch <code title={found}>{name}</code> when you press Play. You can choose another executable to run instead.
+              Quiver will launch <code className="[overflow-wrap:anywhere]" title={found}>{name}</code> when you press Play. You can choose another executable to run instead.
             </Trans>
           ) : found === null ? (
             t`Choose the executable you want Quiver to run. It can be in any folder or drive.`
@@ -301,47 +308,66 @@ export function LaunchOptionsButton({ id }: { id: string }) {
           )}
         </p>
         {outsideFolder(executable, install.program) && (
-          <p className="muted small">
+          <p className="muted small m-0 mb-0.5 text-xs text-muted">
             <Trans>This file is outside the app&apos;s folder, so Quiver never moves or deletes it.</Trans>
           </p>
         )}
-        <div className="row">
-          <button type="button" onClick={choose}>
+        <div className="row flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+            onClick={choose}
+          >
             <Trans>Choose executable…</Trans>
           </button>
           {executable && (
-            <button type="button" onClick={() => setExecutable(undefined)}>
+            <button
+              type="button"
+              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+              onClick={() => setExecutable(undefined)}
+            >
               <Trans>Let Quiver choose</Trans>
             </button>
           )}
         </div>
       </div>
       {runs && (
-        <label>
-          <span className="field-label">
+        <label className="grid gap-1">
+          <span className="field-label text-[13px] font-medium text-text-3">
             <Trans>Run with</Trans>
           </span>
           <AppRunner value={runner} onChange={(r) => (setError(null), setRunner(r))} onError={setError} defaultRunner={settings.windowsRunner} />
         </label>
       )}
       {prefixed && (
-        <div className="launch-prefix">
-          <label>
-            <span className="field-label">
+        <div className="launch-prefix grid gap-1.5">
+          <label className="grid gap-1">
+            <span className="field-label text-[13px] font-medium text-text-3">
               <Trans>Wine prefix</Trans>
             </span>
-            <input aria-label={t`Wine prefix`} placeholder={t`Quiver's own folder for this app`} value={prefix} onChange={(e) => setPrefix(e.target.value)} />
+            <input
+              className="min-h-[38px] w-full min-w-0 rounded-lg border border-line-strong bg-[var(--input-bg)] px-[11px] py-[7px] text-sm outline-none focus:border-accent"
+              aria-label={t`Wine prefix`}
+              placeholder={t`Quiver's own folder for this app`}
+              value={prefix}
+              onChange={(e) => setPrefix(e.target.value)}
+            />
           </label>
-          <span className="muted small">
+          <span className="muted small text-xs text-muted">
             <Trans>The folder where Wine or Proton keeps this app&apos;s Windows files and settings. Leave it empty to use Quiver&apos;s own.</Trans>
           </span>
-          <div className="row">
-            <button type="button" onClick={choosePrefix}>
+          <div className="row flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+              onClick={choosePrefix}
+            >
               <Trans>Choose folder…</Trans>
             </button>
             {oldPrefix && oldPrefix[0] !== prefix.trim() && (
               <button
                 type="button"
+                className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
                 onClick={() => {
                   setPrefix(oldPrefix[0]);
                   // Wine's own prefix runs with Wine; a Proton's with the Proton chosen, as long as it's one.
@@ -356,11 +382,15 @@ export function LaunchOptionsButton({ id }: { id: string }) {
         </div>
       )}
       {hasOwnLauncher && (
-        <label>
-          <span className="field-label">
+        <label className="grid gap-1">
+          <span className="field-label text-[13px] font-medium text-text-3">
             <Trans>When you press Play</Trans>
           </span>
-          <select value={ownLauncher === undefined ? "" : ownLauncher ? "own" : "straight"} onChange={(e) => setOwnLauncher(e.target.value === "" ? undefined : e.target.value === "own")}>
+          <select
+            className="w-full min-w-0 rounded-lg border border-line bg-panel px-2.5 py-[7px]"
+            value={ownLauncher === undefined ? "" : ownLauncher ? "own" : "straight"}
+            onChange={(e) => setOwnLauncher(e.target.value === "" ? undefined : e.target.value === "own")}
+          >
             <option value="">
               {settings.openOwnLauncher !== false
                 ? t({ message: "Use my default (open the app's own launcher first)", comment: "Launch options: Play does as Settings says" })
@@ -369,44 +399,53 @@ export function LaunchOptionsButton({ id }: { id: string }) {
             <option value="straight">{t`Go straight into the app`}</option>
             <option value="own">{t`Open the app's own launcher first`}</option>
           </select>
-          <span className="muted small">
+          <span className="muted small text-xs text-muted">
             <Trans>If this app has its own launcher window, Quiver skips it unless you choose it here.</Trans>
           </span>
         </label>
       )}
-      <label>
-        <span className="field-label">
+      <label className="grid gap-1">
+        <span className="field-label text-[13px] font-medium text-text-3">
           <Trans>Launch flags</Trans>
         </span>
         <input
+          className="min-h-[38px] w-full min-w-0 rounded-lg border border-line-strong bg-[var(--input-bg)] px-[11px] py-[7px] text-sm outline-none focus:border-accent"
           aria-label={t`Launch flags`}
           placeholder={linux ? t`e.g. gamemoderun %command% --fullscreen` : t`e.g. --fullscreen`}
           value={command}
           onChange={(e) => setCommand(e.target.value)}
         />
-        <span className="muted small">
+        <span className="muted small text-xs text-muted">
           <Trans>These go after the executable. To put the executable somewhere else, write %command% there. NAME=value at the start sets an environment variable.</Trans>
         </span>
       </label>
       {unclosed && (
-        <p className="job-error">
+        <p className="job-error m-0 text-[13px] text-danger">
           <Trans>A quote isn&apos;t closed.</Trans>
         </p>
       )}
       {error && (
-        <p className="job-error" role="status">
+        <p className="job-error m-0 text-[13px] text-danger" role="status">
           {error}
         </p>
       )}
-      <div className="row">
-        <button className="primary">
+      <div className="row flex flex-wrap items-center gap-2">
+        <button className="primary inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent hover:bg-accent-hover">
           <Trans>Save</Trans>
         </button>
-        <button type="button" onClick={() => setOpen(false)}>
+        <button
+          type="button"
+          className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+          onClick={() => setOpen(false)}
+        >
           <Trans>Cancel</Trans>
         </button>
         {set && (
-          <button type="button" onClick={() => (setLaunch(id, {}), setOpen(false))}>
+          <button
+            type="button"
+            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-field px-4 py-[7px] text-[13px] font-semibold hover:bg-field-hover hover:text-strong"
+            onClick={() => (setLaunch(id, {}), setOpen(false))}
+          >
             <Trans comment="Puts the launch options back as Quiver chose them">Reset</Trans>
           </button>
         )}

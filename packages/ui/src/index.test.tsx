@@ -109,20 +109,30 @@ describe("resized pictures", () => {
   const resized = (width: number, quality: number, url = grid) => `https://quiverlauncher.com/cdn-cgi/image/width=${width},quality=${quality},format=auto,fit=scale-down/${url}`;
   it("asks for a card's picture as the site does, then SteamGridDB's thumbnail, then the picture itself", () => {
     expect(cardSources(grid, "200px")).toEqual([
-      { src: resized(480, 70), srcSet: [240, 360, 480, 720, 960].map((w) => `${resized(w, 70)} ${w}w`).join(", "), sizes: "200px" },
+      { src: resized(360, 70), srcSet: [360, 720].map((w) => `${resized(w, 70)} ${w}w`).join(", "), sizes: "200px" },
       { src: "https://cdn2.steamgriddb.com/thumb/fb3fb416095812f23a22302e9efe50b6.jpg" },
       { src: grid },
     ]);
   });
-  it("resizes other pictures on the web, but not an icon file, a vector, or one not on https", () => {
+  it("resizes other pictures on the web, but not an icon file, a vector, our R2 art CDN, blocked hosts, or one not on https", () => {
     const icon = "https://raw.githubusercontent.com/a/b/main/icon.png";
-    expect(cardSources(icon, "120px").map((s) => s.src)).toEqual([resized(480, 70, icon), icon]);
-    for (const url of ["https://example.com/favicon.ico", "https://example.com/logo.svg?v=2", "http://127.0.0.1:4000/cover.png"]) expect(cardSources(url, "120px")).toEqual([{ src: url }]);
+    expect(cardSources(icon, "120px").map((s) => s.src)).toEqual([resized(360, 70, icon), icon]);
+    for (const url of [
+      "https://example.com/favicon.ico",
+      "https://example.com/logo.svg?v=2",
+      "http://127.0.0.1:4000/cover.png",
+      "https://art.quiverlauncher.com/v1/abc-card.webp",
+      "https://cdn.quiverlauncher.com/art/v1/abc-capsule.webp",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:123",
+      "https://gamesdb-images.launchbox.gg/r2/cover.png",
+      "https://static.wikia.nocookie.net/zelda/images/cover.png",
+    ])
+      expect(cardSources(url, "120px")).toEqual([{ src: url }]);
   });
   it("asks for a hero across the window, and a small copy for a blurred backdrop", () => {
     const [hero, original] = heroSources(grid);
-    expect(hero!.src).toBe(resized(1920, 85));
-    expect(hero!.srcSet).toBe([1280, 1920, 2560, 3840].map((w) => `${resized(w, 85)} ${w}w`).join(", "));
+    expect(hero!.src).toBe(resized(1280, 85));
+    expect(hero!.srcSet).toBe([1280, 1920].map((w) => `${resized(w, 85)} ${w}w`).join(", "));
     expect(original).toEqual({ src: grid });
     expect(blurSource(grid)).toBe(resized(240, 70));
     expect(heroSources("http://127.0.0.1/hero.png")).toEqual([{ src: "http://127.0.0.1/hero.png" }]);
@@ -205,7 +215,7 @@ describe("the stylesheets' :has()", () => {
   // class a card's scrolling names turn on and off as a pointer comes and goes is named in none, or each card the
   // pointer passed restyled a large library (some 27,000 elements, ~120 ms), and its hover skipped the cards between.
   it("never name the class scrolling text turns on and off", () => {
-    const sheets = ["catalog.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css", "../../../apps/launcher/src/discussions.css"];
+    const sheets = ["catalog.css", "../../../apps/launcher/src/styles.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css"];
     for (const sheet of sheets) {
       const css = readFileSync(new URL(sheet, import.meta.url), "utf8");
       for (const has of css.match(/:has\([^{]*/g) ?? []) expect(has, sheet).not.toMatch(/\.scrolling(?![\w-])/);
@@ -219,7 +229,7 @@ describe("the stylesheets' navigation flags", () => {
   // ends on. One ending on anything (a bare :hover or :focus-visible, a *, :first-child) had the webview restyle the
   // whole page each time, a large library's ~24,000 elements and over 100 ms at the first press after the mouse.
   it("end every rule on a navigation flag on a class or a tag", () => {
-    const sheets = ["catalog.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css", "../../../apps/launcher/src/discussions.css"];
+    const sheets = ["catalog.css", "../../../apps/launcher/src/styles.css", "../../../apps/launcher/src/app.css", "../../../apps/launcher/src/base.css"];
     const top = (list: string, at: string) => {
       const parts: string[] = [];
       let depth = 0, from = 0;

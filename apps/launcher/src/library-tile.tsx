@@ -307,7 +307,13 @@ const Tile = memo(function Tile({
     </button>
   );
   const others = (
-    <button type="button" className="tile-versions" title={t`Choose a version`} aria-label={t`Choose a version of ${name}`} onClick={() => setVersions(true)}>
+    <button
+      type="button"
+      className="tile-versions grid w-[34px] flex-none place-items-center rounded-r-lg border-l border-black/25 bg-accent p-0 text-on-accent hover:bg-accent-hover focus-visible:bg-accent-hover"
+      title={t`Choose a version`}
+      aria-label={t`Choose a version of ${name}`}
+      onClick={() => setVersions(true)}
+    >
       <ChevronDown size={16} strokeWidth={2.5} aria-hidden="true" />
     </button>
   );
@@ -363,8 +369,8 @@ const Tile = memo(function Tile({
         {/* A withdrawn release: why, in place of the rest, which the app's page has. */}
         <div className="tile-facts">
           {pulled ? (
-            <span className="tile-withdrawn">
-              <strong>
+            <span className="tile-withdrawn line-clamp-4 text-xs text-white in-[.layout-grid.image-icon]:line-clamp-2">
+              <strong className="font-bold text-[#ff9f97]">
                 <Trans>{pulledLabel} was withdrawn.</Trans>
               </strong>{" "}
               {pulled.reason}
@@ -436,10 +442,14 @@ const Tile = memo(function Tile({
               </span>
             </button>
           ) : pulled ? (
-            <div className="tile-withdrawn-actions">
+            <div className="tile-withdrawn-actions grid justify-items-center gap-0.5">
               {/* A withdrawn release outranks a pin: the way off it is right here. */}
               {noWayOff ? (
-                <button type="button" className="tile-fix" onClick={() => setVersions(true)}>
+                <button
+                  type="button"
+                  className="tile-fix flex w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 py-2 text-[13px] font-semibold text-on-accent shadow-[0_6px_18px_rgb(0_0_0/0.45)] hover:bg-accent-hover focus-visible:bg-accent-hover in-[.size-small]:px-2 in-[.size-small]:py-1.5 in-[.size-small]:text-xs [&>span]:min-w-0 [&>span]:truncate [&>svg]:shrink-0 in-[.size-small]:[&>svg]:hidden"
+                  onClick={() => setVersions(true)}
+                >
                   <History size={15} aria-hidden="true" />
                   <span>
                     <Trans>Choose a version</Trans>
@@ -450,7 +460,7 @@ const Tile = memo(function Tile({
                   <span className="tile-split">
                     <button
                       type="button"
-                      className="tile-fix"
+                      className="tile-fix flex w-full min-w-0 flex-1 items-center justify-center gap-1.5 rounded-l-lg bg-accent px-2.5 py-2 text-[13px] font-semibold text-on-accent shadow-none hover:bg-accent-hover focus-visible:bg-accent-hover in-[.size-small]:px-2 in-[.size-small]:py-1.5 in-[.size-small]:text-xs [&>span]:min-w-0 [&>span]:truncate [&>svg]:shrink-0 in-[.size-small]:[&>svg]:hidden"
                       title={wayOffLabel(install!, latest.verified!)}
                       onClick={() => (pinned && now.current.setUpdates(entry.id, undefined), get(latest))}
                     >
@@ -461,7 +471,11 @@ const Tile = memo(function Tile({
                   </span>
                 )
               )}
-              <button type="button" className="tile-anyway" onClick={play}>
+              <button
+                type="button"
+                className="tile-anyway rounded-lg px-2 py-1 text-xs font-semibold text-white/85 [text-shadow:0_1px_3px_rgb(0_0_0/0.7)] hover:text-white hover:underline hover:underline-offset-[3px] focus-visible:text-white focus-visible:underline focus-visible:underline-offset-[3px]"
+                onClick={play}
+              >
                 <Trans>Play anyway</Trans>
               </button>
             </div>
@@ -571,27 +585,34 @@ function PortList({
   });
   const apps = ports.length;
   return (
-    <div className="port-list" ref={list} onFocus={(e) => list.current?.contains(e.target) && (line.current = e.target.closest(".port-row")?.getAttribute("data-slug") ?? undefined)}>
-      <div className="port-head">
-        <strong>{title}</strong>
-        <span className="muted">{plural(apps, { one: "# way to play", other: "# ways to play" })}</span>
+    <div className="port-list grid gap-0.5" ref={list} onFocus={(e) => list.current?.contains(e.target) && (line.current = e.target.closest(".port-row")?.getAttribute("data-slug") ?? undefined)}>
+      <div className="port-head mb-1 flex items-baseline justify-between gap-3 border-b border-line px-2 pt-1.5 pb-2">
+        <strong className="min-w-0 truncate text-sm text-strong">{title}</strong>
+        <span className="muted shrink-0 text-xs text-muted">{plural(apps, { one: "# way to play", other: "# ways to play" })}</span>
       </div>
       {ports.map((port) => {
         // How it plays the game, and who made it.
         const about = [port.basedOn && gameVersionLabel(port.basedOn, consoleNames), port.developer?.name].filter(Boolean).join(" · ");
         return (
-          <div key={port.id} className="port-row" data-slug={port.slug}>
-            <button type="button" className="port-open" onClick={() => (close(), onOpen(port))}>
-              <CardArt entry={port} image="icon" sizes="48px" />
-              <span className="port-names">
-                <strong>{port.projectName}</strong>
-                {about && <small>{about}</small>}
-                <small className="card-status">
+          <div key={port.id} className="port-row flex items-center gap-2 rounded-lg p-1 hover:bg-field-hover focus-within:bg-field-hover" data-slug={port.slug}>
+            <button type="button" className="port-open flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-0.5 text-left" onClick={() => (close(), onOpen(port))}>
+              <CardArt
+                entry={port}
+                image="icon"
+                sizes="48px"
+                className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-field [&.icon_img]:object-contain! [&.placeholder]:grid [&.placeholder]:place-items-center [&.placeholder]:text-muted [&.placeholder_svg]:size-[26px] [&_img]:size-full [&_img]:object-cover"
+              />
+              <span className="port-names grid min-w-0 leading-[1.3] [&>*]:truncate">
+                <strong className="text-sm font-semibold text-strong">{port.projectName}</strong>
+                {about && <small className="text-xs text-muted">{about}</small>}
+                <small className='card-status text-xs text-muted [&_[data-state="busy"]]:text-accent [&_[data-state="update"]]:text-accent'>
                   <CopyStatus entry={port} inLibrary={inLibrary(port.id)} />
                 </small>
               </span>
             </button>
-            <div className="port-action">{action(port)}</div>
+            <div className="port-action w-[168px] shrink-0 [&_.job-error]:grid [&_.job-error]:gap-1 [&_.job-error]:border-0 [&_.job-error]:bg-transparent [&_.job-error]:p-0 [&_.job-error]:text-xs [&_.job-error_.row]:flex-row [&_.job-error_.row>button]:flex-1 [&_.job-error_.row>button]:px-2 [&_.job-error_.row>button]:py-[5px] [&_.job-error_p]:m-0 [&_.job-error_p]:line-clamp-2 [&_.progress]:h-8 [&_.progress_span]:px-1.5 [&_.progress_span]:text-xs [&_.progress_span]:whitespace-nowrap [&_.row]:flex-col [&_.row]:flex-nowrap [&_.row]:items-stretch [&_.row]:gap-1 [&_.row.progress-row]:flex-row [&_.row.progress-row]:items-center [&_.row.progress-row]:gap-1 [&_.row>button]:px-3 [&_.row>button]:py-1.5 [&_.row>button]:text-[13px] [&_button]:justify-center [&_button]:whitespace-nowrap">
+              {action(port)}
+            </div>
           </div>
         );
       })}
@@ -607,21 +628,38 @@ function PortChoice({ game, ports, chosen, onPick, onOpen, close }: { game: { sl
   const more = known ? known.entries.filter((e) => !ports.some((p) => p.id === e.id)).length : 0;
   return (
     <>
-      <div className="port-choice-head">{plural(ports.length, { one: "# Port installed:", other: "# Ports installed:" })}</div>
+      <div className="port-choice-head px-2 pt-1.5 pb-1 text-xs font-semibold text-muted">{plural(ports.length, { one: "# Port installed:", other: "# Ports installed:" })}</div>
       {ports.map((port) => {
         const on = port.id === chosen?.id;
         const have = copyFor(catalog[port.id] ?? port, installs[port.id], jobs[port.id]);
         return (
-          <div key={port.id} className="port-choice-row">
-            <button type="button" role="menuitemradio" aria-checked={on} className="port-choice" title={t({ message: "The selected game will take over the card's buttons", comment: "Tooltip on a game in a library card's list of its installed ports" })} onClick={() => onPick(port)}>
-              <span className="port-choice-on">{on && <Check size={15} aria-hidden="true" />}</span>
-              <CardArt entry={port} image="icon" sizes="32px" />
-              <span className="port-choice-names">
-                <strong>{port.projectName}</strong>
-                <small className="muted">{have === "missing" ? t`Not installed` : t`Installed`}</small>
+          <div
+            key={port.id}
+            className={`port-choice-row flex items-center gap-0.5 [&_.card-menu_button]:grid [&_.card-menu_button]:size-[30px] [&_.card-menu_button]:shrink-0 [&_.card-menu_button]:place-items-center [&_.card-menu_button]:rounded-lg [&_.card-menu_button]:p-0${
+              on ? " rounded-lg bg-[color-mix(in_srgb,var(--accent)_18%,transparent)]" : ""
+            }`}
+          >
+            <button
+              type="button"
+              role="menuitemradio"
+              aria-checked={on}
+              className="port-choice flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-2 text-left hover:bg-field-hover focus-visible:bg-field-hover"
+              title={t({ message: "The selected game will take over the card's buttons", comment: "Tooltip on a game in a library card's list of its installed ports" })}
+              onClick={() => onPick(port)}
+            >
+              <span className="port-choice-on grid size-[15px] shrink-0 place-items-center text-link">{on && <Check size={15} aria-hidden="true" />}</span>
+              <CardArt entry={port} image="icon" sizes="32px" className="size-8 shrink-0 overflow-hidden rounded-[6px]" />
+              <span className="port-choice-names grid min-w-0 flex-1">
+                <strong className="truncate text-[13px]">{port.projectName}</strong>
+                <small className="muted text-xs text-muted">{have === "missing" ? t`Not installed` : t`Installed`}</small>
               </span>
             </button>
-            <button type="button" className="tile-icon port-choice-info" title={t`App page`} onClick={() => onOpen(port)}>
+            <button
+              type="button"
+              className="tile-icon port-choice-info grid size-[30px] shrink-0 place-items-center rounded-lg p-0 text-text-2 hover:bg-field-hover hover:text-strong focus-visible:bg-field-hover focus-visible:text-strong"
+              title={t`App page`}
+              onClick={() => onOpen(port)}
+            >
               <Info size={17} />
             </button>
             <CardMenu entry={port} onOpen={() => onOpen(port)} />
@@ -630,14 +668,14 @@ function PortChoice({ game, ports, chosen, onPick, onOpen, close }: { game: { sl
       })}
       {more > 0 && (
         <>
-          <hr className="ways-divider" />
-          <div className="port-row ways-more">
-            <button type="button" className="port-open" onClick={() => (close(), openGamePage(game))}>
-              <Layers size={16} aria-hidden="true" />
-              <span className="port-names">
-                <strong>{plural(more, { one: "# more way to play", other: "# more ways to play" })}</strong>
+          <hr className="ways-divider mx-1 my-1.5 border-0 border-t border-line" />
+          <div className="port-row ways-more flex items-center gap-2 rounded-lg p-1 hover:bg-field-hover focus-within:bg-field-hover">
+            <button type="button" className="port-open flex w-full min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-text-2" onClick={() => (close(), openGamePage(game))}>
+              <Layers size={16} className="shrink-0 text-muted" aria-hidden="true" />
+              <span className="port-names grid min-w-0 leading-[1.3] [&>*]:truncate">
+                <strong className="text-sm font-semibold text-strong">{plural(more, { one: "# more way to play", other: "# more ways to play" })}</strong>
               </span>
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowRight size={16} className="ml-auto shrink-0 text-muted" aria-hidden="true" />
             </button>
           </div>
         </>
@@ -764,7 +802,7 @@ const Game = memo(
           panelLabel={t`Ways to play ${title}`}
           role="group"
           className="card-open"
-          panel="port-panel"
+          panel="port-panel w-[440px] max-w-[calc(100vw-16px)] p-1.5 overflow-x-hidden overflow-y-auto"
           icon={
             <>
               <span className="card-cover">
@@ -834,7 +872,7 @@ const Game = memo(
                   <Layers size={15} aria-hidden="true" />
                   <span>{apps}</span>
                 </>
-              } role="menu" className="tile-ports" panel="port-choice-panel" align="center" >
+              } role="menu" className="tile-ports" panel="port-choice-panel min-w-[240px] p-1.5 animate-[port-choice-in_0.18s_ease-out] motion-reduce:animate-none" align="center" >
               {(close) => <PortChoice game={game} ports={ports} chosen={chosen} onPick={(port) => (close(), choose(port))} onOpen={(port) => (close(), onOpen(port))} close={close} />}
             </Popover>
           )}
@@ -874,7 +912,7 @@ const Game = memo(
                   }
                   role="menu"
                   className="tile-play tile-choose"
-                  panel="port-choice-panel" align="center"
+                  panel="port-choice-panel min-w-[240px] p-1.5 animate-[port-choice-in_0.18s_ease-out] motion-reduce:animate-none" align="center"
                 >
                   {(close) => <PortChoice game={game} ports={ports} onPick={(port) => (close(), choose(port))} onOpen={(port) => (close(), onOpen(port))} close={close} />}
                 </Popover>

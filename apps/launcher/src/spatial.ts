@@ -9,7 +9,7 @@
  * held; a page at a time from the keys). A mouse's side buttons bind with the keys.
  */
 import { listen } from "@tauri-apps/api/event";
-import { aimSlider, headFor, setPadLook } from "./top-bar-look";
+import { aimSlider, headFor, padLookActive, setPadLook } from "./top-bar-look";
 import { hush, sound } from "./ui-sound";
 import { setPadUsed } from "./pad-used";
 import { t } from "@lingui/core/macro";
@@ -231,7 +231,10 @@ const FOCUSABLE = ":is(button, input, select, textarea):not(:disabled), a[href],
  * (details) but its summary: WebView2 still gives what's folded away a box, and the d-pad stopped at it, its focus refused.
  */
 const shown = (el: Element) =>
-  el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("details:not([open]) > :not(summary)");
+  el.isConnected &&
+  !el.closest("[hidden], [inert], details:not([open]) > :not(summary)") &&
+  el.getClientRects().length > 0 &&
+  getComputedStyle(el).visibility !== "hidden";
 
 /**
  * What Confirm presses on a library card (TV mode's library's too), in place of
@@ -282,21 +285,54 @@ function pressedByCard(el: HTMLElement) {
  * passes, if given, which is asked first: the rest is the costly part.
  */
 /** The top bar's pages while a controller's in use (top-bar-look.ts): the shoulder buttons', not the d-pad's. */
-const PAD_PAGES = ".topbar[data-pad-look] > nav button, .topbar[data-pad-look] > .page-button";
+const TOP_BAR_PAGES = ".topbar > nav button, .topbar > .page-button";
+const isPadPage = (el: Element | null | undefined) => Boolean(el && padLookActive() && el.matches(TOP_BAR_PAGES));
 
 function candidates(near?: (el: HTMLElement) => boolean) {
   const scope = pickerPanel() ?? everywhere(DIALOGS).at(-1);
+  let pool: HTMLElement[];
+  if (scope) {
+    pool = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  } else {
+    const page = pageShowing();
+    if (page) {
+      // When a stacked page (AppPage, Settings, Downloads, Community) is active, the underlying Library/Discover
+      // tabLayer is [hidden] with thousands of cards. Query only the visible page, top bar, and floating menus.
+      const seen = new Set<HTMLElement>();
+      pool = [];
+      const addFrom = (root: Element | null) => {
+        if (!root) return;
+        for (const el of root.querySelectorAll<HTMLElement>(FOCUSABLE)) {
+          if (!seen.has(el)) {
+            seen.add(el);
+            pool.push(el);
+          }
+        }
+      };
+      addFrom(topBar());
+      addFrom(page);
+      for (const extra of document.querySelectorAll(".menu.floating, .toast, .back-to-top, [role='menu'], [role='listbox']")) {
+        if (extra instanceof HTMLElement && extra.matches(FOCUSABLE) && !seen.has(extra)) {
+          seen.add(extra);
+          pool.push(extra);
+        }
+        addFrom(extra);
+      }
+    } else {
+      pool = everywhere(FOCUSABLE);
+    }
+  }
   // Not a mouse's helper either, kept out of the keys' order (tabindex -1): a shelf's arrows, the letters beside a
   // library, a download's name; the d-pad has its own way to each.
-  return (scope ? [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)] : everywhere(FOCUSABLE)).filter(
+  return pool.filter(
     (el) =>
       (!near || near(el)) &&
       !hiddenOnCard(el) &&
       shown(el) &&
       !foldedAway(el) &&
       // The top bar's pages while a controller's in use (top-bar-look.ts): the shoulder buttons change them, not the d-pad.
-      !el.matches(PAD_PAGES) &&
-      (el === document.activeElement || (el.getAttribute("tabindex") !== "-1" && !el.matches(".sidebar-edge") && !pressedByCard(el))),
+      !isPadPage(el) &&
+      (el === document.activeElement || (el.getAttribute("tabindex") !== "-1" && !el.matches(".sidebar-edge, .back-to-top") && !pressedByCard(el))),
   );
 }
 
@@ -1796,10 +1832,10 @@ export function startSpatialNavigation() {
   // The top bar's pages while a controller's in use (top-bar-look.ts) are the shoulder buttons' alone, never focused:
   // the focus put there (a page changed from them) goes on into the page, the first thing on it, without a box on them.
   document.addEventListener("focusin", (e) => {
-    const on = e.target instanceof Element && e.target.matches(PAD_PAGES);
+    const on = e.target instanceof Element && isPadPage(e.target);
     if (!on) return;
     requestAnimationFrame(() => {
-      if (!document.activeElement?.matches(PAD_PAGES)) return;
+      if (!isPadPage(document.activeElement)) return;
       const bar = topBar();
       const to = candidates().find((el) => !bar?.contains(el));
       if (to) show(to);

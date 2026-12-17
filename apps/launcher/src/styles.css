@@ -1,0 +1,31 @@
+/*
+ * Quiver Launcher unified stylesheet entry (Tailwind v4 + Quiver design tokens).
+ * Layer order guarantees Tailwind utilities always win cleanly over legacy CSS
+ * during incremental migration without breaking any untouched screen.
+ */
+@layer theme, base, legacy, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "./base.css" layer(base);
+@import "@quiverlauncher/ui/catalog.css" layer(legacy);
+@import "./app.css" layer(legacy);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../../../packages/ui/src";
+@import "@quiverlauncher/ui/theme.css";
+
+/* Inline icons inside text runs and legacy buttons stay inline (matching legacy non-preflight behavior). */
+@layer base {
+  p svg,
+  span svg,
+  a svg,
+  button svg,
+  small svg,
+  strong svg,
+  dt svg,
+  dd svg,
+  label svg {
+    display: inline-block;
+    vertical-align: -0.15em;
+  }
+}

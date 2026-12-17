@@ -406,6 +406,10 @@ msgstr "{count, plural, other {# 个应用}}，{installed, plural, other {# 个�
 msgid "{count, plural, one {# backup} other {# backups}}"
 msgstr ""
 
+#: ../ui/src/releases.tsx
+msgid "{count, plural, one {# beta release} other {# beta releases}}"
+msgstr ""
+
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "{count, plural, one {# copy} other {# copies}}"
 msgstr "{count, plural, other {# 个副本}}"
@@ -421,6 +425,10 @@ msgstr "{count, plural, one {# 个游戏有更新} other {# 个游戏有更新}}
 #: ../../apps/launcher/src/tv/views/Home.tsx
 msgid "{count, plural, one {# game} other {# games}}"
 msgstr "{count, plural, one {# 个游戏} other {# 个游戏}}"
+
+#: ../ui/src/releases.tsx
+msgid "{count, plural, one {# nightly build} other {# nightly builds}}"
+msgstr ""
 
 #: ../../apps/launcher/src/cache-page.tsx
 msgid "{count, plural, one {# orphaned file was removed.} other {# orphaned files were removed.}}"
@@ -647,10 +655,6 @@ msgstr "{kb} KB"
 msgid "{kept, plural, one {Include # app from your other apps folders} other {Include # apps from your other apps folders}}"
 msgstr "{kept, plural, one {从你的其他应用文件夹中包括 # 个应用} other {从你的其他应用文件夹中包括 # 个应用}}"
 
-#: ../../apps/launcher/src/media.tsx
-msgid "{kindName} video"
-msgstr "{kindName} 视频"
-
 #: ../../apps/launcher/src/old-library.tsx
 msgid "{left, plural, one {# app can't come over, as Quiver Launcher 3 doesn't know where it comes from} other {# apps can't come over, as Quiver Launcher 3 doesn't know where they come from}}"
 msgstr "{left, plural, other {# 个应用无法迁移，因为 Quiver Launcher 3 不知道它们的来源}}"
@@ -745,6 +749,10 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 msgid "{more, plural, one {and # more} other {and # more}}"
 msgstr "{more, plural, one {还有 # 个} other {还有 # 个}}"
+
+#: ../ui/src/feedback.tsx
+msgid "{myOsLabel} only"
+msgstr ""
 
 #: ../../apps/launcher/src/browse-ticking.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
@@ -996,7 +1004,7 @@ msgid "{put, plural, one {The saves of # app were copied in. New backups follow 
 msgstr ""
 
 #. The memory of the computer a player tried an app on
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "{ram} GB RAM"
 msgstr "{ram} GB 内存"
 
@@ -1380,7 +1388,9 @@ msgstr "辱骂"
 msgid "Accent"
 msgstr ""
 
+#. The setup's timeline: signing in
 #. Top bar button, in Settings → Top Bar
+#: ../../apps/launcher/src/setup.tsx
 #: ../../apps/launcher/src/top-bar-buttons.tsx
 msgid "Account"
 msgstr ""
@@ -1609,10 +1619,10 @@ msgstr "添加你的游戏文件夹…"
 msgid "Add your own app"
 msgstr "添加自己的应用"
 
-#. When the player added an app to their library, then a date
-#: ../../apps/launcher/src/library-sidebar.tsx
-msgid "Added"
-msgstr "已添加"
+#. placeholder {0}: relativeTime(item.addedAt)
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Added {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/custom.ts
 msgid "Added from {site}. Quiver hasn't checked this app."
@@ -1634,6 +1644,10 @@ msgstr "添加不会移动任何内容：已安装的应用留在 Quiver Launche
 #: ../../apps/launcher/src/library-ticking.tsx
 msgid "Adding to Steam: {done} of {total}…"
 msgstr "正在添加到 Steam：{done}/{total}…"
+
+#: ../ui/src/feedback.tsx
+msgid "Additional feedback filters"
+msgstr ""
 
 #. Settings → Sounds, a group of sounds: a button that shows its sounds, each set on its own
 #: ../../apps/launcher/src/settings-page.tsx
@@ -1660,7 +1674,7 @@ msgstr "AI 标签"
 msgid "AI use"
 msgstr "AI 使用情况"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 #: ../ui/src/index.tsx
 msgid "AI-assisted"
 msgstr "AI 辅助"
@@ -1673,11 +1687,13 @@ msgstr "AI 辅助"
 #. Shows videos of every kind
 #. The library's platform menu while it shows every platform's apps
 #: ../../apps/launcher/src/library.tsx
-#: ../../apps/launcher/src/media.tsx
 #: ../../apps/launcher/src/mods.tsx
 #: ../../apps/launcher/src/tag-settings.tsx
 #: ../../apps/launcher/src/tv/consoles/tabs.ts
 #: ../../apps/launcher/src/view.ts
+#: ../ui/src/feedback.tsx
+#: ../ui/src/media.tsx
+#: ../ui/src/releases.tsx
 msgid "All"
 msgstr "全部"
 
@@ -1914,6 +1930,10 @@ msgstr "应用页面"
 msgid "App sections"
 msgstr "应用分区"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "App summary"
+msgstr ""
+
 #: ../../apps/launcher/src/app-updates.tsx
 msgid "App updates"
 msgstr "应用更新"
@@ -1956,6 +1976,11 @@ msgstr "应用已设置为立即更新到最新版本，并且 {release} 是最�
 #: ../../apps/launcher/src/detail.tsx
 msgid "Apps are set to update to the newest release right away, so Quiver Launcher offers this one now"
 msgstr "应用已设置为立即更新到最新版本，因此 Quiver Launcher 现在会提供此版本"
+
+#. The setup's timeline: where apps install
+#: ../../apps/launcher/src/setup.tsx
+msgid "Apps folder"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Apps folders"
@@ -2136,6 +2161,10 @@ msgstr "可用"
 msgid "Available {availableLabel}"
 msgstr "可用 {availableLabel}"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Available to install"
+msgstr ""
+
 #. Controller hint: what Back does, closing or going back
 #. Controller hint: what Back does, closing or going back
 #. Controller hint: what Back does, closing or going back
@@ -2237,29 +2266,33 @@ msgstr ""
 msgid "Based on"
 msgstr "依据"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on a moderator, checked {date}"
 msgstr "依据版主意见，检查于 {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on repository signals, checked {date}"
 msgstr "依据代码仓库信号，检查于 {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on the developer's answer, checked {date}"
 msgstr "依据开发者答复，检查于 {date}"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Based on the project's README, checked {date}"
 msgstr "依据项目 README，检查于 {date}"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Be the first to say how it runs"
 msgstr ""
 
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Be the first to say how it went."
 msgstr "来第一个分享你的体验吧。"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Be the first to share"
+msgstr ""
 
 #. Why a save backup was made: it holds what was there before another backup was put back
 #: ../../apps/launcher/src/saves-tab.tsx
@@ -2303,6 +2336,10 @@ msgstr "除了此设备，Quiver 还可以把你的应用的存档备份保存�
 #: ../../apps/launcher/src/game.tsx
 msgid "Best first, by player feedback"
 msgstr "按玩家反馈从优到劣排序"
+
+#: ../ui/src/releases.tsx
+msgid "Beta"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Between {WEBVIEW_CACHE_MIN_MB} and {WEBVIEW_CACHE_MAX_MB} MB (default {WEBVIEW_CACHE_DEFAULT_MB} MB). Applies on restart; WebView2's own profile files still use around 30–50 MB."
@@ -2445,6 +2482,11 @@ msgstr ""
 #: ../../apps/launcher/src/controls.tsx
 msgid "Buttons that close a game"
 msgstr "关闭游戏的按键"
+
+#. Before a developer's name in the app hero
+#: ../../apps/launcher/src/App.tsx
+msgid "by"
+msgstr ""
 
 #. Who made a mod
 #: ../../apps/launcher/src/mods.tsx
@@ -2771,6 +2813,10 @@ msgstr "检查更新"
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "Check now"
 msgstr "立即检查"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Check Releases tab"
+msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Check your folders for moved or missing apps."
@@ -3420,7 +3466,7 @@ msgstr ""
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Console"
-msgstr "主机"
+msgstr ""
 
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Console for {name}"
@@ -3485,11 +3531,16 @@ msgstr ""
 msgid "Controller-specific"
 msgstr ""
 
+#: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
 #: ../../apps/launcher/src/game-report-prompt.tsx
 #: ../../apps/launcher/src/port-prepare.tsx
 msgid "Copied"
 msgstr "已复制"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Copied repository link"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Copied to your sync folder."
@@ -3504,9 +3555,14 @@ msgstr ""
 msgid "Copy details"
 msgstr "复制详情"
 
+#: ../../apps/launcher/src/detail.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Copy link"
 msgstr "复制链接"
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "Copy repository link"
+msgstr ""
 
 #: ../../apps/launcher/src/saves-tab.tsx
 msgid "Copy the newest backup there now"
@@ -3581,10 +3637,12 @@ msgid "Couldn't reach the catalog"
 msgstr "无法连接到目录"
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/store.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this computer for now."
 msgstr "无法连接到你的云存档。备份暂时保留在这台电脑上。"
 
 #: ../../apps/launcher/src/saves-tab.tsx
+#: ../../apps/launcher/src/store.tsx
 msgid "Couldn't reach your cloud saves. Backups stay on this device for now."
 msgstr "无法连接到你的云存档。备份暂时保留在这台设备上。"
 
@@ -3850,20 +3908,32 @@ msgstr ""
 
 #. Tag after the name of an app's developer
 #. Tag on a reply from the app's verified developer
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/discussions.tsx
 msgid "Developer"
 msgstr "开发者"
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "Developer says: {says}"
-msgstr "开发者表示：{says}"
+#: ../ui/src/feedback.tsx
+msgid "Developer replied"
+msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: Mostly AI-generated"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: No AI used"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Developer says: Some AI assistance"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
 msgid "Developer states no AI"
 msgstr "开发者声明未使用 AI"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Developer wasn't sure"
 msgstr "开发者不确定"
 
@@ -3964,6 +4034,7 @@ msgid "Divider"
 msgstr ""
 
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Doesn't run"
 msgstr "无法运行"
@@ -4033,6 +4104,10 @@ msgstr "下载失败"
 #: ../../apps/launcher/src/App.tsx
 msgid "Download format"
 msgstr "下载格式"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Download size"
+msgstr ""
 
 #. Controller hint: picks the focused file of a release to download
 #: ../../apps/launcher/src/tv/updates/AssetPicker.tsx
@@ -4183,6 +4258,10 @@ msgstr "轻松设置"
 msgid "Easy setup only"
 msgstr "仅轻松设置"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Easy setup supported"
+msgstr ""
+
 #: ../../apps/launcher/src/App.tsx
 #: ../ui/src/index.tsx
 msgid "Easy setup: Quiver Launcher finds your copy of the game and puts it where the app needs it."
@@ -4302,7 +4381,7 @@ msgstr "游戏库中的游戏都已安装"
 msgid "Everything is up to date."
 msgstr "所有内容均为最新版本。"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Evidence"
 msgstr "证据"
 
@@ -4347,6 +4426,10 @@ msgstr "精选"
 msgid "Featured apps"
 msgstr ""
 
+#: ../../apps/launcher/src/App.tsx
+msgid "Features"
+msgstr ""
+
 #. Heading over a port's features, as Widescreen or Controller support
 #: ../../apps/launcher/src/detail.tsx
 msgid "FEATURES"
@@ -4377,6 +4460,14 @@ msgstr ""
 #: ../../apps/launcher/src/release-files.tsx
 msgid "Filter"
 msgstr "筛选"
+
+#: ../ui/src/feedback.tsx
+msgid "Filter feedback by result"
+msgstr ""
+
+#: ../ui/src/releases.tsx
+msgid "Filter releases"
+msgstr ""
 
 #. Discover's button and X's hint: the order of the games, and narrowing them to the library or not, makers, home consoles or handhelds
 #: ../../apps/launcher/src/tv/views/Discover.tsx
@@ -4419,7 +4510,7 @@ msgstr "完成你的反馈"
 msgid "Fit the window"
 msgstr "适应窗口"
 
-#. placeholder {0}: list.filter((r) => r.fixed).length
+#. placeholder {0}: fixedReviews.length
 #: ../../apps/launcher/src/feedback.tsx
 msgid "Fixed in an update ({0})"
 msgstr "已在更新中修复（{0}）"
@@ -4622,8 +4713,10 @@ msgstr ""
 msgid "Game"
 msgstr "游戏"
 
+#. The setup's timeline: where the player's games are
 #: ../../apps/launcher/src/own-copy-settings.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../../apps/launcher/src/setup.tsx
 msgid "Game copies"
 msgstr "游戏副本"
 
@@ -4641,9 +4734,13 @@ msgid "Game's own"
 msgstr ""
 
 #. A kind of video
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Gameplay"
 msgstr "游戏体验"
+
+#: ../ui/src/media.tsx
+msgid "Gameplay video"
+msgstr ""
 
 #. Controller hint on Discover's filters: back down to the games
 #. Discover's Filter: whether it shows games in the library, games not in it, or both
@@ -4670,9 +4767,9 @@ msgstr "在“发现”中获取的游戏和更新会在这里下载。"
 
 #. Community board category for anything about ports and games
 #. Library look window: title over the buttons for the library's layout, banners, search, playlists and background
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../ui/src/discussions.tsx
 msgid "General"
 msgstr "常规"
 
@@ -4856,6 +4953,10 @@ msgstr ""
 #: ../../apps/launcher/src/library-view.tsx
 #: ../../apps/launcher/src/library.tsx
 msgid "Group options"
+msgstr ""
+
+#: ../ui/src/releases.tsx
+msgid "Group pre-releases"
 msgstr ""
 
 #. Library Group by menu: a drop shadow behind each group's box
@@ -5117,8 +5218,12 @@ msgstr "运行效果如何？"
 msgid "How fast the mouse wheel scrolls, and how it moves along the library's rows."
 msgstr ""
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "How it runs"
+msgstr ""
+
 #. Heading beside an app's README: what players said of how it runs
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "HOW IT RUNS"
 msgstr ""
 
@@ -5259,6 +5364,10 @@ msgstr "在 Steam 的游戏模式中"
 #: ../../apps/launcher/src/file-picker.tsx
 msgid "In this folder"
 msgstr "在此文件夹中"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "In your library"
+msgstr ""
 
 #: ../../apps/launcher/src/tv/views/GameHeader.tsx
 msgid "In your library · not installed"
@@ -5454,6 +5563,7 @@ msgstr "自动安装更新"
 #. Filter by whether an app is installed
 #. Library section, Group by status: apps installed on this computer
 #. On a game's tile in Discover: the game just got has finished installing
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/group.ts
 #: ../../apps/launcher/src/library-tile.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -5469,12 +5579,10 @@ msgid "Installed"
 msgstr "已安装"
 
 #. The version installed, then a version
-#. The version installed, then a version
 #. This release is the one on this computer
 #. This release is the one on this computer
 #. This version is the one on this computer
 #: ../../apps/launcher/src/detail.tsx
-#: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgctxt "release"
 msgid "Installed"
@@ -5491,6 +5599,7 @@ msgstr "已安装"
 msgid "Installed {installedLabel}"
 msgstr "已安装 {installedLabel}"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/App.tsx
 msgid "Installed {installedVersion}"
 msgstr "已安装 {installedVersion}"
@@ -5527,6 +5636,10 @@ msgstr "已安装到 {dir}"
 #: ../../apps/launcher/src/mods.tsx
 msgid "Installed mods"
 msgstr "已安装的模组"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Installed on this device"
+msgstr ""
 
 #. Download cache mode
 #: ../../apps/launcher/src/cache.ts
@@ -5970,10 +6083,14 @@ msgstr ""
 msgid "Last backed up {hereWhen}. Your cloud saves stay in your account as a backup. These become your newest."
 msgstr ""
 
-#: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Last played"
 msgstr "上次游玩"
+
+#. placeholder {0}: relativeTime(install.lastPlayed)
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Last played {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/cloud-saves-page.tsx
 msgid "Last synced {date} from {lastDevice}"
@@ -5992,6 +6109,7 @@ msgstr "上次更新"
 msgid "Latest"
 msgstr "最新"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/detail.tsx
 #: ../ui/src/index.tsx
 msgid "Latest release"
@@ -6090,6 +6208,7 @@ msgid "Level of {name}"
 msgstr ""
 
 #. Menu from a right-click on the library's page
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-sidebar.tsx
 #: ../../apps/launcher/src/library.tsx
@@ -6125,6 +6244,10 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Library look"
+msgstr ""
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Library navigation"
 msgstr ""
 
 #. Title at the top of the library page's right-click menu
@@ -6226,6 +6349,10 @@ msgstr "受 Steam 启发的列表，以及显示盒装封面、封面或图标�
 msgid "Load more"
 msgstr "加载更多"
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Load more feedback"
+msgstr ""
+
 #: ../../apps/launcher/src/discussions.tsx
 msgid "Loading comments…"
 msgstr "正在加载评论…"
@@ -6289,7 +6416,7 @@ msgid "Lock"
 msgstr "锁定"
 
 #. A discussion that takes no new comments
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Locked"
 msgstr "已锁定"
 
@@ -6381,6 +6508,7 @@ msgstr "仅正式版本"
 #. Answer to “How did it run?”: it runs poorly, with major issues
 #. Verdict on an app: most players said it runs poorly, with major issues
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Major issues"
 msgstr "严重问题"
@@ -6474,7 +6602,7 @@ msgstr "最大化"
 
 #. Tab of an app's page, with its videos
 #: ../../apps/launcher/src/App.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Media"
 msgstr "媒体"
 
@@ -6512,6 +6640,7 @@ msgstr "最小化"
 #. Answer to “How did it run?”: it runs well, with minor issues
 #. Verdict on an app: most players said it runs well, with minor issues
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Minor issues"
 msgstr "小问题"
@@ -6617,7 +6746,7 @@ msgstr "最相关"
 msgid "Mostly AI"
 msgstr "主要使用 AI"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 #: ../ui/src/index.tsx
 msgid "Mostly AI-generated"
 msgstr "主要由 AI 生成"
@@ -6795,10 +6924,19 @@ msgstr "正在移动应用… 第 {0} 个，共 {1} 个"
 msgid "Moving…"
 msgstr "正在移动…"
 
+#. The setup's timeline: background music
+#: ../../apps/launcher/src/setup.tsx
+msgid "Music"
+msgstr ""
+
 #. Setting: the music file played behind Quiver
 #. Setting: the music file played behind Quiver
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Music file"
+msgstr ""
+
+#: ../ui/src/feedback.tsx
+msgid "My version"
 msgstr ""
 
 #. Library view option: which name the sidebar shows, the game's or the app's
@@ -6919,11 +7057,6 @@ msgstr "需要你的 {label}"
 msgid "Neutral"
 msgstr ""
 
-#. Last played: never
-#: ../../apps/launcher/src/library-sidebar.tsx
-msgid "Never"
-msgstr "从不"
-
 #. Badge on an app added to the catalog lately
 #: ../ui/src/index.tsx
 msgid "New"
@@ -6947,7 +7080,7 @@ msgid "New badge"
 msgstr "新内容徽标"
 
 #. A followed discussion has comments the viewer hasn't seen
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "New comments"
 msgstr "新评论"
 
@@ -7001,6 +7134,10 @@ msgstr "新建播放列表…"
 msgid "New release: {version}"
 msgstr "新版本：{version}"
 
+#: ../ui/src/feedback.tsx
+msgid "Newest first"
+msgstr ""
+
 #: ../../apps/launcher/src/sync-folder-page.tsx
 msgid "Newest from {device}, {date}"
 msgstr ""
@@ -7016,6 +7153,11 @@ msgstr "立即更新到最新版本"
 #: ../../apps/launcher/src/setup.tsx
 msgid "Next"
 msgstr "下一步"
+
+#. placeholder {0}: librarySiblings.next.projectName
+#: ../../apps/launcher/src/App.tsx
+msgid "Next app: {0}"
+msgstr ""
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Next feature"
@@ -7037,17 +7179,17 @@ msgstr "下一个字母或页面"
 msgid "Next tab"
 msgstr "下一个标签页"
 
+#: ../ui/src/releases.tsx
+msgid "Nightly"
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "No {build} build"
 msgstr "没有 {build} 构建版本"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "No AI use found"
 msgstr "未发现 AI 使用情况"
-
-#: ../../apps/launcher/src/detail.tsx
-msgid "No AI used"
-msgstr "未使用 AI"
 
 #. Follows “VirusTotal:”
 #: ../../apps/launcher/src/detail.tsx
@@ -7128,6 +7270,14 @@ msgstr "没有分组"
 msgid "No installed apps to check."
 msgstr ""
 
+#: ../../apps/launcher/src/feedback.tsx
+msgid "No loaded feedback matches these filters yet."
+msgstr ""
+
+#: ../../apps/launcher/src/detail.tsx
+msgid "No loaded releases match these filters."
+msgstr ""
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "No mods are installed yet. Find some under Browse."
 msgstr "尚未安装模组。请在“浏览”中查找。"
@@ -7149,9 +7299,17 @@ msgstr "还没有播放列表。点 + 添加一个，或将筛选条件保存为
 msgid "No programs found in its folder."
 msgstr "其文件夹中没有找到程序。"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "No release"
+msgstr ""
+
 #: ../../apps/launcher/src/release-files.tsx
 msgid "No release files to show yet."
 msgstr "暂无可显示的版本文件。"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "No release files yet"
+msgstr ""
 
 #: ../../apps/launcher/src/detail.tsx
 msgid "No release notes provided."
@@ -7262,6 +7420,10 @@ msgstr "此版本的文件均不适用于此设备。"
 msgid "None of this release's files match your release files filter \"{filter}\". Change it under Release files, on the app's Manage tab."
 msgstr "此版本没有文件匹配你的版本文件筛选 \"{filter}\"。请在应用的“管理”标签页中的“版本文件”里修改。"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "None yet"
+msgstr ""
+
 #. Library view option, Padding
 #. Mouse wheel speed: the system's
 #: ../../apps/launcher/src/library-view.tsx
@@ -7289,7 +7451,7 @@ msgstr "不适用于 {os}"
 msgid "Not checked by Quiver"
 msgstr "未经 Quiver 检查"
 
-#: ../../apps/launcher/src/detail.tsx
+#: ../ui/src/ai-use.tsx
 msgid "Not checked yet"
 msgstr "尚未检查"
 
@@ -7318,6 +7480,10 @@ msgstr "不在任何播放列表中"
 #: ../../apps/launcher/src/tv/views/Discover.tsx
 msgid "Not in library"
 msgstr "不在游戏库中"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Not in library yet"
+msgstr ""
 
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/GameHeader.tsx
@@ -7389,6 +7555,7 @@ msgstr "暂不提供 · 正在检查"
 msgid "not offered yet · waiting for a maintainer"
 msgstr "暂不提供 · 等待维护者处理"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/sidebar.ts
 msgid "Not played yet"
 msgstr "尚未游玩"
@@ -7407,7 +7574,7 @@ msgid "Not set"
 msgstr ""
 
 #. On PC specs only the app's developer and the player who shared them can see
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Not shown to other players"
 msgstr "其他玩家不可见"
 
@@ -7558,12 +7725,16 @@ msgstr "连接手柄时提示进入电视模式"
 msgid "OK"
 msgstr "确定"
 
+#: ../ui/src/feedback.tsx
+msgid "Oldest first"
+msgstr ""
+
 #. A TV mode setting's value: turned on
 #. Settings → Sounds, Advanced: a sound's level
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "On"
-msgstr "开启"
+msgstr ""
 
 #. In Group by's tooltip, after Click: turns the groups off, or back on as they were
 #: ../../apps/launcher/src/library-view.tsx
@@ -7747,8 +7918,8 @@ msgstr ""
 #. Library section for apps with no console, maker, game or developer
 #. Library section for apps with no console, maker, game or developer
 #: ../../apps/launcher/src/group.ts
-#: ../../apps/launcher/src/media.tsx
 #: ../../apps/launcher/src/tv/consoles/consoles.ts
+#: ../ui/src/media.tsx
 msgid "Other"
 msgstr "其他"
 
@@ -7773,6 +7944,10 @@ msgstr "其他代码仓库令牌"
 #: ../../apps/launcher/src/detail.tsx
 msgid "Other versions"
 msgstr "其他版本"
+
+#: ../ui/src/media.tsx
+msgid "Other video"
+msgstr ""
 
 #: ../../apps/launcher/src/own.tsx
 msgid "Other ways to add"
@@ -7824,7 +7999,7 @@ msgid "Paste the playlist's link, like quiverlauncher.com/lists/…"
 msgstr "粘贴播放列表链接，例如 quiverlauncher.com/lists/…"
 
 #. Before the computer a player tried an app on
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "PC specs:"
 msgstr "电脑配置："
 
@@ -7884,7 +8059,7 @@ msgid "Pin version"
 msgstr ""
 
 #. A discussion kept at the top of the list
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Pinned"
 msgstr "已置顶"
 
@@ -7932,6 +8107,7 @@ msgid "Platform unspecified"
 msgstr "未指定平台"
 
 #. Browse card detail: icons for Windows, Linux, macOS, Android
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/browse-cards.ts
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/settings-page.tsx
@@ -7974,7 +8150,7 @@ msgstr "游玩 {installed}"
 
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/library-tile.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Play {name}"
 msgstr "游玩 {name}"
 
@@ -8007,7 +8183,7 @@ msgstr ""
 msgid "Play music in the background?"
 msgstr ""
 
-#: ../../apps/launcher/src/library-sidebar.tsx
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Play time"
 msgstr "游玩时间"
@@ -8031,6 +8207,10 @@ msgstr "不使用它继续游玩"
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 msgid "Play without updating"
 msgstr "不更新直接游玩"
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Played"
+msgstr ""
 
 #. When a game was played last; {when} is such as today, 3 days ago or last month
 #: ../../apps/launcher/src/tv/views/GameHeader.tsx
@@ -8139,7 +8319,7 @@ msgstr "多个系统的移植"
 msgid "Ports go in Ports{slash}{example}, or Ports{slash}Multi-system for several. Others get their own folders."
 msgstr "移植版放在 Ports{slash}{example}，多个系统的放在 Ports{slash}Multi-system。其他的各有自己的文件夹。"
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Ports, games, mods and anything else."
 msgstr "移植版、游戏、模组及其他一切。"
 
@@ -8197,6 +8377,11 @@ msgstr "预览"
 #. A library group on one row: the big arrow at its left end, sliding it back
 #: ../../apps/launcher/src/group-row.tsx
 msgid "Previous"
+msgstr ""
+
+#. placeholder {0}: librarySiblings.prev.projectName
+#: ../../apps/launcher/src/App.tsx
+msgid "Previous app: {0}"
 msgstr ""
 
 #: ../../apps/launcher/src/setup.tsx
@@ -8261,6 +8446,11 @@ msgstr "快捷操作"
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Quit"
 msgstr "退出"
+
+#. The setup's timeline: bringing apps over from Quiver Launcher 3
+#: ../../apps/launcher/src/setup.tsx
+msgid "Quiver 3"
+msgstr ""
 
 #: ../../apps/launcher/src/share-setup-ui.tsx
 msgid "Quiver already sets this app up this way. Thanks for checking."
@@ -8531,11 +8721,11 @@ msgid "Quiver speaks ten languages. Choose yours below."
 msgstr "Quiver 支持十种语言。请在下方选择你的语言。"
 
 #. Tag after the name of someone who runs Quiver
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Quiver staff"
 msgstr "Quiver 工作人员"
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "Quiver staff hid this, so others can't see it."
 msgstr "Quiver 工作人员隐藏了此内容，其他人看不到。"
 
@@ -8636,6 +8826,7 @@ msgstr ""
 msgid "Ready"
 msgstr "就绪"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Ready to play"
 msgstr "可以游玩"
@@ -8743,6 +8934,15 @@ msgstr "版本文件"
 #. Over a release's notes
 #: ../../apps/launcher/src/detail.tsx
 msgid "Release notes"
+msgstr ""
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Release withdrawn"
+msgstr ""
+
+#. placeholder {0}: relativeTime(latestAt)
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Released {0}"
 msgstr ""
 
 #. Tab of an app's page
@@ -8982,6 +9182,7 @@ msgstr "代码仓库"
 #: ../../apps/launcher/src/console-folders.tsx
 #: ../../apps/launcher/src/launch-options.tsx
 #: ../../apps/launcher/src/settings-page.tsx
+#: ../ui/src/feedback.tsx
 msgid "Reset"
 msgstr "重置"
 
@@ -9004,6 +9205,11 @@ msgstr ""
 
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "Reset everything to default…"
+msgstr ""
+
+#: ../../apps/launcher/src/detail.tsx
+#: ../../apps/launcher/src/feedback.tsx
+msgid "Reset filters"
 msgstr ""
 
 #. Button under the list of Discover's rows: shows every row again, in the usual order
@@ -9112,9 +9318,17 @@ msgstr "返回目录"
 #. A kind of video
 #. Button: list the apps that have a Linux version now, to switch them
 #: ../../apps/launcher/src/linux-build-ui.tsx
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Review"
 msgstr "查看"
+
+#: ../ui/src/media.tsx
+msgid "Review video"
+msgstr ""
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Reviews"
+msgstr ""
 
 #. In Group by's tooltip, beside a mouse: right-clicking the button…
 #. In a tooltip, beside a mouse: right-clicking the button…
@@ -9172,11 +9386,12 @@ msgid "Run with"
 msgstr "使用以下方式运行"
 
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 #: ../ui/src/index.tsx
 msgid "Runs great"
 msgstr "运行完美"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Runs poorly, major issues"
 msgstr "运行较差，有严重问题"
 
@@ -9185,7 +9400,7 @@ msgstr "运行较差，有严重问题"
 msgid "Runs well"
 msgstr "运行良好"
 
-#: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/feedback.tsx
 msgid "Runs well, minor issues"
 msgstr "运行良好，有小问题"
 
@@ -9461,6 +9676,10 @@ msgstr "在目录中查看 {name}"
 msgid "See all"
 msgstr "查看全部"
 
+#: ../ui/src/feedback.tsx
+msgid "See all player feedback"
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "See all releases"
 msgstr "查看所有版本"
@@ -9469,6 +9688,7 @@ msgstr "查看所有版本"
 msgid "See all: {title}"
 msgstr "查看全部：{title}"
 
+#: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/downloads-page.tsx
 msgid "See changelog"
 msgstr "查看变更日志"
@@ -9489,10 +9709,6 @@ msgstr "查看报告"
 #: ../../apps/launcher/src/App.tsx
 msgid "See what each app keeps in your account, and remove copies you don't need."
 msgstr "查看每个应用在你账号中保留的内容，并移除不需要的副本。"
-
-#: ../../apps/launcher/src/feedback.tsx
-msgid "See what players said"
-msgstr ""
 
 #: ../../apps/launcher/src/old-library.tsx
 msgid "See which apps"
@@ -9667,6 +9883,10 @@ msgstr "应用配置"
 
 #: ../../apps/launcher/src/own-copy-setup.tsx
 msgid "Setup couldn't use the one you chose."
+msgstr ""
+
+#: ../../apps/launcher/src/setup.tsx
+msgid "Setup steps"
 msgstr ""
 
 #. Follows “VirusTotal:”
@@ -9979,7 +10199,7 @@ msgstr "显示这些"
 msgid "Show updates"
 msgstr ""
 
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Show videos"
 msgstr "显示视频"
 
@@ -10170,10 +10390,6 @@ msgstr "以便你忘记密码时可以重置"
 msgid "Soft low whoom"
 msgstr ""
 
-#: ../../apps/launcher/src/detail.tsx
-msgid "Some AI assistance"
-msgstr "部分使用 AI"
-
 #: ../../apps/launcher/src/launch-options.tsx
 msgid "Some apps have their own launcher window for settings, controllers and mods."
 msgstr ""
@@ -10216,6 +10432,10 @@ msgstr ""
 msgid "Sort"
 msgstr "排序"
 
+#: ../ui/src/feedback.tsx
+msgid "Sort feedback"
+msgstr ""
+
 #: ../../apps/launcher/src/mods.tsx
 msgid "Sort mods"
 msgstr "排序模组"
@@ -10238,7 +10458,7 @@ msgstr ""
 #: ../../apps/launcher/src/settings-page.tsx
 #: ../../apps/launcher/src/tv/views/Settings.tsx
 msgid "Sounds"
-msgstr "音效"
+msgstr ""
 
 #. Where an app's code is: a link to its repository
 #: ../../apps/launcher/src/detail.tsx
@@ -10275,6 +10495,10 @@ msgstr ""
 #: ../../apps/launcher/src/custom-art.tsx
 msgid "Square, about 512×512. The app's page, the Icon view and its shortcuts."
 msgstr "方形，约 512×512。应用页面、图标视图及其快捷方式。"
+
+#: ../ui/src/releases.tsx
+msgid "Stable"
+msgstr ""
 
 #. Project type
 #: ../../apps/launcher/src/App.tsx
@@ -10487,6 +10711,22 @@ msgstr "提交版本文件平台的更正"
 #: ../../apps/launcher/src/App.tsx
 msgid "Submit an app"
 msgstr "提交应用"
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: AI tools appear as contributors"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project mentions some AI assistance"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project says it's mostly AI-generated"
+msgstr ""
+
+#: ../ui/src/ai-use.tsx
+msgid "Submitter: the project says no AI was used"
+msgstr ""
 
 #: ../../apps/launcher/src/App.tsx
 msgid "Suggest an app for the catalog, on quiverlauncher.com"
@@ -11296,7 +11536,7 @@ msgstr ""
 msgid "This game"
 msgstr "此游戏"
 
-#: ../../apps/launcher/src/discussions.tsx
+#: ../ui/src/discussions.tsx
 msgid "This is waiting for Quiver staff to review it before others can see it."
 msgstr "此内容正在等待 Quiver 工作人员审核，审核后其他人才能看到。"
 
@@ -11458,9 +11698,13 @@ msgid "Top: the banners over the search. Middle: under the search, over the libr
 msgstr ""
 
 #. A kind of video
-#: ../../apps/launcher/src/media.tsx
+#: ../ui/src/media.tsx
 msgid "Trailer"
 msgstr "预告片"
+
+#: ../ui/src/media.tsx
+msgid "Trailer video"
+msgstr ""
 
 #. Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: Language
 #: ../../apps/launcher/src/settings-page.tsx
@@ -11691,6 +11935,10 @@ msgctxt "button"
 msgid "Update"
 msgstr "更新"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Update {updateVersion}"
+msgstr ""
+
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 msgid "Update & play"
 msgstr "更新并游玩"
@@ -11833,9 +12081,11 @@ msgstr ""
 #. How an installed app gets new releases
 #. Library view option, Banners: show the apps updated lately or with an update
 #. Settings → Saves → Custom games: what the player changed of an app
+#. The setup's timeline: how apps update
 #: ../../apps/launcher/src/App.tsx
 #: ../../apps/launcher/src/custom-games.tsx
 #: ../../apps/launcher/src/library-ticking.tsx
+#: ../../apps/launcher/src/setup.tsx
 #: ../../apps/launcher/src/view.ts
 msgid "Updates"
 msgstr "更新"
@@ -11844,6 +12094,10 @@ msgstr "更新"
 #: ../../apps/launcher/src/library.tsx
 msgid "Updates ({updateCount})"
 msgstr "更新（{updateCount}）"
+
+#: ../../apps/launcher/src/App.tsx
+msgid "Updates & versions"
+msgstr ""
 
 #: ../../apps/launcher/src/app-updates.tsx
 msgid "Updates arrive 48 hours after they come out. That gives Quiver time to withdraw a harmful release before it reaches you. You can still update an app early yourself."
@@ -11906,6 +12160,7 @@ msgstr "正在更新到 {version}… 更新完成后，Quiver Launcher 会重新
 msgid "Updating…"
 msgstr "正在更新…"
 
+#. The setup's timeline: usage data
 #: ../../apps/launcher/src/setup.tsx
 #: ../../apps/launcher/src/telemetry-ui.tsx
 msgid "Usage data"
@@ -12047,6 +12302,22 @@ msgstr "用户名"
 msgid "Verified"
 msgstr "已验证"
 
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Verified · Up to date"
+msgstr ""
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Verified by Quiver"
+msgstr ""
+
+#: ../ui/src/releases.tsx
+msgid "Verified only"
+msgstr ""
+
+#: ../../apps/launcher/src/app-page-kpi.tsx
+msgid "Version"
+msgstr ""
+
 #: ../../apps/launcher/src/detail.tsx
 msgid "Version {checkingVersion} is <0/>"
 msgstr "版本 {checkingVersion} 为 <0/>"
@@ -12174,12 +12445,12 @@ msgstr ""
 #: ../../apps/launcher/src/library.tsx
 #: ../../apps/launcher/src/tv/views/GameTile.tsx
 msgid "Waiting to download"
-msgstr "等待下载"
+msgstr ""
 
 #: ../../apps/launcher/src/card-menu.tsx
 #: ../../apps/launcher/src/tv/views/Details.tsx
 msgid "Waiting to download…"
-msgstr "正在等待下载…"
+msgstr ""
 
 #: ../../apps/launcher/src/tv/updates/PlayFlow.tsx
 msgid "Waiting to update…"
@@ -12213,6 +12484,11 @@ msgstr "游玩《{title}》的方式"
 #: ../../apps/launcher/src/account.tsx
 msgid "We're getting a lot of new accounts right now. Try again in a few minutes."
 msgstr "目前新帐户注册量较大。请几分钟后重试。"
+
+#. The setup's timeline: the first step
+#: ../../apps/launcher/src/setup.tsx
+msgid "Welcome"
+msgstr ""
 
 #: ../../apps/launcher/src/setup.tsx
 msgid "Welcome to Quiver Launcher!"
@@ -12552,6 +12828,10 @@ msgstr "Windows 应用"
 msgid "Wine prefix"
 msgstr "Wine 前缀"
 
+#: ../ui/src/feedback.tsx
+msgid "With note"
+msgstr ""
+
 #. A release that was taken back
 #: ../../apps/launcher/src/detail.tsx
 msgid "Withdrawn"
@@ -12586,8 +12866,8 @@ msgstr ""
 
 #. Tag by the player's own name on their feedback
 #. Tag on the viewer's own post
-#: ../../apps/launcher/src/discussions.tsx
 #: ../../apps/launcher/src/feedback.tsx
+#: ../ui/src/discussions.tsx
 msgid "You"
 msgstr "你"
 
@@ -12800,10 +13080,6 @@ msgstr "你自己的文件夹和程序"
 #: ../../apps/launcher/src/tag-settings.tsx
 msgid "Your own tags, which you can rename or delete on every app at once, and the tags your apps have from the catalog, which you can hide on this computer."
 msgstr "你自己的标签可以在所有应用上一次性重命名或删除；应用来自目录的标签可以在这台电脑上隐藏。"
-
-#: ../../apps/launcher/src/library-sidebar.tsx
-msgid "Your play"
-msgstr "你的游玩记录"
 
 #: ../../apps/launcher/src/announcements-ui.tsx
 #: ../../apps/launcher/src/correction.tsx

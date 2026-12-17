@@ -85,30 +85,40 @@ export function ConsoleFolders() {
   };
 
   return (
-    <details className="console-folders">
-      <summary>
+    <details className="console-folders my-1 mb-2">
+      <summary className="cursor-pointer text-[14px] font-semibold text-strong">
         <Trans>System folder names and places</Trans>
-        {Object.keys(folders).length > 0 && <span className="muted"> · {plural(Object.keys(folders).length, { one: "# changed", other: "# changed" })}</span>}
+        {Object.keys(folders).length > 0 && (
+          <span className="muted font-normal text-muted">
+            {" "}
+            · {plural(Object.keys(folders).length, { one: "# changed", other: "# changed" })}
+          </span>
+        )}
       </summary>
-      <p className="muted">
+      <p className="muted mt-1.5 mb-2.5 text-[13px] text-muted">
         <Trans>Rename a system's folder, or put it anywhere, such as on another drive. Leave it empty for the usual place.</Trans>
       </p>
-      <ul className="console-folder-list">
+      <ul className="console-folder-list m-0 mb-2.5 list-none divide-y divide-line rounded-lg border border-line p-0">
         {rows.map(({ group, name }) => {
           const id = `system-folder-${group.replace(/[^A-Za-z0-9]+/g, "-")}`;
           const n = count(group);
           const still = left[group];
           const busy = Boolean(moving);
           return (
-            <li key={group} className="console-folder">
-              <div className="console-folder-name">
+            <li
+              key={group}
+              className="console-folder grid grid-cols-1 items-center gap-x-3 gap-y-1 px-2.5 py-[7px] sm:grid-cols-[minmax(7em,9.5em)_minmax(0,1fr)]"
+            >
+              <div className="console-folder-name grid min-w-0 text-[14px] leading-tight font-semibold text-strong">
                 <label htmlFor={id}>{name}</label>
-                {n > 0 && <span className="muted">{plural(n, { one: "# app", other: "# apps" })}</span>}
+                {n > 0 && (
+                  <span className="muted text-[12px] font-normal text-muted">{plural(n, { one: "# app", other: "# apps" })}</span>
+                )}
               </div>
-              <div className="console-folder-edit">
+              <div className="console-folder-edit flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
                 <input
                   id={id}
-                  className="console-folder-path"
+                  className="console-folder-path min-h-8 min-w-0 flex-1 basis-full truncate rounded-lg border border-line-strong bg-[var(--input-bg)] px-[9px] py-1 text-[13px] text-fg outline-none placeholder:text-muted/80 focus:border-accent aria-[invalid=true]:border-danger sm:basis-auto"
                   value={drafts[group] ?? (folders[group] ? pathOf(group) : "")}
                   placeholder={pathOf(group)}
                   title={drafts[group] ?? pathOf(group)}
@@ -127,47 +137,50 @@ export function ConsoleFolders() {
                     }
                   }}
                 />
-                <Button disabled={busy} aria-label={t`Browse for a folder for ${name}`} onClick={() => void browse(group, name)}>
+                <Button className="flex-none whitespace-nowrap" disabled={busy} aria-label={t`Browse for a folder for ${name}`} onClick={() => void browse(group, name)}>
                   <Trans comment="Opens a folder picker for a system's apps">Browse…</Trans>
                 </Button>
                 {folders[group] && (
-                  <Button disabled={busy} aria-label={t`Put ${name}'s folder back in the usual place`} onClick={() => place(group, "")}>
+                  <Button className="flex-none whitespace-nowrap" disabled={busy} aria-label={t`Put ${name}'s folder back in the usual place`} onClick={() => place(group, "")}>
                     <Trans comment="Puts a system's folder back where grouping by system puts it">Reset</Trans>
                   </Button>
                 )}
               </div>
               {problems[group] && (
-                <p id={`${id}-problem`} className="job-error console-folder-note" role="status">
+                <p id={`${id}-problem`} className="job-error console-folder-note m-0 break-words text-[13px] text-danger [overflow-wrap:anywhere] sm:col-start-2" role="status">
                   {problems[group]}
                 </p>
               )}
               {still && (
-                <div className="console-folder-left" role="group" aria-label={t`Apps in the old folder`}>
-                  <p className="muted">
+                <div className="console-folder-left m-0 grid gap-1.5 break-words text-[13px] [overflow-wrap:anywhere] sm:col-start-2" role="group" aria-label={t`Apps in the old folder`}>
+                  <p className="muted m-0 text-muted">
                     {plural(still.apps.length, {
                       one: `# app is still in ${still.from}. New ones go in the new folder.`,
                       other: `# apps are still in ${still.from}. New ones go in the new folder.`,
                     })}
                   </p>
-                  <div className="row">
-                    <Button variant="main" disabled={busy} onClick={() => void follow(group)}>
+                  <div className="row flex flex-wrap justify-start gap-2">
+                    <Button className="flex-none whitespace-nowrap" variant="main" disabled={busy} onClick={() => void follow(group)}>
                       {plural(still.apps.length, { one: "Move it there", other: "Move them there" })}
                     </Button>
-                    <Button onClick={() => setLeft((l) => forget(l, group))}>
+                    <Button className="flex-none whitespace-nowrap" onClick={() => setLeft((l) => forget(l, group))}>
                       <Trans>Leave them</Trans>
                     </Button>
                   </div>
                 </div>
               )}
               {moving?.group === group && (
-                <p className="muted console-folder-note" role="status">
+                <p className="muted console-folder-note m-0 break-words text-[13px] text-muted [overflow-wrap:anywhere] sm:col-start-2" role="status">
                   <Trans>
                     Moving apps… {moving.done} of {moving.total}
                   </Trans>
                 </p>
               )}
               {done[group] && (
-                <p className={`${done[group].error ? "job-error" : "muted"} console-folder-note`} role="status">
+                <p
+                  className={`${done[group].error ? "job-error text-danger" : "muted text-muted"} console-folder-note m-0 break-words text-[13px] [overflow-wrap:anywhere] sm:col-start-2`}
+                  role="status"
+                >
                   {done[group].text}
                 </p>
               )}
@@ -177,7 +190,7 @@ export function ConsoleFolders() {
       </ul>
       {more.length > 0 && (
         <select
-          className="console-folder-add"
+          className="console-folder-add max-w-full rounded-lg border border-dashed border-line-strong bg-transparent px-2.5 py-[7px] text-[13px] text-muted transition-colors hover:border-muted hover:text-fg"
           aria-label={t`Set a folder for another system`}
           value=""
           onChange={(e) => {

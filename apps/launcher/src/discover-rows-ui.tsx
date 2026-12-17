@@ -32,20 +32,29 @@ export function DiscoverRowOptions() {
     change((saved) => movedRow(usual, saved, key, by));
   };
   return (
-    <div className="view-options discover-rows">
-      <ol ref={list} className="discover-row-list">
+    <div className="view-options discover-rows grid max-w-[460px] gap-1.5">
+      <ol ref={list} className="discover-row-list m-0 grid list-none gap-0.5 p-0">
         {rows.map(({ key, hidden }, i) => {
           const name = names[key] ?? key;
           return (
-            <li key={key}>
-              <label className="toggle">
-                <input type="checkbox" checked={!hidden} onChange={(e) => change((saved) => hiddenRow(usual, saved, key, !e.target.checked))} />
+            <li key={key} className="flex items-center gap-1">
+              <label
+                className={`toggle -mx-2 flex min-w-0 flex-1 cursor-pointer flex-row-reverse items-center justify-between gap-4 rounded-lg p-2 text-[13px] font-[550] transition-[background-color,color] duration-150 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] in-[.view-panel]:[contain:inline-size] ${
+                  !hidden ? "text-strong" : "text-[color-mix(in_srgb,var(--text-2)_55%,transparent)]"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  className="m-0 h-5 w-9 flex-none cursor-pointer appearance-none rounded-full bg-line-strong bg-[image:radial-gradient(circle,#fff_6px,transparent_6.5px)] bg-size-[20px_20px] bg-left bg-no-repeat transition-[background-position,background-color] duration-150 ease-in-out checked:bg-[color-mix(in_srgb,var(--accent)_85%,#000)] checked:bg-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+                  checked={!hidden}
+                  onChange={(e) => change((saved) => hiddenRow(usual, saved, key, !e.target.checked))}
+                />
                 {name}
               </label>
-              <button type="button" className="tool icon-only" data-row={key} data-move={-1} disabled={i === 0} aria-label={t({ message: `Move ${name} up`, comment: "Button beside a row's name in the list of Discover's rows: puts the row one place higher on Discover" })} title={t({ message: "Move up", comment: "Tooltip of the button that puts a row of Discover one place higher" })} onClick={() => move(key, -1)}>
+              <button type="button" className="tool icon-only inline-grid size-[26px] min-h-0 shrink-0 place-items-center rounded-lg border border-transparent bg-transparent p-0 text-text-2 transition-colors hover:bg-field hover:text-strong disabled:opacity-30" data-row={key} data-move={-1} disabled={i === 0} aria-label={t({ message: `Move ${name} up`, comment: "Button beside a row's name in the list of Discover's rows: puts the row one place higher on Discover" })} title={t({ message: "Move up", comment: "Tooltip of the button that puts a row of Discover one place higher" })} onClick={() => move(key, -1)}>
                 <ChevronUp size={15} aria-hidden="true" />
               </button>
-              <button type="button" className="tool icon-only" data-row={key} data-move={1} disabled={i === rows.length - 1} aria-label={t({ message: `Move ${name} down`, comment: "Button beside a row's name in the list of Discover's rows: puts the row one place lower on Discover" })} title={t({ message: "Move down", comment: "Tooltip of the button that puts a row of Discover one place lower" })} onClick={() => move(key, 1)}>
+              <button type="button" className="tool icon-only inline-grid size-[26px] min-h-0 shrink-0 place-items-center rounded-lg border border-transparent bg-transparent p-0 text-text-2 transition-colors hover:bg-field hover:text-strong disabled:opacity-30" data-row={key} data-move={1} disabled={i === rows.length - 1} aria-label={t({ message: `Move ${name} down`, comment: "Button beside a row's name in the list of Discover's rows: puts the row one place lower on Discover" })} title={t({ message: "Move down", comment: "Tooltip of the button that puts a row of Discover one place lower" })} onClick={() => move(key, 1)}>
                 <ChevronDown size={15} aria-hidden="true" />
               </button>
             </li>
@@ -53,7 +62,7 @@ export function DiscoverRowOptions() {
         })}
       </ol>
       {settings.discoverRows && (
-        <button type="button" className="text-button discover-rows-reset" onClick={() => change(() => undefined)}>
+        <button type="button" className="text-button discover-rows-reset min-h-0 justify-self-start bg-transparent p-0 text-[13px] font-medium text-link hover:underline" onClick={() => change(() => undefined)}>
           <Trans comment="Button under the list of Discover's rows: shows every row again, in the usual order">Reset to default</Trans>
         </button>
       )}

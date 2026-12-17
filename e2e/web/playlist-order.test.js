@@ -54,6 +54,8 @@ test("in the side panel: dragged, and moved up and down from its menu, which lea
     await p.mouse.down();
     const c = await row("Charlie").boundingBox();
     await p.mouse.move(c.x + 20, c.y + c.height - 2, { steps: 8 });
+    // A line where it lands: drawn in React's render after the pointer's move, a moment later, not read at once.
+    await p.locator(".panel-tab.drop-after").waitFor();
     assert.equal(await p.locator(".panel-tab.drop-after").count(), 1, "a line where it lands");
     await p.keyboard.press("Escape");
     await p.mouse.up();

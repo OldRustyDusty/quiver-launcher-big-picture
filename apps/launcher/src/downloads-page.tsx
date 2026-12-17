@@ -23,6 +23,7 @@ import { ChangelogDialog } from "./detail";
 import { isCustom, isLocal } from "./custom";
 import { cacheOf, fetches } from "./cache";
 import { clearCacheFiles, fetchNow, useFetchState, type CacheFile } from "./cache-fetch";
+import { topbarPageBtnClass } from "./top-bar-buttons";
 
 /** What's downloading and waiting, and the apps by the player's names for them. */
 function useDownloads() {
@@ -58,7 +59,7 @@ export function DownloadsButton({ open, onOpen, name }: { open: boolean; onOpen:
   const around = 94.25;
   return (
     <button
-      className={`icon page-button downloads-button${open ? " active" : ""}${name ? " named" : ""}`}
+      className={topbarPageBtnClass("downloads-button", open, Boolean(name))}
       aria-label={said.length ? t`Downloads: ${list}` : t`Downloads`}
       title={t`Downloads`}
       aria-current={open ? "page" : undefined}
@@ -66,10 +67,10 @@ export function DownloadsButton({ open, onOpen, name }: { open: boolean; onOpen:
       onClick={onOpen}
     >
       {busy && (
-        <svg className="downloads-ring" viewBox="0 0 34 34" aria-hidden="true">
-          <circle cx="17" cy="17" r="15" />
+        <svg className={`downloads-ring pointer-events-none absolute -rotate-90 ${name ? "top-0.5 left-1.5 h-[34px] w-[34px]" : "inset-0 size-full"}`} viewBox="0 0 34 34" aria-hidden="true">
+          <circle className="fill-none stroke-line-strong [stroke-width:2.5]" cx="17" cy="17" r="15" />
           <circle
-            className={downloads.percent === null ? "spin" : ""}
+            className={`fill-none stroke-accent [stroke-linecap:round] [stroke-width:2.5] transition-[stroke-dashoffset] duration-300${downloads.percent === null ? " spin origin-center [transform-box:fill-box] animate-[spin_1.2s_linear_infinite]" : ""}`}
             cx="17"
             cy="17"
             r="15"
@@ -79,9 +80,9 @@ export function DownloadsButton({ open, onOpen, name }: { open: boolean; onOpen:
         </svg>
       )}
       <Download size={18} />
-      {name && <span className="topbar-name">{name}</span>}
+      {name && <span className='topbar-name text-[13px] font-medium whitespace-nowrap [[data-compact="2"]_&]:hidden [[data-compact="3"]_&]:hidden'>{name}</span>}
       {waiting > 0 && (
-        <span className="downloads-count" aria-hidden="true">
+        <span className="downloads-count absolute -top-[3px] -right-[5px] h-[17px] min-w-[17px] rounded-full bg-accent px-1 text-center text-[11px] leading-[17px] font-bold text-on-accent" aria-hidden="true">
           {waiting > 99 ? "99+" : waiting}
         </span>
       )}
@@ -114,25 +115,38 @@ export function DownloadsStrip({
   const lines = downloadsLine({ ...downloads, failed: [] }, jobs, name, updates);
   if (!lines.length) return null;
   return (
-    <div className="banner downloads-strip" role="status" aria-label={t`Downloads`}>
-      <p>{lines.join(" ")}</p>
+    <div
+      className="banner downloads-strip mb-5 flex flex-wrap items-center gap-4 rounded-lg border border-[color-mix(in_srgb,var(--accent)_33%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] px-3.5 py-2.5 text-sm max-[520px]:flex-nowrap max-[520px]:gap-1.5 max-[520px]:py-2 max-[520px]:pr-2 max-[520px]:pl-3"
+      role="status"
+      aria-label={t`Downloads`}
+    >
+      <p className="flex-[1_1_220px] max-[520px]:min-w-0 max-[520px]:flex-[1_1_auto] max-[520px]:text-[13px]">{lines.join(" ")}</p>
       {/* Not for apps whose update opens a setup window: those wait for the player, so they're updated one at a time. */}
       {updates && updateAllOf(downloads.updates, installs).length > 0 && (
-        <button className="primary" onClick={() => updateAllOf(downloads.updates, installs).forEach((id) => void get(catalog[id]))}>
+        <button
+          className="primary inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-on-accent shadow-none transition-colors hover:bg-accent-hover max-[520px]:px-[9px]"
+          onClick={() => updateAllOf(downloads.updates, installs).forEach((id) => void get(catalog[id]))}
+        >
           {downloads.updates.length === 1 ? t({ message: "Update", comment: "Button: update the one app with an update" }) : t`Update all`}
         </button>
       )}
       {/* On a phone these two are icons, so the line and its buttons share one row. */}
-      <button onClick={onOpen}>
-        <Download size={15} className="strip-icon" aria-hidden="true" />
-        <span className="strip-label">
+      <button
+        className="inline-flex items-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover max-[520px]:px-[9px]"
+        onClick={onOpen}
+      >
+        <Download size={15} className="strip-icon hidden max-[520px]:block" aria-hidden="true" />
+        <span className="strip-label max-[520px]:sr-only">
           <Trans>See downloads</Trans>
         </span>
       </button>
       {updates && !downloads.active.length && (
-        <button onClick={() => setSettings((s) => ({ ...s, updatesPutAway: keys }))}>
-          <X size={15} className="strip-icon" aria-hidden="true" />
-          <span className="strip-label">
+        <button
+          className="inline-flex items-center gap-1.5 rounded-lg bg-button px-3.5 py-[7px] text-[13px] font-medium whitespace-nowrap text-strong shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:bg-button-hover max-[520px]:px-[9px]"
+          onClick={() => setSettings((s) => ({ ...s, updatesPutAway: keys }))}
+        >
+          <X size={15} className="strip-icon hidden max-[520px]:block" aria-hidden="true" />
+          <span className="strip-label max-[520px]:sr-only">
             <Trans>Not now</Trans>
           </span>
         </button>
@@ -145,10 +159,17 @@ export function DownloadsStrip({
 export function SidebarDownloads({ onOpen }: { onOpen: () => void }) {
   const { downloads, jobs, name } = useDownloads();
   const [line] = downloadsLine(downloads, jobs, name);
+  const busy = downloads.active.length > 0;
   return (
-    <button type="button" className="sidebar-add sidebar-downloads" data-busy={downloads.active.length > 0 || undefined} title={line} onClick={onOpen}>
-      <Download size={15} />
-      <span className="sidebar-downloads-label">{line ? line.replace(/\.$/, "") : t`Downloads`}</span>
+    <button
+      type="button"
+      className="sidebar-add sidebar-downloads inline-flex min-w-0 flex-1 items-center justify-center gap-[7px] rounded-lg bg-transparent px-2 py-[7px] text-[13px] font-medium text-text-2 hover:bg-panel hover:text-strong focus-visible:bg-panel focus-visible:text-strong"
+      data-busy={busy || undefined}
+      title={line}
+      onClick={onOpen}
+    >
+      <Download size={15} className={busy ? "shrink-0 text-accent" : "shrink-0"} />
+      <span className="sidebar-downloads-label truncate">{line ? line.replace(/\.$/, "") : t`Downloads`}</span>
     </button>
   );
 }
@@ -197,25 +218,27 @@ export function DownloadsPage({
     else setChangelog({ id: entry.id, to, ...(have ? { have } : {}) });
   };
   return (
-    <section className="downloads-page" aria-label={t`Downloads`}>
-      <h1>
-        <Download size={26} aria-hidden="true" />
+    <section
+      className="downloads-page mx-auto flex w-[min(100%,max(1120px,82%),1440px)] flex-col gap-7 px-[var(--gutter)] pt-5"
+      aria-label={t`Downloads`}
+    >
+      <h1 className="m-0 flex items-center gap-3 text-[26px] font-semibold tracking-tight text-strong">
+        <Download size={24} className="shrink-0 text-accent" aria-hidden="true" />
         <Trans>Downloads</Trans>
       </h1>
       <DownloadSection title={t`Downloading`} count={now.length}>
         {now.length ? (
-          <ul>
+          <ul className="m-0 grid list-none gap-2 p-0">
             {now.map((id) => {
               const job = jobs[id];
               const going = job && !("error" in job) ? job : undefined;
               const received = going ? sizeLabel(going.received) : "";
               const size = going?.total ? sizeLabel(going.total) : undefined;
-              // Why it stopped, under its name, where there's room for it: the row's buttons are beside it.
               const failed = job && "error" in job ? job.error : "";
               const detail = !going
                 ? failed
                   ? (
-                    <span className="download-failed" title={failed}>
+                    <span className="download-failed line-clamp-2 text-danger" title={failed}>
                       <TriangleAlert size={14} aria-hidden="true" /> {failed}
                     </span>
                   )
@@ -233,7 +256,7 @@ export function DownloadsPage({
             })}
           </ul>
         ) : (
-          <p className="muted">
+          <p className="muted px-0.5 py-1 text-[13px] text-muted">
             <Trans>Nothing is downloading.</Trans>
           </p>
         )}
@@ -244,46 +267,55 @@ export function DownloadsPage({
         tools={
           downloads.updates.length > 1 &&
           updateCount > 0 && (
-            <button className="primary" onClick={() => updateAll.forEach((id) => void get(catalog[id]))}>
+            <button
+              className="primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+              onClick={() => updateAll.forEach((id) => void get(catalog[id]))}
+            >
               {updateAllLabel(updateCount)}
             </button>
           )
         }
       >
-        {downloads.updates.length > 1 && bySetup > 0 && <p className="muted update-all-note">{leftOutOfUpdateAll(bySetup)}</p>}
+        {downloads.updates.length > 1 && bySetup > 0 && <p className="muted update-all-note mb-2 text-[13px] text-muted">{leftOutOfUpdateAll(bySetup)}</p>}
         {downloads.updates.length || launcher.available ? (
-          <ul>
+          <ul className="m-0 grid list-none gap-2 p-0">
             {launcher.available && (
-              <li className="download-row" data-slug="quiver-launcher">
-                <span className="download-thumb launcher-thumb">
+              <li
+                className="download-row flex flex-wrap items-center gap-4 rounded-xl border border-line bg-panel p-2.5 md:flex-nowrap"
+                data-slug="quiver-launcher"
+              >
+                <span className="download-thumb launcher-thumb grid h-[48px] w-[96px] shrink-0 place-items-center overflow-hidden rounded-lg bg-field md:h-[60px] md:w-[128px]">
                   <img src="/quiver-icon-96.png" alt="" width="40" height="40" />
                 </span>
-                <div className="download-names">
-                  <span className="download-name">Quiver Launcher</span>
-                  <span className="download-detail">
+                <div className="download-names grid min-w-0 flex-1 gap-0.5">
+                  <span className="download-name truncate text-left text-sm font-semibold text-strong">Quiver Launcher</span>
+                  <span className="download-detail text-[13px] text-muted tabular-nums">
                     <Trans>{newest} is out. You have {yours}.</Trans>
                   </span>
-                  {launcher.error && <span className="job-error download-detail">{launcher.error}</span>}
+                  {launcher.error && <span className="job-error download-detail text-[13px] text-danger">{launcher.error}</span>}
                 </div>
-                <div className="download-action">
+                <div className="download-action flex w-full shrink-0 justify-end md:w-auto">
                   {launcher.installing ? (
-                    <div className="progress" aria-label={t`Updating Quiver Launcher`}>
-                      <div className="bar" style={{ width: `${launcher.installing.total ? Math.floor((launcher.installing.done / launcher.installing.total) * 100) : 5}%` }} />
-                      <span>
+                    <div className="progress relative h-8 w-full overflow-hidden rounded-lg bg-field md:w-[260px]" aria-label={t`Updating Quiver Launcher`}>
+                      <div className="bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200" style={{ width: `${launcher.installing.total ? Math.floor((launcher.installing.done / launcher.installing.total) * 100) : 5}%` }} />
+                      <span className="relative block size-full truncate px-2 text-center text-xs leading-8">
                         <Trans>Updating…</Trans>
                       </span>
                     </div>
                   ) : (
-                    <span className="download-buttons">
-                      <button onClick={() => setLauncherNotes(true)}>
+                    <span className="download-buttons flex w-full flex-wrap gap-2 md:w-auto md:flex-nowrap">
+                      <button
+                        className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
+                        onClick={() => setLauncherNotes(true)}
+                      >
                         <ScrollText size={15} /> <Trans>See changelog</Trans>
                       </button>
                       {launcher.available.manual ? (
-                        <button className="primary wide" onClick={() => void native.openUrl(launcher.available!.url)}>
+                        <button className="primary inline-flex min-h-9 flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover md:flex-none" onClick={() => void native.openUrl(launcher.available!.url)}>
                           <Trans>Open the release page</Trans>
                         </button>
                       ) : (
-                        <button className="primary wide" onClick={() => void launcher.install(launcher.available!.version)}>
+                        <button className="primary inline-flex min-h-9 flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold whitespace-nowrap text-on-accent transition-colors hover:bg-accent-hover md:flex-none" onClick={() => void launcher.install(launcher.available!.version)}>
                           {launcher.error ? t`Try again` : t`Update and restart`}
                         </button>
                       )}
@@ -296,18 +328,22 @@ export function DownloadsPage({
               const out = versionLabel(updateFor(catalog[id], installs[id])?.version);
               const have = versionLabel(installs[id]?.version);
               const entry = entryOf(id);
-              // Update only: Play comes once it's updated, under Recently finished. What's new in it first, if wanted.
               return row(
                 id,
                 t`${out} is out. You have ${have}.`,
-                <span className="download-buttons">
+                <span className="download-buttons flex w-full flex-wrap gap-2 md:w-auto md:flex-nowrap">
                   {entry && catalog[id]?.verified && (
-                    <button onClick={() => seeChangelog(entry, catalog[id].verified!.version, installs[id]?.version)}>
+                    <button
+                      className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
+                      onClick={() => seeChangelog(entry, catalog[id].verified!.version, installs[id]?.version)}
+                    >
                       <ScrollText size={15} /> <Trans>See changelog</Trans>
                     </button>
                   )}
-                  {/* With more than one update, Update all above is the page's one filled button. */}
-                  <button className={downloads.updates.length > 1 ? "wide" : "primary wide"} onClick={() => void get(catalog[id])}>
+                  <button
+                    className={`${downloads.updates.length > 1 ? "inline-flex items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium text-text-2 transition-colors hover:bg-field-hover hover:text-strong" : "primary inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-[7px] text-[13px] font-semibold text-on-accent transition-colors hover:bg-accent-hover"} flex-1 min-w-[140px] whitespace-nowrap md:flex-none`}
+                    onClick={() => void get(catalog[id])}
+                  >
                     <Download size={15} /> <Trans>Update to {out}</Trans>
                   </button>
                 </span>,
@@ -315,7 +351,7 @@ export function DownloadsPage({
             })}
           </ul>
         ) : (
-          <p className="muted">
+          <p className="muted px-0.5 py-1 text-[13px] text-muted">
             <Trans>Everything is up to date.</Trans>
           </p>
         )}
@@ -325,14 +361,17 @@ export function DownloadsPage({
         count={done.length}
         tools={
           done.length > 0 && (
-            <button onClick={clearFinished}>
+            <button
+              className="rounded-lg bg-field px-3.5 py-1.5 text-[13px] font-medium text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+              onClick={clearFinished}
+            >
               <Trans>Clear all</Trans>
             </button>
           )
         }
       >
         {done.length ? (
-          <ul>
+          <ul className="m-0 grid list-none gap-2 p-0">
             {done.map((f) => {
               const version = versionLabel(f.version);
               const when = finishedAt(f.at);
@@ -340,14 +379,19 @@ export function DownloadsPage({
               return row(
                 f.id,
                 f.update ? t`Updated to ${version} · ${when}` : t`Installed ${version} · ${when}`,
-                <span className="download-buttons">
-                  {/* An update: what's new in it. */}
+                <span className="download-buttons flex w-full flex-wrap gap-2 md:w-auto md:flex-nowrap">
                   {f.update && entry && (
-                    <button onClick={() => seeChangelog(entry, f.version)}>
+                    <button
+                      className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
+                      onClick={() => seeChangelog(entry, f.version)}
+                    >
                       <ScrollText size={15} /> <Trans>See changelog</Trans>
                     </button>
                   )}
-                  <button className="wide" onClick={() => void play(f.id)}>
+                  <button
+                    className="inline-flex flex-1 min-w-[120px] items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
+                    onClick={() => void play(f.id)}
+                  >
                     <Play size={15} /> <Trans comment="Button: start the app">Play</Trans>
                   </button>
                 </span>,
@@ -355,7 +399,7 @@ export function DownloadsPage({
             })}
           </ul>
         ) : (
-          <p className="muted">
+          <p className="muted px-0.5 py-1 text-[13px] text-muted">
             <Trans>Downloads that finish while Quiver Launcher is open show here.</Trans>
           </p>
         )}
@@ -379,9 +423,11 @@ export function DownloadsPage({
 function DownloadSection({ title, count, tools, children }: { title: string; count: number; tools?: ReactNode; children: ReactNode }) {
   return (
     <section className="download-section" aria-label={title}>
-      <header>
-        <h2>
-          {title} <span className="download-count">({count})</span>
+      <header className="mb-3 flex items-center gap-4">
+        <h2 className="m-0 flex flex-1 items-center gap-2 text-[16px] font-semibold whitespace-nowrap text-strong">
+          <span>{title}</span>
+          <span className="download-count font-normal text-muted tabular-nums">({count})</span>
+          <span className="ml-2 h-px flex-1 bg-line" aria-hidden="true" />
         </h2>
         {tools}
       </header>
@@ -393,20 +439,36 @@ function DownloadSection({ title, count, tools, children }: { title: string; cou
 function DownloadRow({ entry, detail, action, onOpen }: { entry: Entry; detail: ReactNode; action: ReactNode; onOpen: () => void }) {
   const [name, other] = namesOf(entry, "app");
   return (
-    <li className="download-row" data-slug={entry.slug}>
-      {/* The picture and the name open the app's page: the picture for a controller too, left of the row's buttons. */}
-      <button type="button" className="download-thumb" aria-label={entry.projectName} onClick={onOpen}>
-        <Artwork src={coverOf(entry)} sources={coverOf(entry) ? cardSources(coverOf(entry)!, "100px") : undefined} name={entry.projectName} className={entry.libraryArt?.header || entry.libraryArt?.capsule ? "cover-photo" : ""} />
+    <li
+      className="download-row flex flex-wrap items-center gap-4 rounded-xl border border-line bg-panel p-2.5 transition-colors hover:border-line-strong md:flex-nowrap"
+      data-slug={entry.slug}
+    >
+      <button
+        type="button"
+        className="download-thumb grid h-[48px] w-[96px] shrink-0 place-items-center overflow-hidden rounded-lg bg-field p-0 md:h-[60px] md:w-[128px]"
+        aria-label={entry.projectName}
+        onClick={onOpen}
+      >
+        <Artwork
+          src={coverOf(entry)}
+          sources={coverOf(entry) ? cardSources(coverOf(entry)!, "100px") : undefined}
+          name={entry.projectName}
+          className={entry.libraryArt?.header || entry.libraryArt?.capsule ? "cover-photo h-full w-full p-0" : "h-full w-full p-2"}
+        />
       </button>
-      <div className="download-names">
-        {/* For a mouse: a controller has the picture for the app's page, not its name as a second stop beside it. */}
-        <button type="button" className="download-name" tabIndex={-1} onClick={onOpen}>
+      <div className="download-names grid min-w-0 flex-1 gap-0.5">
+        <button
+          type="button"
+          className="download-name max-w-full justify-self-start truncate bg-transparent p-0 text-left text-sm font-semibold text-strong transition-colors hover:text-accent focus-visible:text-accent"
+          tabIndex={-1}
+          onClick={onOpen}
+        >
           {name}
         </button>
-        {other && <span className="download-other">{other}</span>}
-        <span className="download-detail">{detail}</span>
+        {other && <span className="download-other truncate text-xs text-text-3">{other}</span>}
+        <span className="download-detail text-[13px] text-muted tabular-nums">{detail}</span>
       </div>
-      <div className="download-action">{action}</div>
+      <div className="download-action flex w-full shrink-0 justify-end md:w-auto md:min-w-[240px]">{action}</div>
     </li>
   );
 }
@@ -432,19 +494,28 @@ function CacheDownloads({ onOpen }: { onOpen: (entry: Entry) => void }) {
       title={t({ message: "Download cache", comment: "Section of Downloads: the files the download cache downloads by itself" })}
       count={run.files.length}
       tools={
-        <span className="download-buttons">
+        <span className="download-buttons flex flex-wrap gap-2">
           {run.files.length > 0 && !run.running && (
-            <button onClick={clearCacheFiles}>
+            <button
+              className="rounded-lg bg-field px-3.5 py-1.5 text-[13px] font-medium text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+              onClick={clearCacheFiles}
+            >
               <Trans>Clear list</Trans>
             </button>
           )}
           {fetches(cache) &&
             (run.running ? (
-              <button onClick={() => void native.cacheFetchCancel().catch(() => {})}>
+              <button
+                className="inline-flex items-center gap-1.5 rounded-lg bg-field px-3.5 py-1.5 text-[13px] font-medium text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                onClick={() => void native.cacheFetchCancel().catch(() => {})}
+              >
                 <X size={15} /> <Trans comment="Stops the download cache's current download">Stop</Trans>
               </button>
             ) : (
-              <button onClick={fetchNow}>
+              <button
+                className="inline-flex items-center gap-1.5 rounded-lg bg-field px-3.5 py-1.5 text-[13px] font-medium text-text-2 transition-colors hover:bg-field-hover hover:text-strong"
+                onClick={fetchNow}
+              >
                 <HardDrive size={15} /> <Trans>Check now</Trans>
               </button>
             ))}
@@ -452,7 +523,7 @@ function CacheDownloads({ onOpen }: { onOpen: (entry: Entry) => void }) {
       }
     >
       {run.files.length ? (
-        <ul>
+        <ul className="m-0 grid list-none gap-2 p-0">
           {run.files.map((f) => {
             const version = versionLabel(f.version);
             const file = f.filename;
@@ -466,24 +537,27 @@ function CacheDownloads({ onOpen }: { onOpen: (entry: Entry) => void }) {
               ) : f.state === "kept" ? (
                 t({ message: `Kept ${version} · ${file} · ${when}`, comment: "Downloads, Download cache: a file it downloaded and kept, and when" })
               ) : (
-                <span className="download-failed" title={`${whyLabel(f)}: ${file}`}>
+                <span className="download-failed line-clamp-2 text-danger" title={`${whyLabel(f)}: ${file}`}>
                   <TriangleAlert size={14} aria-hidden="true" /> {whyLabel(f)}: {version} · {file}
                 </span>
               );
             const action =
               f.state === "downloading" ? (
-                <div className="row progress-row">
-                  <div className="progress" aria-label={t`Downloading`}>
-                    <div className="bar" style={{ width: `${percent ?? 5}%` }} />
-                    <span>{percent === null ? t`Downloading…` : t`Downloading ${percent}%`}</span>
+                <div className="row progress-row flex w-full flex-nowrap items-center gap-1.5 md:w-[260px]">
+                  <div className="progress relative h-8 min-w-0 flex-1 overflow-hidden rounded-lg bg-field" aria-label={t`Downloading`}>
+                    <div className="bar absolute inset-y-0 left-0 bg-[color-mix(in_srgb,var(--accent)_33%,transparent)] transition-[width] duration-200" style={{ width: `${percent ?? 5}%` }} />
+                    <span className="relative block size-full truncate px-2 text-center text-xs leading-8">{percent === null ? t`Downloading…` : t`Downloading ${percent}%`}</span>
                   </div>
-                  <button className="icon cancel-download" aria-label={t`Stop the download cache`} title={t`Stop`} onClick={() => void native.cacheFetchCancel().catch(() => {})}>
+                  <button className="icon cancel-download inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-field p-0 text-text-2 transition-colors hover:bg-field-hover hover:text-strong" aria-label={t`Stop the download cache`} title={t`Stop`} onClick={() => void native.cacheFetchCancel().catch(() => {})}>
                     <X size={15} />
                   </button>
                 </div>
               ) : f.state === "failed" ? (
-                <span className="download-buttons">
-                  <button onClick={() => copy(f)}>
+                <span className="download-buttons flex w-full flex-wrap gap-2 md:w-auto md:flex-nowrap">
+                  <button
+                    className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-field px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-text-2 transition-colors hover:bg-field-hover hover:text-strong md:flex-none"
+                    onClick={() => copy(f)}
+                  >
                     {copied === f.key ? <Check size={15} /> : <Copy size={15} />} {copied === f.key ? t`Copied` : t`Copy details`}
                   </button>
                 </span>
@@ -492,7 +566,7 @@ function CacheDownloads({ onOpen }: { onOpen: (entry: Entry) => void }) {
           })}
         </ul>
       ) : (
-        <p className="muted">
+        <p className="muted px-0.5 py-1 text-[13px] text-muted">
           {run.running ? <Trans>Looking for files to keep…</Trans> : <Trans>The files the download cache downloads by itself show here.</Trans>}
         </p>
       )}

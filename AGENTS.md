@@ -14,8 +14,9 @@ Deterministic checks enforce types, lint, dead code, IPC parity, CSS performance
 
 Read the relevant doc/skill before modifying its domain:
 - Product, voice, and UI tokens: `PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`, `CONTRIBUTING.md`.
-- Domain architecture docs: `docs/ui-performance.md`, `docs/cloud-saves.md`, `docs/sync-folder.md`, `docs/providers.md`, `docs/usage-data.md`.
+- Domain architecture docs: `docs/ui-performance.md`, `docs/cloud-saves.md`, `docs/sync-folder.md`, `docs/providers.md`, `docs/usage-data.md`, `docs/test-control.md`.
 - Project skills in `.claude/skills/`:
+  - `ui-design` — **before designing, changing, or reviewing any UI, layout, or component** (restraint rules + live visual screenshot loop via `docs/test-control.md`).
   - `ui-performance` — before touching CSS, cards, library rendering, or `spatial.ts`.
   - `tauri-ipc-change` — when adding, renaming, or changing a Tauri command.
   - `e2e-web-testing` — when adding or debugging Playwright WebKit tests.
@@ -43,6 +44,9 @@ pnpm e2e:phone
 
 ## Non-Obvious Invariants
 
+- **Tailwind CSS v4 & Shared UI First (`packages/ui/src/`, `@quiverlauncher/ui/theme.css`)**:
+  - **Always style new and edited UI with Tailwind CSS v4** using the shared semantic tokens from `packages/ui/src/theme.css` (`bg-bg`, `bg-panel`, `bg-card`, `bg-field`, `border-line`, `text-strong`, `text-muted`, `text-accent`, etc.). Do **not** create new `.css` files or grow legacy `apps/launcher/src/app.css` — ESLint (`no-restricted-imports` for `*.css`) and `apps/launcher/src/css-performance.test.ts` (strict CSS file allowlist + line ceiling) enforce this mechanically.
+  - **Build reusable UI in `packages/ui/src/` by default**: Check `packages/ui/README.md` first for existing shared exports. Whenever creating or substantially updating any UI component that can be shared with `quiverlauncher.com` (cards, badges, scores, KPI strips, app facts/hero, releases timeline/filters, player feedback/reviews, discussions, ways-to-play rows, media galleries, AI-use disclosures, shared dialogs/controls), implement it as a pure self-contained Tailwind v4 component in `packages/ui/src/` (enforced by `packages/ui/src/self-contained.test.ts`; never import Tauri IPC or app store inside `packages/ui`) and consume it from both repos via `@quiverlauncher/ui`.
 - **Privacy & telemetry (`apps/launcher/src/telemetry.ts`)**: Never send raw local paths, usernames, or app directories to Sentry or analytics; keep `scrubEvent` / `scrubValue` coverage in `telemetry.test.ts`.
 - **Crash-safe state writes (`apps/launcher/src-tauri/src/lib.rs`, `move_journal.rs`)**: Persist state files atomically with `sync_all()` before rename, especially before `delete_moved` removes retired app folders.
 - **Portable relative paths (`apps/launcher/src-tauri/src/portable_paths.rs`)**: Auto-relativize on save (`"."` / `"./..."`) ONLY for paths inside the portable root folder so moving a portable Quiver folder never breaks external same-drive files (e.g. Music or OneDrive). Keep read-time support for hand-edited `".."`, `"../..."`, and Windows `"/..."` paths.

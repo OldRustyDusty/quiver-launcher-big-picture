@@ -8,11 +8,10 @@ import { Check, EyeOff, Pin, X } from "lucide-react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { Entry } from "@quiverlauncher/api";
-import { hasUpdate, useJob, useLauncher, type Install, type LibraryItem } from "./store";
+import { hasUpdate, useJob, useLauncher } from "./store";
 import { CardArt, useLibraryView } from "./library-view";
 import { namesOf } from "./library-tile";
-import { SIDEBAR_WIDTHS, dayLabel, playTimeLabel, sidebarWidth } from "./sidebar";
-import { versionLabel } from "./versions";
+import { SIDEBAR_WIDTHS, sidebarWidth } from "./sidebar";
 import { GameMenu } from "./card-menu";
 import { useTicked } from "./library-ticking";
 import { pageArea } from "./spatial";
@@ -46,14 +45,14 @@ export function SidebarLayout({ side, children }: { side: ReactNode; children: R
   return (
     <div
       ref={split}
-      className="library-split"
+      className="library-split grid grid-cols-[clamp(220px,var(--sidebar-width,clamp(270px,24vw,340px)),min(640px,100%-560px))_minmax(0,1fr)] items-start [&[data-focus-side='list']>.library-pane]:opacity-[0.42] [&[data-focus-side='page']>.library-sidebar]:opacity-[0.42]"
       style={{ "--under-height": height ? `${height}px` : "100vh", ...(width ? { "--sidebar-width": `${width}px` } : {}) } as CSSProperties}
     >
-      <aside className="library-sidebar" aria-label={t`Library`}>
+      <aside className="library-sidebar sticky top-0 flex h-[var(--under-height)] flex-col border-r border-line bg-raised transition-opacity duration-150" aria-label={t`Library`}>
         {side}
         <SidebarEdge split={split} width={width} onDrag={setDragged} onDone={save} />
       </aside>
-      <div className="library-pane">{children}</div>
+      <div className="library-pane relative min-w-0 pb-[var(--pad-hints,0px)] transition-opacity duration-150 [--gutter:32px]">{children}</div>
     </div>
   );
 }
@@ -106,7 +105,7 @@ function SidebarEdge({ split, width, onDrag, onDone }: { split: RefObject<HTMLDi
   };
   return (
     <div
-      className="sidebar-edge"
+      className="sidebar-edge absolute inset-y-0 -right-1 z-[7] w-2 cursor-ew-resize touch-none after:absolute after:inset-y-0 after:left-[3px] after:w-0.5 after:bg-transparent after:transition-colors after:duration-[120ms] after:delay-100 after:content-[''] hover:after:bg-accent focus-visible:outline-none focus-visible:after:bg-accent [.resizing-sidebar_&]:after:bg-accent"
       role="separator"
       aria-orientation="vertical"
       aria-label={t({ message: "List width", comment: "Library view option: how wide the List layout's list of names is" })}
@@ -133,12 +132,12 @@ export function FiltersPanel({ onClose, children }: { onClose: () => void; child
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
   return (
-    <section id="library-filters" className="sidebar-filters" role="group" aria-label={t`Library filters`}>
-      <header>
-        <h2>
+    <section id="library-filters" className="sidebar-filters flex flex-col gap-2.5 rounded-lg border border-line bg-panel px-3 pt-2.5 pb-3" role="group" aria-label={t`Library filters`}>
+      <header className="-my-0.5 -mr-1 flex items-center justify-between">
+        <h2 className="text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase">
           <Trans>Filters</Trans>
         </h2>
-        <button type="button" className="icon" aria-label={t`Close filters`} onClick={onClose}>
+        <button type="button" className="icon grid size-[26px] place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-strong focus-visible:bg-raised focus-visible:text-strong" aria-label={t`Close filters`} onClick={onClose}>
           <X size={15} />
         </button>
       </header>
@@ -170,18 +169,19 @@ export function SidebarList({
   onFold: (heading: string) => void;
 }) {
   const { view } = useLibraryView();
+  const { ticking } = useTicked([]);
   const fold = onFold;
   return (
-    <nav className="sidebar-list" aria-label={t`Your apps`}>
+    <nav className={`sidebar-list min-h-0 flex-1 overflow-y-auto pt-1.5 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] ${ticking ? "pb-[84px]" : "pb-3"}`} aria-label={t`Your apps`}>
       {groups.map(([heading, entries]) => (
         <section key={heading || "all"} className="sidebar-group" aria-label={heading || undefined}>
           {heading && (
-            <button type="button" className="sidebar-heading" aria-expanded={!folded.has(heading)} onClick={() => fold(heading)}>
-              <span className="sidebar-fold" aria-hidden="true">
+            <button type="button" className="sidebar-heading flex w-full items-center gap-1.5 bg-transparent px-3.5 pt-2.5 pb-1 text-left text-[11px] font-semibold tracking-[0.06em] text-text-3 uppercase hover:text-strong focus-visible:text-strong focus-visible:-outline-offset-2" aria-expanded={!folded.has(heading)} onClick={() => fold(heading)}>
+              <span className="sidebar-fold w-2.5 text-muted" aria-hidden="true">
                 {folded.has(heading) ? "+" : "–"}
               </span>
-              <span className="sidebar-heading-name">{heading}</span>
-              <span className="sidebar-count">({entries.length})</span>
+              <span className="sidebar-heading-name min-w-0 truncate">{heading}</span>
+              <span className="sidebar-count shrink-0 font-medium tracking-normal text-muted">({entries.length})</span>
             </button>
           )}
           {!folded.has(heading) && actions[heading]}
@@ -243,7 +243,15 @@ function SidebarRow({
       <button
         ref={row}
         type="button"
-        className={`sidebar-row${selected ? " selected" : ""}`}
+        className={`sidebar-row${selected ? " selected" : ""} flex w-full items-center gap-[9px] rounded-none py-[3px] pr-3.5 pl-5 text-left text-sm focus-visible:-outline-offset-2 [[data-focus-side="list"]_&]:focus-visible:rounded-lg [[data-focus-side="list"]_&]:focus-visible:bg-accent-soft [[data-focus-side="list"]_&]:focus-visible:text-strong ${
+          both && other ? "min-h-10" : "min-h-[30px]"
+        } ${
+          ticked
+            ? "bg-accent-soft text-fg"
+            : selected && !ticking
+              ? "bg-accent-soft text-strong shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
+              : "bg-transparent text-fg focus-visible:bg-panel [:root:not([data-navigating])_&]:hover:bg-panel"
+        }`}
         aria-current={selected || undefined}
         data-slug={entry.slug}
         data-state={state}
@@ -258,51 +266,33 @@ function SidebarRow({
         onDoubleClick={() => install && !job && void play(entry.id)}
       >
         {ticking && menu && (
-          <span className="tick-mark" data-ticked={ticked || undefined} aria-hidden="true">
+          <span
+            className={`tick-mark static grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-on-accent shadow-none ${
+              ticked ? "border-accent bg-accent" : "border-line-strong bg-transparent"
+            }`}
+            data-ticked={ticked || undefined}
+            aria-hidden="true"
+          >
             {ticked && <Check size={12} strokeWidth={3} />}
           </span>
         )}
-        <span className="sidebar-icon" aria-hidden="true">
+        <span className={`sidebar-icon size-7 shrink-0 overflow-hidden rounded [&_.card-art-blur]:hidden! [&_.card-art.icon_img]:size-full! [&_.card-art.placeholder_svg]:size-3.5! [&_.card-art_img]:object-contain! [&_.card-art_img]:filter-none!${!install ? " opacity-55 grayscale-[0.7]" : ""}`} aria-hidden="true">
           <CardArt entry={entry} image="icon" />
         </span>
-        <span className="sidebar-names">
-          <span className="sidebar-line">
-            <span className="sidebar-name">{name}</span>
-            {install?.updates === "pinned" && <Pin className="sidebar-pin" size={12} strokeWidth={2.5} aria-hidden="true" />}
+        <span className="sidebar-names flex min-w-0 flex-1 flex-col">
+          <span className="sidebar-line flex min-w-0 items-baseline">
+            <span className={`sidebar-name min-w-0 truncate${!install ? " text-muted" : ""}`}>{name}</span>
+            {install?.updates === "pinned" && <Pin className="sidebar-pin ml-[5px] shrink-0 self-center text-muted" size={12} strokeWidth={2.5} aria-hidden="true" />}
             {menu && settings.hidden?.includes(entry.id) && (
-              <EyeOff className="sidebar-pin" size={12} strokeWidth={2.5} aria-label={t({ message: "Hidden from your library", comment: "Mark on an app's card the player hid" })} />
+              <EyeOff className="sidebar-pin ml-[5px] shrink-0 self-center text-muted" size={12} strokeWidth={2.5} aria-label={t({ message: "Hidden from your library", comment: "Mark on an app's card the player hid" })} />
             )}
-            {note && <span className="sidebar-note"> – {note}</span>}
+            {note && <span className={`sidebar-note ml-[0.3em] shrink-0 text-xs whitespace-nowrap ${state === "error" ? "text-danger" : "text-link"}`}> – {note}</span>}
           </span>
-          {both && other && <span className="sidebar-other">{other}</span>}
+          {both && other && <span className="sidebar-other min-w-0 truncate text-xs leading-[1.3] text-text-3">{other}</span>}
         </span>
       </button>
       {/* Its page is the one beside the sidebar: App page picks it. */}
       {menu && <GameMenu entry={entry} onOpen={onSelect} target={() => row.current} bare where="sidebar" />}
     </>
-  );
-}
-
-/** What this computer knows of the player and an app, under its page's buttons: when they last played it, for how long, when they added it, and what's installed. */
-export function PlayStats({ install, item, added = true }: { install?: Install; item?: LibraryItem; /** When it came to the library too. */ added?: boolean }) {
-  const stats: [string, string][] = [
-    ...(install
-      ? ([[t`Last played`, install.lastPlayed ? dayLabel(install.lastPlayed) : t({ message: "Never", comment: "Last played: never" })]] as [string, string][])
-      : []),
-    // Counted from this launcher's Play button, since play time came in.
-    ...(install?.playTime !== undefined ? ([[t`Play time`, playTimeLabel(install.playTime)]] as [string, string][]) : []),
-    ...(added && item?.addedAt ? ([[t({ message: "Added", comment: "When the player added an app to their library, then a date" }), dayLabel(item.addedAt)]] as [string, string][]) : []),
-    ...(install && !install.local ? ([[t({ message: "Installed", context: "release", comment: "The version installed, then a version" }), versionLabel(install.version)]] as [string, string][]) : []),
-  ];
-  if (!stats.length) return null;
-  return (
-    <dl className="play-stats" aria-label={t`Your play`}>
-      {stats.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

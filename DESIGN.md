@@ -365,3 +365,19 @@ Quiet until touched. Every button is 36px tall with 13px/600 labels, 8px corners
 - **Don't** show the browser's native dropdown list. Use Quiver's own dropdown.
 - **Don't** let colour alone carry a status.
 - **Don't** use the Quiver logo or icons outside their roles, or alter them (`TRADEMARKS.md`).
+
+## Structural & Restraint Rules
+
+Tokens alone don't keep an interface calm. Every screen and pull request follows these structural rules alongside the scales above:
+
+- **Max one level of panel nesting.** Never put a bordered box inside a bordered box inside a bordered box. Group related settings inside one panel separated by 1px hairline dividers (`var(--line)`).
+- **Facts live in text; actions live in buttons.** Static metadata (version, size, release dates, developer, platforms) is rendered as clean key-value rows or compact metric strips—never wrapped in button-like bordered pills.
+- **One tab, one clear job.** Split dense screens into focused tabs (`Overview`, `Releases`, `Saves`, `Reviews`, `Game Settings`, `Manage`) instead of stacking unrelated features into a single multi-thousand-pixel scroll.
+- **Keep headers compact and high-signal.** On desktop, an app page's hero stays calm and scannable (~220–260px) so primary content starts above the fold. Never float frosted cards or carousels on top of hero artwork.
+- **Protect legibility over artwork in both themes.** Topbar controls, breadcrumbs, and action buttons over hero artwork must sit on a dark gradient scrim or a solid/frosted surface that meets WCAG AA contrast in both Dark and Light themes. Secondary hero buttons use clear, full-opacity surfaces—never faint floating icons over busy art.
+- **Nothing animates forever.** No perpetual floating bubbles, pulsing status dots, or auto-cycling content cards. Motion happens only in response to user input and honours `prefers-reduced-motion`.
+- **One authored layout, no hidden page-builders.** Ship one responsive layout that works identically across desktop, TV mode, phone, and quiverlauncher.com rather than hidden right-click row/column editors. Never ship greyed-out teaser rows for unimplemented features.
+- **No duplicate sidebars across tabs.** Give each module (Media, Health, Setup help) one intentional home instead of repeating the same stack of cards on every tab.
+- **Edit CSS at the source — and use Tailwind CSS v4 for all new/edited UI.** Style new and modified components with Tailwind v4 utilities backed by `@quiverlauncher/ui/theme.css` semantic tokens (`bg-panel`, `border-line`, `text-strong`, `text-muted`, `text-accent`, etc.). Never append new styling blocks to legacy `app.css` or `quiverlauncher.com/src/styles.css` when Tailwind utilities express it cleanly.
+- **Share UI components by default via `@quiverlauncher/ui` (`packages/ui/src/`).** Whenever creating or refactoring a UI component that belongs on both Quiver Launcher and `quiverlauncher.com` (cards, KPI strips, facts rails, releases timelines/filters, player feedback/reviews, discussions, media galleries, AI-use disclosures, ways-to-play rows, badges, controls), place the pure Tailwind v4 presentation component in `packages/ui/src/` (keeping Tauri IPC and Convex queries strictly in thin app adapters) so both apps stay visually identical and never duplicate UI code.
+- **Equal alignment and balanced rows.** Buttons in one bar share a single height and corner radius; side-by-side columns never leave tall empty voids beside taller siblings.

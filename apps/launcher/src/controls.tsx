@@ -35,17 +35,17 @@ export function ControlSettings() {
   return (
     <>
       {pads.length ? (
-        <ol className="pads">
+        <ol className="pads m-0 pl-5 text-[13px] text-fg">
           {pads.map((name, i) => (
             <li key={i}>{name}</li>
           ))}
         </ol>
       ) : (
-        <p className="muted">
+        <p className="muted m-0 text-[13px] text-muted">
           <Trans>No controllers detected. Connect one and it appears here.</Trans>
         </p>
       )}
-      <label className="toggle">
+      <label className="toggle flex items-center gap-2">
         <input type="checkbox" checked={!settings.padOff} onChange={(e) => setSettings({ ...settings, padOff: !e.target.checked })} />
         <OptionText name={<Trans comment="Setting in Settings → Controllers → Controller">Use controllers</Trans>} description={<Trans>Use controllers to move around Quiver</Trans>} />
       </label>
@@ -70,7 +70,7 @@ export function ControlSettings() {
           </div>
         </div>
       </div>
-      <label className="toggle settings-dependent">
+      <label className="toggle settings-dependent flex items-center gap-2">
         <input
           type="checkbox"
           checked={!settings.padHintsOff}
@@ -99,7 +99,7 @@ export function ControlSettings() {
           </div>
         </div>
       </div>
-      <label className="toggle settings-dependent">
+      <label className="toggle settings-dependent flex items-center gap-2">
         <input
           type="checkbox"
           checked={confirmBackSwapped(bindings.pad)}
@@ -112,7 +112,7 @@ export function ControlSettings() {
         />
       </label>
       {/* Heard while a game runs in front of Quiver, which otherwise lets go of the controllers (gamepad.rs). */}
-      <label className="toggle">
+      <label className="toggle flex items-center gap-2">
         <input type="checkbox" checked={!settings.closeComboOff} onChange={(e) => setSettings({ ...settings, closeComboOff: !e.target.checked })} />
         <OptionText name={<Trans comment="Setting in Settings → Controllers → Controller: holding buttons closes the game">Close games with buttons</Trans>} description={<Trans>Close a game by holding buttons together for a second, for games with no way to quit</Trans>} />
       </label>
@@ -179,7 +179,7 @@ export function BindingSettings() {
     return (
       <button
         aria-label={kind === "keys" ? t`${name}: keyboard` : t`${name}: controller`}
-        className={now ? "chosen" : ""}
+        className={`${now ? "chosen bg-accent text-on-accent [&_.pad-lit]:fill-on-accent" : "bg-field text-fg hover:enabled:bg-field-hover"} ${kind === "pad" ? "flex min-h-[30px] items-center justify-center gap-1" : "min-h-[30px]"} w-full rounded-lg px-2.5 py-[5px] text-[12px] font-medium transition-colors`}
         disabled={Boolean(listening) && !now}
         onClick={() => rebind(action, kind)}
       >
@@ -190,8 +190,8 @@ export function BindingSettings() {
           : kind === "pad"
             ? bindings.pad[action].length
               ? bindings.pad[action].map((b, i) => (
-                  <span key={b} className="pad-binds">
-                    {i > 0 && <span className="pad-or">/</span>}
+                  <span key={b} className="pad-binds inline-flex items-center gap-1 max-[420px]:flex-wrap max-[420px]:justify-center">
+                    {i > 0 && <span className="pad-or opacity-50">/</span>}
                     <PadGlyph binding={b} labels={labels} generic={settings.padPrompts === "generic"} />
                   </span>
                 ))
@@ -201,27 +201,30 @@ export function BindingSettings() {
     );
   };
   return (
-    <section className="controls" aria-label={t`Bindings`}>
-      <p className="muted">
+    <section className="controls grid gap-2.5 pt-3.5" aria-label={t`Bindings`}>
+      <p className="muted m-0 text-[13px] text-muted">
         {listening ? t`Press what you want to use, or Esc to cancel.` : t`Pick a binding, then press the key or button to use for it.`}
       </p>
-      <table className="bindings" data-search={t({ message: "keys keyboard buttons shortcuts remap", comment: "Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: the table of key and controller bindings" })}>
+      <table
+        className="bindings w-full border-collapse text-[13px]"
+        data-search={t({ message: "keys keyboard buttons shortcuts remap", comment: "Extra words, separated by spaces, that a search in Settings finds this setting by, besides its name: the table of key and controller bindings" })}
+      >
         <thead>
           <tr>
-            <th>
-              <span className="bindings-head">
+            <th className="px-1.5 py-1 text-left font-medium text-muted max-[420px]:w-[34%] max-[420px]:px-[3px]">
+              <span className="bindings-head inline-flex items-center gap-1.5 max-[420px]:[&>svg]:hidden">
                 <Zap size={14} aria-hidden="true" />
                 <Trans comment="Heading of the bindings table's column of things to do">Action</Trans>
               </span>
             </th>
-            <th>
-              <span className="bindings-head">
+            <th className="px-1.5 py-1 text-left font-medium text-muted max-[420px]:px-[3px]">
+              <span className="bindings-head inline-flex items-center gap-1.5 max-[420px]:[&>svg]:hidden">
                 <Keyboard size={14} aria-hidden="true" />
                 <Trans comment="Heading of the bindings table's column of keys and mouse buttons; kept short">Keys & mouse</Trans>
               </span>
             </th>
-            <th>
-              <span className="bindings-head">
+            <th className="px-1.5 py-1 text-left font-medium text-muted max-[420px]:px-[3px]">
+              <span className="bindings-head inline-flex items-center gap-1.5 max-[420px]:[&>svg]:hidden">
                 <Gamepad2 size={14} aria-hidden="true" />
                 <Trans comment="Heading of the bindings table's column of controller buttons">Controller</Trans>
               </span>
@@ -231,19 +234,24 @@ export function BindingSettings() {
         <tbody>
           {ACTIONS.map((action) => (
             <tr key={action}>
-              <td>
-                <span className="bindings-action">
-                  <span className="bindings-icon" aria-hidden="true">{ACTION_ICONS[action]}</span>
+              <td className="px-1.5 py-1 text-left max-[420px]:px-[3px]">
+                <span className="bindings-action inline-flex items-center gap-1.5 text-fg">
+                  <span className="bindings-icon inline-flex text-muted max-[420px]:hidden" aria-hidden="true">
+                    {ACTION_ICONS[action]}
+                  </span>
                   {ACTION_NAMES[action]}
                 </span>
               </td>
-              <td>{cell(action, "keys")}</td>
-              <td>{cell(action, "pad")}</td>
+              <td className="px-1.5 py-1 text-left max-[420px]:px-[3px]">{cell(action, "keys")}</td>
+              <td className="px-1.5 py-1 text-left max-[420px]:px-[3px]">{cell(action, "pad")}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <button onClick={() => setSettings({ ...settings, keys: undefined, pad: undefined })}>
+      <button
+        className="justify-self-start rounded-lg bg-field px-4 py-2 text-[13px] font-semibold text-fg transition-colors hover:bg-field-hover hover:text-strong"
+        onClick={() => setSettings({ ...settings, keys: undefined, pad: undefined })}
+      >
         <Trans>Reset bindings to defaults</Trans>
       </button>
     </section>

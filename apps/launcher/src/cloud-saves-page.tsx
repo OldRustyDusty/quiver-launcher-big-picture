@@ -115,13 +115,25 @@ export function CloudSavesSettings() {
       return null;
     });
 
+  const cloudOn = !settings.cloudSavesOff;
   const toggle = (
-    <div className="telemetry-setting">
-      <label className="toggle">
-        <input type="checkbox" checked={!settings.cloudSavesOff} onChange={(e) => setSettings({ ...settings, cloudSavesOff: e.target.checked ? undefined : true })} />
+    <div className="telemetry-setting grid gap-1">
+      <label
+        className={`toggle flex cursor-pointer items-center gap-2 text-[14px] font-[550] transition-colors duration-180 ${
+          cloudOn
+            ? 'text-[color-mix(in_srgb,var(--text-2)_50%,#fff)] hover:text-white [[data-theme="light"]_&]:text-fg [[data-theme="light"]_&]:hover:text-strong'
+            : 'text-[color-mix(in_srgb,var(--text-2)_66%,transparent)] hover:text-white [[data-theme="light"]_&]:text-[color-mix(in_srgb,var(--text-2)_70%,transparent)] [[data-theme="light"]_&]:hover:text-strong'
+        }`}
+      >
+        <input
+          type="checkbox"
+          className="m-0 h-5 w-9 flex-none cursor-pointer appearance-none rounded-full bg-line-strong bg-[image:radial-gradient(circle,#fff_6px,transparent_6.5px)] bg-size-[20px_20px] bg-left bg-no-repeat transition-[background-position,background-color] duration-150 ease-in-out checked:bg-[color-mix(in_srgb,var(--accent)_85%,#000)] checked:bg-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          checked={cloudOn}
+          onChange={(e) => setSettings({ ...settings, cloudSavesOff: e.target.checked ? undefined : true })}
+        />
         <Trans>Cloud saves</Trans>
       </label>
-      <p className="muted">
+      <p className="muted m-0 text-[13px] text-muted">
         {android ? (
           <Trans>While you&apos;re signed in, backups of your saves are also kept with your Quiver account, so they follow you to another device. Each app&apos;s Saves tab has its own switch.</Trans>
         ) : (
@@ -134,7 +146,7 @@ export function CloudSavesSettings() {
     return (
       <>
         {toggle}
-        <p className="muted">
+        <p className="muted m-0 text-[13px] text-muted">
           {android ? (
             <Trans>Sign in to keep your saves with your Quiver account, so they follow you to another device.</Trans>
           ) : (
@@ -147,7 +159,7 @@ export function CloudSavesSettings() {
     return (
       <>
         {toggle}
-        <p className="muted" role="status">
+        <p className="muted m-0 text-[13px] text-muted" role="status">
           {usage === undefined ? t`Loading your cloud saves…` : t`Couldn't reach your cloud saves. Check your connection and try again.`}
         </p>
       </>
@@ -156,37 +168,38 @@ export function CloudSavesSettings() {
   const limit = sizeLabel(usage.limit);
   const keep = usage.keep;
   const sending = usage.on && !settings.cloudSavesOff;
+  const full = usage.used >= usage.limit;
   return (
     <>
       {toggle}
-      <section className="settings-section cloud-usage" aria-label={t`Space used`}>
+      <section className="settings-section cloud-usage grid grid-cols-[minmax(0,1fr)] gap-3 border-t-0 pt-0" aria-label={t`Space used`}>
         <div
-          className={usage.used >= usage.limit ? "storage-bar full" : "storage-bar"}
+          className={full ? "storage-bar full h-2 max-w-[760px] overflow-hidden rounded-lg bg-field" : "storage-bar h-2 max-w-[760px] overflow-hidden rounded-lg bg-field"}
           role="progressbar"
           aria-label={t`Cloud saves used`}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.min(100, Math.round((usage.used / usage.limit) * 100))}
         >
-          <span style={{ width: `${Math.min(100, (usage.used / usage.limit) * 100)}%` }} />
+          <span className={`block h-full rounded-lg ${full ? "bg-danger" : "bg-accent"}`} style={{ width: `${Math.min(100, (usage.used / usage.limit) * 100)}%` }} />
         </div>
-        <p className="muted">{t`${used} of ${limit} used. Each app keeps its newest ${keep} copies. If an app's saves don't work across systems, each system keeps its own ${keep}.`}</p>
+        <p className="muted m-0 text-[13px] text-muted">{t`${used} of ${limit} used. Each app keeps its newest ${keep} copies. If an app's saves don't work across systems, each system keeps its own ${keep}.`}</p>
         {usage.why === "paused" && (
-          <p className="save-said" role="status">
+          <p className="save-said m-0 text-[13px] text-fg" role="status">
             {android ? <Trans>Cloud saves are paused for now, so nothing new is being sent. Your copies are safe, and backups carry on on this device.</Trans> : <Trans>Cloud saves are paused for now, so nothing new is being sent. Your copies are safe, and backups carry on on this computer.</Trans>}
           </p>
         )}
         {usage.why === "suspended" && (
-          <p className="save-said" role="status">
+          <p className="save-said m-0 text-[13px] text-fg" role="status">
             <Trans>Quiver has stopped this account adding to its cloud saves. You can still restore and remove the copies you have.</Trans>
           </p>
         )}
         {!usage.apps.length && (
-          <p className="muted">
+          <p className="muted m-0 text-[13px] text-muted">
             <Trans>Nothing in your account yet. Copies appear here after you play an app from the catalog.</Trans>
           </p>
         )}
-        <ul className="cloud-apps">
+        <ul className="cloud-apps m-0 grid max-w-[760px] list-none gap-2 p-0">
           {usage.apps.map((app) => {
             const [newest] = app.copies;
             const count = app.copies.length;
@@ -199,33 +212,37 @@ export function CloudSavesSettings() {
             const entry = catalog[app.entryId];
             const art = entry?.artwork ?? entry?.libraryArt?.logo ?? app.artwork;
             return (
-              <li key={app.entryId} className="cloud-app">
-                <button className="cloud-app-row" aria-expanded={shown} onClick={() => (setOpen(shown ? null : app.entryId), setAsking(null))}>
+              <li key={app.entryId} className="cloud-app rounded-lg border border-line bg-panel transition-colors hover:border-line-strong">
+                <button
+                  className="cloud-app-row flex min-h-0 w-full items-center justify-start gap-2.5 rounded-lg bg-transparent px-3.5 py-2.5 text-left text-[13px] font-medium text-fg transition-colors hover:bg-transparent hover:text-strong [&>svg]:flex-none [&>svg]:text-text-3"
+                  aria-expanded={shown}
+                  onClick={() => (setOpen(shown ? null : app.entryId), setAsking(null))}
+                >
                   {shown ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
-                  <span className="cloud-app-icon">
+                  <span className="cloud-app-icon h-9 w-9 flex-none overflow-hidden rounded-lg bg-field [&_.artwork]:h-full [&_.artwork]:w-full">
                     <Artwork src={art} sources={art ? cardSources(art, "36px") : undefined} name={name} />
                   </span>
-                  <span className="save-main">
-                    <span>{name}</span>
-                    <span className="save-note">
+                  <span className="save-main flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-strong">{name}</span>
+                    <span className="save-note text-[12px] font-normal text-muted">
                       {[plural(count, { one: "# copy", other: "# copies" }), size, t`Last synced ${date} from ${lastDevice}`].join(" · ")}
                     </span>
                   </span>
                 </button>
                 {shown && (
-                  <div className="cloud-app-copies">
+                  <div className="cloud-app-copies flex flex-col gap-2 px-3.5 pb-3.5">
                     {!app.allowed && (
-                      <p className="muted save-source">
+                      <p className="muted save-source m-0 text-[13px] text-muted">
                         <Trans>Quiver has switched cloud saves off for this app. These copies stay until you remove them.</Trans>
                       </p>
                     )}
                     {!installed && (
-                      <p className="muted save-source">
+                      <p className="muted save-source m-0 text-[13px] text-muted">
                         {android ? <Trans>This app isn&apos;t installed on this device. Install it to restore a copy.</Trans> : <Trans>This app isn&apos;t installed on this computer. Install it to restore a copy.</Trans>}
                       </p>
                     )}
                     {said?.app === app.entryId && (
-                      <p className={said.error ? "save-said error" : "save-said"} role={said.error ? "alert" : "status"}>
+                      <p className={said.error ? "save-said error m-0 text-[13px] text-danger" : "save-said m-0 text-[13px] text-fg"} role={said.error ? "alert" : "status"}>
                         {said.text}
                       </p>
                     )}
@@ -234,37 +251,55 @@ export function CloudSavesSettings() {
                       const version = copy.version ?? "";
                       const device = copy.device;
                       return (
-                        <div className="save-row cloud-row" key={copy.id}>
-                          <span className="save-main">
-                            <span>{when(copy.madeAt)}</span>
-                            <span className="save-note">
+                        <div className="save-row cloud-row flex min-h-[38px] flex-wrap items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px] sm:flex-nowrap" key={copy.id}>
+                          <span className="save-main flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className="text-fg">{when(copy.madeAt)}</span>
+                            <span className="save-note text-[12px] text-muted">
                               {[t({ message: `From ${device}`, comment: "Which computer a cloud save was made on" }), SYSTEM_NAMES[copy.os] ?? copy.os, files, sizeLabel(copy.size), version && t({ message: `Version ${version}`, comment: "The app's version when a save backup was made" })]
                                 .filter(Boolean)
                                 .join(" · ")}
                             </span>
                             {asking === copy.id && (
-                              <span className="save-note">
+                              <span className="save-note text-[12px] text-muted">
                                 <Trans>Restore this copy? Your saves now are backed up first.</Trans>
                               </span>
                             )}
                           </span>
                           {asking === copy.id ? (
                             <>
-                              <button className="save-button primary" disabled={busy} onClick={() => restore(app, copy)}>
+                              <button
+                                className="save-button primary inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent transition-colors hover:enabled:bg-accent-hover"
+                                disabled={busy}
+                                onClick={() => restore(app, copy)}
+                              >
                                 <Trans>Restore</Trans>
                               </button>
-                              <button className="save-button" disabled={busy} onClick={() => setAsking(null)}>
+                              <button
+                                className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                                disabled={busy}
+                                onClick={() => setAsking(null)}
+                              >
                                 <Trans>Cancel</Trans>
                               </button>
                             </>
                           ) : (
                             <>
                               {installed && (
-                                <button className="save-button" disabled={busy} onClick={() => setAsking(copy.id)}>
+                                <button
+                                  className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                                  disabled={busy}
+                                  onClick={() => setAsking(copy.id)}
+                                >
                                   <CloudDownload size={14} aria-hidden="true" /> <Trans>Restore</Trans>
                                 </button>
                               )}
-                              <button className="save-button" disabled={busy} aria-label={t`Remove this copy from your account`} title={t`Remove`} onClick={() => remove(app, { id: copy.id })}>
+                              <button
+                                className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                                disabled={busy}
+                                aria-label={t`Remove this copy from your account`}
+                                title={t`Remove`}
+                                onClick={() => remove(app, { id: copy.id })}
+                              >
                                 <Trash2 size={14} aria-hidden="true" />
                               </button>
                             </>
@@ -272,34 +307,58 @@ export function CloudSavesSettings() {
                         </div>
                       );
                     })}
-                    <div className="cloud-app-actions">
+                    <div className="cloud-app-actions flex flex-wrap items-center gap-2">
                       {installed && sending && app.allowed && (
-                        <button className="save-button" disabled={busy} onClick={() => sendNow(app)}>
+                        <button
+                          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                          disabled={busy}
+                          onClick={() => sendNow(app)}
+                        >
                           <CloudUpload size={14} aria-hidden="true" /> <Trans>Send saves now</Trans>
                         </button>
                       )}
                       {installed && (
-                        <button className="save-button" disabled={busy} onClick={() => openFolder(app)}>
+                        <button
+                          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                          disabled={busy}
+                          onClick={() => openFolder(app)}
+                        >
                           <FolderOpen size={14} aria-hidden="true" /> <Trans>Open save folder</Trans>
                         </button>
                       )}
                       {(entry || app.slug) && (
-                        <button className="save-button" disabled={busy} onClick={() => page(app)}>
+                        <button
+                          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                          disabled={busy}
+                          onClick={() => page(app)}
+                        >
                           <LayoutGrid size={14} aria-hidden="true" /> <Trans>App page</Trans>
                         </button>
                       )}
                       {asking === app.entryId ? (
                         <>
-                          <span className="save-note">{(android ? t`Remove every copy of ${name} from your account? Saves on your devices aren't touched.` : t`Remove every copy of ${name} from your account? Saves on your computers aren't touched.`)}</span>
-                          <button className="save-button danger" disabled={busy} onClick={() => remove(app, { entryId: app.entryId })}>
+                          <span className="save-note text-[12px] text-muted">{(android ? t`Remove every copy of ${name} from your account? Saves on your devices aren't touched.` : t`Remove every copy of ${name} from your account? Saves on your computers aren't touched.`)}</span>
+                          <button
+                            className="save-button danger inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-danger transition-colors hover:enabled:bg-line"
+                            disabled={busy}
+                            onClick={() => remove(app, { entryId: app.entryId })}
+                          >
                             <Trans>Remove all</Trans>
                           </button>
-                          <button className="save-button" disabled={busy} onClick={() => setAsking(null)}>
+                          <button
+                            className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                            disabled={busy}
+                            onClick={() => setAsking(null)}
+                          >
                             <Trans>Cancel</Trans>
                           </button>
                         </>
                       ) : (
-                        <button className="save-button" disabled={busy} onClick={() => setAsking(app.entryId)}>
+                        <button
+                          className="save-button inline-flex min-h-7 flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-field-hover px-2.5 py-1 text-[12px] font-medium text-fg transition-colors hover:enabled:bg-line"
+                          disabled={busy}
+                          onClick={() => setAsking(app.entryId)}
+                        >
                           <Trash2 size={14} aria-hidden="true" /> <Trans>Remove all copies</Trans>
                         </button>
                       )}

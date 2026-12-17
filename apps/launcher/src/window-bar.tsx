@@ -126,6 +126,18 @@ export function movesByPage(x11: boolean | undefined, maximized: boolean) {
 /** A side or corner of the window, by compass point. */
 export type Edge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
 const EDGES: Edge[] = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
+const EDGE_CLASS: Record<Edge, string> = {
+  n: "top-0 left-2.5 right-2.5 h-[5px] cursor-ns-resize",
+  s: "bottom-0 left-2.5 right-2.5 h-[5px] cursor-ns-resize",
+  e: "right-0 top-2.5 bottom-2.5 w-[5px] cursor-ew-resize",
+  w: "left-0 top-2.5 bottom-2.5 w-[5px] cursor-ew-resize",
+  ne: "top-0 right-0 size-2.5 cursor-nesw-resize",
+  nw: "top-0 left-0 size-2.5 cursor-nwse-resize",
+  se: "bottom-0 right-0 size-2.5 cursor-nwse-resize",
+  sw: "bottom-0 left-0 size-2.5 cursor-nesw-resize",
+};
+const WINDOW_BTN_CLASS =
+  "grid h-[34px] min-h-0 w-10 place-items-center rounded-lg text-text-3 transition-[background-color,color] duration-120 hover:bg-[color-mix(in_srgb,var(--accent)_45%,#0b1220)] hover:text-white focus-visible:-outline-offset-2";
 
 /**
  * Where the window goes as `edge` is pulled `dx` and `dy` screen pixels from where it was at `start`: the far side
@@ -203,7 +215,7 @@ export function ResizeEdges() {
   return (
     <div className="resize-edges" aria-hidden="true">
       {EDGES.map((edge) => (
-        <div key={edge} className={`resize-edge ${edge}`} onPointerDown={pull(edge)} />
+        <div key={edge} className={`resize-edge ${edge} fixed z-[2147483647] touch-none ${EDGE_CLASS[edge]}`} onPointerDown={pull(edge)} />
       ))}
     </div>
   );
@@ -221,24 +233,29 @@ export function WindowControls({ buttons, maximized }: { buttons: WindowButtons;
   const size = maximized ? t({ message: "Restore", comment: "Window button: un-maximize" }) : t({ message: "Maximize", comment: "Window button" });
   const close = t({ message: "Close", comment: "Window button: close Quiver's window" });
   return (
-    <div className="window-controls">
+    <div className='window-controls sticky right-0 z-[1] -my-3 ml-0 flex flex-none items-center gap-1 self-stretch pr-2 max-[600px]:-my-2.5 max-[600px]:-ml-0.5 [[data-compact="2"]_&]:-ml-1.5 [[data-compact="3"]_&]:-ml-1.5 [[data-overflows]_&]:bg-[linear-gradient(var(--topbar),var(--topbar)),var(--bg)] [[data-color="match"][data-overflows]_&]:bg-bg [[data-pad-look]_&]:order-6 [[data-pad-look]_&]:-ml-4 [[data-pad-look][data-compact="2"]_&]:-ml-1.5 [[data-pad-look][data-compact="3"]_&]:-ml-1.5'>
       {buttons !== "close" && (
         <>
-          <button aria-label={minimize} title={minimize} onClick={() => void native.minimize()}>
+          <button className={WINDOW_BTN_CLASS} aria-label={minimize} title={minimize} onClick={() => void native.minimize()}>
             <Minus size={16} strokeWidth={1.5} />
           </button>
           {buttons === "fullscreen" ? (
-            <button aria-label={exit} title={exit} onClick={exitFullscreen}>
+            <button className={WINDOW_BTN_CLASS} aria-label={exit} title={exit} onClick={exitFullscreen}>
               <Minimize2 size={15} strokeWidth={1.5} />
             </button>
           ) : (
-            <button aria-label={size} title={size} onClick={() => void native.toggleMaximize()}>
-              {maximized ? <Copy size={14} strokeWidth={1.5} className="restore" /> : <Square size={13} strokeWidth={1.5} />}
+            <button className={WINDOW_BTN_CLASS} aria-label={size} title={size} onClick={() => void native.toggleMaximize()}>
+              {maximized ? <Copy size={14} strokeWidth={1.5} className="restore -scale-x-100" /> : <Square size={13} strokeWidth={1.5} />}
             </button>
           )}
         </>
       )}
-      <button className="close-window" aria-label={close} title={close} onClick={() => void native.closeWindow()}>
+      <button
+        className="close-window grid h-[34px] min-h-0 w-10 place-items-center rounded-lg text-text-3 transition-[background-color,color] duration-120 hover:bg-[#8f1d14] hover:text-white focus-visible:-outline-offset-2"
+        aria-label={close}
+        title={close}
+        onClick={() => void native.closeWindow()}
+      >
         <X size={17} strokeWidth={1.5} />
       </button>
     </div>

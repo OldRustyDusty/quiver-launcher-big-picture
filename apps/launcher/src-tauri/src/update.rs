@@ -462,6 +462,7 @@ mod tests {
             "Quiver Launcher_4.0.1_aarch64.AppImage",
             "QuiverLauncher_4.0.1_arm64.apk",
             "QuiverLauncher_4.0.1_x86_64.flatpak",
+            "QuiverLauncher_4.0.1_aarch64.flatpak",
         ] {
             r.assets.push(Asset { name: name.into(), browser_download_url: String::new() });
         }
@@ -470,9 +471,10 @@ mod tests {
         let image = if cfg!(target_arch = "aarch64") { "aarch64" } else { "amd64" };
         assert!(asset(&r, &Kind::AppImage("q".into())).unwrap().name.contains(image));
         assert!(asset(&r, &Kind::Elsewhere).is_none());
-        // Android builds are for arm64 only, the Flatpak for x86_64.
+        // Android builds are for arm64 only; Flatpak ships for x86_64 and aarch64.
         assert_eq!(asset(&r, &Kind::Apk).is_some(), cfg!(target_arch = "aarch64"));
-        assert_eq!(asset(&r, &Kind::Flatpak).map(|a| a.name.as_str()), (!cfg!(target_arch = "aarch64")).then_some("QuiverLauncher_4.0.1_x86_64.flatpak"));
+        let flatpak = if cfg!(target_arch = "aarch64") { "QuiverLauncher_4.0.1_aarch64.flatpak" } else { "QuiverLauncher_4.0.1_x86_64.flatpak" };
+        assert_eq!(asset(&r, &Kind::Flatpak).map(|a| a.name.as_str()), Some(flatpak));
     }
 
     #[test]

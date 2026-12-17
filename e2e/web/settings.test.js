@@ -38,7 +38,7 @@ test("the player's picture shows behind the library's grid and nowhere else, and
     await setting.locator(":scope > .view-section-head").click();
     // Choosing a picture is greyed out until its Picture style is picked.
     await setting.locator(".segmented button", { hasText: "Picture" }).click();
-    await setting.locator("button", { hasText: "Choose a picture…" }).waitFor();
+    await setting.locator("button:not(:disabled)", { hasText: "Choose a picture…" }).waitFor();
     await reach.install(a);
     assert.doesNotMatch(await reach.pressOn(a, '.view-section[data-section="background"] button', "South", { text: "Choose a picture…" }), /^not reached/);
     await setting.getByText("wall.png").waitFor();

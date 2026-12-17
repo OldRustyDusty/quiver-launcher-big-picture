@@ -21,6 +21,21 @@ import { useLauncher } from "./store";
 
 const NOTHING: SavesInfo = { places: [], from: "none", backups: [] };
 
+const PANEL_GROUP_CLASS = "panel-group flex flex-col gap-2 rounded-xl border border-line bg-panel p-5 [&:not(:has(>:not(h3)))]:hidden";
+const PANEL_ACTION_CLASS =
+  "panel-action flex min-h-[38px] w-full items-center gap-2.5 rounded-lg bg-field px-3 py-2 text-left text-sm font-medium whitespace-nowrap hover:bg-field-hover [&>svg]:flex-none [&>svg]:text-text-3";
+const PANEL_ACTION_OPENS_CLASS =
+  `${PANEL_ACTION_CLASS} opens after:mr-[3px] after:ml-auto after:size-1.5 after:flex-none after:-rotate-45 after:border-r-[1.5px] after:border-b-[1.5px] after:border-muted after:content-['']`;
+const SAVE_ROW_CLASS =
+  "save-row flex min-h-[38px] items-center gap-2 rounded-lg bg-field px-3 py-2 text-[13px] max-[520px]:has-[.save-button.primary]:flex-wrap max-[520px]:has-[.save-button.primary]:[&_.save-main]:basis-full";
+const SAVE_MAIN_CLASS = "save-main flex min-w-0 flex-1 flex-col gap-0.5";
+const SAVE_BUTTON_CLASS =
+  "save-button inline-flex min-h-7 flex-none items-center gap-1.5 rounded-lg bg-field-hover px-2.5 py-1 text-xs font-medium whitespace-nowrap hover:enabled:bg-line";
+const SAVE_BUTTON_PRIMARY_CLASS =
+  "save-button primary inline-flex min-h-7 flex-none items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 py-1 text-xs font-medium whitespace-nowrap text-on-accent hover:enabled:bg-accent-hover";
+const SAVE_LOOK_CLASS =
+  "save-look grid gap-1 rounded-lg border border-[color-mix(in_srgb,var(--accent)_45%,var(--line))] bg-field px-3 py-2.5";
+
 /** Why a backup was made, as its row says. */
 function reasonLabel(reason: string) {
   if (reason === "played") return t({ message: "After playing", comment: "Why a save backup was made" });
@@ -210,7 +225,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
     });
   const choose = () =>
     run(async () => {
-      const path = await native.pickFolder(t`Choose where this app saves`, info.places.find((p) => p.exists)?.path || install?.dir);
+      const path = await native.pickFolder(t`Choose where this app saves`, info.from === "you" ? info.places.find((p) => p.exists)?.path : undefined, install ? [install.folder, install.dir] : undefined);
       if (!path) return null;
       await native.savesChoose(of, path);
       return null;
@@ -253,7 +268,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
   /** The account's side: what's kept there for this app, and the switch for it. */
   function cloudPart() {
     const heading = (
-      <h4>
+      <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
         <Trans comment="Heading on an app's Saves tab: the copies of its saves kept with the player's account">Cloud saves</Trans>
       </h4>
     );
@@ -278,9 +293,9 @@ export function SavesTab({ entry }: { entry: Entry }) {
                 : null;
     if (why || !cloud)
       return (
-        <div className="panel-group cloud-saves">
+        <div className={`${PANEL_GROUP_CLASS} cloud-saves`}>
           {heading}
-          <p className="muted save-source">{why}</p>
+          <p className="muted save-source m-0 text-[13px] text-muted">{why}</p>
         </div>
       );
     const used = sizeLabel(cloud.used);
@@ -291,32 +306,32 @@ export function SavesTab({ entry }: { entry: Entry }) {
     const newest = info!.backups.find((b) => b.reason !== "restore") ?? info!.backups[0];
     const unsent = !info!.cloudOff && newest && !cloud.copies.some((c) => c.hash === newest.hash);
     return (
-      <div className="panel-group cloud-saves">
+      <div className={`${PANEL_GROUP_CLASS} cloud-saves`}>
         {heading}
-        <label className="toggle">
+        <label className="toggle flex items-center gap-2 text-[13px] text-muted">
           <input type="checkbox" checked={!info!.cloudOff} disabled={busy} onChange={(e) => setCloudOff(!e.target.checked)} />
           <Trans>Keep this app&apos;s saves with my Quiver account</Trans>
         </label>
-        <p className="muted save-source">
+        <p className="muted save-source m-0 text-[13px] text-muted">
           {t`Each backup is also sent to your account, which keeps the newest ${keep} of each app. ${used} of ${limit} used.`}
         </p>
         {!info!.cloudOff && sent === "full" && (
-          <p className="save-said error" role="status">
+          <p className="save-said error m-0 text-[13px] text-[var(--red-text)]" role="status">
             {(android ? t`Your cloud saves are full (${limit}). The newest backup is on this device only. Remove copies here or from another app to make room.` : t`Your cloud saves are full (${limit}). The newest backup is on this computer only. Remove copies here or from another app to make room.`)}
           </p>
         )}
         {!info!.cloudOff && sent === "big" && (
-          <p className="save-said error" role="status">
+          <p className="save-said error m-0 text-[13px] text-[var(--red-text)]" role="status">
             {(android ? t`These saves are too big for cloud saves (${max}). They're backed up on this device only.` : t`These saves are too big for cloud saves (${max}). They're backed up on this computer only.`)}
           </p>
         )}
         {unsent && sent !== "big" && (
-          <button className="panel-action" disabled={busy} onClick={sendNewest}>
+          <button className={PANEL_ACTION_CLASS} disabled={busy} onClick={sendNewest}>
             <CloudUpload size={16} aria-hidden="true" /> <Trans>Send the newest backup now</Trans>
           </button>
         )}
         {cloudSaid && (
-          <p className={cloudSaid.error ? "save-said error" : "save-said"} role={cloudSaid.error ? "alert" : "status"}>
+          <p className={cloudSaid.error ? "save-said error m-0 text-[13px] text-[var(--red-text)]" : "save-said m-0 text-[13px]"} role={cloudSaid.error ? "alert" : "status"}>
             {cloudSaid.text}
           </p>
         )}
@@ -324,36 +339,37 @@ export function SavesTab({ entry }: { entry: Entry }) {
           const files = plural(copy.files, { one: "# file", other: "# files" });
           const version = copy.version ?? "";
           const device = copy.device;
+          const confirming = askingCloud === copy.id;
           return (
-            <div className="save-row cloud-row" key={copy.id}>
-              <span className="save-main">
+            <div className={`${SAVE_ROW_CLASS} cloud-row${confirming ? " max-[520px]:flex-wrap" : ""}`} key={copy.id}>
+              <span className={`${SAVE_MAIN_CLASS}${confirming ? " max-[520px]:basis-full" : ""}`}>
                 <span>{when(copy.madeAt)}</span>
-                <span className="save-note">
+                <span className="save-note text-xs text-muted">
                   {[t({ message: `From ${device}`, comment: "Which computer a cloud save was made on" }), SYSTEM_NAMES[copy.os] ?? copy.os, files, sizeLabel(copy.size), version && t({ message: `Version ${version}`, comment: "The app's version when a save backup was made" })]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
-                {askingCloud === copy.id && (
-                  <span className="save-note">
+                {confirming && (
+                  <span className="save-note text-xs text-muted">
                     <Trans>Restore this copy? Your saves now are backed up first.</Trans>
                   </span>
                 )}
               </span>
-              {askingCloud === copy.id ? (
+              {confirming ? (
                 <>
-                  <button className="save-button primary" disabled={busy} onClick={() => restoreCloud(copy)}>
+                  <button className={SAVE_BUTTON_PRIMARY_CLASS} disabled={busy} onClick={() => restoreCloud(copy)}>
                     <Trans>Restore</Trans>
                   </button>
-                  <button className="save-button" disabled={busy} onClick={() => setAskingCloud(null)}>
+                  <button className={SAVE_BUTTON_CLASS} disabled={busy} onClick={() => setAskingCloud(null)}>
                     <Trans>Cancel</Trans>
                   </button>
                 </>
               ) : (
                 <>
-                  <button className="save-button" disabled={busy} onClick={() => setAskingCloud(copy.id)}>
+                  <button className={SAVE_BUTTON_CLASS} disabled={busy} onClick={() => setAskingCloud(copy.id)}>
                     <CloudDownload size={14} aria-hidden="true" /> <Trans>Restore</Trans>
                   </button>
-                  <button className="save-button" disabled={busy} aria-label={t`Remove this copy from your account`} title={t`Remove`} onClick={() => removeCloud(copy)}>
+                  <button className={SAVE_BUTTON_CLASS} disabled={busy} aria-label={t`Remove this copy from your account`} title={t`Remove`} onClick={() => removeCloud(copy)}>
                     <Trash2 size={14} aria-hidden="true" />
                   </button>
                 </>
@@ -362,7 +378,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
           );
         })}
         {!cloud.copies.length && (
-          <p className="muted save-source">
+          <p className="muted save-source m-0 text-[13px] text-muted">
             <Trans>Nothing in your account for this app yet.</Trans>
           </p>
         )}
@@ -373,7 +389,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
   /** The sync folder's side: its backups of this app, from this computer and the player's others. */
   function folderPart() {
     const heading = (
-      <h4>
+      <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
         <Trans comment="Heading on an app's Saves tab: the backups of its saves in the player's own synced folder">Sync folder</Trans>
       </h4>
     );
@@ -381,9 +397,9 @@ export function SavesTab({ entry }: { entry: Entry }) {
     if (android) return null;
     if (!folder)
       return (
-        <div className="panel-group sync-saves">
+        <div className={`${PANEL_GROUP_CLASS} sync-saves`}>
           {heading}
-          <p className="muted save-source">
+          <p className="muted save-source m-0 text-[13px] text-muted">
             <Trans>Backups can also go in a folder of your own, such as one in Dropbox, OneDrive or Syncthing, so your saves follow you to your other computers without an account. Choose it in Settings, under Cloud saves.</Trans>
           </p>
         </div>
@@ -392,23 +408,23 @@ export function SavesTab({ entry }: { entry: Entry }) {
     const newest = info!.backups.find((b) => b.reason !== "restore") ?? info!.backups[0];
     const missing = kept.there && newest && !kept.copies.some((c) => c.hash === newest.hash);
     return (
-      <div className="panel-group sync-saves">
+      <div className={`${PANEL_GROUP_CLASS} sync-saves`}>
         {heading}
-        <p className="muted save-source">
+        <p className="muted save-source m-0 text-[13px] text-muted">
           <FolderSync size={13} aria-hidden="true" /> {t`Each backup is also kept in ${folder}, which holds the newest 5 of this app from all your computers.`}
         </p>
         {!kept.there && (
-          <p className="save-said error" role="status">
+          <p className="save-said error m-0 text-[13px] text-[var(--red-text)]" role="status">
             <Trans>Quiver can&apos;t find this folder right now. If it&apos;s on a drive, plug it in. Backups carry on on this computer.</Trans>
           </p>
         )}
         {missing && (
-          <button className="panel-action" disabled={busy} onClick={putNewest}>
+          <button className={PANEL_ACTION_CLASS} disabled={busy} onClick={putNewest}>
             <FolderInput size={16} aria-hidden="true" /> <Trans>Copy the newest backup there now</Trans>
           </button>
         )}
         {keptSaid && (
-          <p className={keptSaid.error ? "save-said error" : "save-said"} role={keptSaid.error ? "alert" : "status"}>
+          <p className={keptSaid.error ? "save-said error m-0 text-[13px] text-[var(--red-text)]" : "save-said m-0 text-[13px]"} role={keptSaid.error ? "alert" : "status"}>
             {keptSaid.text}
           </p>
         )}
@@ -416,37 +432,38 @@ export function SavesTab({ entry }: { entry: Entry }) {
           const files = plural(copy.files, { one: "# file", other: "# files" });
           const version = copy.version ?? "";
           const device = copy.device;
+          const confirming = askingKept === copy.name;
           return (
-            <div className="save-row cloud-row" key={copy.name}>
-              <span className="save-main">
+            <div className={`${SAVE_ROW_CLASS} cloud-row${confirming ? " max-[520px]:flex-wrap" : ""}`} key={copy.name}>
+              <span className={`${SAVE_MAIN_CLASS}${confirming ? " max-[520px]:basis-full" : ""}`}>
                 <span>{when(copy.at)}</span>
-                <span className="save-note">
+                <span className="save-note text-xs text-muted">
                   {[t({ message: `From ${device}`, comment: "Which computer a cloud save was made on" }), SYSTEM_NAMES[copy.os] ?? copy.os, files, sizeLabel(copy.size), version && t({ message: `Version ${version}`, comment: "The app's version when a save backup was made" })]
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
                 {copy.hash === kept.hash && (
-                  <span className="save-note">
+                  <span className="save-note text-xs text-muted">
                     <Trans>These are the saves on this computer now.</Trans>
                   </span>
                 )}
-                {askingKept === copy.name && (
-                  <span className="save-note">
+                {confirming && (
+                  <span className="save-note text-xs text-muted">
                     <Trans>Restore this backup? Your saves now are backed up first.</Trans>
                   </span>
                 )}
               </span>
-              {askingKept === copy.name ? (
+              {confirming ? (
                 <>
-                  <button className="save-button primary" disabled={busy} onClick={() => restoreKept(copy)}>
+                  <button className={SAVE_BUTTON_PRIMARY_CLASS} disabled={busy} onClick={() => restoreKept(copy)}>
                     <Trans>Restore</Trans>
                   </button>
-                  <button className="save-button" disabled={busy} onClick={() => setAskingKept(null)}>
+                  <button className={SAVE_BUTTON_CLASS} disabled={busy} onClick={() => setAskingKept(null)}>
                     <Trans>Cancel</Trans>
                   </button>
                 </>
               ) : (
-                <button className="save-button" disabled={busy} onClick={() => setAskingKept(copy.name)}>
+                <button className={SAVE_BUTTON_CLASS} disabled={busy} onClick={() => setAskingKept(copy.name)}>
                   <RotateCcw size={14} aria-hidden="true" /> <Trans>Restore</Trans>
                 </button>
               )}
@@ -454,7 +471,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
           );
         })}
         {kept.there && !kept.copies.length && (
-          <p className="muted save-source">
+          <p className="muted save-source m-0 text-[13px] text-muted">
             <Trans>Nothing in your sync folder for this app yet.</Trans>
           </p>
         )}
@@ -463,45 +480,48 @@ export function SavesTab({ entry }: { entry: Entry }) {
   }
 
   return (
-    <section className="app-panel computer-panel saves-panel" aria-label={t({ message: "Saves", comment: "Tab of an installed app's page: its save backups" })}>
-      <div className="panel-group">
-        <h4>
+    <section
+      className="saves-panel grid grid-cols-1 gap-4 md:grid-cols-2"
+      aria-label={t({ message: "Saves", comment: "Tab of an installed app's page: its save backups" })}
+    >
+      <div className={PANEL_GROUP_CLASS}>
+        <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
           <Trans>Where saves are kept</Trans>
         </h4>
         {info.places.map((place) => (
-          <div className="save-row" key={place.template}>
-            <span className="save-main">
-              <span className="save-path">{android ? androidPlace(place.template, info.device?.picked) : place.path || place.template}</span>
+          <div className={SAVE_ROW_CLASS} key={place.template}>
+            <span className={SAVE_MAIN_CLASS}>
+              <span className="save-path [overflow-wrap:anywhere]">{android ? androidPlace(place.template, info.device?.picked) : place.path || place.template}</span>
               {!place.exists && !android && (
-                <span className="save-note">
+                <span className="save-note text-xs text-muted">
                   <Trans>Not there yet. It&apos;s made when the app first saves.</Trans>
                 </span>
               )}
             </span>
             {place.exists && !android && (
-              <button className="save-button" onClick={() => void native.savesOpen(of, place.template).catch(failed)}>
+              <button className={SAVE_BUTTON_CLASS} onClick={() => void native.savesOpen(of, place.template).catch(failed)}>
                 <FolderOpen size={14} aria-hidden="true" /> <Trans>Open folder</Trans>
               </button>
             )}
           </div>
         ))}
-        <p className="muted save-source">{source}</p>
+        <p className="muted save-source m-0 text-[13px] text-muted">{source}</p>
         {info.device?.needsFiles && (
-          <div className="save-look" role="note">
-            <p className="save-said">
+          <div className={SAVE_LOOK_CLASS} role="note">
+            <p className="save-said m-0 text-[13px]">
               <Trans>Quiver needs your OK to read this folder. Android calls it “All files access”. Quiver only uses it for your apps&apos; save folders.</Trans>
             </p>
-            <button className="panel-action opens" disabled={busy} onClick={allowFiles}>
+            <button className={PANEL_ACTION_OPENS_CLASS} disabled={busy} onClick={allowFiles}>
               <FolderKey size={16} aria-hidden="true" /> <Trans>Allow in Android settings</Trans>
             </button>
           </div>
         )}
         {info.device?.needsPick && (
-          <div className="save-look" role="note">
-            <p className="save-said">
+          <div className={SAVE_LOOK_CLASS} role="note">
+            <p className="save-said m-0 text-[13px]">
               <Trans>Android only lets Quiver back up this app&apos;s saves after you pick its folder once. Just pick the app&apos;s folder. Quiver finds the saves inside it.</Trans>
             </p>
-            <ol className="save-said save-steps">
+            <ol className="save-said save-steps mt-1.5 mb-0 grid list-decimal gap-0.5 pl-5 text-[13px]">
               <li><Trans>Tap Choose save folder.</Trans></li>
               <li><Trans>Tap ☰ at the top left.</Trans></li>
               <li>{t({ message: `Tap ${pickName}.`, comment: "Android file picker step. {pickName} is the app's name as the picker's side menu lists it, like Dusklight" })}</li>
@@ -510,82 +530,83 @@ export function SavesTab({ entry }: { entry: Entry }) {
           </div>
         )}
         {android && info.from === "none" && (
-          <p className="save-note">
+          <p className="save-note text-xs text-muted">
             <Trans>Android keeps each app&apos;s files to itself. Some apps offer their folder in Android&apos;s file picker: open its menu and look for the app&apos;s name. If it isn&apos;t there, Quiver can&apos;t back up this app&apos;s saves yet.</Trans>
           </p>
         )}
         {info.look && (
-          <div className="save-look" role="note" aria-label={t`These may not be only saves`}>
-            <p className="save-said">{lookText(info.look)}</p>
-            <p className="save-note">
+          <div className={SAVE_LOOK_CLASS} role="note" aria-label={t`These may not be only saves`}>
+            <p className="save-said m-0 text-[13px]">{lookText(info.look)}</p>
+            <p className="save-note text-xs text-muted">
               {android ? <Trans>If the app saves somewhere else, choose that folder.</Trans> : <Trans>Open the folder to check. If the app saves somewhere else, choose that folder.</Trans>}
             </p>
           </div>
         )}
-        <button className="panel-action opens" disabled={busy} onClick={android ? pick : choose}>
+        <button className={PANEL_ACTION_OPENS_CLASS} disabled={busy} onClick={android ? pick : choose}>
           <FolderSearch size={16} aria-hidden="true" /> {android ? <Trans>Choose save folder</Trans> : <Trans>Choose folder</Trans>}
         </button>
         {info.look && !info.look.reasons.includes("tooBig") && (
-          <button className="panel-action" disabled={busy} onClick={fine}>
+          <button className={PANEL_ACTION_CLASS} disabled={busy} onClick={fine}>
             <CircleCheck size={16} aria-hidden="true" /> <Trans>These are my saves</Trans>
           </button>
         )}
         {info.from === "you" && (
-          <button className="panel-action" disabled={busy} onClick={unchoose}>
+          <button className={PANEL_ACTION_CLASS} disabled={busy} onClick={unchoose}>
             <Undo2 size={16} aria-hidden="true" /> {android ? <Trans>Stop using this folder</Trans> : <Trans>Use Quiver&apos;s choice</Trans>}
           </button>
         )}
       </div>
-      <div className="panel-group">
-        <h4>
+      <div className={PANEL_GROUP_CLASS}>
+        <h4 className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
           <Trans>Backups</Trans>
         </h4>
-        <p className="muted save-source">
+        <p className="muted save-source m-0 text-[13px] text-muted">
           {android ? (
             <Trans>Quiver backs up your saves when you come back from playing, before an update and before uninstalling. It keeps the newest 10 on this device.</Trans>
           ) : (
             <Trans>Quiver backs up your saves after you play, before an update and before uninstalling. It keeps the newest 10 on this computer.</Trans>
           )}
         </p>
-        <button className="panel-action" disabled={busy} onClick={backUp}>
+        <button className={PANEL_ACTION_CLASS} disabled={busy} onClick={backUp}>
           <Archive size={16} aria-hidden="true" /> <Trans>Back up now</Trans>
         </button>
         {said && (
-          <p className={said.error ? "save-said error" : "save-said"} role={said.error ? "alert" : "status"}>
+          <p className={said.error ? "save-said error m-0 text-[13px] text-[var(--red-text)]" : "save-said m-0 text-[13px]"} role={said.error ? "alert" : "status"}>
             {said.text}
           </p>
         )}
         {info.backups.map((backup) => {
           const files = plural(backup.files, { one: "# file", other: "# files" });
           const version = backup.version ?? "";
+          const confirming = asking === backup.name;
           return (
-            <div className="save-row" key={backup.name}>
-              <span className="save-main">
+            <div className={`${SAVE_ROW_CLASS}${confirming ? " max-[520px]:flex-wrap" : ""}`} key={backup.name}>
+              <span className={`${SAVE_MAIN_CLASS}${confirming ? " max-[520px]:basis-full" : ""}`}>
                 <span>{when(backup.at)}</span>
-                <span className="save-note">
+                <span className="save-note text-xs text-muted">
                   {[reasonLabel(backup.reason), files, sizeLabel(backup.size), version && t({ message: `Version ${version}`, comment: "The app's version when a save backup was made" })].filter(Boolean).join(" · ")}
                 </span>
-                {asking === backup.name && (
-                  <span className="save-note">
+                {confirming && (
+                  <span className="save-note text-xs text-muted">
                     <Trans>Restore this backup? Your saves now are backed up first.</Trans>
                   </span>
                 )}
               </span>
-              {asking === backup.name ? (
+              {confirming ? (
                 <>
-                  <button className="save-button primary" disabled={busy} onClick={() => restore(backup)}>
+                  <button className={SAVE_BUTTON_PRIMARY_CLASS} disabled={busy} onClick={() => restore(backup)}>
                     <Trans>Restore</Trans>
                   </button>
-                  <button className="save-button" disabled={busy} onClick={() => setAsking(null)}>
+                  <button className={SAVE_BUTTON_CLASS} disabled={busy} onClick={() => setAsking(null)}>
                     <Trans>Cancel</Trans>
                   </button>
                 </>
               ) : (
                 <>
-                  <button className="save-button" disabled={busy} onClick={() => setAsking(backup.name)}>
+                  <button className={SAVE_BUTTON_CLASS} disabled={busy} onClick={() => setAsking(backup.name)}>
                     <RotateCcw size={14} aria-hidden="true" /> <Trans>Restore</Trans>
                   </button>
-                  <button className="save-button" disabled={busy} aria-label={t`Remove this backup`} title={t`Remove`} onClick={() => remove(backup)}>
+                  <button className={SAVE_BUTTON_CLASS} disabled={busy} aria-label={t`Remove this backup`} title={t`Remove`} onClick={() => remove(backup)}>
                     <Trash2 size={14} aria-hidden="true" />
                   </button>
                 </>
@@ -594,7 +615,7 @@ export function SavesTab({ entry }: { entry: Entry }) {
           );
         })}
         {!info.backups.length && (
-          <p className="muted save-source">
+          <p className="muted save-source m-0 text-[13px] text-muted">
             <Trans>No backups yet.</Trans>
           </p>
         )}
@@ -602,12 +623,12 @@ export function SavesTab({ entry }: { entry: Entry }) {
       {cloudPart()}
       {folderPart()}
       {asksAnywhere && (
-        <div className="panel-group saves-anywhere">
-          <label className="toggle">
+        <div className={`${PANEL_GROUP_CLASS} saves-anywhere md:col-span-2`}>
+          <label className="toggle flex items-center gap-2 text-[13px] text-muted">
             <input type="checkbox" checked={Boolean(info.anywhere)} disabled={busy} onChange={(e) => setAnywhere(e.target.checked)} />
             <Trans>These saves work on my other systems too</Trans>
           </label>
-          <p className="muted save-source">
+          <p className="muted save-source m-0 text-[13px] text-muted">
             <Trans>Before you play, Quiver also uses saves from your other computers, even ones on Windows, Linux or macOS. Only turn this on if the game uses the same save files on each.</Trans>
           </p>
         </div>

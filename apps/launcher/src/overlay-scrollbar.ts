@@ -7,7 +7,10 @@
 export function overlayScrollbar(main: HTMLElement): () => void {
   const shell = main.parentElement;
   if (!shell) return () => {};
-  const bar = Object.assign(document.createElement("div"), { className: "page-scrollbar page-scrollbar-off" });
+  const bar = Object.assign(document.createElement("div"), {
+    className:
+      "page-scrollbar page-scrollbar-off absolute top-0 right-[3px] z-[5] w-[6px] rounded-full bg-line-strong transition-colors duration-150 hover:bg-muted data-[held]:bg-accent [&.page-scrollbar-off]:hidden",
+  });
   bar.setAttribute("aria-hidden", "true");
   shell.append(bar);
   let frame = 0;
