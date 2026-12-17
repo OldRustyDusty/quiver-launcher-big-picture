@@ -739,6 +739,7 @@ export function App() {
                       toLibrary={!stack[i - 1] && tab === "library"}
                       toDiscover={!stack[i - 1] && tab === "browse" && !query}
                       onClose={goBack}
+                      onHidden={!stack[i - 1] && tab === "browse" ? goBack : undefined}
                       onReplaceApp={!stack[i - 1] && tab === "library" ? replaceTopApp : undefined}
                       onOpenGame={openGame}
                       onOpenApp={openApp}
@@ -1817,6 +1818,7 @@ function AppPage({
   at,
   tv = false,
   onClose,
+  onHidden,
   onReplaceApp,
   onOpenGame,
   onOpenApp,
@@ -1837,6 +1839,8 @@ function AppPage({
    */
   tv?: boolean;
   onClose?: () => void;
+  /** Opened from Discover, which leaves hidden apps out: hiding it from Discover goes back there. */
+  onHidden?: () => void;
   /** Replaces the current app in-place (Previous / Next in library without growing Back history). */
   onReplaceApp?: (entry: Entry) => void;
   onOpenGame: (game: GameLink) => void;
@@ -2576,7 +2580,7 @@ function AppPage({
                     <Trash2 size={17} />
                   </button>
                 )}
-                {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} hero={Boolean(hero && tv)} tv={tv} onSignIn={onSignIn} />}
+                {site && <MoreActions entry={entry} discover={!item} installed={install && !install.local ? install.version : undefined} install={install} hero={Boolean(hero && tv)} tv={tv} onSignIn={onSignIn} onHidden={onHidden} />}
                 {tv && install && foldersOn(config.os) && !(job && !("error" in job)) && <OwnCopyChips entry={entry} install={install} />}
               </div>
               {tv && site && (
@@ -3003,9 +3007,10 @@ function HideButton({ id }: { id: string }) {
 
 /**
  * The app page's More (⋯) at the end of its buttons: whether Discover shows the app (browse-hidden.ts), for one not in
- * the library, and Report a problem, whose dialog stays when the menu closes.
+ * the library (hiding it also calls onHidden, showing it again doesn't), and Report a problem, whose dialog stays when
+ * the menu closes.
  */
-function MoreActions({ entry, discover, installed, install, hero, tv, onSignIn }: { entry: Entry; discover: boolean; installed?: string; install?: Install; hero?: boolean; tv?: boolean; onSignIn: () => void }) {
+function MoreActions({ entry, discover, installed, install, hero, tv, onSignIn, onHidden }: { entry: Entry; discover: boolean; installed?: string; install?: Install; hero?: boolean; tv?: boolean; onSignIn: () => void; onHidden?: () => void }) {
   const { settings, setSettings } = useLauncher();
   const spot = useRef<HTMLSpanElement>(null);
   // The menu's button: just before the spot, which holds nothing.
@@ -3029,7 +3034,7 @@ function MoreActions({ entry, discover, installed, install, hero, tv, onSignIn }
         {(close) => (
           <div className="game-menu" data-arrows="" onKeyDown={menuArrows}>
             {discover && (
-              <button type="button" role="menuitem" data-item onClick={() => (close(), setSettings({ ...settings, browseHidden: toggleHidden(settings.browseHidden, entry) }))}>
+              <button type="button" role="menuitem" data-item onClick={() => (close(), setSettings({ ...settings, browseHidden: toggleHidden(settings.browseHidden, entry) }), !hidden && onHidden?.())}>
                 {hidden ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />} {hidden ? t`Show in Discover` : t`Hide from Discover`}
               </button>
             )}
