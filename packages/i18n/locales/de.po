@@ -113,6 +113,11 @@ msgstr "{0, plural, one {# Datei behalten} other {# Dateien behalten}}"
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# Datei} other {# Dateien}}"
 
+#. placeholder {0}: apps.length
+#: ../../apps/launcher/src/tv/views/Playlists.tsx
+msgid "{0, plural, one {# game} other {# games}}"
+msgstr ""
+
 #. placeholder {0}: unsorted.length
 #: ../../apps/launcher/src/settings-page.tsx
 msgid "{0, plural, one {# installed app isn't in its system folder yet.} other {# installed apps aren't in their system folders yet.}}"

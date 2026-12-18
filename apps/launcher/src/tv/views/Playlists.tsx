@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Globe, ListMusic } from "lucide-react";
 import type { SharedList } from "@quiverlauncher/api";
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { useLauncher } from "../../store";
 import { isLocal, isOwn } from "../../custom";
 import { inCollection, type AppFacts, type Collection } from "../../sync";
@@ -204,20 +204,15 @@ export function Playlists({
   const chipBase =
     "tv-playlist-chip inline-flex flex-none items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-[inherit] text-[calc(var(--u)*13)] font-semibold transition-[background-color,box-shadow] duration-140 [.tv-root.tv-pointer_&]:cursor-pointer";
 
+  const ownerBadge = owner ? (
+    <span className="ml-auto inline-flex max-w-[40%] flex-none items-center gap-1.5 truncate rounded-full border border-white/12 bg-white/6 px-3 py-1 text-[calc(var(--u)*12.5)] font-semibold text-text-2">
+      <Globe className="size-3.5 flex-none text-accent" aria-hidden="true" />
+      <span className="truncate">{t`By ${owner}`}</span>
+    </span>
+  ) : undefined;
+
   return (
-    <div className="tv-playlists relative grid h-full grid-rows-[calc(var(--u)*52)_calc(var(--u)*50)_minmax(0,1fr)]">
-      <GameHeader
-        app={zone === "grid" ? focused : null}
-        consoleName={focused && zone === "grid" ? consoleName(focused) : ""}
-        aside={
-          owner ? (
-            <span className="ml-auto inline-flex max-w-[40%] flex-none items-center gap-1.5 truncate rounded-full border border-white/12 bg-white/6 px-3 py-1 text-[calc(var(--u)*12.5)] font-semibold text-text-2">
-              <Globe className="size-3.5 flex-none text-accent" aria-hidden="true" />
-              <span className="truncate">{t`By ${owner}`}</span>
-            </span>
-          ) : undefined
-        }
-      />
+    <div className="tv-playlists relative grid h-full grid-rows-[calc(var(--u)*48)_calc(var(--u)*48)_minmax(0,1fr)]">
       <div
         ref={rowRef}
         className={`tv-chip-row playlists flex items-center gap-2 overflow-hidden px-12 whitespace-nowrap transition-opacity duration-160 ease-in-out${zone === "playlists" ? " active opacity-100" : " opacity-80"}`}
@@ -253,6 +248,23 @@ export function Playlists({
           );
         })}
       </div>
+      {zone === "grid" && focused ? (
+        <GameHeader app={focused} consoleName={consoleName(focused)} aside={ownerBadge} />
+      ) : (
+        <header className="tv-header flex min-w-0 flex-col justify-end px-12 pb-2">
+          {selected && (
+            <div className="tv-header-row flex min-w-0 items-center gap-3.5">
+              <h1 className="tv-header-title m-0 min-w-0 flex-[0_1_auto] truncate text-xl leading-[1.2] font-extrabold tracking-[-0.01em] [text-shadow:0_calc(var(--u)*2)_calc(var(--u)*12)_#000a]">
+                {selected.name}
+              </h1>
+              <span className="tv-chip inline-flex flex-none items-center gap-1.5 rounded-full border border-white/15 bg-[#0b1018a6] px-[calc(var(--u)*11)] py-1 text-[calc(var(--u)*12.5)] font-semibold text-[#e2e8f0]">
+                {plural(apps.length, { one: "# game", other: "# games" })}
+              </span>
+              {ownerBadge}
+            </div>
+          )}
+        </header>
+      )}
       <GridTab
         key={selected?.key ?? "none"}
         tabId={`playlist:${selected?.key ?? "none"}`}
